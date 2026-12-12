@@ -28,3 +28,19 @@ test('P0-1 화면이 바뀐 직후 손가락/스페이스 입력이 다음 화�
   assert.equal(await p.evaluate(() => window.__hit), 2, '스페이스를 누르고 있어도 한 번만');
   await p.evaluate(() => closeSheet());
 });
+
+test('P0-2 코치 말풍선이 달·AP·미션 상태에 따라 바뀐다', async () => {
+  const { page: p } = await game();
+  const r = await p.evaluate(() => {
+    const a = coachSay(coachMission()).text;
+    const m0 = S.months; S.months = m0 + 1;
+    const b = coachSay(coachMission()).text;
+    S.months = m0;
+    renderHome();
+    const shown = V7.coachText;
+    return { a, b, shown, cur: coachSay(coachMission()).text };
+  });
+  assert.notEqual(r.a, r.b, '한 달이 지나면 다른 말');
+  assert.equal(r.shown, r.cur, '로비 말풍선은 지금 상태 문장');
+  assert.match(r.a, /AP|훈련은 다 끝났어/);
+});

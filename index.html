@@ -21148,6 +21148,31 @@ UI.help = function () {
     if (!act) return;
     if (e.repeat || now() < V10F.lockUntil) { e.preventDefault(); e.stopImmediatePropagation(); }
   }, true);
+
+  /* ---------------------------------------------------------------- P0-2
+     코치 말풍선: 미션 하나만 보고 같은 문장을 몇 달씩 반복하던 것을,
+     지금 AP·미션 진행·시즌(대회 D-day·계체)·부상·달 단위로 매번 다시 짠다. */
+  window.coachSay = function (MO) {
+    var nm = (window.S && S.name) ? josa(S.name, '아', '야') : '도윤아';
+    var ap = 0; try { ap = apLeft(); } catch (e) { }
+    var ms = null; try { ms = nextMilestone(); } catch (e) { }
+    var wt = null; try { wt = weightStatus(); } catch (e) { }
+    var mon = ''; try { mon = monthLabel(S.months); } catch (e) { }
+    var season = '';
+    if (ms) {
+      if (ms.d < 0) season = '부상부터 낫자. 재활도 훈련이다.';
+      else if (ms.k === '겨울') season = '겨울은 대회가 없어. 몸 만들 시간이다.';
+      else if (ms.d <= 30) season = ms.t + '까지 ' + dLabel(ms.d) + (wt && wt.over ? ' · 체중 ' + weightGap() + 'kg 더 빼야 해.' : ' · 계체는 OK.');
+      else season = ms.t + ' ' + dLabel(ms.d) + '.';
+    }
+    var prog = MO ? ' (' + MO.cur + '/' + MO.target + ')' : '';
+    if (ap <= 0) {
+      return { text: mon + ' 훈련은 다 끝났어! ' + (MO && MO.claimable ? '‘' + MO.def.title + '’ 보상부터 받고, ' : '') + '[다음 진행]으로 넘어가자. ' + season, point: 'next', go: (MO && MO.claimable) ? 'mission' : 'next' };
+    }
+    if (!MO) return { text: nm + ', 미션은 다 끝났어. ' + season + ' AP ' + ap + '칸 남았다.', point: 'train', go: 'train' };
+    if (MO.claimable) return { text: nm + ', ‘' + MO.def.title + '’ 해냈어! [코치 · 미션] 배지에서 보상 받자. 이번 달 AP ' + ap + '칸 남았어.', point: '', go: 'mission' };
+    return { text: nm + ', ' + mon + ' AP ' + ap + '칸 남았다. ‘' + MO.def.title + '’' + prog + ' 이어 가자. ' + season, point: 'train', go: 'train' };
+  };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', observe); else observe();
 })();
 </script>
