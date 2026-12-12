@@ -21211,6 +21211,38 @@ UI.help = function () {
     if (MO.claimable) return { text: nm + ', ‘' + MO.def.title + '’ 해냈어! [코치 · 미션] 배지에서 보상 받자. 이번 달 AP ' + ap + '칸 남았어.', point: '', go: 'mission' };
     return { text: nm + ', ' + mon + ' AP ' + ap + '칸 남았다. ‘' + MO.def.title + '’' + prog + ' 이어 가자. ' + season, point: 'train', go: 'train' };
   };
+
+  /* ---------------------------------------------------------------- P0-5
+     성공 확률은 한 값만: 카드에 보여 준 값(같은 달·같은 AP)을 그대로 굴리고 결과 기록에도 쓴다.
+     행동 뒤엔 훈련 목록을 다시 그려 카드 숫자가 낡지 않게 한다. */
+  V10F.odds = {};
+  V10F.rolling = '';
+  function oddsKey() { return (S ? S.months : 0) + '|' + (function () { try { return apLeft(); } catch (e) { return 0; } })(); }
+  var _ao = window.actionOdds;
+  window.actionOdds = function (tid) {
+    var k = oddsKey(), snap = V10F.odds[tid];
+    if (V10F.rolling === tid && snap && snap.key === k) return { succ: snap.succ, big: snap.big };
+    var o = _ao.apply(this, arguments);
+    if (V10F.rolling !== tid) V10F.odds[tid] = { key: k, succ: o.succ, big: o.big };
+    return o;
+  };
+  function wrapRoll(fn) {
+    return function (tid) {
+      V10F.rolling = tid;
+      try { return fn.apply(this, arguments); } finally { V10F.rolling = ''; }
+    };
+  }
+  window.doAction = wrapRoll(window.doAction);
+  if (window.UI) UI.doAction = window.doAction;
+  var _closeAct = window.v7CloseAct;
+  window.v7CloseAct = function () {
+    var r = _closeAct.apply(this, arguments);
+    try {
+      var top = V7.stack[V7.stack.length - 1];
+      if (top && top.kind === 'train') v7Refresh();
+    } catch (e) { }
+    return r;
+  };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', observe); else observe();
 })();
 </script>

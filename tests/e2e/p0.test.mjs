@@ -80,3 +80,25 @@ test('P0-4 지역 랭킹: 이름 중복 없음 · 점수 동점 없음 (여러 �
   });
   assert.deepEqual(bad, []);
 });
+
+test('P0-5 선택 카드와 결과 기록의 성공 확률이 같은 값', async () => {
+  const { page: p } = await game();
+  const r = await p.evaluate(async () => {
+    S.flags.mgOff = true; S.money = Math.max(S.money, 50000);
+    UI.pickTraining();
+    await new Promise(r => setTimeout(r, 400));
+    const card = [...document.querySelectorAll('.v8-card')].find(b => (b.getAttribute('onclick') || '').includes("'road'"));
+    if (!card) return { err: 'no card' };
+    const shown = (card.textContent.match(/성공\s*(\d+)%/) || [])[1];
+    S.trust = Math.min(100, (S.trust || 0) + 40); // 화면을 다시 그리기 전 상태 변화
+    let res = null; const _s = window.showActionResult;
+    window.showActionResult = function (x) { res = x; return _s.apply(this, arguments); };
+    doAction('road');
+    window.showActionResult = _s;
+    await new Promise(r => setTimeout(r, 300));
+    const rec = res ? String(Math.round(res.odds.succ * 100)) : undefined;
+    return { shown, rec };
+  });
+  assert.ok(!r.err, r.err);
+  assert.equal(r.rec, r.shown, '카드 ' + r.shown + '% / 기록 ' + r.rec + '%');
+});
