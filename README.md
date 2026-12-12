@@ -35,7 +35,7 @@ boxing-life/
     ├── intro-*.jpg            # 인트로(괴롭힘·글러브·체육관)
     ├── art-*.jpg              # 코너·집·리포트·튜토리얼 아트
     ├── char-bust.jpg, char-sd.png, coach-npc.jpg
-    ├── hero-*.png             # 주인공 포즈(잽·훅·가드·SD·라이벌)
+    ├── hero-*.png             # 주인공 포즈(잽·훅·가드·SD) + hero-rival.png(현재 미사용)
     ├── opp-a.png, rival-a.png, rival-b.png
     ├── room-t0.jpg … room-t5.jpg   # 사는 집 단계별 방
     ├── love-s.jpg, love-d.jpg      # 인연 등급 아트
@@ -49,7 +49,7 @@ boxing-life/
 
 구성: JPG 47 / PNG 9 / WEBP 7 / MP3 14 = **에셋 77개**
 
-**총 78개 파일 / 약 7.4MB.** (index.html 1 + assets 77)
+**총 78개 파일 / 약 7.56MB.** (index.html 1.23MB + assets 6.33MB)
 
 > 주의: 이 앱은 원래 파일 수 **80개 제한**이 있는 환경(미니앱)에서 만들어졌습니다. `assets/v92/icons.webp`처럼 여러 아이콘을 한 장의 스프라이트로 묶은 이유가 그것입니다. GitHub/Electron/Capacitor로 옮기면 제한이 사라지므로 파일을 쪼개도 되지만, **에셋 이름과 경로를 바꾸면 `index.html` 안의 하드코딩된 경로를 전부 같이 고쳐야 합니다.**
 
@@ -70,7 +70,8 @@ boxing-life/
 ### 인연(연애) 시스템 요약
 
 - 50명이 시드 고정 난수(`mulberry32`)로 결정 생성됩니다 → **모든 기기에서 같은 50명**.
-- 등급 분포: S 1명 / A 3명 / B 6명 / C 8명 / D 6명 / F 4명 … (`GRADE_W` 가중치).
+- 실제 50명 구성: **S 1 / A 4 / B 10 / C 15 / D 12 / F 8** (`v97BuildPool`의 `plan`, 약 19374행).
+- `GRADE_W`(약 19350행)는 등급별 **만남 확률 가중치**이고 인원수가 아닙니다. 헷갈리기 쉬운 지점.
 - 만남은 확률적이며 장소(학교·체육관·알바·대회·일상)에 따라 직업·대사가 달라집니다.
 - "이번 생엔 혼자 지낸다" 토글로 연애 시스템을 끌 수 있습니다(`v97.solo`).
 
@@ -84,7 +85,9 @@ boxing-life/
 | `heal` | 보상형 회복 | 피로 -18 / 시즌당 1회 | **AdMob 보상형 광고** |
 | `season` | 시즌 이벤트 응모 | 팬 +10, 동기 +6 / 시즌당 1회 | 무료 참가 유지 + 시즌패스 |
 
-`storeUsed()`가 1회 제한을 판정하고, 상태는 `S.v97.store`에 저장됩니다. 광고·결제를 붙일 때는 이 `do:` 함수 실행 전후에 성공 콜백을 끼우면 됩니다.
+`storeUsed()`가 1회 제한을 판정하고, 상태는 `S.v97.store`에 저장됩니다.
+
+> 중요: `STORE_DEF`·`storeUsed()`·`storeBody()`는 **v97 IIFE 클로저 안에 있어 바깥에서 감쌀 수 없습니다.** 밖에서 가로챌 수 있는 지점은 **`UI.v97Store`(약 20710행)** 하나입니다. 웹은 그대로 두고 네이티브에서만 광고/결제를 앞에 끼우는 방식으로 붙이세요.
 
 ---
 
@@ -110,6 +113,7 @@ boxing-life/
 - 형식: `BOX96-XXXX-<base64 본문>` (`hex4(sum16(body))` 체크섬 포함).
 - 대상 키: `CODE_KEYS` 배열(약 17812행) = 위 10개 중 `save`, `cards`, `lives`, `hall`, `guide`, `titles`, `legacy`, `inherit`.
 - export/import 함수가 같은 블록에 있으므로, **클라우드 세이브는 이 코드 페이로드를 그대로 Firestore 문서로 올리는 방식**이 가장 안전합니다(포맷을 새로 만들 필요 없음).
+- 주의: 체크섬은 **치팅 방지가 아닙니다.** `sum16`은 누구나 다시 계산할 수 있고, `readCode`(17835행)는 `BOX96-` 접두사 없이 base64 본문만 들어와도 검사를 건너뛰고 받아 줍니다. `applyCode`(17858행)는 `storageSet`을 거치지 않고 `localStorage.setItem`을 직접 부릅니다 — 동기화 훅을 설계할 때 알고 있어야 할 지점.
 
 ---
 
@@ -122,19 +126,38 @@ boxing-life/
 | `1) 기본값 / 유틸` (약 4203행) | 상수, 저장 키 정의, 유틸 |
 | `2) 사운드` (약 4227행) | iOS 안전 `<audio>` + 첫 터치 언락 |
 | `3) FX` (약 4298행) | 토스트·흔들림·데미지 팝 |
-| `4) 저장·기록·명예의 전당` (약 4360행) | `SAVE_KEY` 등, `save()/loadSave()`, 카드 |
+| `4) 저장·기록·명예의 전당` (약 4360행) | `SAVE_KEY` 등, `storageGet/Set`, `save()`(4382행), `loadSave()`(4368행 — 8760행에 한 번 더 선언되며 뒤쪽이 이긴다), 카드 |
 | `5) 프로필 도출 / 상태 생성` (약 4446행) | 캐릭터 생성, `S` 스키마 |
 | `6) 상태·시즌·과제·경기 엔진` (약 4596행) | 성장·경기 시뮬레이션 |
 | `7) 그래픽` (약 5529행) | SVG 아이콘, 2등신 복서 리그, 방, 레이더 |
 | `8) 화면 — 타이틀·생성·훈련·선수` (약 5866행) | 화면 렌더 |
 | `9) 화면 — 랭킹·전당·기록·설정·방·갤러리` (약 6318행) | |
 | `10) 진행 — 시즌·몽타주·갈림길·대회·경기 연출·리포트` (약 6755행) | |
-| `11) 졸업·성인·엔딩·시트·글루·부트` (약 7446행) | 부트스트랩 |
-| v9.2~v9.5 확장 블록 (약 3488~3940행, 15283행~) | CSS·착장 레이어·챕터·크로스플랫폼 |
+| `11) 졸업·성인·엔딩·시트·글루·부트` (약 7446행) | 섹션 제목 위치. **실제 `boot()` 실행은 약 15452행**(v9.2 블록 끝) |
+| 7930~15267행 | v3 · v4(A~D) · v5/5-B/5-C · v7 · v7.1 · v8 · v9 레이어 (약 7,300줄 — 메인 스크립트의 절반 이상) |
+| v9.2~v9.5 확장 | CSS는 12~4165행에 섞여 있고, v9.3/v9.4 JS는 약 15482·16097행, v9.5 JS는 17263~17568행 |
 | v9.6 실시간 시합 (약 17594행~) | 조이스틱·판정·세이브 코드 |
-| v9.7 레이어 (약 19020행~) | 인연 50명·연표·위치 비교·톡방·상점 슬롯 |
+| v9.7 레이어 (약 19018~20733행) | 인연 50명·연표·위치 비교·톡방·상점 슬롯 |
 
 설계 원칙: **기존 버전 함수는 감싸기(wrap)만 하고 지우지 않습니다.** v9.7도 v9.6 화면 위에 얹는 레이어로 작성되어 있어서, 새 기능은 같은 방식(모듈 추가 + 기존 함수 래핑)으로 붙이는 것이 안전합니다.
+
+### ⚠️ 메인 스크립트(4200~17262행)를 쪼개지 마세요
+
+- 같은 이름의 `function` 선언이 **38개 중복**되어 있습니다(`renderHome`·`startCreate`·`renderCreate`·`pickTrainingSheet` 각 3번, `loadSave`·`ensureState`·`newState`·`finishMatch` 등 각 2번). 지금은 한 `<script>` 안이라 호이스팅 규칙으로 **마지막 선언**이 이깁니다.
+- `<script src>` 여러 개로 나누는 순간 규칙이 "로드 순서"로 바뀌어, 15452행의 `boot()`가 뒤쪽 최신 정의 대신 앞쪽 옛 정의를 부르게 됩니다. **에러 없이 조용히 동작만 달라집니다.**
+- 그 위에 래핑 체인(`ensureState` 3중, `v7Lobby` 4회 재할당, `var _x = x` 패턴 40곳)이 겹쳐 있습니다.
+- 인라인 `onclick`이 **365개**라서 Electron/Capacitor CSP에 `script-src 'self' 'unsafe-inline'`이 필요합니다.
+- 클라우드 동기화 훅은 `save()`가 아니라 **`storageGet`/`storageSet`(4365–4366행)** 을 감싸야 합니다. 카드·전당·레거시·칭호는 `save()`를 거치지 않습니다.
+- 분리한다면: 새 플랫폼 코드는 `platform/*.js`로 밖에 추가하고, CSS를 `css/*.css`로 외부화하고, 이미 독립 `<script>`+IIFE인 `v95js`·`v96js`·`v97js`만 같은 순서로 빼는 것이 안전합니다.
+
+### 손대면 위험한 곳 (바꾸면 세이브·인연이 틀어짐)
+
+| 대상 | 이유 |
+| --- | --- |
+| `mulberry32(20261212)` (약 19373행) | 시드를 바꾸면 기존 세이브의 인연 c01~c50이 전부 다른 사람이 됨 |
+| 세이브 코드 블록(17811~17935행) | 포맷 변경 = 기존 유저 코드 무효 |
+| 저장 키 문자열 10개 · 에셋 파일명 | 하드코딩 30여 곳 + 동적 조합(`face-h*`, `room-t*`, `v92/base-*`, SFX 매핑) |
+| `loadSave`/`ensureState` 체인(8760행, 19283행) | 옛 세이브 호환이 여기 걸려 있음 |
 
 ---
 
@@ -152,23 +175,24 @@ boxing-life/
 ```bash
 npm init -y
 npm i @capacitor/core @capacitor/cli @capacitor/android @capacitor/ios
-npx cap init "링 위의 계절" "com.sonandogu.boxinglife" --web-dir=.
-mkdir www && cp -r index.html assets www/     # web-dir을 www로 두는 편이 안전
+npx cap init "링 위의 계절" "com.sonandogu.boxinglife" --web-dir=www   # webDir은 처음부터 www
+mkdir -p www && cp -r index.html assets www/                          # 그 다음 복사
 npx cap add android && npx cap add ios
 npx cap sync
 ```
 
-- **webDir 주의**: Capacitor는 `webDir` 폴더만 앱에 넣습니다. `index.html`과 `assets/`를 한 폴더(예: `www/`)에 두고 `capacitor.config.json`의 `webDir`을 거기로 지정하세요. 루트를 webDir로 쓰면 `node_modules`까지 딸려 들어갑니다.
+- **webDir 주의**: Capacitor는 `webDir` 폴더만 앱에 넣습니다. `--web-dir=.`로 init한 뒤 나중에 www로 바꾸면 설정이 엇갈리므로, **처음부터 `www`**로 잡으세요. 루트를 webDir로 쓰면 `node_modules`까지 딸려 들어갑니다. `www/`는 생성물이므로 `.gitignore`에 넣고 복사 스크립트(`tools/sync-web.mjs`)로 만드세요.
+- **출시 후 바꾸면 안 되는 값**: `appId`, `server.androidScheme`, `hostname`, `iosScheme`. 이 값이 바뀌면 WebView origin이 바뀌어 `localStorage` 세이브가 통째로 사라집니다.
 - **AdMob**: `@capacitor-community/admob` 사용. 붙일 지점은 `STORE_DEF`의 `heal`(보상형)과 `pack`(인앱결제는 Google Play Billing / StoreKit 필요). 광고는 **실제 광고단위 ID와 계정이 있어야** 동작하므로, 계정 준비 전에는 테스트 광고 ID(`ca-app-pub-3940256099942544/...`)로만 검증.
 - **필수 수정**: iOS는 `Info.plist`의 `GADApplicationIdentifier`, Android는 `AndroidManifest.xml`의 `com.google.android.gms.ads.APPLICATION_ID` 메타데이터.
 - 세이브는 WebView `localStorage`에 남습니다. 앱 삭제 시 사라지므로 **출시 전에 클라우드 세이브(6-4)를 붙이는 것을 권장**.
-- 7.4MB 에셋은 앱 번들에 그대로 들어가도 무리 없는 크기입니다. 다만 앱스토어 스크린샷·아이콘은 따로 만들어야 합니다.
+- 6.33MB 에셋은 앱 번들에 그대로 들어가도 무리 없는 크기입니다. 다만 앱스토어 스크린샷·아이콘은 따로 만들어야 합니다.
 
 ### 6-3. PC 앱 (Electron 또는 Tauri)
 
 - **Electron**: `main.js`에서 `new BrowserWindow({ width: 1280, height: 800, webPreferences: { contextIsolation: true } })` + `loadFile('index.html')`. 빌드는 `electron-builder`로 `win nsis` / `dmg`.
 - **Tauri**(권장, 용량 작음): `tauri.conf.json`의 `build.frontendDist`를 `index.html`이 있는 폴더로. Rust 툴체인 필요.
-- 주의: `file://`로 로드하면 `localStorage` origin이 매번 달라질 수 있습니다(Electron은 `app://` 커스텀 프로토콜 권장). **세이브가 사라지는 버그의 대표 원인**이니, 패키징 후 반드시 "앱 재시작 → 세이브 유지"를 검증하세요.
+- 주의: `file://` 로드의 origin이 실행마다 바뀌지는 않습니다. 진짜 위험은 **출시 후 로드 방식(file→커스텀 프로토콜)이나 앱 이름(`productName`/`userData` 경로)을 바꿀 때** origin이 달라져 세이브가 "사라진 것처럼" 보이는 것입니다. 그래서 처음부터 `app://` 커스텀 스킴을 고정하고(`protocol.registerSchemesAsPrivileged` + `protocol.handle` + `loadURL('app://game/index.html')`), `productName`·`appId`·`app.setName`은 출시 후 건드리지 마세요.
 - 전체화면/리사이즈: 이 게임은 `data-wide` 와이드 레이아웃(v9.5)이 있으므로 1280×800 이상 권장.
 
 ### 6-4. 실시간 랭킹 · 유저 톡방 · 클라우드 세이브 (Firebase)
@@ -178,9 +202,11 @@ npx cap sync
   - `users/{uid}` — 닉네임, 생성 시각, 최신 세이브 코드(`BOX96-...`), 시즌 번호
   - `rankings/{seasonNo}/entries/{uid}` — OVR·전적·재력 등 정렬용 숫자 필드만
   - `rooms/{roomId}/messages/{msgId}` — 톡방. 보안 규칙으로 `request.auth != null`, 길이 제한, rate limit 필수
-- **localStorage → 클라우드 마이그레이션**: `CODE_KEYS`의 각 키를 읽어 `{key, value}` 문서로 올리고, 복원 시 그대로 `setItem`. `save()`(약 4370행)에 디바운스(예: 3초) 후 업로드 훅을 넣으면 변경 지점을 한 곳으로 유지할 수 있습니다.
-- **랭킹 치팅**: 클라이언트 계산값을 그대로 믿으면 안 됩니다. 최소한 세이브 코드 체크섬(`hex4(sum16(...))`)을 서버(Cloud Functions)에서 재검증하고, 상위 랭커는 재계산 검증하는 구조를 권장.
-- **톡방은 신고·차단·금칙어가 없으면 스토어 심사에서 반려**됩니다. 출시 전에 최소 신고 기능과 운영 정책 문서가 필요합니다.
+- **외부 CDN 없음 원칙과의 충돌**: Firebase SDK는 어떻게든 필요합니다. ESM 파일을 `vendor/firebase/`에 복사해 자체 호스팅하면 빌드 없는 구조를 유지할 수 있습니다(REST 직접 호출은 실시간 리스너가 없어 톡방에 부적합). 클라우드 기능은 지연 로드해 오프라인 플레이에 영향이 없게 하세요.
+- **업로드 훅 위치**: `save()`가 아니라 `storageSet`을 감싸세요(위 4절 참고). 5~10초 디바운스 + 앱이 백그라운드로 갈 때 즉시 업로드.
+- **주의**: `UI.newLife`는 `storageSet(SAVE_KEY, '')`로 빈 세이브를 씁니다. 그대로 올리면 클라우드 백업이 날아가니, 빈 세이브는 히스토리 보존 후에만 반영하세요.
+- **랭킹 치팅**: 클라이언트 계산값을 그대로 믿으면 안 됩니다. 다만 이 코드에서 쓸 수 있는 방어는 제한적입니다 — `sum16` 체크섬은 누구나 다시 계산할 수 있고, 엔진이 `Math.random` 기반(`rnd()` 82곳, `pick()` 54곳)이라 **서버에서 결과를 재현할 수 없습니다.** 현실적인 방법은 ① `entries` 직접 쓰기를 규칙으로 막고 Cloud Function만 허용, ② 함수가 세이브 코드를 풀어 OVR·전적을 **서버에서 직접 계산**, ③ 정합성 검사(능력치 1~99, `fights` 길이 = 승+패, `fights[].m` 단조 증가, 개월당 경기 수·성장 상한, 같은 run에서 수치 감소 시 되돌림으로 판정), ④ App Check(Play Integrity/App Attest/reCAPTCHA), ⑤ 제출 1분 1회 제한 + 상위 랭커 검토 큐. Cloud Functions는 Blaze 요금제(카드 등록)가 필요합니다.
+- **톡방은 별도 기능으로 새로 만들어야 합니다.** 지금 인게임 "복싱 톡방"(`S.v97.talk`, 약 20091행)은 NPC 메시지 로그입니다. 실제 유저 채팅은 이름도 탭도 분리하고, 신고·차단·금칙어·약관 동의가 없으면 스토어 심사에서 반려됩니다(Google Play UGC 정책, App Store 1.2). 주인공이 중학생이라 미성년 이용자를 전제로 설계하는 게 맞습니다.
 
 ### 6-5. 출시 전 체크리스트
 
@@ -196,7 +222,7 @@ npx cap sync
 ## 7. 라이선스 · 저작권
 
 그림·사운드·코드 모두 이 프로젝트를 위해 제작된 자체 리소스입니다. 외부 라이브러리·폰트 파일을 포함하지 않습니다.
-(폰트는 시스템 폰트 fallback 목록만 사용: `Pretendard`, `Jua`, `Black Han Sans`, `Apple SD Gothic Neo`, `Malgun Gothic`)
+(폰트는 `Pretendard`, `Jua`, `Black Han Sans` 등을 `font-family` 이름으로만 지정합니다. **번들된 웹폰트가 아니므로** 그 폰트가 설치된 기기에서만 적용되고, 대부분의 기기에서는 `Apple SD Gothic Neo`·`Malgun Gothic` 등 시스템 폰트로 대체됩니다. 통일된 글꼴이 필요하면 폰트 파일을 `assets/`에 넣고 `@font-face`를 추가해야 합니다.)
 
 ---
 
