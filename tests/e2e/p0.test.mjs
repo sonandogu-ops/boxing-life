@@ -169,3 +169,33 @@ test('P0-9 장비·방은 검은 화면 대신 자리 표시 · 증명사진은 
   assert.ok(r.waiting, '방 이미지는 미리 받아 두었거나, 아직이면 대기(흐림) 표시');
   assert.match(r.h2, /class="v10-ph"/);
 });
+
+test('P0-10 미션 달성 시 배지가 반짝이고 토스트로 알린다 (한 번만)', async () => {
+  const { page: p } = await game();
+  const r = await p.evaluate(async () => {
+    v7CloseAct(); v7CloseAllScenes(); closeSheet();
+    let MO = coachMission();
+    if (!MO) return { skip: true };
+    // 첫 미션 강제 달성
+    S.trainCount = S.trainCount || {}; S.trainCount.road = (S.trainCount.road || 0) + 50;
+    S.lastActions = (S.lastActions || []).concat(['road']);
+    MO = coachMission();
+    if (S.mission && S.mission.told) S.mission.told = [];
+    renderHome();
+    await new Promise(r => setTimeout(r, 600));
+    const tb = document.getElementById('toastbox');
+    const badge = document.querySelector('.v7-mb.ready');
+    const anim = badge ? getComputedStyle(badge).animationName : '';
+    const first = tb && tb.classList.contains('on') ? tb.textContent : '';
+    tb && tb.classList.remove('on');
+    renderHome();
+    await new Promise(r => setTimeout(r, 600));
+    const again = tb && tb.classList.contains('on');
+    return { claimable: MO && MO.claimable, first, anim, again };
+  });
+  if (r.skip) return;
+  assert.equal(r.claimable, true);
+  assert.match(r.first, /달성/);
+  assert.equal(r.anim, 'v10glow');
+  assert.equal(r.again, false, '같은 미션은 한 번만 알린다');
+});

@@ -21150,6 +21150,15 @@ UI.help = function () {
 .v8-rm-stage img.v10-wait{opacity:0}
 img.v10-ph{background-size:cover; background-position:center}
 img.v10-ph.v10-wait{filter:blur(3px) saturate(.9)}
+/* P0-10: 받을 보상이 있으면 배지·받기 버튼이 반짝인다 */
+@keyframes v10glow{0%,100%{box-shadow:0 0 0 0 rgba(255,206,120,.0),0 6px 18px -10px #000}50%{box-shadow:0 0 0 3px rgba(255,206,120,.55),0 0 22px rgba(255,190,90,.7)}}
+@keyframes v10shine{0%{background-position:-160% 0}100%{background-position:260% 0}}
+.v7-mb.ready{animation:v10glow 1.2s ease-in-out infinite; border-color:rgba(255,214,140,.9)}
+.v7-mclear .cta{position:relative; overflow:hidden; animation:v10glow 1.2s ease-in-out infinite}
+.v7-mclear .cta:after{content:""; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%) no-repeat; background-size:60% 100%;
+  animation:v10shine 1.6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.v7-mb.ready,.v7-mclear .cta,.v7-mclear .cta:after{animation:none}}
 .cine-next .cine-btn:focus-visible{outline:2px solid #ffd58a; outline-offset:2px}
 </style>
 <script id="v10fix">
@@ -21368,6 +21377,28 @@ img.v10-ph.v10-wait{filter:blur(3px) saturate(.9)}
     try { if (kind === 'room' || kind === 'shop' || kind === 'look' || kind === 'player') V10F.warm(); } catch (e) { }
     return _v7Open.apply(this, arguments);
   };
+
+  /* ---------------------------------------------------------------- P0-10
+     미션 1/1 달성인데 작은 빨간 점만 뜨던 것 → 배지·받기 버튼 반짝임 + 한 번 토스트 */
+  function claimNotice() {
+    try {
+      if (!S || S.ended) return;
+      var MO = coachMission();
+      if (!MO || !MO.claimable) return;
+      if (!S.mission) S.mission = { claimed: [] };
+      if (!Array.isArray(S.mission.told)) S.mission.told = [];   /* 선택 필드: 이미 알린 미션 */
+      if (S.mission.told.indexOf(MO.def.id) >= 0) return;
+      S.mission.told.push(MO.def.id);
+      save();
+      setTimeout(function () { toast('‘' + MO.def.title + '’ 달성 · [코치 · 미션]에서 보상을 받아요', 'MISSION CLEAR'); }, 450);
+    } catch (e) { }
+  }
+  V10F.claimNotice = claimNotice;
+  ['renderHome', 'renderAdult'].forEach(function (fn) {
+    var o = window[fn];
+    if (typeof o !== 'function') return;
+    window[fn] = function () { var r = o.apply(this, arguments); claimNotice(); return r; };
+  });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', observe); else observe();
 })();
 </script>
