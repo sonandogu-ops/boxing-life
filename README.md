@@ -59,7 +59,7 @@ v9.8에서 추가된 폴더(게임 본체는 여전히 `index.html` + `assets/`�
 │   ├── sync-core.js   # 로컬↔클라우드 세이브 판정표(순수 함수)
 │   ├── bridge.js      # window.Platform — Capacitor 없으면 즉시 return
 │   ├── native.js      # 뒤로가기·일시정지·클립보드·진동·Preferences 미러
-│   ├── monetize.js    # 테스트 광고 ID 전용 AdMob + 가짜 결제 (UI.v97Store 래핑)
+│   ├── monetize.js    # 테스트 광고 ID 전용 AdMob (UI.v97Store 래핑) · 현금 결제 없음
 │   └── cloud.js       # Firestore 업로드 골격 (설정·어댑터가 없으면 꺼짐)
 ├── tools/           # sync-web.mjs(www/ 생성), shots.mjs(스크린샷), static-server.mjs
 ├── electron/        # main.cjs(app:// 고정 스킴) + preload.cjs
@@ -106,14 +106,14 @@ v9.8에서 추가된 폴더(게임 본체는 여전히 `index.html` + `assets/`�
 
 | id | 상품 | 현재 동작 | 출시 시 교체안 |
 | --- | --- | --- | --- |
-| `pack` | 스페셜 팩 | 능력치 전부 +0.8, 동기 +5 / 인생당 1회 | 인앱결제(소모품 또는 1회성) |
+| `pack` | 스페셜 팩 | 능력치 전부 +0.8, 동기 +5 / 인생당 1회 | 게임 머니 60,000원 (현금 결제 금지) |
 | `heal` | 보상형 회복 | 피로 -18 / 시즌당 1회 | **AdMob 보상형 광고** |
 | `season` | 시즌 이벤트 응모 | 팬 +10, 동기 +6 / 시즌당 1회 | 무료 참가 유지 + 시즌패스 |
 
 `storeUsed()`가 1회 제한을 판정하고, 상태는 `S.v97.store`에 저장됩니다(`S.v97.store[id]`가 `true`면 인생당 1회 사용, 숫자면 사용한 시즌 번호).
 
 > 중요: `STORE_DEF`·`storeUsed()`·`storeBody()`는 **v97 IIFE 클로저 안에 있어 바깥에서 감쌀 수 없습니다.** 밖에서 가로챌 수 있는 지점은 **`UI.v97Store`(약 20710행)** 하나입니다. 웹은 그대로 두고 네이티브에서만 광고/결제를 앞에 끼우는 방식으로 붙이세요.
-> v9.8: `platform/monetize.js`가 바로 이 방식으로 `UI.v97Store`를 감쌉니다(heal = 테스트 보상형 광고, pack = 가짜 결제, season = 무료). Capacitor가 없는 웹에서는 감싸지 않습니다.
+> v9.8: `platform/monetize.js`가 바로 이 방식으로 `UI.v97Store`를 감쌉니다(heal = 테스트 보상형 광고, season = 무료). v10부터 pack은 게임 머니로만 사므로 감싸지 않습니다. Capacitor가 없는 웹에서는 감싸지 않습니다.
 
 ---
 
@@ -238,7 +238,7 @@ npm run cap:sync       # = npm run sync && npx cap sync
 - `Info.plist`의 `GADApplicationIdentifier`는 **Google 공개 테스트 App ID**(`ca-app-pub-3940256099942544~1458002511`)이고, Google SKAdNetwork ID 1개만 넣었습니다. 실제 출시 땐 AdMob이 안내하는 SKAdNetwork 목록 전체와 ATT 문구(`NSUserTrackingUsageDescription`)를 추가해야 합니다.
 - 서명 팀(`DEVELOPMENT_TEAM`)은 비어 있습니다. Apple Developer 가입 후 Xcode에서 지정하세요.
 
-- `platform/monetize.js`는 **테스트 광고 ID만** 허용하고, 다른 ID가 들어오면 예외를 던집니다. 결제는 `FakeIAP`(가짜 승인/취소 시트)뿐입니다.
+- `platform/monetize.js`는 **테스트 광고 ID만** 허용하고, 다른 ID가 들어오면 예외를 던집니다. 현금 결제 상품은 없습니다. 스페셜 팩도 게임 머니(인게임 60,000원)로만 삽니다.
 - `platform/native.js`가 `CODE_KEYS` 8개를 Capacitor Preferences에 미러링하고, WebView 저장소가 비었을 때 한 번 복원합니다.
 
 처음부터 손으로 구성할 때의 절차(참고):
@@ -254,7 +254,7 @@ npx cap sync
 
 - **webDir 주의**: Capacitor는 `webDir` 폴더만 앱에 넣습니다. `--web-dir=.`로 init한 뒤 나중에 www로 바꾸면 설정이 엇갈리므로, **처음부터 `www`**로 잡으세요. 루트를 webDir로 쓰면 `node_modules`까지 딸려 들어갑니다. `www/`는 생성물이므로 `.gitignore`에 넣고 복사 스크립트(`tools/sync-web.mjs`)로 만드세요.
 - **출시 후 바꾸면 안 되는 값**: `appId`, `server.androidScheme`, `hostname`, `iosScheme`. 이 값이 바뀌면 WebView origin이 바뀌어 `localStorage` 세이브가 통째로 사라집니다.
-- **AdMob**: `@capacitor-community/admob` 사용. 붙일 지점은 `STORE_DEF`의 `heal`(보상형)과 `pack`(인앱결제는 Google Play Billing / StoreKit 필요). 광고는 **실제 광고단위 ID와 계정이 있어야** 동작하므로, 계정 준비 전에는 테스트 광고 ID(`ca-app-pub-3940256099942544/...`)로만 검증.
+- **AdMob**: `@capacitor-community/admob` 사용. 붙일 지점은 `STORE_DEF`의 `heal`(보상형). `pack`은 게임 머니 상품이라 결제 연동 대상이 아님. 광고는 **실제 광고단위 ID와 계정이 있어야** 동작하므로, 계정 준비 전에는 테스트 광고 ID(`ca-app-pub-3940256099942544/...`)로만 검증.
 - **필수 수정**: iOS는 `Info.plist`의 `GADApplicationIdentifier`, Android는 `AndroidManifest.xml`의 `com.google.android.gms.ads.APPLICATION_ID` 메타데이터.
 - 세이브는 WebView `localStorage`에 남습니다. 앱 삭제 시 사라지므로 **출시 전에 클라우드 세이브(6-4)를 붙이는 것을 권장**.
 - 6.33MB 에셋은 앱 번들에 그대로 들어가도 무리 없는 크기입니다. 다만 앱스토어 스크린샷·아이콘은 따로 만들어야 합니다.
@@ -298,7 +298,7 @@ npx cap sync
 - [x] 세이브 마이그레이션(구버전 `version: 1` 세이브 로드) 회귀 테스트 — `tests/save` (8키 왕복, 빈 세이브, v9.6 형태 세이브)
 - [ ] iOS/Android WebView에서 오디오 언락(첫 터치) 확인
 - [ ] 모바일 세이프에어리어(`viewport-fit=cover`) 확인 — 이미 meta에 있음
-- [ ] 광고·결제는 **실계정/실상품 준비 후** 연결 (지금은 무료 체험 슬롯 그대로 두기)
+- [ ] 광고는 **실계정 준비 후** 연결. 능력치를 현금으로 파는 상품은 만들지 않음
 - [ ] 청소년 대상 게임 등급분류(국내는 게임물관리위원회 등급분류 필요 여부 확인)
 - [ ] 개인정보 처리방침·이용약관 링크(스토어 필수)
 

@@ -20226,8 +20226,9 @@ UI.help = function () {
      ========================================================================== */
   var STORE_DEF = [
     {
-      id: 'pack', em: '🎁', n: '스페셜 팩', tag: '무료 체험', once: 'life',
-      d: '능력치 전부 +0.8 · 동기 +5 · 인생당 1회', btn: '받기',
+      /* v10 작업 규칙: 능력치는 현금으로 팔지 않는다 → 게임 머니(인게임 원화)로만 산다 */
+      id: 'pack', em: '🎁', n: '스페셜 팩', tag: '게임 머니', once: 'life', price: 60000,
+      d: '능력치 전부 +0.8 · 동기 +5 · 인생당 1회 · 60,000원(게임 머니)', btn: '사기',
       do: function () { STAT_KEYS_.forEach(function (k) { S.stats[k] = clampN((S.stats[k] || 0) + 0.8, 1, 99); }); S.motiv = clampN((S.motiv || 65) + 5, 0, 100); return '스페셜 팩 · 능력치 +0.8, 동기 +5'; }
     },
     {
@@ -20255,7 +20256,7 @@ UI.help = function () {
           '<span class="tx"><b>' + esc(d.n) + ' <em>' + d.tag + '</em></b><span>' + esc(d.d) + '</span></span>' +
           '<button class="go" ' + (used ? 'disabled' : '') + ' onclick="UI.v97Store(\'' + d.id + '\')">' + (used ? '완료' : d.btn) + '</button></div>';
       }).join('') + '</div>' +
-      '<div class="v97-note">정식 출시 때 이 자리에 유료 상품이 들어가요. 지금은 <b>무료 체험</b>으로 동작해요.</div></div>';
+      '<div class="v97-note">모든 상품은 <b>게임 머니</b>로만 사요. 능력치를 현금으로 파는 상품은 없어요.</div></div>';
   }
 
   /* ==========================================================================
@@ -20771,13 +20772,15 @@ UI.help = function () {
     var def = null; STORE_DEF.forEach(function (d) { if (d.id === id) def = d; });
     if (!def) return;
     if (storeUsed(def)) { toast('이미 사용했어요'); return; }
+    if (def.price && (S.money || 0) < def.price) { toast('게임 머니가 모자라요 · ' + wonTxt(def.price)); return; }
     var v = V();
     var msg = '';
+    if (def.price) S.money -= def.price;
     try { msg = def.do() || ''; } catch (e) { }
     v.store[id] = (def.once === 'life') ? true : (S.seasonNo || 0);
     save();
     SFX.play(def.id === 'heal' ? 'level' : 'coin');
-    toast(msg, '무료 체험');
+    toast(msg, def.price ? '게임 머니 -' + wonTxt(def.price) : '무료');
     try { v7Refresh(); } catch (e) { }
     var sheet = document.querySelector('.overlay .sheet');
     if (sheet) {

@@ -2,7 +2,8 @@
    platform/monetize.js — 수익화 슬롯 연결 (Capacitor 에서만 동작)
    · 연결 지점: UI.v97Store (index.html v9.7, 20710행). STORE_DEF/storeUsed 는 클로저 안이라 직접 못 건드린다.
    · 광고: Google 공개 "테스트" 광고단위만 허용한다. 실제 ID 는 넣지 않는다 (계정 준비 후 별도 작업).
-   · 결제: 지금은 FakeIAP(가짜 결제)만. 실제 Play Billing / StoreKit 연결은 계정·상품 등록 후.
+   · 결제: 없음. v10 작업 규칙 — 게임 머니만 쓰고, 능력치를 현금으로 파는 상품은 만들지 않는다.
+     (스페셜 팩은 게임 안 원화로 사는 상품이라 그대로 원본 UI.v97Store 가 처리한다.)
    · 웹에서는 이 파일이 로드되지 않고, 로드되더라도 Platform 이 없으면 즉시 빠진다.
    ========================================================================== */
 (function () {
@@ -18,10 +19,9 @@
     return id;
   }
 
-  /* ---------- 상품 정의 (스토어 상품 ID 는 계정 준비 후 Play Console / App Store Connect 에서 같은 이름으로 만든다) */
-  var PRODUCTS = { pack: { id: 'pack_special', type: 'consumable' } };   /* 인생당 1회 → 소모품 */
+  /* ---------- 슬롯 (현금 결제 상품 없음) */
   var SLOT = {
-    pack: { once: 'life', via: 'iap' },
+    pack: { once: 'life', via: 'game' },     /* 게임 머니 — 원본 그대로 */
     heal: { once: 'season', via: 'rewarded' },
     season: { once: 'season', via: 'free' }   /* 무료 참가 유지 */
   };
@@ -56,26 +56,6 @@
     }
   };
 
-  /* ---------- 가짜 결제: 게임 시트로 "테스트 결제" 확인만 받는다. 돈은 오가지 않는다. */
-  var FakeIAP = {
-    buy: function (productKey) {
-      var prod = PRODUCTS[productKey];
-      return new Promise(function (resolve) {
-        FakeIAP._resolve = resolve;
-        var html = '<div class="lbl">테스트 결제</div><h3>' + esc(prod ? prod.id : productKey) + '</h3>' +
-          '<div class="note" style="margin:6px 0 12px">실제 결제가 아니에요. 스토어 계정이 준비되면 Play 결제 / StoreKit 으로 바뀌어요.</div>' +
-          '<button class="btn btn-go" style="width:100%" onclick="window.__fakeIapDone(true)">가짜 결제 승인</button>' +
-          '<button class="btn btn-soft" style="width:100%;margin-top:8px" onclick="window.__fakeIapDone(false)">취소</button>';
-        try { showSheet(html); } catch (e) { resolve({ ok: false }); }
-      });
-    }
-  };
-  window.__fakeIapDone = function (ok) {
-    try { closeSheet(); } catch (e) { }
-    var r = FakeIAP._resolve; FakeIAP._resolve = null;
-    if (r) r({ ok: !!ok, fake: true, txn: ok ? 'fake-' + Date.now() : null });
-  };
-
   /* ---------- 슬롯 감싸기: 원본 UI.v97Store 가 실제 지급·1회 제한·저장을 그대로 한다 */
   P.wrap(UI, 'v97Store', function (orig) {
     return function (id) {
@@ -87,14 +67,9 @@
           else { try { toast('광고를 끝까지 보면 회복할 수 있어요'); } catch (e) { } }
         });
       }
-      if (slot.via === 'iap') {
-        return FakeIAP.buy(id).then(function (r) {
-          if (r && r.ok) orig.call(self, id);
-        });
-      }
       return orig.call(self, id);
     };
   });
 
-  window.Monetize = { Ads: Ads, FakeIAP: FakeIAP, alreadyUsed: alreadyUsed, TEST_REWARDED: TEST_REWARDED, assertTestId: assertTestId };
+  window.Monetize = { Ads: Ads, alreadyUsed: alreadyUsed, TEST_REWARDED: TEST_REWARDED, assertTestId: assertTestId };
 })();
