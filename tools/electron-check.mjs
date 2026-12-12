@@ -1,5 +1,6 @@
 // Electron 실제 실행 확인: app:// 로드, 보안 설정, 한 판 플레이, 재시작 후 세이브 유지
 // 사용법: npm run sync && xvfb-run -a node tools/electron-check.mjs [스크린샷폴더]   (PC 에선 xvfb-run 없이)
+//   패키징 결과 확인: npm run electron:pack && BL_ELECTRON_EXE=dist-electron/linux-unpacked/boxing-life node tools/electron-check.mjs
 // 1회차 errors 의 404·CSP 3건은 일부러 넣은 보안 탐침(경로 탈출, 다른 호스트) 결과다.
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -16,10 +17,13 @@ fs.mkdirSync(OUT, { recursive: true });
 const TMP_HOME = !process.argv[3];
 const HOME = process.argv[3] || fs.mkdtempSync(path.join(os.tmpdir(), 'bl-electron-'));
 
+const PACKED = process.env.BL_ELECTRON_EXE ? path.resolve(process.env.BL_ELECTRON_EXE) : null;
+
 async function launch(tag) {
   const app = await _electron.launch({
-    executablePath: createRequire(REPO + '/package.json')('electron'),   // OS별 Electron 실행 파일 경로
-    args: [...(process.getuid && process.getuid() === 0 ? ['--no-sandbox'] : []), REPO],   // root 컨테이너라 Chromium 프로세스 샌드박스만 끔 (렌더러 sandbox:true 설정은 그대로)
+    // BL_ELECTRON_EXE 를 주면 패키징된 앱 실행 파일(dist-electron/...)을 직접 띄운다. 없으면 개발용 electron + 저장소
+    executablePath: PACKED || createRequire(REPO + '/package.json')('electron'),
+    args: [...(process.getuid && process.getuid() === 0 ? ['--no-sandbox'] : []), ...(PACKED ? [] : [REPO])],   // root 컨테이너라 Chromium 프로세스 샌드박스만 끔 (렌더러 sandbox:true 설정은 그대로)
     cwd: REPO,
     env: { ...process.env, HOME, XDG_CONFIG_HOME: HOME + '/.config' },
   });
@@ -39,7 +43,7 @@ let A = await launch('run1');
 r.main = await A.app.evaluate(async ({ app, BrowserWindow }) => {
   const w = BrowserWindow.getAllWindows()[0];
   const wp = w.webContents.getLastWebPreferences ? w.webContents.getLastWebPreferences() : null;
-  return { name: app.getName(), userData: app.getPath('userData'), url: w.webContents.getURL(),
+  return { packaged: app.isPackaged, exe: process.execPath, name: app.getName(), userData: app.getPath('userData'), url: w.webContents.getURL(),
     size: w.getSize(), title: w.getTitle(),
     prefs: wp && { contextIsolation: wp.contextIsolation, nodeIntegration: wp.nodeIntegration, sandbox: wp.sandbox } };
 });

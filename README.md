@@ -263,6 +263,9 @@ npx cap sync
 
 - v9.8: `electron/main.cjs`가 이미 `app://game/` 고정 스킴으로 `www/`를 서빙합니다. `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`, CSP `script-src 'self' 'unsafe-inline'`. 실행 `npm run sync && npm run electron:dev`, 패키징 `npm run electron:pack`.
 - **세이브 폴더(userData)는 `<appData>/boxing-life`로 고정**했습니다(Linux `~/.config/boxing-life`, Windows `%APPDATA%\boxing-life`, macOS `~/Library/Application Support/boxing-life`). productName이 한글이면 Linux의 Electron 45가 userData를 `~/.config` 자체로 잡아 다른 앱 데이터와 섞이는 것을 실제 실행으로 확인했기 때문입니다. **출시 후 이 이름을 바꾸면 PC 세이브가 사라집니다.**
+- 패키징 `npm run electron:pack`(= `electron-builder --dir`)은 `dist-electron/linux-unpacked/`(OS별 폴더)에 설치 전 앱을 만듭니다. 앱 묶음(`app.asar`)에는 `electron/`·`www/`·`package.json`만 들어갑니다(약 7.6MB). `node_modules`는 `build.files`에서 뺐습니다 — 데스크톱 앱은 Capacitor·TypeScript 패키지를 쓰지 않는데 기본값으론 74MB가 딸려 들어갑니다. `build.publish: null`이라 GitHub 자동 배포 설정도 생기지 않습니다.
+- 설치 파일(NSIS/dmg/AppImage)은 `npx electron-builder`(`--dir` 없이)로 만들며, 각 OS에서 빌드하고 코드서명 인증서가 있어야 경고 없이 설치됩니다. Linux 패키지에는 `author`(관리자 정보) 필드도 필요합니다.
+- 패키징 결과 실행 확인: `BL_ELECTRON_EXE=dist-electron/linux-unpacked/boxing-life node tools/electron-check.mjs` (Windows는 `dist-electron/win-unpacked/` 안의 `.exe`).
 - 실제 실행 확인: `npm run electron:check` (Linux 서버에선 `xvfb-run -a npm run electron:check`). 임시 HOME에서 창을 띄워 app:// 로드·보안 설정·한 판 플레이·재시작 후 세이브 유지를 검사하고 `docs/shots/electron/`에 스크린샷을 남깁니다.
 
 - **Electron**: `main.js`에서 `new BrowserWindow({ width: 1280, height: 800, webPreferences: { contextIsolation: true } })` + `loadFile('index.html')`. 빌드는 `electron-builder`로 `win nsis` / `dmg`.

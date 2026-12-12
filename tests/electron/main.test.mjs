@@ -82,3 +82,10 @@ test('userData 를 ASCII 폴더(appData/boxing-life)로 고정 — 한글 produc
   assert.equal(main.USER_DATA_DIR, 'boxing-life');
   assert.equal(seen.paths.userData, path.join('/appdata', 'boxing-life'));
 });
+
+test('패키징 설정: node_modules 를 앱에 넣지 않고(Capacitor·TypeScript 74MB 차단), 자동 배포 설정 없음', () => {
+  const pkg = JSON.parse(fs.readFileSync(new URL('../../package.json', import.meta.url)));
+  assert.ok(pkg.build.files.includes('!**/node_modules/**'));
+  assert.ok(pkg.build.files.includes('www/**') && pkg.build.files.includes('electron/**'));
+  assert.equal(pkg.build.publish, null);
+});
