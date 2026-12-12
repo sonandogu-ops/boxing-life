@@ -1,0 +1,30 @@
+// v10 P0 버그 회귀 테스트 — 2D·3D 공통 로직
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { openGame, createCharacter } from './flow.mjs';
+
+let G = null;
+async function game() {
+  if (G) return G;
+  G = await openGame({ page: 'index.html?render=2d' });
+  await createCharacter(G.page);
+  return G;
+}
+test.after(async () => { if (G) await G.close(); });
+
+test('P0-1 화면이 바뀐 직후 손가락/스페이스 입력이 다음 화면 버튼을 누르지 않는다 · 토스트 즉시 제거', async () => {
+  const { page: p } = await game();
+  await p.evaluate(() => { window.__hit = 0; toast('AP가 모자라요 · 0칸 남음'); });
+  await p.waitForTimeout(300);
+  await p.evaluate(() => showSheet('<button class="cta" id="p0b" style="display:block;width:200px;height:60px" onclick="window.__hit++">다음</button>'));
+  assert.equal(await p.evaluate(() => document.getElementById('toastbox').classList.contains('on')), false, '이전 화면 토스트가 남으면 안 됨');
+  await p.click('#p0b', { force: true });
+  assert.equal(await p.evaluate(() => window.__hit), 0, '레이어 직후 클릭은 막혀야 함');
+  await p.waitForTimeout(320);
+  await p.click('#p0b', { force: true });
+  assert.equal(await p.evaluate(() => window.__hit), 1, '0.3초 뒤엔 바로 눌려야 함');
+  await p.focus('#p0b');
+  await p.keyboard.down('Space'); await p.keyboard.down('Space'); await p.keyboard.down('Space'); await p.keyboard.up('Space');
+  assert.equal(await p.evaluate(() => window.__hit), 2, '스페이스를 누르고 있어도 한 번만');
+  await p.evaluate(() => closeSheet());
+});

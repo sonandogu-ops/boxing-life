@@ -21079,5 +21079,78 @@ UI.help = function () {
 })();
 </script>
 <!-- V98E -->
+<!-- V10FS -->
+<style id="v10fixcss">
+/* v10 P0 — 미션 보상 반짝임 · 인트로 버튼 · 이미지 로딩 중 흐린 미리보기 */
+.cine-next .cine-btn{display:inline-flex; align-items:center; gap:6px; padding:11px 18px; border-radius:999px; white-space:nowrap; flex:none;
+  background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.34); color:#fff; font:inherit; font-size:13px; font-weight:800;
+  letter-spacing:0; min-height:44px; cursor:pointer; touch-action:manipulation}
+.cine-next .cine-btn:focus-visible{outline:2px solid #ffd58a; outline-offset:2px}
+</style>
+<script id="v10fix">
+/* ============================================================================
+   v10 — P0 버그 수정 레이어 (2D·3D 공통)
+   기존 함수는 감싸기만 한다. 세이브 포맷(BOX96-·localStorage 10키)은 그대로.
+   ========================================================================== */
+(function () {
+  'use strict';
+  if (window.__v10fix) return;
+  window.__v10fix = true;
+  var V10F = window.V10F = { lockUntil: 0, toastAt: 0, lockMs: 280 };
+  function now() { return (window.performance && performance.now) ? performance.now() : Date.now(); }
+
+  /* ---------------------------------------------------------------- P0-1
+     화면(레이어)이 바뀐 직후 0.28초 동안은 사람이 누른 입력(isTrusted)을 막는다.
+     · 결과 카드를 누른 손가락/스페이스 연타가 다음 화면 버튼까지 눌러 버리는 클릭 관통 제거
+     · 스페이스·엔터 키 반복(누르고 있기)은 시합·미니훈련 밖에서는 무시
+     · 화면이 바뀌면 이전 화면에서 뜬 토스트("AP가 모자라요" 등)를 바로 지운다 */
+  function liveInput() {
+    return !!((window.V96 && V96.live) || (window.V93 && V93.mg && !V93.mg.done) || (window.V94JG && V94JG.live));
+  }
+  function hideToast() {
+    var t = document.getElementById('toastbox');
+    if (t && t.classList.contains('on') && now() - V10F.toastAt > 120) t.classList.remove('on');
+  }
+  V10F.layerChanged = function () {
+    if (liveInput()) return;
+    V10F.lockUntil = now() + V10F.lockMs;
+    hideToast();
+  };
+  var _toast = window.toast;
+  window.toast = function () {
+    V10F.toastAt = now();
+    return _toast.apply(this, arguments);
+  };
+  function isLayer(n) {
+    if (!n || n.nodeType !== 1) return false;
+    var c = n.className && typeof n.className === 'string' ? n.className : '';
+    return /(^|\s)(overlay|sheet|v7-scene|v7-act|v7-lobby|cine|arena|v93mg)(\s|$)/.test(c) || n.id === 'cine' || n.parentNode === document.getElementById('app') || n.parentNode === document.getElementById('overlay');
+  }
+  function observe() {
+    var mo = new MutationObserver(function (list) {
+      for (var i = 0; i < list.length; i++) {
+        var add = list[i].addedNodes;
+        for (var j = 0; j < add.length; j++) { if (isLayer(add[j])) { V10F.layerChanged(); return; } }
+      }
+    });
+    ['app', 'overlay'].forEach(function (id) { var el = document.getElementById(id); if (el) mo.observe(el, { childList: true }); });
+    mo.observe(document.body, { childList: true });
+  }
+  function block(e) {
+    if (!e.isTrusted || liveInput()) return;
+    if (now() < V10F.lockUntil) { e.preventDefault(); e.stopImmediatePropagation(); }
+  }
+  ['click', 'pointerdown', 'pointerup', 'touchend'].forEach(function (t) { window.addEventListener(t, block, true); });
+  window.addEventListener('keydown', function (e) {
+    if (!e.isTrusted || liveInput()) return;
+    var k = e.key || '', code = e.code || '';
+    var act = (code === 'Space' || k === ' ' || k === 'Spacebar' || k === 'Enter' || code === 'Enter' || code === 'NumpadEnter');
+    if (!act) return;
+    if (e.repeat || now() < V10F.lockUntil) { e.preventDefault(); e.stopImmediatePropagation(); }
+  }, true);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', observe); else observe();
+})();
+</script>
+<!-- V10FE -->
 </body>
 </html>
