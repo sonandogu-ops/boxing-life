@@ -8372,8 +8372,9 @@ function renderCinePanel() {
     '<div class="cine-in"><div class="between"><div class="cine-kick">' + p.kick + '</div><div class="cine-num">' + p.num + ' / 03</div></div>' +
     '<div class="cine-txt">' + p.lines.map(esc).join('<br>') + '<div class="dim" style="margin-top:10px">' + esc(p.sub) + '</div></div>' +
     '<div class="cine-dots">' + dots + '</div>' +
-    '<div class="cine-next"><span>화면을 눌러 계속</span><b onclick="UI.cineNext()">다음 ' + icon('arrow') + '</b></div></div>';
-  host.onclick = function () { UI.cineNext(); };
+    '<div class="cine-next"><span>화면을 눌러 계속</span><button type="button" class="cine-btn" aria-label="다음 장면" onclick="UI.cineNext()">다음 ' + icon('arrow') + '</button></div></div>';
+  /* v10 P0-11: 버튼을 누르면 화면 탭(host.onclick)까지 같이 불려 두 장이 넘어가던 것을 막는다 */
+  host.onclick = function (e) { if (e && e.target && e.target.closest && e.target.closest('.cine-btn')) return; UI.cineNext(); };
 }
 function renderCineFinal() {
   var host = document.getElementById('cine');

@@ -199,3 +199,25 @@ test('P0-10 미션 달성 시 배지가 반짝이고 토스트로 알린다 (한
   assert.equal(r.anim, 'v10glow');
   assert.equal(r.again, false, '같은 미션은 한 번만 알린다');
 });
+
+test('P0-11 인트로 "다음"은 표준 <button>이고 한 번 누르면 한 장만 넘어간다', async () => {
+  const g = await openGame({ page: 'index.html?render=2d' });
+  try {
+    const p = g.page;
+    await p.click('text=시작하기');
+    const steps = ["UI.saveName()", "UI.createLookDone()", "UI.pickTrait('complete')", "UI.traitDone()",
+      "UI.pickAnswer(0)", "UI.pickAnswer(0)", "UI.pickAnswer(0)", "UI.pickAnswer(0)", "UI.pickGym('daeseong')"];
+    for (const oc of steps) {
+      await p.waitForTimeout(350);
+      await p.evaluate(oc => { const el = [...document.querySelectorAll('[onclick]')].reverse().find(e => e.getAttribute('onclick') === oc && e.getBoundingClientRect().width > 0); if (el) el.click(); }, oc);
+    }
+    await p.waitForSelector('#cine .cine-btn', { timeout: 5000 });
+    const tag = await p.$eval('#cine .cine-btn', b => b.tagName + ':' + b.type);
+    assert.equal(tag, 'BUTTON:button');
+    const before = await p.evaluate(() => G3.intro);
+    await p.waitForTimeout(350);
+    await p.click('#cine .cine-btn');
+    assert.equal(await p.evaluate(() => G3.intro), before + 1, '한 장만');
+    assert.deepEqual(g.errors, []);
+  } finally { await g.close(); }
+});
