@@ -12,6 +12,14 @@ const HOST = 'game';
 const START_URL = `${SCHEME}://${HOST}/index.html`;
 const WEB_ROOT = path.join(__dirname, '..', 'www');
 
+// 세이브(localStorage)가 들어가는 userData 폴더를 ASCII 이름으로 고정한다.
+// productName 이 한글('링 위의 계절')이면 Linux 의 Electron 45 는 userData 를 appData(~/.config) 그 자체로 잡아
+// 다른 앱 데이터와 같은 폴더에 섞인다(실행 확인). OS 마다 다르게 정해지지 않도록 명시하고, 출시 후엔 바꾸지 않는다.
+const USER_DATA_DIR = 'boxing-life';
+if (app && typeof app.setPath === 'function') {
+  app.setPath('userData', path.join(app.getPath('appData'), USER_DATA_DIR));
+}
+
 // 인라인 onclick 이 365개라 'unsafe-inline' 이 빠지면 게임이 동작하지 않는다.
 // 외부 연결은 없다. Firebase 를 붙일 때 connect-src 에 해당 도메인만 추가한다.
 const CSP = [
@@ -95,4 +103,4 @@ if (app && typeof app.whenReady === 'function') {
   app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
 }
 
-module.exports = { SCHEME, HOST, START_URL, CSP, handle, windowOptions };
+module.exports = { SCHEME, HOST, START_URL, CSP, USER_DATA_DIR, handle, windowOptions };

@@ -1,5 +1,5 @@
 // Electron 메인 프로세스 설정 테스트 — 진짜 Electron 없이 'electron' 모듈만 가짜로 바꿔 끼워 검사한다.
-// (이 클라우드 환경에는 Electron 바이너리를 받지 않았다. 실제 창 띄우기는 PC 에서 npm run electron:dev)
+// 실제 창 실행 확인은 PC 에서 npm run electron:dev (또는 Xvfb + Playwright _electron)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import Module from 'node:module';
@@ -7,11 +7,13 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-const seen = { schemes: null, windows: [], handled: null, loaded: [] };
+const seen = { schemes: null, windows: [], handled: null, loaded: [], paths: {} };
 const fakeElectron = {
   app: {
     whenReady: () => ({ then: (fn) => { fn(); return Promise.resolve(); } }),
-    on: () => {}, quit: () => {}
+    on: () => {}, quit: () => {},
+    getPath: (k) => (k === 'appData' ? '/appdata' : seen.paths[k]),
+    setPath: (k, v) => { seen.paths[k] = v; }
   },
   protocol: {
     registerSchemesAsPrivileged: (s) => { seen.schemes = s; },
@@ -74,4 +76,16 @@ test('appId / productName 이 Capacitor·electron-builder 와 같은 값으로 �
   assert.equal(cap.appId, pkg.build.appId);
   assert.equal(cap.webDir, 'www');
   assert.equal(pkg.productName, pkg.build.productName);
+});
+
+test('userData 를 ASCII 폴더(appData/boxing-life)로 고정 — 한글 productName 이 경로를 흔들지 않게', () => {
+  assert.equal(main.USER_DATA_DIR, 'boxing-life');
+  assert.equal(seen.paths.userData, path.join('/appdata', 'boxing-life'));
+});
+
+test('패키징 설정: node_modules 를 앱에 넣지 않고(Capacitor·TypeScript 74MB 차단), 자동 배포 설정 없음', () => {
+  const pkg = JSON.parse(fs.readFileSync(new URL('../../package.json', import.meta.url)));
+  assert.ok(pkg.build.files.includes('!**/node_modules/**'));
+  assert.ok(pkg.build.files.includes('www/**') && pkg.build.files.includes('electron/**'));
+  assert.equal(pkg.build.publish, null);
 });

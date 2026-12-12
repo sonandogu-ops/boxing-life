@@ -13,6 +13,7 @@
     "shots": "node tools/shots.mjs docs/shots/after",
     "cap:sync": "npm run sync && npx cap sync",
     "electron:dev": "npm run sync && electron .",
+    "electron:check": "npm run sync && node tools/electron-check.mjs",
     "electron:pack": "npm run sync && electron-builder --dir"
   },
   "dependencies": {
@@ -36,10 +37,25 @@
   "build": {
     "appId": "com.sonandogu.boxinglife",
     "productName": "링 위의 계절",
-    "directories": { "output": "dist-electron" },
-    "files": ["electron/**", "www/**", "package.json"],
-    "win": { "target": "nsis" },
-    "mac": { "target": "dmg", "category": "public.app-category.games" },
-    "linux": { "target": "AppImage" }
+    "directories": {
+      "output": "dist-electron"
+    },
+    "files": [
+      "electron/**",
+      "www/**",
+      "package.json",
+      "!**/node_modules/**"
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "mac": {
+      "target": "dmg",
+      "category": "public.app-category.games"
+    },
+    "linux": {
+      "target": "AppImage"
+    },
+    "publish": null
   }
 }

@@ -218,12 +218,25 @@ npm run shots -- docs/shots/after   # 폰/PC 스크린샷
 
 v9.8부터 `package.json`·`capacitor.config.json`(webDir `www`)이 들어 있어 아래 수동 절차 대신 이렇게 하면 됩니다:
 
+`android/` 프로젝트는 이미 생성돼 커밋돼 있습니다(`npx cap add android` 완료). 웹 코드를 바꾼 뒤에는 이것만 하면 됩니다:
+
 ```bash
 npm install
-npm run sync
-npx cap add android
-npx cap sync
+npm run cap:sync       # = npm run sync && npx cap sync
 ```
+
+- **Capacitor CLI 9는 Node.js 24 이상**이 필요합니다(Node 22에선 `The Capacitor CLI requires NodeJS >=24.0.0`로 멈춤). 테스트(`npm test`)는 Node 22에서도 돕니다.
+- `android/app/src/main/assets/public` 등 웹 복사본은 `android/.gitignore`에 들어 있어 커밋되지 않습니다. 클론 직후엔 `npm run cap:sync`를 한 번 돌려야 Android Studio에서 빌드됩니다.
+- minSdk 26 / compile·targetSdk 37. 빌드는 Android Studio 또는 `cd android && ./gradlew assembleDebug`(Android SDK 필요).
+- `AndroidManifest.xml`의 AdMob `APPLICATION_ID`는 **Google 공개 테스트 App ID**(`ca-app-pub-3940256099942544~3347511713`)입니다. 이 값이 없으면 AdMob SDK가 시작 시 앱을 종료시킵니다. 실제 App ID로 바꾸는 건 AdMob 계정 준비 후.
+- 릴리스 서명(키스토어)은 아직 없습니다. `*.jks`·`key.properties`는 `.gitignore`에 있으니 저장소에 넣지 마세요.
+
+`ios/` 프로젝트도 생성돼 있습니다(`npx cap add ios` 완료). 빌드는 **Mac + Xcode**에서만 됩니다.
+
+- Capacitor 9 기본값인 **Swift Package Manager** 방식이라 CocoaPods(`pod install`)는 필요 없습니다. 플러그인 5개는 `ios/App/CapApp-SPM/Package.swift`가 `node_modules`를 상대 경로로 참조하므로, Mac에서 `npm install` → `npm run cap:sync` 후 `ios/App/App.xcodeproj`를 여세요.
+- Bundle ID `com.sonandogu.boxinglife`, 표시 이름 "링 위의 계절", 최소 iOS 16.
+- `Info.plist`의 `GADApplicationIdentifier`는 **Google 공개 테스트 App ID**(`ca-app-pub-3940256099942544~1458002511`)이고, Google SKAdNetwork ID 1개만 넣었습니다. 실제 출시 땐 AdMob이 안내하는 SKAdNetwork 목록 전체와 ATT 문구(`NSUserTrackingUsageDescription`)를 추가해야 합니다.
+- 서명 팀(`DEVELOPMENT_TEAM`)은 비어 있습니다. Apple Developer 가입 후 Xcode에서 지정하세요.
 
 - `platform/monetize.js`는 **테스트 광고 ID만** 허용하고, 다른 ID가 들어오면 예외를 던집니다. 결제는 `FakeIAP`(가짜 승인/취소 시트)뿐입니다.
 - `platform/native.js`가 `CODE_KEYS` 8개를 Capacitor Preferences에 미러링하고, WebView 저장소가 비었을 때 한 번 복원합니다.
@@ -249,6 +262,11 @@ npx cap sync
 ### 6-3. PC 앱 (Electron 또는 Tauri)
 
 - v9.8: `electron/main.cjs`가 이미 `app://game/` 고정 스킴으로 `www/`를 서빙합니다. `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`, CSP `script-src 'self' 'unsafe-inline'`. 실행 `npm run sync && npm run electron:dev`, 패키징 `npm run electron:pack`.
+- **세이브 폴더(userData)는 `<appData>/boxing-life`로 고정**했습니다(Linux `~/.config/boxing-life`, Windows `%APPDATA%\boxing-life`, macOS `~/Library/Application Support/boxing-life`). productName이 한글이면 Linux의 Electron 45가 userData를 `~/.config` 자체로 잡아 다른 앱 데이터와 섞이는 것을 실제 실행으로 확인했기 때문입니다. **출시 후 이 이름을 바꾸면 PC 세이브가 사라집니다.**
+- 패키징 `npm run electron:pack`(= `electron-builder --dir`)은 `dist-electron/linux-unpacked/`(OS별 폴더)에 설치 전 앱을 만듭니다. 앱 묶음(`app.asar`)에는 `electron/`·`www/`·`package.json`만 들어갑니다(약 7.6MB). `node_modules`는 `build.files`에서 뺐습니다 — 데스크톱 앱은 Capacitor·TypeScript 패키지를 쓰지 않는데 기본값으론 74MB가 딸려 들어갑니다. `build.publish: null`이라 GitHub 자동 배포 설정도 생기지 않습니다.
+- 설치 파일(NSIS/dmg/AppImage)은 `npx electron-builder`(`--dir` 없이)로 만들며, 각 OS에서 빌드하고 코드서명 인증서가 있어야 경고 없이 설치됩니다. Linux 패키지에는 `author`(관리자 정보) 필드도 필요합니다.
+- 패키징 결과 실행 확인: `BL_ELECTRON_EXE=dist-electron/linux-unpacked/boxing-life node tools/electron-check.mjs` (Windows는 `dist-electron/win-unpacked/` 안의 `.exe`).
+- 실제 실행 확인: `npm run electron:check` (Linux 서버에선 `xvfb-run -a npm run electron:check`). 임시 HOME에서 창을 띄워 app:// 로드·보안 설정·한 판 플레이·재시작 후 세이브 유지를 검사하고 `docs/shots/electron/`에 스크린샷을 남깁니다.
 
 - **Electron**: `main.js`에서 `new BrowserWindow({ width: 1280, height: 800, webPreferences: { contextIsolation: true } })` + `loadFile('index.html')`. 빌드는 `electron-builder`로 `win nsis` / `dmg`.
 - **Tauri**(권장, 용량 작음): `tauri.conf.json`의 `build.frontendDist`를 `index.html`이 있는 폴더로. Rust 툴체인 필요.
