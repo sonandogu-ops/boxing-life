@@ -1,0 +1,45 @@
+{
+  "name": "boxing-life",
+  "productName": "링 위의 계절",
+  "version": "9.8.0",
+  "private": true,
+  "description": "링 위의 계절 · 복싱 인생 — 웹(빌드 없음) + Capacitor(모바일) + Electron(PC)",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "sync": "node tools/sync-web.mjs",
+    "serve": "node tools/static-server.mjs . 8080",
+    "test": "node --test --test-concurrency=1 \"tests/save/*.test.mjs\" \"tests/platform/*.test.mjs\" \"tests/electron/*.test.mjs\" \"tests/e2e/*.test.mjs\"",
+    "test:rules": "firebase emulators:exec --only firestore --project demo-boxing-life \"node --test tests/firestore/rules.test.mjs\"",
+    "shots": "node tools/shots.mjs docs/shots/after",
+    "cap:sync": "npm run sync && npx cap sync",
+    "electron:dev": "npm run sync && electron .",
+    "electron:pack": "npm run sync && electron-builder --dir"
+  },
+  "dependencies": {
+    "@capacitor-community/admob": "9.0.0",
+    "@capacitor/android": "9.2.0",
+    "@capacitor/app": "9.0.2",
+    "@capacitor/clipboard": "9.0.2",
+    "@capacitor/core": "9.2.0",
+    "@capacitor/haptics": "9.0.0",
+    "@capacitor/ios": "9.2.0",
+    "@capacitor/preferences": "9.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.0",
+    "@firebase/rules-unit-testing": "6.0.0",
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0",
+    "firebase": "13.5.0",
+    "firebase-tools": "15.39.0"
+  },
+  "build": {
+    "appId": "com.sonandogu.boxinglife",
+    "productName": "링 위의 계절",
+    "directories": { "output": "dist-electron" },
+    "files": ["electron/**", "www/**", "package.json"],
+    "win": { "target": "nsis" },
+    "mac": { "target": "dmg", "category": "public.app-category.games" },
+    "linux": { "target": "AppImage" }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "appId": "com.sonandogu.boxinglife",
+  "appName": "링 위의 계절",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https",
+    "iosScheme": "capacitor",
+    "hostname": "localhost"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  },
+  "ios": {
+    "contentInset": "never",
+    "limitsNavigationsToAppBoundDomains": false
+  },
+  "plugins": {
+    "AdMob": {
+      "_note": "실제 App ID는 AndroidManifest.xml / Info.plist 에 넣는다. 계정 준비 전에는 Google 공개 테스트 App ID만 사용."
+    }
+  }
+}
