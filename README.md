@@ -231,6 +231,13 @@ npm run cap:sync       # = npm run sync && npx cap sync
 - `AndroidManifest.xml`의 AdMob `APPLICATION_ID`는 **Google 공개 테스트 App ID**(`ca-app-pub-3940256099942544~3347511713`)입니다. 이 값이 없으면 AdMob SDK가 시작 시 앱을 종료시킵니다. 실제 App ID로 바꾸는 건 AdMob 계정 준비 후.
 - 릴리스 서명(키스토어)은 아직 없습니다. `*.jks`·`key.properties`는 `.gitignore`에 있으니 저장소에 넣지 마세요.
 
+`ios/` 프로젝트도 생성돼 있습니다(`npx cap add ios` 완료). 빌드는 **Mac + Xcode**에서만 됩니다.
+
+- Capacitor 9 기본값인 **Swift Package Manager** 방식이라 CocoaPods(`pod install`)는 필요 없습니다. 플러그인 5개는 `ios/App/CapApp-SPM/Package.swift`가 `node_modules`를 상대 경로로 참조하므로, Mac에서 `npm install` → `npm run cap:sync` 후 `ios/App/App.xcodeproj`를 여세요.
+- Bundle ID `com.sonandogu.boxinglife`, 표시 이름 "링 위의 계절", 최소 iOS 16.
+- `Info.plist`의 `GADApplicationIdentifier`는 **Google 공개 테스트 App ID**(`ca-app-pub-3940256099942544~1458002511`)이고, Google SKAdNetwork ID 1개만 넣었습니다. 실제 출시 땐 AdMob이 안내하는 SKAdNetwork 목록 전체와 ATT 문구(`NSUserTrackingUsageDescription`)를 추가해야 합니다.
+- 서명 팀(`DEVELOPMENT_TEAM`)은 비어 있습니다. Apple Developer 가입 후 Xcode에서 지정하세요.
+
 - `platform/monetize.js`는 **테스트 광고 ID만** 허용하고, 다른 ID가 들어오면 예외를 던집니다. 결제는 `FakeIAP`(가짜 승인/취소 시트)뿐입니다.
 - `platform/native.js`가 `CODE_KEYS` 8개를 Capacitor Preferences에 미러링하고, WebView 저장소가 비었을 때 한 번 복원합니다.
 
