@@ -262,6 +262,8 @@ npx cap sync
 ### 6-3. PC 앱 (Electron 또는 Tauri)
 
 - v9.8: `electron/main.cjs`가 이미 `app://game/` 고정 스킴으로 `www/`를 서빙합니다. `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`, CSP `script-src 'self' 'unsafe-inline'`. 실행 `npm run sync && npm run electron:dev`, 패키징 `npm run electron:pack`.
+- **세이브 폴더(userData)는 `<appData>/boxing-life`로 고정**했습니다(Linux `~/.config/boxing-life`, Windows `%APPDATA%\boxing-life`, macOS `~/Library/Application Support/boxing-life`). productName이 한글이면 Linux의 Electron 45가 userData를 `~/.config` 자체로 잡아 다른 앱 데이터와 섞이는 것을 실제 실행으로 확인했기 때문입니다. **출시 후 이 이름을 바꾸면 PC 세이브가 사라집니다.**
+- 실제 실행 확인: `npm run electron:check` (Linux 서버에선 `xvfb-run -a npm run electron:check`). 임시 HOME에서 창을 띄워 app:// 로드·보안 설정·한 판 플레이·재시작 후 세이브 유지를 검사하고 `docs/shots/electron/`에 스크린샷을 남깁니다.
 
 - **Electron**: `main.js`에서 `new BrowserWindow({ width: 1280, height: 800, webPreferences: { contextIsolation: true } })` + `loadFile('index.html')`. 빌드는 `electron-builder`로 `win nsis` / `dmg`.
 - **Tauri**(권장, 용량 작음): `tauri.conf.json`의 `build.frontendDist`를 `index.html`이 있는 폴더로. Rust 툴체인 필요.
