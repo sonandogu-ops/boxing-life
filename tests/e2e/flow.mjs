@@ -86,7 +86,11 @@ export async function goToLiveMatch(p, { maxSteps = 120 } = {}) {
 /** 주먹이 닿는 거리로 붙인 뒤 키보드로 친다 (시합 판정 로직은 원본 그대로) */
 export async function landPunch(p, key = 'j', { setup } = {}) {
   await p.evaluate((setup) => {
-    const R = V96.R; R.op.x = R.me.x + 12; R.me.cd = 0; R.me.punch = null; R.me.stunT = 0;
+    const R = V96.R;
+    // 상대 이동 범위(54~84)·내 범위(14~48) 안에서 12만큼 붙인다. 범위 밖에 두면 상대 경직이 풀리는 순간
+    // 54로 밀려나 헛스윙이 되는데, 그게 프레임 속도(=CPU 부하)에 따라 갈려 간헐 실패가 났다.
+    R.op.x = Math.min(84, Math.max(54, R.me.x + 12)); R.me.x = Math.max(14, Math.min(48, R.op.x - 12));
+    R.me.cd = 0; R.me.punch = null; R.me.stunT = 0;
     // 촬영·테스트 재현성: 이 순간만 상대의 선공을 묶는다 (판정 로직은 그대로)
     R.op.windup = null; R.op.cd = R.w + 1.2;
     if (setup === 'guardbreak') { R.op.guardT = R.w + 30; R.op.streak = 2; }

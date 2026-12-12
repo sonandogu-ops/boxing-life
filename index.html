@@ -19712,9 +19712,22 @@ UI.help = function () {
     } catch (e) { }
     v.tlFix = 1;
   }
+  function talkMigrate() {
+    var v = V(); if (!v || v.talkFix === 1 || !Array.isArray(v.talk)) return;
+    var out = [];
+    v.talk.forEach(function (m) {
+      if (!m.me) {
+        for (var d = out.length - 1, c = 0; d >= 0 && c < 8; d--, c++) { if (!out[d].me && out[d].k === m.k && out[d].t === m.t) return; }
+      }
+      out.push(m);
+    });
+    v.talk = out;
+    v.talkFix = 1;
+  }
   function v97Boot() {
     if (!S) return;
     tlMigrate();
+    talkMigrate();
     var v = V(); if (!v || v.boot) return;
     v.boot = true;
     v97Backfill();
@@ -20140,6 +20153,11 @@ UI.help = function () {
   function v97TalkPush(kind, name, txt) {
     var v = V(); if (!v) return;
     var w = TALK_WHO[kind] || TALK_WHO.mt;
+    /* v10 P0-7: 같은 사람이 같은 말을 최근 8개 안에서 또 하면 넣지 않는다 (민수 메시지 중복) */
+    for (var d = v.talk.length - 1, c = 0; d >= 0 && c < 8; d--, c++) {
+      var o = v.talk[d];
+      if (!o.me && o.k === kind && o.t === txt) return;
+    }
     v.talk.push({ k: kind, w: name || w.n, t: txt, n: S.months || 0 });
     if (v.talk.length > 40) v.talk.shift();
     v.talkNew = (v.talkNew || 0) + 1;
@@ -20185,7 +20203,7 @@ UI.help = function () {
       '<div class="v97talk" id="v97talkbox">' +
       msgs.map(function (m) {
         var w = TALK_WHO[m.k] || TALK_WHO.mt;
-        if (m.me) return '<div class="v97tm me"><div class="bd"><div class="tx">' + esc(m.t) + '</div><div class="tm">' + mm(m.n) + '</div></div></div>';
+        if (m.me) return '<div class="v97tm me"><div class="bd">' + (m.c ? '<div class="who" style="text-align:right;opacity:.75">내 답장 · ' + esc(m.c) + '</div>' : '') + '<div class="tx">' + esc(m.t) + '</div><div class="tm">' + mm(m.n) + '</div></div></div>';
         return '<div class="v97tm ' + (w.cls || '') + '"><span class="av">' + w.em + '</span>' +
           '<div class="bd"><div class="who">' + esc(m.w) + ' · ' + mm(m.n) + '</div><div class="tx">' + esc(m.t) + '</div></div></div>';
       }).join('') + '</div>';
@@ -20716,7 +20734,7 @@ UI.help = function () {
     var r = TALK_REPLIES[i] || TALK_REPLIES[0];
     var reply = '';
     try { reply = r.eff() || ''; } catch (e) { }
-    v.talk.push({ me: true, t: reply, n: S.months || 0 });
+    v.talk.push({ me: true, t: reply, c: r.t + ' · ' + r.hint, n: S.months || 0 });
     var last = null;
     for (var k = v.talk.length - 2; k >= 0; k--) { if (!v.talk[k].me) { last = v.talk[k]; break; } }
     var back = pick([
@@ -20731,6 +20749,7 @@ UI.help = function () {
     save();
     SFX.play('tap');
     talkSheet();
+    toast('답장: ' + r.t + ' · ' + r.hint, 'TALK');
   };
   UI.v97Timeline = function () {
     if (!V7.stack || !V7.stack.length || V7.stack[V7.stack.length - 1].kind !== 'career') {

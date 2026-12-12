@@ -110,3 +110,23 @@ test('P0-6 재산 표기: 253,000원 → 25.3만 (위치 화면 포함)', async 
   }));
   assert.deepEqual(r, { a: '25.3만', b: '100만', c: '9999', d: '1.2억', m: '25.3만' });
 });
+
+test('P0-7 톡방: 민수 메시지 중복 없음 · 고른 답장이 표시된다', async () => {
+  const { page: p } = await game();
+  const r = await p.evaluate(async () => {
+    const v = S.v97;
+    const line = '야 오늘 미트 몇 라운드 했어? 나는 세 라운드에서 팔이 안 올라갔다ㅋㅋ';
+    v.talk.push({ k: 'mt', w: '동기 민수', t: line, n: 0 }, { k: 'mt', w: '동기 민수', t: line, n: 0 });
+    delete v.talkFix; v.boot = false; v7CareerBody();
+    const dup = v.talk.filter(m => m.t === line).length;
+    v.talkNew = 1; UI.v97Talk();
+    await new Promise(r => setTimeout(r, 350));
+    UI.v97TalkReply(0);
+    await new Promise(r => setTimeout(r, 100));
+    const txt = document.getElementById('v97talkbox').innerText;
+    closeSheet();
+    return { dup, txt };
+  });
+  assert.equal(r.dup, 1);
+  assert.match(r.txt, /내 답장 · 고맙다고 짧게/);
+});
