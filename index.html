@@ -19607,6 +19607,7 @@ UI.help = function () {
   }
   function tlBody(limit) {
     var v = V(); if (!v || !v.tl.length) return '<div class="v97tl-empty">아직 쌓인 시간이 없어요. 한 달이 지나면 여기에 한 줄씩 남아요.</div>';
+    tlSort(v);
     var list = limit ? v.tl.slice(-limit) : v.tl;
     var h = '<div class="v97tl">', cy = -1;
     list.forEach(function (e) {
@@ -19642,6 +19643,7 @@ UI.help = function () {
       var all = cards();
       Object.keys(all).forEach(function (id) {
         var c = cardById(id); if (!c) return;
+        if (!cardThisLife(all[id])) return; /* v10 P0-3: 이전 인생에서 얻은 카드는 이번 연표에 넣지 않는다 */
         var n = parseWhen(all[id] && all[id].when);
         add(n, 'life', c.t, '인생 카드 · ' + (c.d || ''));
       });
@@ -19665,16 +19667,46 @@ UI.help = function () {
     if (S.job) add(Math.max(0, (S.months || 0) - 20), 'life', '알바를 시작했다', '회비와 생활비를 내가 번다');
     if (S.permission) { var pn = parseWhen(S.flags && S.flags.permitWhen); add(pn == null ? null : pn, 'life', '부모님의 허락', '보호자 동의서에 도장을 받았다'); }
     var seen = {};
-    out.sort(function (a, b) { return a.n - b.n; });
+    v.tl.forEach(function (e) { seen[e.n + '|' + e.k + '|' + e.t] = 1; });
     out.forEach(function (e) {
       var key = e.n + '|' + e.k + '|' + e.t;
       if (seen[key]) return; seen[key] = 1;
       v.tl.push(e);
     });
+    tlSort(v);
     if (v.tl.length > 160) v.tl = v.tl.slice(-160);
+  }
+  /* v10 P0-3: 카드가 이번 인생 것인지 (run·이름 둘 다 맞아야 한다) */
+  function cardThisLife(rec) {
+    if (!rec || !S) return false;
+    if (typeof rec.run === 'number' && typeof S.run === 'number' && rec.run !== S.run) return false;
+    if (rec.name && S.name && rec.name !== S.name) return false;
+    return true;
+  }
+  /* 연표는 항상 시간순 (같은 달은 들어온 순서 유지) */
+  function tlSort(v) {
+    v.tl = v.tl.map(function (e, i) { return { e: e, i: i }; })
+      .sort(function (a, b) { return ((a.e.n || 0) - (b.e.n || 0)) || (a.i - b.i); })
+      .map(function (x) { return x.e; });
+  }
+  /* 세이브 마이그레이션 (한 번): 지난 인생 카드가 섞여 들어간 연표를 걷어내고 시간순으로 정렬 */
+  function tlMigrate() {
+    var v = V(); if (!v || v.tlFix === 1) return;
+    try {
+      var all = cards(), bad = {};
+      Object.keys(all).forEach(function (id) {
+        var c = cardById(id); if (!c || cardThisLife(all[id])) return;
+        bad[c.t + '|인생 카드 · ' + (c.d || '')] = 1;
+      });
+      v.tl = v.tl.filter(function (e) { return !(e.k === 'life' && bad[e.t + '|' + e.s]); });
+      v.tl = v.tl.filter(function (e) { return (e.n || 0) <= (S.months || 0); });
+      tlSort(v);
+    } catch (e) { }
+    v.tlFix = 1;
   }
   function v97Boot() {
     if (!S) return;
+    tlMigrate();
     var v = V(); if (!v || v.boot) return;
     v.boot = true;
     v97Backfill();

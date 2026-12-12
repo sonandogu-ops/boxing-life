@@ -44,3 +44,22 @@ test('P0-2 코치 말풍선이 달·AP·미션 상태에 따라 바뀐다', asyn
   assert.equal(r.shown, r.cur, '로비 말풍선은 지금 상태 문장');
   assert.match(r.a, /AP|훈련은 다 끝났어/);
 });
+
+test('P0-3 새 인생 연표에 이전 인생 카드가 남지 않고 시간순이다 (기존 세이브 마이그레이션 포함)', async () => {
+  const { page: p } = await game();
+  const r = await p.evaluate(() => {
+    const id = CARDS[0].id, c = CARDS[0];
+    const all = cards();
+    all[id] = { when: '13세 5월', name: '지난생', run: 99 };
+    saveCards(all);
+    // 오염된 옛 세이브 재현: 지난 인생 카드 줄 + 순서 섞임
+    S.v97.tl = [{ n: 5, a: 13, k: 'life', t: '나중', s: '' }, { n: 2, a: 13, k: 'life', t: c.t, s: '인생 카드 · ' + (c.d || '') }, { n: 1, a: 13, k: 'life', t: '먼저', s: '' }];
+    delete S.v97.tlFix; S.v97.boot = false; S.months = Math.max(S.months, 6);
+    V7.careerTab = 'timeline'; v7CareerBody();
+    return { tl: S.v97.tl.map(e => e.n + ':' + e.t), card: c.t, fix: S.v97.tlFix };
+  });
+  assert.ok(!r.tl.some(x => x.endsWith(':' + r.card)), '지난 인생 카드는 빠져야 함: ' + r.tl.join(','));
+  const ns = r.tl.map(x => +x.split(':')[0]);
+  assert.deepEqual(ns, ns.slice().sort((a, b) => a - b), '시간순');
+  assert.equal(r.fix, 1);
+});
