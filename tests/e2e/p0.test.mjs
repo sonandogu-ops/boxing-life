@@ -147,7 +147,7 @@ test('P0-8 미션 노트에 숨은 관장님 과제와 "과제 미달 −2 신�
 test('P0-9 장비·방은 검은 화면 대신 자리 표시 · 증명사진은 이전 사진을 흐리게 유지', async () => {
   const { page: p } = await game();
   // 이미지 응답을 1.5초 늦춰 느린 기기를 흉내
-  await p.route(/room-t\d\.jpg|face-h\d/, async (route) => { await new Promise(r => setTimeout(r, 1500)); await route.continue(); });
+  await p.route(/room-t\d\.jpg|face-h\d/, async (route) => { await new Promise(r => setTimeout(r, 1500)); await route.continue().catch(() => {}); });
   const r = await p.evaluate(async () => {
     v7CloseAct(); v7CloseAllScenes(); closeSheet(); renderHome();
     S.house = (S.house + 1) % 6;
