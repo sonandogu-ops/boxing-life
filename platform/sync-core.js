@@ -40,7 +40,8 @@
 
   /** 디바운스 업로드 스케줄러 (타이머 함수를 주입받아 테스트 가능) */
   function makeScheduler(fn, ms, timers) {
-    timers = timers || { set: setTimeout, clear: clearTimeout };
+    /* setTimeout 을 객체 메서드로 부르면 브라우저에서 'Illegal invocation' — 반드시 감싸서 부른다 */
+    timers = timers || { set: function (f, t) { return setTimeout(f, t); }, clear: function (id) { clearTimeout(id); } };
     var t = 0, dirty = false;
     return {
       touch: function () { dirty = true; if (t) timers.clear(t); t = timers.set(function () { t = 0; if (dirty) { dirty = false; fn(); } }, ms); },

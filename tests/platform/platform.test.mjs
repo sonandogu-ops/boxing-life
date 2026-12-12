@@ -148,3 +148,16 @@ test('sync-core: 결정 표 (빈 기기가 클라우드를 덮지 않음)', () =
   assert.equal(fired, 1);
   s.touch(); s.flush(); assert.equal(fired, 2);
 });
+
+test('sync-core: 기본 타이머로 실제 브라우저에서 돈다 (setTimeout 을 메서드로 불러 생기던 Illegal invocation 회귀)', async (t) => {
+  const g = await openGame({ root: www });
+  t.after(() => g.close());
+  const r = await g.page.evaluate(() => new Promise((resolve) => {
+    let fired = 0;
+    const s = BoxSync.makeScheduler(() => { fired++; }, 30);
+    try { s.touch(); s.touch(); } catch (e) { resolve({ err: e.message }); return; }
+    setTimeout(() => resolve({ fired }), 120);
+  }));
+  assert.deepEqual(r, { fired: 1 });
+  assert.deepEqual(g.errors, []);
+});

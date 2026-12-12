@@ -10,6 +10,8 @@
     "serve": "node tools/static-server.mjs . 8080",
     "test": "node --test --test-concurrency=1 \"tests/save/*.test.mjs\" \"tests/platform/*.test.mjs\" \"tests/electron/*.test.mjs\" \"tests/e2e/*.test.mjs\"",
     "test:rules": "firebase emulators:exec --only firestore --project demo-boxing-life \"node --test tests/firestore/rules.test.mjs\"",
+    "test:cloud": "firebase emulators:exec --only auth,firestore --project demo-boxing-life \"node --test tests/cloud/cloud.test.mjs\"",
+    "cloud:dev": "node tools/sync-web.mjs www --cloud-emulator && firebase emulators:exec --only auth,firestore --project demo-boxing-life \"node tools/static-server.mjs www 8080\"",
     "shots": "node tools/shots.mjs docs/shots/after",
     "cap:sync": "npm run sync && npx cap sync",
     "electron:dev": "npm run sync && electron .",

@@ -200,6 +200,8 @@ v9.8에서 추가된 폴더(게임 본체는 여전히 `index.html` + `assets/`�
 npm install            # 개발 도구만. 게임 자체는 여전히 빌드 없음
 npm test               # 세이브·플랫폼·Electron·헤드리스 E2E (Chromium 필요)
 npm run test:rules     # Firestore 규칙 — 에뮬레이터(demo- 프로젝트, Java 필요)
+npm run test:cloud     # 클라우드 세이브 — 실제 게임 화면 + Auth·Firestore 에뮬레이터
+npm run cloud:dev      # 에뮬레이터 + http://127.0.0.1:8080 (클라우드 세이브 켠 www) 로 직접 해 보기
 npm run sync           # www/ 생성: index.html + assets + platform 스크립트 주입
 npm run shots -- docs/shots/after   # 폰/PC 스크린샷
 ```
@@ -280,7 +282,13 @@ npx cap sync
   - `seasons/{sid}/entries` — 누구나 읽기, **클라이언트 쓰기 금지**(Functions만)
   - `rooms/{rid}/messages` — 로그인·미차단, 1~200자, 3초 간격, 숨김/신고 필드는 관리자만
   - `reports` 생성만, `blocks/{uid}/list` 본인만
-- 클라우드 세이브 골격은 `platform/cloud.js` + `platform/sync-core.js`(storageSet 래핑, 8초 디바운스, 백그라운드 시 즉시 업로드, rev 충돌 시 자동 덮어쓰기 대신 사용자에게 물음, 빈 세이브는 자동 업로드 안 함).
+- **클라우드 세이브 (에뮬레이터로 동작 확인됨)**: `platform/firebase-rest.js`(어댑터) + `platform/cloud.js`(동기화) + `platform/sync-core.js`(판정).
+  - Firebase JS SDK 대신 **REST**를 씁니다(익명 로그인 `accounts:signUp`/토큰 갱신, Firestore `batchGet`/`commit`). SDK는 bare import라 빌드 없이 못 쓰고, 세이브는 문서 1개 읽기·쓰기라 REST로 충분합니다. 에뮬레이터와 실제 프로젝트는 `BOX_CLOUD_CONFIG`의 주소만 다릅니다.
+  - 흐름: `storageSet` 래핑 → 8초 디바운스(백그라운드 전환 시 즉시) → `users/{uid}/saves/current`에 `rev+1`·`updatedAt=REQUEST_TIME`으로 기록. 규칙이 rev를 검사하므로 오래된 기기는 덮지 못합니다.
+  - 빈 기기에 클라우드 진행이 있으면 "클라우드 진행 불러오기 / 나중에" 시트, 서로 다른 진행이면 "불러오기 / 이 기기로 덮기 / 나중에" 시트(이름·나이·개월·전적 표시). 자동 병합·자동 덮어쓰기는 없습니다. 새 인생(빈 세이브)은 클라우드를 덮지 않습니다. 스크린샷: `docs/shots/cloud/`.
+  - 로그인 유지용 refreshToken은 새 키 `boxing-life.cloud.v1`에 둡니다(기존 저장 키 10개·`CODE_KEYS`와 별개라 세이브 코드에 섞이지 않음).
+  - 켜지는 조건: `BOX_CLOUD_CONFIG`가 있고 (Capacitor 네이티브) 또는 (에뮬레이터 + `allowWeb`). 일반 `npm run sync`로 만든 `www/`와 루트 `index.html`에는 설정이 없어 꺼져 있습니다. 에뮬레이터 설정은 `node tools/sync-web.mjs www --cloud-emulator`로만 들어갑니다(개발 전용).
+  - **아직 남은 것**: 실제 Firebase 프로젝트 설정 주입(출시 빌드용 `BOX_CLOUD_CONFIG`), 익명 계정은 기기를 바꾸면 이어지지 않으므로 Google/Apple 로그인 연결, Electron CSP `connect-src`에 Firebase 도메인 추가. 폰의 Android 에뮬레이터·실기기에서 PC의 Firebase 에뮬레이터에 붙이려면 `10.0.2.2`/PC IP와 cleartext 허용이 따로 필요합니다.
 
 - **Auth**: 익명 로그인 또는 Google 로그인. `localStorage` 세이브와 충돌하지 않게 "기기 세이브 = 진실, 클라우드 = 백업"으로 시작하는 것이 안전.
 - **Firestore 구조 제안**:
