@@ -37,6 +37,8 @@ python3 -m http.server 8080
 - fps가 계속 낮으면 품질을 높음→중간→낮음으로 내리고, 그래도 안 되면 2D로 바꾼 뒤 `S.v10.fb = 1`을 남깁니다. WebGL이 없는 기기는 처음부터 2D입니다.
 - 런타임 파일: `assets/3d/lib/three.min.js`(three r171 + GLTFLoader 번들), `assets/3d/r3d.js`(엔진), `r3d-hero.js`(캐릭터·포즈), `r3d-scenes.js`(장면), `assets/3d/*.glb`(Blender에서 뽑은 배경·캐릭터).
 - 에셋 다시 만들기: Blender 4.x와 `python3-numpy`가 필요합니다. `bash tools/blender/build_all.sh`를 실행하면 `.cache/3d-raw`에 원본 glb를 만들고 `tools/optimize-glb.mjs`로 줄여 `assets/3d/`에 씁니다.
+- 위치·재력 지도(커리어 → 위치): 위는 지도, 좌하단은 돋보기 검색(도전자·지역·나라), 우하단은 나라(랭크) → 지역(랭크) → 나의 카드입니다. 지도는 세계 → 대한민국 → 도시(동네) 순서로 눌러 들어가고, ‹ 버튼으로 한 단계씩 올라옵니다. 데이터는 동세대 9명(`V97.peerSet()`)을 그대로 쓰고 세이브에는 아무것도 쓰지 않습니다. 2D 모드에서는 지도 자리에 같은 단계의 목록 판이 나옵니다.
+- 세계 지도 모양은 Natural Earth(퍼블릭 도메인)를 묶은 `world-atlas`에서 `node tools/geo-extract.mjs`로 뽑아 `tools/blender/data/geo.json`에 두고, `tools/blender/atlas.py`가 판으로 세웁니다.
 - 장면만 따로 보기: 로컬 서버에서 `tools/preview-3d.html?scene=arena:world`처럼 엽니다(개발용).
 - 스크린샷: `node tools/shots-3d.mjs docs/3d`.
 

@@ -20065,6 +20065,7 @@ UI.help = function () {
   /* ==========================================================================
      7. 위치 · 랭킹 비교
      ========================================================================== */
+  var MY_CITY = '목포';   /* 지역 랭킹(rankRows)과 같은 내 지역 */
   function peerSet() {
     var t = S.months || 0;
     var rows = [];
@@ -20078,7 +20079,8 @@ UI.help = function () {
           w: clampN(Math.round((r.rec ? r.rec[0] : 6) + t / 12), 0, 99),
           l: clampN(Math.round((r.rec ? r.rec[1] : 1) + t / 40), 0, 40),
           wealth: 400000 + t * 52000,
-          house: 2, rival: true
+          house: 2, rival: true,
+          city: MY_CITY, img: r.img   /* v10 지도: 라이벌은 같은 시·도 대회에서 만나는 우리 지역 선수 */
         });
       });
     } catch (e) { }
@@ -20089,14 +20091,15 @@ UI.help = function () {
         name: e.n, tag: s > 0.72 ? '엘리트 주니어' : (s > 0.4 ? '지역 강자' : '동네 도전자'), sub: e.c + ' · 같은 체급',
         ovr: clampN(Math.round(24 + s * 40 + Math.min(t, 140) * 0.16), 18, 96),
         w: Math.round(2 + s * 14 + t / 14), l: Math.round(s * 5), wealth: Math.round(300000 + s * 2400000 + t * 30000),
-        house: s > 0.8 ? 4 : (s > 0.6 ? 3 : (s > 0.3 ? 2 : 1)), rival: false
+        house: s > 0.8 ? 4 : (s > 0.6 ? 3 : (s > 0.3 ? 2 : 1)), rival: false,
+        city: e.c, look: { skin: i % 3, hair: (i * 2 + 1) % 5, eyes: i % 2 }   /* v10 지도: 사는 도시 · 증명사진 */
       });
     });
     var me = {
       name: S.name, tag: (function () { try { return tierDef().id; } catch (e) { return ''; } })(), sub: '나 · ' + schoolLabel(),
       ovr: ovrOf(), w: S.wins || 0, l: S.losses || 0,
       wealth: (function () { try { return wealthOf(S); } catch (e) { return S.money || 0; } })(),
-      house: S.house || 0, me: true
+      house: S.house || 0, me: true, city: MY_CITY, look: S.look
     };
     rows.push(me);
     return rows;
@@ -21447,13 +21450,79 @@ img.v10-ph.v10-wait{filter:blur(3px) saturate(.9)}
 /* 동네 지도 (커리어 · 내 위치) */
 .r3d-map{position:relative; margin:4px 0 12px; border-radius:16px; overflow:hidden; border:1px solid rgba(201,138,82,.35);
   box-shadow:0 6px 18px rgba(70,35,12,.18); background:linear-gradient(180deg,#fde6c4,#f2b888)}
-.r3d-map-host{position:relative; height:min(62vh,460px); background:radial-gradient(120% 100% at 50% 10%,var(--r3d-bg1,#fde6c4),var(--r3d-bg2,#f2b888))}
-.r3d-map-bar{position:absolute; left:8px; right:8px; top:8px; z-index:4; display:flex; gap:6px; align-items:center; pointer-events:none}
-.r3d-map-bar b{font:900 12px/1 system-ui,sans-serif; color:#4a2e1e; background:rgba(255,244,226,.92); border-radius:99px; padding:6px 10px}
-.r3d-map-bar button{pointer-events:auto; margin-left:auto; font:800 11px/1 system-ui,sans-serif; color:#4a2e1e; background:#fff1dc;
-  border:1px solid #e0b07a; border-radius:99px; padding:6px 10px; min-height:30px}
-.r3d-map-leg{position:absolute; left:8px; bottom:8px; z-index:4; font:700 10px/1.3 system-ui,sans-serif; color:#4a2e1e;
-  background:rgba(255,244,226,.9); border-radius:10px; padding:5px 8px; pointer-events:none}
+.r3d-map-host{position:relative; height:min(66vh,500px); background:radial-gradient(120% 100% at 50% 10%,var(--r3d-bg1,#fde6c4),var(--r3d-bg2,#f2b888))}
+.r3d-map.flat .r3d-map-host{height:min(58vh,430px); background:radial-gradient(120% 90% at 50% 20%,#fff1dc,#efc79a)}
+/* 지도 위 2D 오버레이: 위 = 위치 이동, 아래 = 한 손 엄지 영역(검색 · 나라→지역→내 카드) */
+.mp-ui{position:absolute; inset:0; z-index:4; pointer-events:none; font-family:system-ui,sans-serif; color:#4a2e1e}
+.mp-ui button{pointer-events:auto; font:inherit; color:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent}
+.mp-top{position:absolute; left:8px; right:8px; top:8px; display:flex; gap:6px; align-items:center}
+.mp-back{width:40px; height:40px; border-radius:12px; border:1px solid #e0b07a; background:#fff1dc; font:900 22px/1 system-ui!important; box-shadow:0 2px 6px rgba(70,35,12,.15)}
+.mp-back:disabled{opacity:.35}
+.mp-crumb{display:flex; align-items:center; gap:2px; min-width:0; background:rgba(255,244,226,.94); border-radius:12px; padding:3px; box-shadow:0 2px 6px rgba(70,35,12,.12); overflow:hidden}
+.mp-crumb button{border:0; background:none; font-weight:800; font-size:12px; padding:8px 8px; border-radius:9px; white-space:nowrap; min-height:34px}
+.mp-crumb button.on{background:#f6cf98; color:#4a2e1e}
+.mp-crumb i{font-style:normal; color:#b08260; font-weight:900}
+.mp-top .r3d-dn{margin-left:auto; font-weight:800; font-size:11px; background:#fff1dc; border:1px solid #e0b07a; border-radius:99px; padding:6px 10px; min-height:36px}
+.mp-bot{position:absolute; left:8px; right:8px; bottom:8px; display:flex; gap:8px; align-items:flex-end}
+.mp-search{width:52px; height:52px; flex:0 0 52px; border-radius:16px; border:1px solid #d29a63; background:#fff1dc; font-size:22px; box-shadow:0 3px 10px rgba(70,35,12,.22)}
+.mp-flow{margin-left:auto; display:flex; align-items:center; gap:2px; background:rgba(74,46,30,.88); border-radius:16px; padding:4px; box-shadow:0 3px 10px rgba(70,35,12,.25)}
+.mp-flow button{border:0; background:transparent; color:#fff1dc; border-radius:12px; padding:6px 8px; min-height:44px; text-align:left; display:flex; flex-direction:column; justify-content:center}
+.mp-flow button small{font-size:9px; font-weight:800; color:#f3c48c; letter-spacing:.02em}
+.mp-flow button b{font-size:12px; font-weight:900; white-space:nowrap}
+.mp-flow button.mine{background:#ffcf7a; color:#4a2e1e}
+.mp-flow button.mine small{color:#8a5a2c}
+.mp-flow i{font-style:normal; color:#c99a6a; font-weight:900}
+.mp-flat{position:absolute; left:8px; right:8px; top:58px; bottom:70px; overflow:auto; pointer-events:auto}
+.mp-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px}
+.mp-grid button,.mp-list button{display:flex; flex-direction:column; align-items:flex-start; gap:2px; text-align:left; border:1px solid #e3b98a; background:#fff6ea; border-radius:12px; padding:9px 10px; min-height:48px}
+.mp-grid b,.mp-list b{font-size:13px; font-weight:900}
+.mp-grid span,.mp-list span{font-size:11px; font-weight:700; color:#9a6236}
+.mp-grid .off,.mp-list .off{opacity:.55}
+.mp-grid .me,.mp-list .me{background:#ffe2a8; border-color:#e0a64a}
+.mp-grid .rival{background:#ffe2d2; border-color:#e8a184}
+.mp-sheet{position:absolute; left:6px; right:6px; bottom:68px; max-height:calc(100% - 126px); overflow:auto; pointer-events:auto; background:#fff6ea; border-radius:18px;
+  border:1px solid #e0b07a; box-shadow:0 -6px 18px rgba(70,35,12,.25); padding:10px 12px 14px; animation:mpUp .18s ease-out}
+/* 시트가 열려도 아래 검색 · 나라→지역→내 카드 바는 그대로 엄지 자리에 남는다 */
+.mp-flow button.cur{outline:2px solid #ffcf7a; outline-offset:-2px}
+@keyframes mpUp{from{transform:translateY(24px); opacity:.4}}
+.mp-sh{display:flex; align-items:center; margin-bottom:8px}
+.mp-sh b{font-size:15px; font-weight:900}
+.mp-sh button{margin-left:auto; width:40px; height:40px; border-radius:12px; border:1px solid #e0b07a; background:#fff1dc; font-size:16px}
+.mp-list{display:flex; flex-direction:column; gap:6px}
+.mp-list button{flex-direction:row; flex-wrap:wrap; align-items:center; column-gap:8px}
+.mp-list button em{font-style:normal; font-weight:900; font-size:14px; width:22px; color:#b5762a}
+.mp-list button span{flex-basis:100%; padding-left:0}
+.mp-list button em + b + span{padding-left:30px}
+.mp-q{width:100%; box-sizing:border-box; font:700 15px system-ui,sans-serif; padding:11px 12px; border-radius:12px; border:1.5px solid #d29a63; background:#fff; color:#3a2a20; margin-bottom:8px}
+.mp-empty,.mp-note{font-size:12px; font-weight:700; color:#8a6142; margin:4px 2px 8px}
+.mp-card{display:flex; gap:10px; align-items:center; background:linear-gradient(135deg,#fff1dc,#f6d6aa); border:1px solid #e0b07a; border-radius:14px; padding:10px}
+.mp-card.me{background:linear-gradient(135deg,#ffe7b0,#f7c77e)}
+.mp-card.rival{background:linear-gradient(135deg,#ffe6da,#f6c2aa)}
+.mp-ph{width:64px; height:80px; flex:0 0 64px; border-radius:10px; overflow:hidden; background:#e9c9a0; border:2px solid #fff6ea}
+.mp-ph img{width:100%; height:100%; object-fit:cover; object-position:50% 22%; display:block}
+.mp-id{min-width:0; display:flex; flex-direction:column; gap:2px}
+.mp-id small{font-size:10px; font-weight:800; color:#9a6236}
+.mp-id b{font-size:18px; font-weight:900}
+.mp-id b em{font-style:normal; font-size:10px; background:#4a2e1e; color:#ffcf7a; border-radius:6px; padding:1px 5px; vertical-align:3px}
+.mp-id span{font-size:11px; font-weight:700; color:#7a5236}
+.mp-ovr{margin-left:auto; text-align:center; background:#4a2e1e; color:#ffcf7a; border-radius:12px; padding:6px 10px}
+.mp-ovr b{display:block; font-size:22px; font-weight:900; line-height:1}
+.mp-ovr span{font-size:9px; font-weight:800}
+.mp-stats{margin:8px 2px 2px; display:grid; gap:4px}
+.mp-stats div{display:grid; grid-template-columns:52px 1fr 26px; align-items:center; gap:6px; font-size:11px; font-weight:800}
+.mp-stats i{height:7px; border-radius:9px; background:#f0dcc0; overflow:hidden}
+.mp-stats i b{display:block; height:100%; background:linear-gradient(90deg,#e0a64a,#d2693c); border-radius:9px}
+.mp-stats em{font-style:normal; text-align:right}
+.mp-kv{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin-top:8px}
+.mp-kv div{background:#fff; border:1px solid #efd3b0; border-radius:10px; padding:6px 8px}
+.mp-kv span{display:block; font-size:10px; font-weight:800; color:#9a6236}
+.mp-kv b{font-size:13px; font-weight:900}
+.mp-kv b i{font-style:normal; font-size:10px; color:#9a6236}
+.mp-go{width:100%; margin-top:10px; min-height:46px; border-radius:12px; border:0; background:#4a2e1e; color:#ffcf7a!important; font-weight:900!important}
+.r3d-lb.tap{pointer-events:auto; cursor:pointer; padding:5px 10px 6px; border:1.5px solid #e0b07a}
+.r3d-lb.tap.hot{background:#fff6ea}
+.r3d-lb.tap.off{opacity:.6; font-size:10px}
+.r3d-lb.tap.me{background:#ffcf7a}
 /* 설정 */
 .r3d-set .seg{display:flex; gap:6px; margin-top:6px}
 .r3d-set .seg button{flex:1; min-height:34px; border-radius:10px; border:1px solid #e0b07a; background:#fff6e8; color:#4a2e1e; font-weight:800}
@@ -21507,7 +21576,8 @@ img.v10-ph.v10-wait{filter:blur(3px) saturate(.9)}
     return function (v) {
       if (k === 'show') return R3D.buildShowcase(v, { pose: 'stance' });
       if (k === 'room') return R3D.buildRoom(v, (S && S.house) || 0, { deco: decoKinds() });
-      if (k === 'town') return R3D.buildTown(v, { night: V10R.night, peers: peers() });
+      if (k === 'town') return R3D.buildTown(v, { night: V10R.night, peers: peers(MAP.region) });
+      if (k === 'atlas') return R3D.buildAtlas(v, { night: V10R.night });
       if (k.indexOf('gym:') === 0) return R3D.buildGym(v, k.slice(4), { zone: cfg.zone || 'coach', act: cfg.act });
       if (k.indexOf('out:') === 0) return R3D.buildOutdoor(v, k.slice(4), { tod: cfg.tod, weather: cfg.weather, pose: cfg.pose });
       if (k.indexOf('arena:') === 0) return R3D.buildArena(v, k.slice(6), arenaOpt());
@@ -21523,12 +21593,13 @@ img.v10-ph.v10-wait{filter:blur(3px) saturate(.9)}
   }
 
   /* ---------------- 지도용 또래 ---------------- */
-  function peers() {
-    var rows = [];
-    try { rows = (window.V97 && V97.peerSet) ? V97.peerSet() : []; } catch (e) { rows = []; }
-    var sw = (window.V97 && V97._shortWon) || function (n) { return Math.round(n / 10000) + '만'; };
-    return rows.map(function (r) {
-      return { name: r.me ? (r.name + ' (나)') : r.name, tier: r.house | 0, wealth: '재산 ' + sw(r.wealth || 0), me: !!r.me, rival: !!r.rival };
+  function peerRows() {
+    try { return (window.V97 && V97.peerSet) ? V97.peerSet() : []; } catch (e) { return []; }
+  }
+  function sWon(n) { var sw = (window.V97 && V97._shortWon) || function (x) { return Math.round(x / 10000) + '만'; }; return sw(n || 0); }
+  function peers(city) {
+    return peerRows().filter(function (r) { return !city || r.city === city; }).map(function (r) {
+      return { key: r.name, name: r.me ? (r.name + ' (나)') : r.name, tier: r.house | 0, wealth: '재산 ' + sWon(r.wealth), me: !!r.me, rival: !!r.rival };
     });
   }
 
@@ -21586,22 +21657,182 @@ img.v10-ph.v10-wait{filter:blur(3px) saturate(.9)}
 
   /* ---------------- 장면 고르기 ---------------- */
   var mapBtnBound = false;
+  /* ---------------- 위치 · 재력 지도: 세계 → 나라 → 지역(동네) ----------------
+     화면 구조(손그림 기준): 위 = 지도(3D, 2D 모드에선 목록 판), 좌하단 = 돋보기 검색,
+     우하단 = 나라(랭크) → 지역(랭크) → 나의 카드. 데이터는 V97.peerSet()(동세대 9명) 그대로, 세이브엔 아무것도 안 쓴다. */
+  var MAP = V10R.mapS = { lv: 'world', country: '대한민국', region: null, sheet: null, q: '', card: null };
+  var COUNTRIES = ['대한민국', '일본', '중국', '필리핀', '태국', '카자흐스탄', '영국', '미국', '멕시코', '브라질'];
+  function escH(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function model() {
+    var rows = peerRows().map(function (r) { var o = {}; for (var k in r) o[k] = r[k]; o.country = '대한민국'; return o; });
+    function rankBy(list, key) { var s2 = list.slice().sort(function (a, b) { return (b[key] - a[key]) || (b.wealth - a.wealth); }); s2.forEach(function (r, i) { r['r_' + key] = i + 1; }); return s2; }
+    rankBy(rows, 'ovr'); rankBy(rows, 'wealth');
+    var byCity = {};
+    rows.forEach(function (r) { (byCity[r.city] = byCity[r.city] || []).push(r); });
+    var cities = Object.keys(byCity).map(function (c) {
+      var L = byCity[c].slice().sort(function (a, b) { return b.ovr - a.ovr; });
+      L.forEach(function (r, i) { r.r_city = i + 1; r.cityN = L.length; });
+      return { city: c, n: L.length, top: L[0].ovr, wealth: L.reduce(function (t, r) { return t + (r.wealth || 0); }, 0), people: L,
+        me: L.some(function (r) { return r.me; }), rival: L.some(function (r) { return r.rival; }) };
+    }).sort(function (a, b) { return (b.top - a.top) || (b.wealth - a.wealth); });
+    cities.forEach(function (c, i) { c.rank = i + 1; });
+    var me = rows.filter(function (r) { return r.me; })[0] || null;
+    var countries = COUNTRIES.map(function (n) { return { name: n, n: n === '대한민국' ? rows.length : 0 }; });
+    countries.forEach(function (c) { c.rank = c.n ? 1 : null; });
+    return { rows: rows, cities: cities, me: me, countries: countries, myCity: me ? cities.filter(function (c) { return c.city === me.city; })[0] : null };
+  }
+  function atlasInfo() {
+    var md = model(), cs = {};
+    md.countries.forEach(function (c) { cs[c.name] = { n: c.n, rank: c.rank }; });
+    // 수도권 도시는 서로 가까워서 라벨을 좌우로 비켜 둔다
+    var DX = { '인천': -40, '수원': 40, '서울': 0, '청주': 36, '대전': -36, '광주': 44, '목포': 20, '부산': 30, '대구': -10, '울산': 40 };
+    return { countries: cs, cities: md.cities.map(function (c) { return { city: c.city, n: c.n, rank: c.rank, me: c.me, rival: c.rival, dx: DX[c.city] || 0 }; }) };
+  }
+  function crumb() {
+    var h = '<button type="button" data-go="world" class="' + (MAP.lv === 'world' ? 'on' : '') + '">세계</button>';
+    if (MAP.lv !== 'world') h += '<i>›</i><button type="button" data-go="country:' + escH(MAP.country) + '" class="' + (MAP.lv === 'country' ? 'on' : '') + '">' + escH(MAP.country) + '</button>';
+    if (MAP.lv === 'region') h += '<i>›</i><button type="button" class="on" data-go="region:' + escH(MAP.region) + '">' + escH(MAP.region) + '</button>';
+    return h;
+  }
+  function flatBoard(md) {
+    // 2D 모드(또는 3D 로딩 전)에 지도 자리에 보이는 판: 같은 단계 이동을 큰 버튼으로
+    if (MAP.lv === 'world') return '<div class="mp-grid">' + md.countries.map(function (c) {
+      return '<button type="button" data-go="country:' + escH(c.name) + '" class="' + (c.n ? 'hot' : 'off') + '"><b>' + escH(c.name) + '</b><span>' + (c.n ? '도전자 ' + c.n + '명 · ' + c.rank + '위' : '준비 중') + '</span></button>';
+    }).join('') + '</div>';
+    if (MAP.lv === 'country') return '<div class="mp-grid">' + md.cities.map(function (c) {
+      return '<button type="button" data-go="region:' + escH(c.city) + '" class="hot' + (c.me ? ' me' : '') + '"><b>' + escH(c.city) + (c.me ? ' · 우리 동네' : '') + '</b><span>' + c.n + '명 · ' + c.rank + '위</span></button>';
+    }).join('') + '</div>';
+    var c2 = md.cities.filter(function (c) { return c.city === MAP.region; })[0];
+    return '<div class="mp-grid">' + (c2 ? c2.people : []).map(function (r) {
+      return '<button type="button" data-go="card:' + escH(r.name) + '" class="hot' + (r.me ? ' me' : r.rival ? ' rival' : '') + '"><b>' + escH(r.name) + (r.me ? ' (나)' : '') + '</b><span>재산 ' + sWon(r.wealth) + ' · ' + houseNm(r.house) + '</span></button>';
+    }).join('') + '</div>';
+  }
+  function houseNm(t) { try { return (HOUSES[t] || HOUSES[0]).name; } catch (e) { return 'T' + t; } }
+  function photo(r) {
+    try {
+      if (r.img) return '<img src="' + escH(r.img) + '" alt="증명사진" draggable="false" decoding="async">';
+      return portraitHTML(r.look || null);
+    } catch (e) { return ''; }
+  }
+  function cardHTML(md, r) {
+    if (!r) return '<p class="mp-empty">카드를 찾지 못했어요.</p>';
+    var st = '';
+    if (r.me) {
+      var es = (typeof effStats === 'function' ? effStats() : S.stats) || S.stats;
+      st = '<div class="mp-stats">' + STAT_KEYS.map(function (k) {
+        var v2 = Math.round(es[k] || 0);
+        return '<div><span>' + STAT_NAMES[k] + '</span><i><b style="width:' + Math.max(4, Math.min(100, v2)) + '%"></b></i><em>' + v2 + '</em></div>';
+      }).join('') + '</div>';
+    }
+    var N = md.rows.length;
+    return '<div class="mp-card' + (r.me ? ' me' : r.rival ? ' rival' : '') + '">' +
+      '<div class="mp-ph">' + photo(r) + '</div>' +
+      '<div class="mp-id"><small>' + escH(r.country) + ' · ' + escH(r.city) + (r.rival ? ' · 라이벌' : '') + '</small><b>' + escH(r.name) + (r.me ? ' <em>나</em>' : '') + '</b>' +
+      '<span>' + escH(r.tag || '') + ' · ' + r.w + '승 ' + r.l + '패</span></div>' +
+      '<div class="mp-ovr"><b>' + r.ovr + '</b><span>OVR</span></div></div>' + st +
+      '<div class="mp-kv">' +
+      '<div><span>재산</span><b>' + sWon(r.wealth) + '</b></div>' +
+      '<div><span>주거</span><b>' + escH(houseNm(r.house)) + '</b></div>' +
+      '<div><span>나라 OVR</span><b>' + r.r_ovr + '<i>/' + N + '</i></b></div>' +
+      '<div><span>나라 재력</span><b>' + r.r_wealth + '<i>/' + N + '</i></b></div>' +
+      '<div><span>지역(' + escH(r.city) + ')</span><b>' + r.r_city + '<i>/' + r.cityN + '</i></b></div>' +
+      '</div>' +
+      (MAP.lv === 'region' && MAP.region === r.city ? '' : '<button type="button" class="mp-go" data-go="region:' + escH(r.city) + '">' + escH(r.city) + ' 동네 보기 ›</button>');
+  }
+  function searchList(md, q) {
+    q = (q || '').trim(); var res = [];
+    if (!q) return md.rows.map(function (r) { return '<button type="button" data-go="card:' + escH(r.name) + '"><b>' + escH(r.name) + (r.me ? ' (나)' : '') + '</b><span>' + escH(r.city) + ' · OVR ' + r.ovr + '</span></button>'; }).join('');
+    md.rows.forEach(function (r) { if (r.name.indexOf(q) >= 0) res.push('<button type="button" data-go="card:' + escH(r.name) + '"><b>' + escH(r.name) + (r.me ? ' (나)' : '') + '</b><span>도전자 · ' + escH(r.city) + ' · OVR ' + r.ovr + '</span></button>'); });
+    md.cities.forEach(function (c) { if (c.city.indexOf(q) >= 0) res.push('<button type="button" data-go="region:' + escH(c.city) + '"><b>' + escH(c.city) + '</b><span>지역 · ' + c.n + '명 · ' + c.rank + '위</span></button>'); });
+    md.countries.forEach(function (c) { if (c.name.indexOf(q) >= 0) res.push('<button type="button" data-go="country:' + escH(c.name) + '"><b>' + escH(c.name) + '</b><span>나라 · ' + (c.n ? c.n + '명' : '준비 중') + '</span></button>'); });
+    return res.length ? res.join('') : '<p class="mp-empty">「' + escH(q) + '」 결과가 없어요.</p>';
+  }
+  function sheetHTML(md) {
+    var t = MAP.sheet; if (!t) return '';
+    var body = '', title = '';
+    if (t === 'search') {
+      title = '검색 · 도전자 · 지역';
+      body = '<input class="mp-q" type="search" enterkeyhint="search" placeholder="이름이나 지역 (예: 서도현, 부산)" value="' + escH(MAP.q || '') + '" aria-label="도전자·지역 검색">' +
+        '<div class="mp-list mp-res">' + searchList(md, MAP.q) + '</div>';
+    } else if (t === 'crank') {
+      title = '나라 랭크';
+      body = (md.me ? '<p class="mp-note">대한민국 동세대 ' + md.rows.length + '명 중 OVR <b>' + md.me.r_ovr + '위</b> · 재력 <b>' + md.me.r_wealth + '위</b></p>' : '') +
+        '<div class="mp-list">' + md.countries.map(function (c) {
+          return '<button type="button" data-go="country:' + escH(c.name) + '" class="' + (c.n ? '' : 'off') + '"><em>' + (c.rank || '-') + '</em><b>' + escH(c.name) + '</b><span>' + (c.n ? '도전자 ' + c.n + '명' : '도전자 집계 준비 중') + '</span></button>';
+        }).join('') + '</div>';
+    } else if (t === 'rrank') {
+      title = '지역 랭크 · ' + escH(MAP.country);
+      body = '<div class="mp-list">' + md.cities.map(function (c) {
+        return '<button type="button" data-go="region:' + escH(c.city) + '" class="' + (c.me ? 'me' : '') + '"><em>' + c.rank + '</em><b>' + escH(c.city) + (c.me ? ' · 우리 동네' : '') + '</b><span>' + c.n + '명 · 최고 OVR ' + c.top + ' · 재산 합 ' + sWon(c.wealth) + '</span></button>';
+      }).join('') + '</div>';
+    } else if (t === 'card') {
+      var who = MAP.card ? md.rows.filter(function (r) { return r.name === MAP.card; })[0] : md.me;
+      title = who && who.me ? '나의 카드' : '도전자 카드';
+      body = cardHTML(md, who);
+    }
+    return '<div class="mp-sheet" role="dialog" aria-label="' + title + '"><div class="mp-sh"><b>' + title + '</b><button type="button" data-go="close" aria-label="닫기">✕</button></div>' + body + '</div>';
+  }
+  function renderMap(m) {
+    m = m || $('.r3d-map'); if (!m) return;
+    var md = model(), flat = !R3D.on;
+    m.classList.toggle('flat', flat);
+    m.setAttribute('data-lv', MAP.lv);
+    var my = md.me, mc = md.myCity;
+    var top = '<div class="mp-top"><button type="button" class="mp-back" data-go="back" aria-label="상위 지역으로"' + (MAP.lv === 'world' ? ' disabled' : '') + '>‹</button>' +
+      '<div class="mp-crumb">' + crumb() + '</div>' +
+      (flat ? '' : '<button type="button" class="r3d-dn" data-go="night">' + (V10R.night ? '☀ 낮' : '☾ 밤') + '</button>') + '</div>';
+    var bot = '<div class="mp-bot"><button type="button" class="mp-search" data-go="sheet:search" aria-label="도전자·지역 검색">🔍</button>' +
+      '<div class="mp-flow">' +
+      '<button type="button" data-go="sheet:crank"' + (MAP.sheet === 'crank' ? ' class="cur"' : '') + '><small>나라</small><b>' + escH(MAP.country) + ' 1위</b></button><i>›</i>' +
+      '<button type="button" data-go="sheet:rrank"' + (MAP.sheet === 'rrank' ? ' class="cur"' : '') + '><small>지역</small><b>' + (mc ? escH(mc.city) + ' ' + mc.rank + '위' : '-') + '</b></button><i>›</i>' +
+      '<button type="button" class="mine' + (MAP.sheet === 'card' && !MAP.card ? ' cur' : '') + '" data-go="sheet:card"><small>나의 카드</small><b>' + (my ? 'OVR ' + my.ovr : '-') + '</b></button>' +
+      '</div></div>';
+    m.querySelector('.mp-ui').innerHTML = top + (flat ? '<div class="mp-flat">' + flatBoard(md) + '</div>' : '') + bot + sheetHTML(md);
+    var q = m.querySelector('.mp-q');
+    if (q) {
+      // 입력창은 다시 그리지 않고 결과 목록만 바꾼다(한글 조합이 끊기지 않게)
+      q.addEventListener('input', function () { MAP.q = q.value; var L = m.querySelector('.mp-res'); if (L) L.innerHTML = searchList(model(), MAP.q); });
+      if (MAP.focusQ) { MAP.focusQ = 0; setTimeout(function () { try { q.focus(); } catch (e) { } }, 30); }
+    }
+  }
+  function go(act) {
+    var a = act.split(':'), k = a[0], val = a.slice(1).join(':');
+    if (k === 'close') MAP.sheet = null;
+    else if (k === 'sheet') {
+      var same = MAP.sheet === val && !(val === 'card' && MAP.card);   // 남의 카드를 보다가 '나의 카드'를 누르면 닫지 말고 내 카드로
+      MAP.sheet = same ? null : val; if (val === 'card') MAP.card = null; if (val === 'search') MAP.focusQ = 1;
+    }
+    else if (k === 'night') {
+      V10R.night = !V10R.night;
+      var v = R3D.current(); if (v && v.setNight) v.setNight(V10R.night);
+    }
+    else if (k === 'world') { MAP.lv = 'world'; MAP.sheet = null; }
+    else if (k === 'back') { MAP.lv = MAP.lv === 'region' ? 'country' : 'world'; MAP.sheet = null; }
+    else if (k === 'country') {
+      if (val !== '대한민국') { try { toast(val + ' · 아직 도전자 집계가 없어요 (다음 업데이트)'); } catch (e) { } return; }
+      MAP.country = val; MAP.lv = 'country'; MAP.sheet = null;
+    }
+    else if (k === 'region') { MAP.region = val; MAP.lv = 'region'; MAP.sheet = null; }
+    else if (k === 'card') { MAP.card = val; MAP.sheet = 'card'; }
+    try { SFX.play('tap'); } catch (e) { }
+    renderMap(); scanSoon();
+  }
+  V10R.mapGo = go;
   function ensureMap() {
     var hero = $('.v97cmp-hero');
-    if (!hero || !R3D.on) return null;
+    if (!hero) return null;
     var box = hero.parentNode;
     var m = box.querySelector('.r3d-map');
     if (!m) {
       m = document.createElement('div'); m.className = 'r3d-map';
-      m.innerHTML = '<div class="r3d-map-host"></div><div class="r3d-map-bar"><b>우리 동네 · 동세대 ' + (peers().length) + '명</b>' +
-        '<button type="button" class="r3d-dn">' + (V10R.night ? '☀ 낮' : '☾ 밤') + '</button></div>' +
-        '<div class="r3d-map-leg">빌라촌 · 아파트 단지 · 고급 주택가 — 집이 좋아질수록 언덕 위로</div>';
+      m.innerHTML = '<div class="r3d-map-host"></div><div class="mp-ui"></div>';
       box.insertBefore(m, hero);
-      m.querySelector('.r3d-dn').addEventListener('click', function (e) {
-        e.stopPropagation();
-        V10R.night = !V10R.night; this.textContent = V10R.night ? '☀ 낮' : '☾ 밤';
-        var v = R3D.view('town'); if (v && v.setNight) v.setNight(V10R.night);
+      m.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-go]'); if (!b || !m.contains(b) || b.disabled) return;
+        e.stopPropagation(); e.preventDefault(); go(b.getAttribute('data-go'));
       });
+      m.addEventListener('keydown', function (e) { if (e.key === 'Escape' && MAP.sheet) { MAP.sheet = null; renderMap(m); } });
+      renderMap(m);
     }
     return m.querySelector('.r3d-map-host');
   }
@@ -21636,7 +21867,10 @@ img.v10-ph.v10-wait{filter:blur(3px) saturate(.9)}
     });
     // 4) 커리어 · 내 위치 → 동네 지도
     var mh = ensureMap();
-    if (mh && vis(mh)) return mount(mh, 'town', {}, function (v) { v.setPeers(peers()); if (v.night !== V10R.night) v.setNight(V10R.night); });
+    if (mh && vis(mh)) {
+      if (MAP.lv === 'region') return mount(mh, 'town', {}, function (v) { v.setPeers(peers(MAP.region)); if (v.night !== V10R.night) v.setNight(V10R.night); });
+      return mount(mh, 'atlas', {}, function (v) { if (v.night !== V10R.night) v.setNight(V10R.night); v.setLevel(MAP.lv, atlasInfo()); });
+    }
     // 5) 집
     var rm = $('.v8-rm-stage');
     if (rm && vis(rm)) {
@@ -21671,9 +21905,9 @@ img.v10-ph.v10-wait{filter:blur(3px) saturate(.9)}
 
   /* ---------------- 시작 ---------------- */
   function start() {
-    if (!R3D.want()) return;
+    if (!R3D.want()) { start2d(); return; }
     R3D.boot().then(function (ok) {
-      if (!ok) return;
+      if (!ok) { start2d(); return; }
       var mo = new MutationObserver(function (list) {
         // 경기 중엔 팝 텍스트가 자주 붙는다 → 무대가 바뀐 경우만 본다
         var c = R3D.current();
@@ -21692,10 +21926,19 @@ img.v10-ph.v10-wait{filter:blur(3px) saturate(.9)}
       scanSoon();
     });
   }
+  // 2D 모드: 3D 없이 지도 화면 구조(드릴다운·검색·랭크·카드)만 얹는다
+  function start2d() {
+    var pend2 = 0;
+    new MutationObserver(function () {
+      if (pend2) return;
+      pend2 = requestAnimationFrame(function () { pend2 = 0; try { ensureMap(); } catch (e) { } });
+    }).observe(document.body, { childList: true, subtree: true });
+    try { ensureMap(); } catch (e) { }
+  }
   R3D.onDisable = function () {
     document.querySelectorAll('.r3d-lobby').forEach(function (e) { e.classList.remove('r3d-lobby'); });
     document.querySelectorAll('.r3d-act').forEach(function (e) { e.classList.remove('r3d-act'); });
-    var m = $('.r3d-map'); if (m) m.parentNode.removeChild(m);
+    renderMap(); start2d();
     try { if (typeof save === 'function') save(); } catch (e) { }
   };
 

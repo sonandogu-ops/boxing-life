@@ -2,56 +2,98 @@
  {
   "name": "01-lobby-gym-coach",
   "view": "gym:old",
-  "fps": 27,
+  "fps": 24,
   "q": "mid",
   "on": true
  },
  {
   "name": "02-player-card-custom",
   "view": "show",
-  "fps": 30,
+  "fps": 26,
   "q": "mid",
   "on": true
  },
  {
   "name": "03-house-t0",
   "view": "room",
-  "fps": 102,
+  "fps": 87,
   "q": "mid",
   "on": true
  },
  {
   "name": "04-house-t3",
   "view": "room",
-  "fps": 106,
+  "fps": 90,
   "q": "mid",
   "on": true
  },
  {
   "name": "05-house-t5",
   "view": "room",
-  "fps": 106,
+  "fps": 93,
   "q": "mid",
   "on": true
  },
  {
-  "name": "06-map-day",
-  "view": "town",
-  "fps": 56,
+  "name": "06-map-world",
+  "view": "atlas",
+  "fps": 44,
   "q": "mid",
   "on": true
  },
  {
-  "name": "07-map-night",
+  "name": "06b-map-korea",
+  "view": "atlas",
+  "fps": 49,
+  "q": "mid",
+  "on": true
+ },
+ {
+  "name": "06c-map-mokpo-day",
   "view": "town",
-  "fps": 58,
+  "fps": 53,
+  "q": "mid",
+  "on": true
+ },
+ {
+  "name": "07-map-mokpo-night",
+  "view": "town",
+  "fps": 51,
+  "q": "mid",
+  "on": true
+ },
+ {
+  "name": "07b-map-search",
+  "view": "town",
+  "fps": 51,
+  "q": "mid",
+  "on": true
+ },
+ {
+  "name": "07c-map-card-peer",
+  "view": "town",
+  "fps": 49,
+  "q": "mid",
+  "on": true
+ },
+ {
+  "name": "07d-map-region-rank",
+  "view": "town",
+  "fps": 52,
+  "q": "mid",
+  "on": true
+ },
+ {
+  "name": "07e-map-my-card",
+  "view": "town",
+  "fps": 53,
   "q": "mid",
   "on": true
  },
  {
   "name": "08-train-river-dawn",
   "view": "out:river",
-  "fps": 39,
+  "fps": 44,
   "q": "mid",
   "on": true
  },
@@ -65,7 +107,7 @@
  {
   "name": "10-train-bag",
   "view": "gym:old",
-  "fps": 27,
+  "fps": 26,
   "q": "mid",
   "on": true
  },
@@ -79,7 +121,7 @@
  {
   "name": "12-daily-track-morning",
   "view": "out:track",
-  "fps": 29,
+  "fps": 28,
   "q": "mid",
   "on": true
  },
@@ -121,7 +163,7 @@
  {
   "name": "17-match-world-hook",
   "view": "arena:world",
-  "fps": 38,
+  "fps": 37,
   "q": "mid",
   "on": true
  }

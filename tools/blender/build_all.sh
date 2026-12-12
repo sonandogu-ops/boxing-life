@@ -13,5 +13,6 @@ wait
 for k in river street track; do run tools/blender/outdoor.py -- "$k" "$OUT/out_$k.glb" & done
 run tools/blender/rooms.py -- "$OUT/rooms.glb" &
 run tools/blender/town.py -- "$OUT/town.glb" &
+run tools/blender/atlas.py -- "$OUT/atlas.glb" &
 wait
 node tools/optimize-glb.mjs "$OUT" assets/3d

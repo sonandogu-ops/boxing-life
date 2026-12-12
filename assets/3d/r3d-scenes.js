@@ -522,6 +522,113 @@
 
   /* ============================== 동네 지도 ==============================
      peers: [{name, tier(0~5), wealth(문자열), me:bool, rival:bool}] → 구역 부지에 집 프로토 복제 + 이름·재산 라벨 */
+  /* ============================== 세계 · 나라 지도 ============================== */
+  // 단계 'world'(세계: 나라 고르기) · 'country'(대한민국: 도시 기둥). 동네 단계는 buildTown 이 맡는다.
+  // 라벨은 탭 대상(data-go)이라 한 손으로 누르기 쉽게 크게 그린다. 이동 처리는 index.html V10R 이 한다.
+  R3D.buildAtlas = function (v, opt) {
+    opt = opt || {};
+    R3D.light(v, opt.night ? 'townNight' : 'town');
+    return R3D.gltf('atlas').then(function (g) {
+      var T3 = T();
+      var env = clone(g); R3D.toonify(env); v.scene.add(env); v.env = env;
+      var data = env.getObjectByName('atlas_data');
+      v.cityPos = {}; var cp = R3D.ud(data, 'cities') || {};
+      for (var k in cp) v.cityPos[k] = R3D.vec(cp[k]);
+      v.countryPos = {}; var cn = R3D.ud(data, 'countries') || {};
+      for (var k2 in cn) v.countryPos[k2] = R3D.vec(cn[k2]);
+      v.koreaC = R3D.vec(R3D.ud(data, 'korea') || [127.8, 0.9, -38]);
+      v.korea = env.getObjectByName('korea');
+      if (v.korea) v.korea.traverse(function (o) { if (o.isMesh && !o.userData.isOutline) { o.material = o.material.clone(); v.koreaMat = o.material; } });   // 땅 재질과 나눠 써야 대한민국만 빛난다
+      R3D.labels(v);
+      v.pins = new T3.Group(); v.scene.add(v.pins);
+      v.camera.fov = 38; v.camera.near = 0.5; v.camera.far = 2000; v.camera.updateProjectionMatrix();
+      v.orb = R3D.orbit(v, { target: v.koreaC.clone(), dist: 300, pitch: 1.0, yaw: 0, min: 4, max: 900, pmin: 0.55, pmax: 1.4, ymin: -0.6, ymax: 0.6 });
+      v.goal = { t: v.koreaC.clone(), d: 300 };
+      v.level = null;
+      v.setNight = function (on) { R3D.light(v, on ? 'townNight' : 'town'); v.night = on; };
+      v.setNight(!!opt.night);
+      v.setLevel = function (lv, info) { atlasLevel(v, lv, info || {}); };
+      v.update = function (dt, t) { atlasTick(v, dt, t); };
+      v.post = function () { R3D.placeLabels(v); };
+    });
+  };
+  function atlasLevel(v, lv, info) {
+    var T3 = T();
+    var sig = lv + '|' + JSON.stringify(info);
+    if (sig === v.levelSig) return;
+    var first = !v.level, changed = v.level !== lv;
+    v.levelSig = sig; v.level = lv;
+    (v.labelList || []).forEach(function (L) { if (L.el.parentNode) L.el.parentNode.removeChild(L.el); });
+    v.labelList = [];
+    while (v.pins.children.length) v.pins.remove(v.pins.children[0]);
+    var asp = v.camera.aspect || 1, tv = Math.tan(v.camera.fov * Math.PI / 360);
+    if (lv === 'world') {
+      // 아시아·태평양을 가운데 두고 유럽~미주가 끝에 걸리게(드래그·핀치로 더 볼 수 있다)
+      var span = asp < 1 ? 120 : 210;
+      v.goal.t = new T3.Vector3(105, 0, -25); v.goal.d = (span / 2) / (tv * asp) * 0.95; v.goal.p = 1.25;
+      var cs = info.countries || {};
+      for (var name in v.countryPos) {
+        var c = cs[name], o = new T3.Object3D(); o.position.copy(v.countryPos[name]); v.pins.add(o);
+        var on = c && c.n > 0;
+        var L = R3D.addLabel(v, o, '<b>' + esc3(name) + '</b><span>' + (on ? '도전자 ' + c.n + '명 · ' + (c.rank || 1) + '위 ›' : '준비 중') + '</span>', 'tap ' + (on ? 'hot' : 'off'), 0);
+        L.el.setAttribute('data-go', 'country:' + name);
+        L.dx = { '대한민국': -18, '일본': 34, '중국': -34, '필리핀': 16 }[name] || 0;   // 동아시아 라벨끼리 안 겹치게
+        if (on) L.el.style.zIndex = 2;
+      }
+      if (v.korea) v.korea.userData.pulse = 1;
+    } else {
+      // 나라 = 대한민국: 도시마다 기둥(사람 수 → 높이, 가장 센 OVR → 네온 색)
+      var cities = info.cities || [];
+      v.goal.t = v.koreaC.clone().add(new T3.Vector3(0.1, 0, 0.5)); v.goal.d = Math.max(3.3 / tv, 2.5 / (tv * asp)); v.goal.p = 1.05;   // 남북 ≈6.5 · 동서 ≈4.5 단위가 들어오게
+      var dots = new T3.MeshBasicMaterial({ color: '#8a6142' });
+      for (var cname in v.cityPos) {
+        var p = v.cityPos[cname], row = null;
+        for (var i = 0; i < cities.length; i++) if (cities[i].city === cname) row = cities[i];
+        if (!row) {   // 도전자 없는 도시: 작은 점만
+          var d = new T3.Mesh(new T3.CylinderGeometry(0.05, 0.05, 0.04, 10), dots); d.position.copy(p); v.pins.add(d);
+          continue;
+        }
+        var h = 0.35 + row.n * 0.28;
+        var col = row.me ? '#ffb347' : (row.rival ? '#ff7a5c' : '#f4e6c8');
+        var bar = new T3.Mesh(new T3.CylinderGeometry(0.09, 0.11, h, 12), R3D.toon(col));
+        bar.position.copy(p); bar.position.y += h / 2; v.pins.add(bar);
+        var cap = new T3.Mesh(new T3.SphereGeometry(0.14, 14, 10), new T3.MeshBasicMaterial({ color: row.me ? '#fff0b0' : '#ffd9a0' }));
+        cap.position.copy(p); cap.position.y += h + 0.08; cap.userData.bob = row.me ? 1 : 0.3; v.pins.add(cap);
+        if (row.me) {
+          var ring = new T3.Mesh(new T3.RingGeometry(0.22, 0.3, 28), new T3.MeshBasicMaterial({ color: '#ffcf7a', transparent: true, opacity: 0.85, side: T3.DoubleSide, depthWrite: false }));
+          ring.rotation.x = -Math.PI / 2; ring.position.copy(p); ring.position.y += 0.03; v.pins.add(ring); v.meRing = ring;
+        }
+        var o2 = new T3.Object3D(); o2.position.copy(cap.position); o2.position.y += 0.12; v.pins.add(o2);
+        var L2 = R3D.addLabel(v, o2, '<b>' + esc3(cname) + (row.me ? ' · 우리 동네' : '') + '</b><span>' + row.n + '명 · ' + row.rank + '위 ›</span>', 'tap ' + (row.me ? 'me' : 'hot'), 0);
+        L2.el.setAttribute('data-go', 'region:' + cname);
+        if (row.dx) L2.dx = row.dx;
+      }
+      if (v.korea) v.korea.userData.pulse = 0;
+    }
+    if (first || !changed) { v.orbit.target.copy(v.goal.t); v.orbit.dist = v.goal.d; v.orbit.pitch = v.goal.p; v.orbit.apply(); }
+    v.flying = !first && changed; v.flyT = 0;
+  }
+  function atlasTick(v, dt, t) {
+    var o = v.orbit;
+    // 단계가 바뀌면 카메라가 날아간다. 사용자가 화면을 만지면 그 자리에서 멈춘다.
+    // (라벨을 누른 그 클릭도 pointerup 으로 잡히므로 단계 전환 직후 0.5초는 무시)
+    if (v.flying) v.flyT += dt;
+    if (o.idle < (v.lastIdle || 0) && v.flyT > 0.5) v.flying = false;
+    if (v.flying) {
+      var k = Math.min(1, dt * 2.6);
+      o.target.lerp(v.goal.t, k); o.dist += (v.goal.d - o.dist) * k; o.pitch += (v.goal.p - o.pitch) * k; o.apply();
+      if (o.target.distanceTo(v.goal.t) < 0.01 && Math.abs(o.dist - v.goal.d) < 0.05) v.flying = false;
+    }
+    o.tick(dt); v.lastIdle = o.idle;
+    var f = v.scene.fog; if (f) { f.near = o.dist * 0.9; f.far = o.dist * 3.2; }
+    if (v.korea) {
+      var m = v.koreaMat;
+      if (m && m.emissive) { var pu = v.korea.userData.pulse ? 0.18 + 0.14 * Math.sin(t * 3) : 0.05; m.emissive.setRGB(pu, pu * 0.55, pu * 0.2); }
+    }
+    v.pins.children.forEach(function (c) { if (c.userData.bob) c.position.y += Math.sin(t * 3) * 0.002 * c.userData.bob; });
+    if (v.meRing) v.meRing.material.opacity = 0.55 + 0.35 * Math.sin(t * 4);
+  }
+
   R3D.buildTown = function (v, opt) {
     opt = opt || {};
     R3D.light(v, opt.night ? 'townNight' : 'town');
@@ -602,7 +709,16 @@
       var k = used[zone] - 1;   // 같은 구역 이웃끼리 라벨이 겹치지 않게 높이를 엇갈린다
       anchor.position.y += (t >= 4 ? 18.5 : t === 3 ? 12.6 : 5.6) + (p.me ? 2.2 : 0) + (k % 3) * 3;
       v.houses.add(anchor);
-      var L = R3D.addLabel(v, anchor, '<b>' + esc3(p.name) + '</b><span>' + esc3(p.wealth || '') + '</span>', (p.me ? 'me' : p.rival ? 'rival' : '') + ' t' + t);
+      if (p.rival) {   // 라이벌 집: 지붕 위 붉은 깃발 + 붉은 테두리 — 내 집(금색 별·링)과 한눈에 갈린다
+        var top = t >= 4 ? 17 : t === 3 ? 11.5 : 4.6;
+        var pole = new T3.Mesh(new T3.CylinderGeometry(0.06, 0.06, 2.4, 6), R3D.toon('#5a3a2a')); pole.position.copy(h.position); pole.position.y += top + 1.2; v.houses.add(pole);
+        var flag = new T3.Mesh(new T3.PlaneGeometry(1.3, 0.8), new T3.MeshBasicMaterial({ color: '#e0523a', side: T3.DoubleSide }));
+        flag.position.copy(pole.position); flag.position.x += 0.68; flag.position.y += 0.7; flag.userData.flag = 1; v.houses.add(flag);
+        var rr = new T3.Mesh(new T3.RingGeometry(2.6, 2.95, 32), new T3.MeshBasicMaterial({ color: '#e0523a', transparent: true, opacity: 0.7, side: T3.DoubleSide, depthWrite: false }));
+        rr.rotation.x = -Math.PI / 2; rr.position.copy(h.position); rr.position.y += 0.08; v.houses.add(rr);
+      }
+      var L = R3D.addLabel(v, anchor, '<b>' + esc3(p.name) + '</b><span>' + esc3(p.wealth || '') + '</span>', 'tap ' + (p.me ? 'me' : p.rival ? 'rival' : '') + ' t' + t);
+      if (p.key) L.el.setAttribute('data-go', 'card:' + p.key);
       if (!p.me && k > 0) L.dx = (k % 2 ? -1 : 1) * 46;   // 이웃 라벨은 좌우로 비켜 세운다
     });
     v.fitAsp = 0; fitTown(v);
@@ -645,5 +761,6 @@
     v.walkers.forEach(function (w) { along(w, w.userData.off); w.position.y = Math.abs(Math.sin(t * 8 + w.userData.u * 40)) * 0.08; w.rotation.y += Math.PI / 2; });
     if (v.meMark) { v.meMark.rotation.y += dt * 1.5; v.meMark.position.y += Math.sin(t * 3) * 0.01; }
     if (v.meRing) v.meRing.material.opacity = 0.6 + 0.3 * Math.sin(t * 4);
+    v.houses.children.forEach(function (c) { if (c.userData.flag) c.rotation.y = Math.sin(t * 2.2 + c.position.x) * 0.35; });
   }
 })();

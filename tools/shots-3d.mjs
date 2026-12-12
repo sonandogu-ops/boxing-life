@@ -28,9 +28,25 @@ await shot('05-house-t5');
 await p.evaluate(() => { S.house = 2; v7CloseAllScenes && v7CloseAllScenes(); UI.go('rank'); });
 await p.waitForTimeout(600);
 await p.evaluate(() => UI.v7CareerTab('compare'));
-await shot('06-map-day', 3500);
+// 위치·재력 지도: 세계 → 대한민국 → 목포(동네), 밤, 검색, 랭크, 카드 — 지도 칸이 화면 가운데 오게 스크롤
+const mapTop = () => p.evaluate(() => { const m = document.querySelector('.r3d-map'); m.scrollIntoView({ block: 'end' }); });
+await mapTop();
+await shot('06-map-world', 3500);
+await p.click('[data-go="country:대한민국"]'); await mapTop();
+await shot('06b-map-korea', 2800);
+await p.click('[data-go="region:목포"]'); await mapTop();
+await shot('06c-map-mokpo-day', 3200);
 await p.click('.r3d-dn');
-await shot('07-map-night', 2500);
+await shot('07-map-mokpo-night', 2200);
+await p.click('.mp-search'); await p.keyboard.type('태');
+await shot('07b-map-search', 600);
+await p.click('.mp-res [data-go="card:한태오"]');
+await shot('07c-map-card-peer', 700);
+await p.click('[data-go="sheet:rrank"]');
+await shot('07d-map-region-rank', 500);
+await p.click('[data-go="sheet:card"]');
+await shot('07e-map-my-card', 700);
+await p.click('[data-go="close"]'); await p.click('.r3d-dn');
 await p.evaluate(() => { v7CloseAllScenes && v7CloseAllScenes(); renderHome(); });
 await p.waitForTimeout(500);
 // 훈련·일상: 실제 행동(doAction)을 돌려 결과 화면까지 그대로 띄운다
