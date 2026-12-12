@@ -130,3 +130,15 @@ test('P0-7 톡방: 민수 메시지 중복 없음 · 고른 답장이 표시된�
   assert.equal(r.dup, 1);
   assert.match(r.txt, /내 답장 · 고맙다고 짧게/);
 });
+
+test('P0-8 미션 노트에 숨은 관장님 과제와 "과제 미달 −2 신뢰"가 보인다', async () => {
+  const { page: p } = await game();
+  const t = await p.evaluate(async () => {
+    if (!S.goal) S.goal = makeGoal();
+    UI.v7Mission();
+    await new Promise(r => setTimeout(r, 100));
+    const x = document.getElementById('overlay').innerText; closeSheet(); return x;
+  });
+  assert.match(t, /과제 미달 −2 신뢰/);
+  assert.match(t, /신뢰 \+6 · 용돈 8,000원/);
+});

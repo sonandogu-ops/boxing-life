@@ -5905,7 +5905,7 @@ function goalHint() {
   if (S.goal.id === 'rest') return '휴식을 넣어 컨디션을 35 아래로 낮춰 보세요.';
   if (S.goal.id === 'safe') return '무리하면 다쳐요. 피로를 관리하세요.';
   if (S.goal.k) return STAT_NAMES[S.goal.k] + ' 훈련을 넣어 ' + pct1(S.goal.startVal) + '에서 +2.5 올려 보세요.';
-  return '관장님 과제를 해내면 신뢰 +6과 용돈 30,000원.';
+  return '관장님 과제를 해내면 신뢰 +6과 용돈 8,000원 · 못 하면 신뢰 −2.';
 }
 function statRow(k) {
   var v = S.stats[k], g = grade(v);
@@ -7413,7 +7413,7 @@ function showSummary() {
   html += '<div class="card"><div class="between"><div class="lbl ' + (ok ? 'gold' : '') + '" style="margin:0">관장님 과제</div>' +
     '<span class="stamp ' + (ok ? 'ok' : '') + '">' + (ok ? '성공' : '다음에') + '</span></div>' +
     '<div class="h3" style="margin-top:5px">' + (r.goalRes ? esc(r.goalRes.text) : '—') + '</div>' +
-    '<div class="note" style="margin-top:4px">' + (ok ? '신뢰 +6 · 용돈 30,000원' : '신뢰가 조금 내려갔어요. 다음 시즌에 다시.') + '</div></div>';
+    '<div class="note" style="margin-top:4px">' + (ok ? '신뢰 +6 · 용돈 8,000원' : '과제 미달 · 신뢰 −2. 다음 시즌에 다시.') + '</div></div>';
 
   var hh = HOUSES[S.house] || HOUSES[0];
   html += '<div class="card"><div class="lbl">생활</div><div class="kv">' +
@@ -8928,7 +8928,7 @@ function newsItems() {
     });
   }
   if (motivOf() < 35) out.push({ tag: 'SLUMP', tone: 'bad', title: '슬럼프 — 동기부여 ' + motivOf(), body: slumpCause() });
-  if (S.goal) out.push({ tag: 'COACH', tone: 'flat', title: '관장님 과제 · ' + S.goal.text, body: '진행 ' + Math.round(goalProgress()) + '%. 해내면 신뢰 +6, 용돈 30,000원.' });
+  if (S.goal) out.push({ tag: 'COACH', tone: 'flat', title: '관장님 과제 · ' + S.goal.text, body: '진행 ' + Math.round(goalProgress()) + '%. 해내면 신뢰 +6, 용돈 8,000원 · 못 하면 신뢰 −2.' });
   var rv = null;
   try { rv = rivalState(); } catch (e) { rv = null; }
   if (rv && rv.meets > 0) {
@@ -21263,6 +21263,29 @@ UI.help = function () {
       if (top && top.kind === 'train') v7Refresh();
     } catch (e) { }
     return r;
+  };
+
+  /* ---------------------------------------------------------------- P0-8
+     숨은 관장님 과제(시즌 끝에 판정)의 보상과 페널티를 미션 노트에 드러낸다.
+     표기 금액은 실제 지급(checkGoal: 신뢰 +6 · 8,000원 / 미달 신뢰 −2)과 같게. */
+  var _mHTML = window.v7MissionHTML;
+  window.v7MissionHTML = function () {
+    var h = _mHTML.apply(this, arguments);
+    try {
+      if (!S || !S.goal) return h;
+      var pr = Math.round(goalProgress());
+      var gy = (GYMS[S.gym] || {}).coach || '관장님';
+      var card = '<div class="v10-goal" style="margin:10px 0 2px;padding:10px 12px;border-radius:14px;background:rgba(255,236,200,.08);border:1px solid rgba(232,196,119,.35)">' +
+        '<div style="font-size:10px;letter-spacing:.12em;color:#e8c477;font-weight:800">HIDDEN TASK · ' + esc(gy) + ' 과제 · 시즌 끝 판정</div>' +
+        '<div style="margin-top:3px;font-weight:800;color:#fff3dc">' + esc(S.goal.text) + '</div>' +
+        '<div style="margin-top:6px;height:5px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden"><i style="display:block;height:100%;width:' + pr + '%;background:#e8c477"></i></div>' +
+        '<div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;font-size:11px">' +
+        '<span style="color:#a8e6a0">달성 · 신뢰 +6 · 용돈 8,000원</span>' +
+        '<span style="color:#ff9d84;font-weight:800">과제 미달 −2 신뢰</span>' +
+        '<span style="color:#c9b9a0">진행 ' + pr + '%</span></div></div>';
+      var i = h.indexOf('<div class="v7-mlist">');
+      return i >= 0 ? h.slice(0, i) + card + h.slice(i) : h + card;
+    } catch (e) { return h; }
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', observe); else observe();
 })();
