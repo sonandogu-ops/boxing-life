@@ -218,12 +218,18 @@ npm run shots -- docs/shots/after   # 폰/PC 스크린샷
 
 v9.8부터 `package.json`·`capacitor.config.json`(webDir `www`)이 들어 있어 아래 수동 절차 대신 이렇게 하면 됩니다:
 
+`android/` 프로젝트는 이미 생성돼 커밋돼 있습니다(`npx cap add android` 완료). 웹 코드를 바꾼 뒤에는 이것만 하면 됩니다:
+
 ```bash
 npm install
-npm run sync
-npx cap add android
-npx cap sync
+npm run cap:sync       # = npm run sync && npx cap sync
 ```
+
+- **Capacitor CLI 9는 Node.js 24 이상**이 필요합니다(Node 22에선 `The Capacitor CLI requires NodeJS >=24.0.0`로 멈춤). 테스트(`npm test`)는 Node 22에서도 돕니다.
+- `android/app/src/main/assets/public` 등 웹 복사본은 `android/.gitignore`에 들어 있어 커밋되지 않습니다. 클론 직후엔 `npm run cap:sync`를 한 번 돌려야 Android Studio에서 빌드됩니다.
+- minSdk 26 / compile·targetSdk 37. 빌드는 Android Studio 또는 `cd android && ./gradlew assembleDebug`(Android SDK 필요).
+- `AndroidManifest.xml`의 AdMob `APPLICATION_ID`는 **Google 공개 테스트 App ID**(`ca-app-pub-3940256099942544~3347511713`)입니다. 이 값이 없으면 AdMob SDK가 시작 시 앱을 종료시킵니다. 실제 App ID로 바꾸는 건 AdMob 계정 준비 후.
+- 릴리스 서명(키스토어)은 아직 없습니다. `*.jks`·`key.properties`는 `.gitignore`에 있으니 저장소에 넣지 마세요.
 
 - `platform/monetize.js`는 **테스트 광고 ID만** 허용하고, 다른 ID가 들어오면 예외를 던집니다. 결제는 `FakeIAP`(가짜 승인/취소 시트)뿐입니다.
 - `platform/native.js`가 `CODE_KEYS` 8개를 Capacitor Preferences에 미러링하고, WebView 저장소가 비었을 때 한 번 복원합니다.

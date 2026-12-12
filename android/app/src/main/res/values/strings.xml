@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">링 위의 계절</string>
+    <string name="title_activity_main">링 위의 계절</string>
+    <string name="package_name">com.sonandogu.boxinglife</string>
+    <string name="custom_url_scheme">com.sonandogu.boxinglife</string>
+</resources>
