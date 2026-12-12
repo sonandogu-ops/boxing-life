@@ -20732,5 +20732,352 @@ UI.help = function () {
 })();
 </script>
 <!-- V97E -->
+<!-- V98S -->
+<style id="v98css">
+/* ============================================================================
+   v9.8 — 타격감 · 링 조명 레이어 (기존 v9.6 시합 위에 덧붙임, 원본 규칙은 그대로)
+   · 움직이는 건 transform / opacity 뿐. 큰 면적 filter 애니메이션은 시합 무대에서만 끈다.
+   · 파티클은 캔버스 1장에 그린다 (DOM 노드 생성 없음, 상한·fps 가드).
+   ========================================================================== */
+.v98-spot{position:absolute; inset:0; z-index:2; pointer-events:none;
+  background:
+    radial-gradient(ellipse 46% 70% at 50% -6%, rgba(255,236,196,.20), rgba(255,236,196,.07) 46%, transparent 72%),
+    radial-gradient(ellipse 52% 16% at 50% 90%, rgba(255,222,160,.16), transparent 72%);
+  opacity:.9; transition:opacity .35s ease-out}
+.v98-vig{position:absolute; inset:0; z-index:6; pointer-events:none;
+  background:radial-gradient(ellipse 78% 74% at 50% 56%, transparent 58%, rgba(2,5,10,.42) 100%);
+  transition:opacity .35s ease-out}
+.v98-fx{position:absolute; inset:0; width:100%; height:100%; z-index:8; pointer-events:none}
+.v98-flash{position:absolute; inset:0; z-index:10; pointer-events:none; opacity:0; background:#fff; contain:strict}
+.v98-flash.gold{background:#ffd98a}
+.v98-flash.blue{background:#a9d8ff}
+.v98-flash.red{background:#ff5a4a}
+/* 흐름(FLOW 80↑) 오라 — 주인공 발밑, 정적 그라데이션 + opacity 맥박만 */
+.v98-aura{position:absolute; left:50%; bottom:-3%; width:150%; height:30%; transform:translateX(-50%);
+  pointer-events:none; z-index:-1; opacity:0; transition:opacity .25s ease-out;
+  background:radial-gradient(ellipse closest-side, rgba(255,206,106,.62), rgba(255,160,60,.22) 55%, transparent 100%)}
+.stage.v98-flow #fme .v98-aura{opacity:1; animation:v98aura 1.4s ease-in-out infinite alternate}
+@keyframes v98aura{from{opacity:.55} to{opacity:1}}
+/* KO 뒤 조명: 이긴 쪽은 링이 밝아지고, 진 쪽은 가장자리가 가라앉는다 */
+.stage.v98-ko-win .v98-spot{opacity:1.6}
+.stage.v98-ko-loss .v98-vig{opacity:1.5}
+/* KO 뒤 먼지·불꽃은 기존 K.O. 오버레이(z 22) 위로 — 글자(같은 오버레이 안)는 가리지 않을 만큼 짧게 산다 */
+.stage.v98-ko-win .v98-fx, .stage.v98-ko-loss .v98-fx{z-index:23}
+/* 진짜 히트스톱: 접촉 순간 캐릭터 동작만 멈춘다 (무대 전체 brightness filter 대신) */
+.arena.v96-fight .stage.hitstop{animation:none}
+.arena.v96-fight .stage.hitstop .fighter,
+.arena.v96-fight .stage.hitstop .fighter *{animation-play-state:paused !important}
+/* 고정 좌표 스파크(v8)는 새 캔버스가 맞은 자리에서 대신 터뜨린다 → 시합 무대에서만 숨김 */
+.arena.v96-fight.v98-on .stage .v8-hit svg{display:none}
+.arena.v96-fight.v98-on .stage .v8-hit .v8-ring,
+.arena.v96-fight.v98-on .stage .v8-hit .v8-slash{display:none}
+/* 숫자는 자리 폭 고정 (흔들림 방지) */
+.v96-clock, .arena .hpwrap, .arena-top{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion: reduce){
+  .stage.v98-flow #fme .v98-aura{animation:none}
+  .v98-spot, .v98-vig, .v98-aura{transition:none}
+}
+</style>
+<script id="v98js">
+/* ============================================================================
+   v9.8 — 타격감 · 가드 브레이크 · KO 연출 · 링 조명/오라
+   기존 함수(v8Hit · v8Hitstop · fxCombo · fxKO)는 원본을 먼저 부르고 위에 얹기만 한다.
+   원리 참고: pixelfx(예비→접촉 정지→회복, 맞는 쪽이 반응), baseline-ui·motion-performance
+   (transform/opacity만, 피드백 ≤200ms, reduced-motion 존중, 루프는 정지 조건 필수).
+   ========================================================================== */
+(function () {
+  'use strict';
+  if (window.__v98) return;
+  window.__v98 = true;
+
+  var RM = false;
+  try { RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { }
+  var LOW = false;
+  try { LOW = (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) || (navigator.deviceMemory && navigator.deviceMemory <= 3); } catch (e) { }
+
+  var V98 = window.V98 = {
+    ver: '9.8.0',
+    quality: RM ? 'off' : (LOW ? 'low' : 'high'),
+    cap: { high: 72, low: 36, off: 0 },
+    stats: { bursts: 0, spawned: 0, peak: 0, frames: 0, slowFrames: 0, downgrades: 0, loopRuns: 0 }
+  };
+  V98.setQuality = function (q) { if (V98.cap[q] != null) V98.quality = q; };
+  function cap() { return V98.cap[V98.quality] || 0; }
+
+  /* ------------------------------------------------------------ 무대 붙이기 */
+  function stage() { return document.getElementById('stage'); }
+  function attach(st) {
+    st = st || stage();
+    if (!st || st.__v98) return st;
+    var arena = st.closest ? st.closest('.arena') : null;
+    if (!arena || !arena.classList.contains('v96-fight')) return null;
+    st.__v98 = true;
+    if (V98.quality !== 'off') arena.classList.add('v98-on');   /* off(감소된 동작)면 옛 스파크를 그대로 둔다 */
+    var spot = document.createElement('div'); spot.className = 'v98-spot';
+    var vig = document.createElement('div'); vig.className = 'v98-vig';
+    var cv = document.createElement('canvas'); cv.className = 'v98-fx';
+    st.appendChild(spot); st.appendChild(vig); st.appendChild(cv);
+    /* 색깔별 플래시를 미리 만들어 둔다: 매번 class 를 바꾸면 스타일 재계산 + 레이어 생성이 생긴다 */
+    FX.fl = {};
+    ['', 'gold', 'blue', 'red'].forEach(function (c) { var d = document.createElement('div'); d.className = 'v98-flash' + (c ? ' ' + c : ''); st.appendChild(d); FX.fl[c] = d; });
+    var me = document.getElementById('fme');
+    if (me && !me.querySelector('.v98-aura')) { var a = document.createElement('div'); a.className = 'v98-aura'; me.appendChild(a); }
+    FX.cv = cv; FX.ctx = cv.getContext('2d'); FX.st = st; FX.w = 0; FX.h = 0;
+    FX.parts.length = 0; FX.rings.length = 0;
+    return st;
+  }
+  /* 시합 화면이 새로 그려질 때만 붙인다: #app 의 변화를 프레임당 1번만 확인 */
+  var moPending = false;
+  try {
+    new MutationObserver(function () {
+      if (moPending) return;
+      moPending = true;
+      requestAnimationFrame(function () { moPending = false; var s = stage(); if (s && !s.__v98) attach(s); });
+    }).observe(document.getElementById('app') || document.body, { childList: true, subtree: true });
+  } catch (e) { }
+
+  /* ------------------------------------------------------------ 캔버스 파티클 */
+  var FX = { cv: null, ctx: null, st: null, w: 0, h: 0, dpr: 1, parts: [], rings: [], raf: 0, last: 0, slowRun: 0 };
+  var PAL = {
+    hit: ['#ffffff', '#ffe3a3', '#ff9a52', '#d2462c'],
+    perfect: ['#ffffff', '#fff1b8', '#ffc84a', '#e08a1e'],
+    guard: ['#ffffff', '#d6efff', '#82c2ff', '#3f74d6'],
+    me: ['#ffffff', '#ffd0c6', '#ff6b5a', '#a3231a'],
+    dust: ['#f4e7cf', '#cdb894', '#8f7a5e', '#5b4c3a'],
+    shard: ['#ffffff', '#e4f4ff', '#9fd0ff', '#5b8fe0']
+  };
+  function sizeCanvas() {
+    var st = FX.st; if (!st || !FX.cv) return false;
+    var r = st.getBoundingClientRect();
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = Math.max(1, Math.round(r.width)), h = Math.max(1, Math.round(r.height));
+    if (w !== FX.w || h !== FX.h || dpr !== FX.dpr) {
+      FX.w = w; FX.h = h; FX.dpr = dpr;
+      FX.cv.width = Math.round(w * dpr); FX.cv.height = Math.round(h * dpr);
+    }
+    return r;
+  }
+  function room(n) {
+    var c = cap(); if (!c) return 0;
+    var free = c - FX.parts.length;
+    if (free < n) { FX.parts.splice(0, Math.min(FX.parts.length, n - Math.max(free, 0))); }
+    return Math.min(n, c);
+  }
+  function add(p) {
+    FX.parts.push(p);
+    V98.stats.spawned++;
+    if (FX.parts.length > V98.stats.peak) V98.stats.peak = FX.parts.length;
+  }
+  function burst(x, y, o) {
+    var n = room(o.n || 10);
+    var pal = PAL[o.pal] || PAL.hit;
+    var dir = o.dir || 0;                       /* +1: 오른쪽으로 튄다, -1: 왼쪽 */
+    var base = dir > 0 ? 0 : (dir < 0 ? Math.PI : (o.up ? -Math.PI / 2 : 0));
+    var spread = o.spread == null ? Math.PI * 2 : o.spread;
+    for (var i = 0; i < n; i++) {
+      var a = base + spread * (Math.random() - 0.5);
+      var sp = (o.speed || 260) * (0.45 + Math.random() * 0.75);
+      var line = o.lines && i < (o.lines | 0);
+      add({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - (o.lift || 0),
+        t: 0, max: (o.life || 0.32) * (0.7 + Math.random() * 0.5), s: line ? 3 : (o.size || 3) + (Math.random() * 3 | 0),
+        g: o.grav == null ? 520 : o.grav, drag: o.drag || 2.6, pal: pal, k: line ? 1 : (o.shard ? 2 : 0),
+        r: Math.random() * 6.28, vr: (Math.random() - 0.5) * 18 });
+    }
+    V98.stats.bursts++;
+  }
+  function ring(x, y, r0, r1, life, color, width) {
+    if (!cap()) return;
+    FX.rings.push({ x: x, y: y, r0: r0, r1: r1, t: 0, max: life, c: color, w: width || 3 });
+    if (FX.rings.length > 6) FX.rings.shift();
+  }
+  function kick() {
+    if (FX.raf || !FX.ctx) return;
+    FX.last = 0; V98.stats.loopRuns++;
+    FX.raf = requestAnimationFrame(tick);
+  }
+  function tick(ts) {
+    FX.raf = 0;
+    var ctx = FX.ctx; if (!ctx) return;
+    var dt = FX.last ? Math.min((ts - FX.last) / 1000, 1 / 30) : 1 / 60;
+    var raw = FX.last ? ts - FX.last : 16;
+    FX.last = ts;
+    V98.stats.frames++;
+    /* fps 가드: 22ms(≈45fps)보다 느린 프레임이 20번 이어지면 파티클 상한을 한 단계 내린다 */
+    if (raw > 22) { V98.stats.slowFrames++; if (++FX.slowRun >= 20 && V98.quality === 'high') { V98.quality = 'low'; V98.stats.downgrades++; FX.slowRun = 0; } }
+    else FX.slowRun = 0;
+    var d = FX.dpr;
+    ctx.setTransform(d, 0, 0, d, 0, 0);
+    ctx.clearRect(0, 0, FX.w, FX.h);
+    var P = FX.parts, i, p, k, f;
+    for (i = P.length - 1; i >= 0; i--) {
+      p = P[i];
+      p.t += dt;
+      if (p.t >= p.max) { P.splice(i, 1); continue; }
+      k = Math.exp(-p.drag * dt);
+      p.vx *= k; p.vy = p.vy * k + p.g * dt;
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      f = p.t / p.max;
+      ctx.globalAlpha = f < 0.7 ? 1 : 1 - (f - 0.7) / 0.3;
+      ctx.fillStyle = p.pal[Math.min(3, (f * 4) | 0)];
+      if (p.k === 1) {                         /* 속도선 */
+        ctx.strokeStyle = ctx.fillStyle; ctx.lineWidth = p.s;
+        ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx * 0.06, p.y - p.vy * 0.06); ctx.stroke();
+      } else if (p.k === 2) {                  /* 가드 파편 */
+        p.r += p.vr * dt;
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillRect(-p.s, -p.s * 0.45, p.s * 2, p.s * 0.9); ctx.restore();
+      } else {                                 /* 픽셀 스파크: 2px 격자에 스냅 */
+        var s = Math.max(2, (p.s * (1 - f * 0.5)) | 0);
+        ctx.fillRect((p.x >> 1) << 1, (p.y >> 1) << 1, s, s);
+      }
+    }
+    var Rg = FX.rings;
+    for (i = Rg.length - 1; i >= 0; i--) {
+      var r = Rg[i]; r.t += dt;
+      if (r.t >= r.max) { Rg.splice(i, 1); continue; }
+      f = r.t / r.max;
+      var e = 1 - (1 - f) * (1 - f);
+      ctx.globalAlpha = 1 - f;
+      ctx.strokeStyle = r.c; ctx.lineWidth = Math.max(1, r.w * (1 - f));
+      ctx.beginPath(); ctx.arc(r.x, r.y, r.r0 + (r.r1 - r.r0) * e, 0, 6.2832); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    if (P.length || Rg.length) FX.raf = requestAnimationFrame(tick);
+    else { ctx.clearRect(0, 0, FX.w, FX.h); FX.last = 0; }   /* 정지 조건: 아무것도 없으면 루프 종료 */
+  }
+
+  /* ------------------------------------------------------------ 화면 플래시 (opacity만) */
+  var lastFlash = 0;
+  function flash(cls, peak, ms, force) {
+    if (V98.quality === 'off' || !FX.st || !FX.fl) return;
+    var now = performance.now();
+    if (!force && now - lastFlash < 120) return;          /* 연타 때 플래시가 겹쳐 쌓이지 않게 */
+    lastFlash = now;
+    var el = FX.fl[cls || '']; if (!el || !el.animate) return;
+    try { el.animate([{ opacity: 0 }, { opacity: peak }, { opacity: 0 }], { duration: ms || 140, easing: 'ease-out' }); } catch (e) { }
+  }
+
+  /* ------------------------------------------------------------ 맞은 자리 계산 */
+  var Y_OF = { jab: 0.27, hook: 0.36, upper: 0.24, guard: 0.38, counter: 0.27 };
+  function contact(onOpp, cmd) {
+    var r = sizeCanvas(); if (!r) return null;
+    var f = document.getElementById(onOpp ? 'fopp' : 'fme'); if (!f) return null;
+    var b = f.getBoundingClientRect();
+    if (!b.width) return null;
+    var yk = Y_OF[cmd] == null ? 0.3 : Y_OF[cmd];
+    /* 공격이 들어오는 쪽(서로 마주 보는 면)에서 터진다 */
+    var x = onOpp ? b.left + b.width * 0.30 : b.right - b.width * 0.30;
+    return { x: x - r.left, y: b.top + b.height * yk - r.top, fw: b.width, fh: b.height, foot: b.bottom - r.top, cx: b.left + b.width / 2 - r.left };
+  }
+  var LAST = { onOpp: true, at: 0 };
+
+  function flowAura() {
+    var st = FX.st; if (!st || !window.M) return;
+    st.classList.toggle('v98-flow', (M.momentum || 0) >= 80 && !M.finished);
+  }
+
+  /* ------------------------------------------------------------ 기존 연출 감싸기 */
+  var _hit = window.v8Hit;
+  v8Hit = function (st, xPct, yPct, kind, grade) {
+    var r = _hit.apply(this, arguments);
+    try {
+      if (!st || st.id !== 'stage' || !attach(st)) return r;
+      var onOpp = xPct >= 50;
+      LAST.onOpp = onOpp; LAST.at = Date.now();
+      flowAura();
+      if (V98.quality === 'off') return r;
+      var c = contact(onOpp, kind); if (!c) return r;
+      var dir = onOpp ? 1 : -1, s = Math.max(0.7, Math.min(1.4, c.fh / 220));
+      if (kind === 'guard') {
+        burst(c.x, c.y, { n: 8, pal: 'guard', dir: -dir, spread: 1.6, speed: 200 * s, life: 0.24, grav: 80, size: 3 });
+        ring(c.x, c.y, 6, 34 * s, 0.2, 'rgba(160,210,255,.9)', 3);
+        flash('blue', 0.10, 110);
+      } else if (grade === 'perfect' && onOpp) {
+        burst(c.x, c.y, { n: 24, pal: 'perfect', dir: dir, spread: 2.2, speed: 400 * s, life: 0.4, grav: 360, size: 6, lines: 8 });
+        ring(c.x, c.y, 4, 50 * s, 0.26, 'rgba(255,220,130,.95)', 7);
+        ring(c.x, c.y, 2, 30 * s, 0.16, 'rgba(255,255,255,.95)', 3);
+        flash('gold', 0.13, 140);
+      } else {
+        var big = kind === 'upper' || kind === 'hook';
+        burst(c.x, c.y, { n: big ? 14 : 10, pal: onOpp ? 'hit' : 'me', dir: dir, spread: 1.9, speed: (big ? 330 : 270) * s, life: 0.32, grav: 420, size: 4, lines: big ? 5 : 4 });
+        ring(c.x, c.y, 3, (big ? 40 : 30) * s, 0.18, onOpp ? 'rgba(255,236,200,.9)' : 'rgba(255,140,120,.9)', 3);
+        if (!onOpp) flash('red', 0.12, 110);
+      }
+      kick();
+    } catch (e) { }
+    return r;
+  };
+
+  var _stop = window.v8Hitstop;
+  v8Hitstop = function (st, ms) {
+    var r = _stop.apply(this, arguments);
+    try { if (st && st.id === 'stage') attach(st); } catch (e) { }   /* 플래시는 v8Hit 쪽에서 한 번만 */
+    return r;
+  };
+
+  var _combo = window.fxCombo;
+  fxCombo = function (st, text, big) {
+    var r = _combo.apply(this, arguments);
+    try {
+      if (text !== 'GUARD BREAK' || !st || st.id !== 'stage' || !attach(st) || V98.quality === 'off') return r;
+      /* 깨진 쪽 = 방금 맞은 쪽 */
+      var onOpp = (Date.now() - LAST.at < 400) ? LAST.onOpp : true;
+      var c = contact(onOpp, 'guard'); if (!c) return r;
+      var dir = onOpp ? 1 : -1, s = Math.max(0.7, Math.min(1.4, c.fh / 220));
+      burst(c.x, c.y, { n: 16, pal: 'shard', shard: true, dir: dir, spread: 2.6, speed: 340 * s, life: 0.55, grav: 620, size: 8, drag: 1.6 });
+      burst(c.x, c.y, { n: 8, pal: 'guard', dir: dir, spread: 1.2, speed: 420 * s, life: 0.22, grav: 0, lines: 8 });
+      ring(c.x, c.y, 8, 64 * s, 0.3, 'rgba(170,215,255,.95)', 8);
+      ring(c.x, c.y, 4, 40 * s, 0.2, 'rgba(255,255,255,.9)', 3);
+      flash('blue', 0.26, 170, true);
+      kick();
+    } catch (e) { }
+    return r;
+  };
+
+  /* 데미지 숫자·'막혔다'도 고정 좌표(64%/32%) 대신 맞은 사람 머리 위로 옮긴다 (시합 무대에서만) */
+  var _pop = window.popText;
+  popText = function (host, text, cls, xPct, yPct) {
+    try {
+      if (host && host.id === 'stage' && host.__v98 && (xPct === 64 || xPct === 32) && yPct != null) {
+        var c = contact(xPct === 64, 'jab');
+        if (c && FX.w && FX.h) {
+          var nx = Math.max(8, Math.min(92, c.x / FX.w * 100));
+          var ny = Math.max(36, Math.min(90,   /* 위 34%는 COUNTER!/GUARD BREAK 배너 자리 */ (c.y - c.fh * 0.16) / FX.h * 100 + (yPct - 64)));
+          return _pop.call(this, host, text, cls, Math.round(nx * 10) / 10, Math.round(ny * 10) / 10);
+        }
+      }
+    } catch (e) { }
+    return _pop.apply(this, arguments);
+  };
+
+  var _ko = window.fxKO;
+  fxKO = function (st) {
+    /* 직전 콤보 글자(GUARD BREAK 등)가 K.O. 위에 겹쳐 남지 않게 먼저 걷어낸다 */
+    try { if (st) Array.prototype.forEach.call(st.querySelectorAll('.combo-call'), function (n) { n.parentNode.removeChild(n); }); } catch (e) { }
+    var r = _ko.apply(this, arguments);
+    try {
+      if (!st || st.id !== 'stage' || !attach(st)) return r;
+      var win = window.M && M.result === 'win';
+      st.classList.remove('v98-flow');
+      st.classList.add(win ? 'v98-ko-win' : 'v98-ko-loss');
+      if (V98.quality === 'off') return r;
+      var c = contact(!!win, 'jab');
+      if (c) {
+        /* 쓰러진 쪽 발밑 먼지 + 이긴 쪽이면 금빛 불꽃 */
+        burst(c.cx, c.foot - 6, { n: 18, pal: 'dust', up: true, spread: 2.4, speed: 200, life: 0.7, grav: 380, size: 6, drag: 3.2, lift: 120 });
+        ring(c.cx, c.foot - 6, 10, c.fw * 0.9, 0.42, 'rgba(240,220,180,.7)', 4);
+        if (win) burst(c.x, c.y, { n: 28, pal: 'perfect', spread: 6.3, speed: 440, life: 0.7, grav: 300, size: 6, lines: 10 });
+      }
+      flash(win ? '' : 'red', win ? 0.5 : 0.3, 220, true);
+      kick();
+    } catch (e) { }
+    return r;
+  };
+
+  /* 진행 중에 오라 상태가 남지 않도록: 시합이 다시 그려지면 attach 가 새 무대에 붙는다 */
+  V98.attach = attach;
+  V98._debug = function () { return { parts: FX.parts.length, rings: FX.rings.length, loop: !!FX.raf, quality: V98.quality, cap: cap() }; };
+})();
+</script>
+<!-- V98E -->
 </body>
 </html>

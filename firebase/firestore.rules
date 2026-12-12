@@ -1,0 +1,120 @@
+rules_version = '2';
+
+// 링 위의 계절 — Firestore 보안 규칙 초안 (v9.8)
+// 원칙
+//  · 세이브는 본인만 읽고 쓴다. 포맷은 게임의 BOX96- 세이브 코드 문자열 그대로.
+//  · 랭킹 숫자는 클라이언트가 쓰지 못한다 (Cloud Functions 가 세이브 코드를 풀어 계산해 쓴다).
+//  · 톡방은 로그인·길이·속도 제한, 신고는 쓰기만 가능(읽기 불가), 숨김/밴은 관리자만.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isMe(uid) { return signedIn() && request.auth.uid == uid; }
+    function isAdmin() { return signedIn() && request.auth.token.admin == true; }
+    function onlyKeys(keys) { return request.resource.data.keys().hasOnly(keys); }
+    function userDoc(uid) { return get(/databases/$(database)/documents/users/$(uid)); }
+    function notBanned() {
+      return !exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        || userDoc(request.auth.uid).data.get('banned', false) == false;
+    }
+    function validNick(n) { return n is string && n.size() >= 2 && n.size() <= 12; }
+
+    // ── 프로필 ───────────────────────────────────────────
+    match /users/{uid} {
+      allow read: if signedIn();
+      allow create: if isMe(uid)
+        && onlyKeys(['nick', 'createdAt', 'platform', 'banned', 'lastMsgAt'])
+        && validNick(request.resource.data.nick)
+        && request.resource.data.banned == false
+        && request.resource.data.createdAt == request.time;
+      // banned 는 본인이 못 바꾼다. lastMsgAt 은 톡방 속도 제한용 (지금 시각만 허용)
+      allow update: if isMe(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nick', 'platform', 'lastMsgAt'])
+        && validNick(request.resource.data.nick)
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['lastMsgAt'])
+            || request.resource.data.lastMsgAt == request.time);
+      allow update: if isAdmin();
+      allow delete: if false;
+
+      // ── 클라우드 세이브 (본인 전용) ────────────────────
+      match /saves/{saveId} {
+        function validSave() {
+          let d = request.resource.data;
+          return onlyKeys(['code', 'format', 'rev', 'updatedAt', 'device', 'age', 'months', 'run', 'bytes'])
+            && d.code is string && d.code.matches('^BOX96-[0-9A-F]{4}-[A-Za-z0-9+/=]+$')
+            && d.code.size() <= 900000
+            && d.format == 96
+            && d.rev is int && d.rev >= 1
+            && d.updatedAt == request.time;
+        }
+        allow read: if isMe(uid);
+        // current 는 rev 가 정확히 1 씩만 오른다 → 오래된 기기가 최신 세이브를 덮지 못한다
+        allow create: if isMe(uid) && validSave()
+          && (saveId != 'current' || request.resource.data.rev == 1);
+        allow update: if isMe(uid) && validSave()
+          && saveId == 'current'
+          && request.resource.data.rev == resource.data.rev + 1;
+        allow delete: if isMe(uid) && saveId != 'current';
+      }
+    }
+
+    // ── 닉네임 중복 방지 ────────────────────────────────
+    match /nicknames/{nick} {
+      allow read: if signedIn();
+      allow create: if signedIn() && onlyKeys(['uid']) && request.resource.data.uid == request.auth.uid
+        && nick.size() >= 2 && nick.size() <= 12;
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+      allow update: if false;
+    }
+
+    // ── 랭킹: 읽기만. 쓰기는 Cloud Functions(관리자 SDK)만 ──
+    match /seasons/{sid}/entries/{uid} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // ── 톡방 ────────────────────────────────────────────
+    match /rooms/{rid} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+
+      match /messages/{mid} {
+        allow read: if signedIn();
+        allow create: if signedIn() && notBanned()
+          && onlyKeys(['uid', 'nick', 'text', 'createdAt', 'hidden', 'reportCount'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.text is string
+          && request.resource.data.text.size() >= 1 && request.resource.data.text.size() <= 200
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.hidden == false
+          && request.resource.data.reportCount == 0
+          // 3초 속도 제한: 같은 배치에서 users/{uid}.lastMsgAt 을 지금 시각으로 갱신해야 한다
+          && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.lastMsgAt == request.time
+          && (!exists(/databases/$(database)/documents/users/$(request.auth.uid))
+              || !('lastMsgAt' in userDoc(request.auth.uid).data)
+              || request.time > userDoc(request.auth.uid).data.lastMsgAt + duration.value(3, 's'));
+        // 본인은 지우기만(숨김 처리 전 철회). 숨김·신고 집계는 관리자/Functions
+        allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+        allow update: if isAdmin();
+      }
+    }
+
+    // ── 신고: 만들기만, 아무도(본인 포함) 클라이언트로 읽지 못한다 ──
+    match /reports/{rid} {
+      allow create: if signedIn()
+        && onlyKeys(['roomId', 'msgId', 'reporter', 'reason', 'createdAt', 'status'])
+        && request.resource.data.reporter == request.auth.uid
+        && request.resource.data.reason in ['spam', 'abuse', 'sexual', 'personal_info', 'other']
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.status == 'open';
+      allow read, update, delete: if isAdmin();
+    }
+
+    // ── 차단 목록 (본인 전용) ───────────────────────────
+    match /blocks/{uid}/list/{target} {
+      allow read, delete: if isMe(uid);
+      allow create: if isMe(uid) && target != uid && onlyKeys(['at']) && request.resource.data.at == request.time;
+      allow update: if false;
+    }
+  }
+}

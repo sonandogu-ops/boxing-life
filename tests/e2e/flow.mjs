@@ -1,0 +1,110 @@
+// 헤드리스 플레이 헬퍼 — 첫 화면 → 캐릭터 생성 → 로비 → 첫 대회 시합
+// 게임 코드는 건드리지 않고, 화면에 보이는 버튼(onclick)을 실제로 눌러서 진행한다.
+import { createRequire } from 'node:module';
+import { startStaticServer } from '../../tools/static-server.mjs';
+
+const require = createRequire(import.meta.url);
+export const { chromium } = require('playwright');
+
+/** 정적 서버 + 브라우저 + 페이지. 콘솔 에러·페이지 에러·4xx 응답을 모은다. */
+export async function openGame({ root = '.', page = 'index.html', viewport = { width: 390, height: 844 }, deviceScaleFactor = 1, reducedMotion = 'no-preference', init } = {}) {
+  const server = await startStaticServer(root, 0);
+  const browser = await chromium.launch();
+  const context = await browser.newContext({ viewport, deviceScaleFactor, reducedMotion });
+  if (init) await context.addInitScript(init);
+  const p = await context.newPage();
+  const errors = [];
+  const bad = [];
+  p.on('pageerror', e => errors.push('pageerror: ' + e.message));
+  p.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
+  p.on('response', r => { if (r.status() >= 400) bad.push(r.status() + ' ' + r.url()); });
+  await p.goto(`${server.url}/${page}`, { waitUntil: 'networkidle' });
+  return {
+    page: p, browser, server, errors, bad,
+    async close() { await browser.close(); await server.close(); }
+  };
+}
+
+export const visible = (p) => p.$$eval('[onclick]', els => [...new Set(els.filter(e => {
+  const r = e.getBoundingClientRect(); const cs = getComputedStyle(e);
+  return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && !e.disabled;
+}).map(e => e.getAttribute('onclick')))]);
+
+export const press = (p, oc) => p.evaluate(oc => {
+  const el = [...document.querySelectorAll('[onclick]')].reverse()
+    .find(e => e.getAttribute('onclick') === oc && e.getBoundingClientRect().width > 0 && !e.disabled);
+  if (el) { el.click(); return true; }
+  return false;
+}, oc);
+
+/** 첫 화면에서 '시작하기' → 이름 → 사진 → 특성 → 질문 4개 → 체육관 → 오프닝 컷신까지 */
+export async function createCharacter(p, { onStep } = {}) {
+  await p.click('text=시작하기');
+  await p.waitForTimeout(400);
+  if (onStep) await onStep('create');
+  const steps = ["UI.saveName()", "UI.createLookDone()", "UI.pickTrait('complete')", "UI.traitDone()",
+    "UI.pickAnswer(0)", "UI.pickAnswer(0)", "UI.pickAnswer(0)", "UI.pickAnswer(0)", "UI.pickGym('daeseong')"];
+  for (const oc of steps) {
+    await p.waitForTimeout(300);
+    if (!(await press(p, oc))) throw new Error('생성 단계 버튼을 찾지 못함: ' + oc);
+  }
+  for (let i = 0; i < 16; i++) {
+    await p.waitForTimeout(300);
+    const v = await visible(p);
+    if (v.includes('UI.cineEnd()')) { await press(p, 'UI.cineEnd()'); break; }
+    if (v.includes('UI.cineNext()')) await press(p, 'UI.cineNext()');
+  }
+  await p.waitForTimeout(500);
+  const view = await p.evaluate(() => window.G2 && G2.view);
+  if (view !== 'game') throw new Error('로비에 도착하지 못함: view=' + view);
+}
+
+const SKIP = /v9Bgm|sound|help|v7Menu|openAPInfo|openMoney|go\('|v7Talk|v93Chapters|v7Mission|openMatchDetail|v7CoachClose|v7CoachGo|pickTraining\(\)|replay|Gallery|Cards|Hall/;
+const PRI = [
+  /weighPick\('sauna'\)/, /v94ScoutSkip/,
+  /chooseV5\(0\)|pickAnswer\(0\)/,
+  /cineNext|cineEnd|finishSummary|closeSheet|v93AfterMonth/,
+  /advance/
+];
+
+/** 로비에서 한 달씩 진행해 첫 대회 시합(실시간)이 열릴 때까지 */
+export async function goToLiveMatch(p, { maxSteps = 120 } = {}) {
+  for (let i = 0; i < maxSteps; i++) {
+    const st = await p.evaluate(() => ({ live: !!(window.V96 && V96.live), view: G2.view }));
+    if (st.live) return i;
+    const v = (await visible(p)).filter(o => !SKIP.test(o));
+    let oc = null;
+    for (const re of PRI) { oc = v.find(o => re.test(o)); if (oc) break; }
+    if (!oc && st.view === 'match') { await p.waitForTimeout(300); continue; }
+    if (!oc) throw new Error('진행 버튼 없음: ' + JSON.stringify(st) + ' ' + v.join(','));
+    await press(p, oc);
+    await p.waitForTimeout(220);
+  }
+  throw new Error('시합까지 가지 못함');
+}
+
+/** 주먹이 닿는 거리로 붙인 뒤 키보드로 친다 (시합 판정 로직은 원본 그대로) */
+export async function landPunch(p, key = 'j', { setup } = {}) {
+  await p.evaluate((setup) => {
+    const R = V96.R; R.op.x = R.me.x + 12; R.me.cd = 0; R.me.punch = null; R.me.stunT = 0;
+    // 촬영·테스트 재현성: 이 순간만 상대의 선공을 묶는다 (판정 로직은 그대로)
+    R.op.windup = null; R.op.cd = R.w + 1.2;
+    if (setup === 'guardbreak') { R.op.guardT = R.w + 30; R.op.streak = 2; }
+    if (setup === 'ko') { M.oppHp = 0.5; }
+    if (setup === 'counter') { R.me.counterUntil = R.w + 5; }
+  }, setup || '');
+  await p.keyboard.press(key);
+}
+
+/** 오토로 한 판 끝까지 (최대 waitMs) → '경기 종료/판정 듣기' 버튼까지 */
+export async function finishMatch(p, { waitMs = 150000 } = {}) {
+  const v = await visible(p);
+  if (v.includes('UI.toggleAuto()')) await press(p, 'UI.toggleAuto()');
+  const t0 = Date.now();
+  while (Date.now() - t0 < waitMs) {
+    const done = await p.evaluate(() => !!(window.M && M.finished));
+    if (done) break;
+    await p.waitForTimeout(500);
+  }
+  return p.evaluate(() => ({ finished: !!M.finished, result: M.result, method: M.method }));
+}

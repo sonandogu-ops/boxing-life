@@ -1,0 +1,42 @@
+# ── 생성물 ───────────────────────────────────────────
+node_modules/
+www/
+dist/
+dist-electron/
+coverage/
+test-results/
+*.log
+.DS_Store
+
+# ── Capacitor 네이티브 빌드 산출물 (프로젝트 폴더 자체는 cap add 후 커밋) ──
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+ios/App/Pods/
+ios/App/build/
+ios/DerivedData/
+
+# ── 비밀값: 저장소가 public 이므로 절대 커밋 금지 ─────────
+*.jks
+*.keystore
+*.p12
+*.p8
+*.mobileprovision
+*.pem
+key.properties
+keystore.properties
+service-account*.json
+*-service-account.json
+*firebase-adminsdk*.json
+google-services.json
+GoogleService-Info.plist
+.env
+.env.*
+!.env.example
+
+# ── Firebase 에뮬레이터 ──────────────────────────────
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+.firebase/
