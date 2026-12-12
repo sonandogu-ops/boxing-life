@@ -63,3 +63,20 @@ test('P0-3 새 인생 연표에 이전 인생 카드가 남지 않고 시간순�
   assert.deepEqual(ns, ns.slice().sort((a, b) => a - b), '시간순');
   assert.equal(r.fix, 1);
 });
+
+test('P0-4 지역 랭킹: 이름 중복 없음 · 점수 동점 없음 (여러 달)', async () => {
+  const { page: p } = await game();
+  const bad = await p.evaluate(() => {
+    const m0 = S.months, out = [];
+    for (let m = 0; m < 60; m++) {
+      S.months = m;
+      const rows = rankRows();
+      const names = rows.map(r => r.name), pts = rows.map(r => r.pt);
+      if (new Set(names).size !== names.length) out.push(m + ' name ' + names.join(','));
+      if (new Set(pts).size !== pts.length) out.push(m + ' pt ' + pts.join(','));
+    }
+    S.months = m0;
+    return out;
+  });
+  assert.deepEqual(bad, []);
+});

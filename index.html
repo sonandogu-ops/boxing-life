@@ -6358,13 +6358,19 @@ function mapPos(w) {
 function rankRows() {
   var seed = (S.months * 37 + 13);
   var rows = [];
+  /* v10 P0-4: 이름은 9명 모두 다르게(내 이름 제외), 점수는 겹치지 않게 */
+  var pool = NAMES.filter(function (n) { return n !== S.name; });
   for (var i = 0; i < 9; i++) {
     var s = Math.abs(Math.sin(seed + i * 12.9898) * 43758.5453) % 1;
     var pt = Math.round(20 + s * 80 + S.seasonNo * 0.8);
-    rows.push({ name: NAMES[(i * 3 + 2) % NAMES.length], city: CITIES[(i * 5 + 1) % CITIES.length], w: 1 + Math.floor(s * 12), l: Math.floor(s * 6), pt: pt });
+    rows.push({ name: pool[(i * 7 + 2) % pool.length], city: CITIES[(i * 5 + 1) % CITIES.length], w: 1 + Math.floor(s * 12), l: Math.floor(s * 6), pt: pt });
   }
   var myAvg = (S.stats.pow + S.stats.spd + S.stats.sta + S.stats.tec + S.stats.def) / 5;
-  rows.push({ name: S.name, city: '목포', w: S.wins, l: S.losses, pt: Math.round(myAvg + S.titles * 12), me: true });
+  var mine = { name: S.name, city: '목포', w: S.wins, l: S.losses, pt: Math.round(myAvg + S.titles * 12), me: true };
+  rows.sort(function (a, b) { return b.pt - a.pt; });
+  var used = {}; used[mine.pt] = 1;
+  rows.forEach(function (r) { while (used[r.pt]) r.pt -= 1; used[r.pt] = 1; });
+  rows.push(mine);
   rows.sort(function (a, b) { return b.pt - a.pt; });
   return rows.slice(0, 10);
 }
