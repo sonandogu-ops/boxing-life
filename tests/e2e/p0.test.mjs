@@ -102,3 +102,11 @@ test('P0-5 선택 카드와 결과 기록의 성공 확률이 같은 값', async
   assert.ok(!r.err, r.err);
   assert.equal(r.rec, r.shown, '카드 ' + r.shown + '% / 기록 ' + r.rec + '%');
 });
+
+test('P0-6 재산 표기: 253,000원 → 25.3만 (위치 화면 포함)', async () => {
+  const { page: p } = await game();
+  const r = await p.evaluate(() => ({
+    a: V97._shortWon(253000), b: V97._shortWon(1000000), c: V97._shortWon(9999), d: V97._shortWon(120000000), m: v7Money(253000)
+  }));
+  assert.deepEqual(r, { a: '25.3만', b: '100만', c: '9999', d: '1.2억', m: '25.3만' });
+});

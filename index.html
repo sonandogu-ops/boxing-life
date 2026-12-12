@@ -19265,6 +19265,7 @@ UI.help = function () {
   window.__v97 = true;
 
   var V97 = window.V97 = { ver: '9.7.0' };
+  V97._shortWon = function (n) { return shortWon(n); };
   var STAT_KEYS_ = ['pow', 'spd', 'sta', 'tec', 'def'];
   var STAT_NM = { pow: '파워', spd: '스피드', sta: '스태미나', tec: '기술', def: '디펜스' };
 
@@ -19277,7 +19278,8 @@ UI.help = function () {
   function shortWon(n) {
     n = n || 0;
     if (Math.abs(n) >= 100000000) return (Math.round(n / 10000000) / 10) + '억';
-    if (Math.abs(n) >= 10000) return (Math.round(n / 10000) / 10) + '만';
+    /* v10 P0-6: 253,000 → '25.3만' (예전엔 10만 단위로 반올림해 '2.5만'이 됐다) */
+    if (Math.abs(n) >= 10000) return (Math.round(n / 1000) / 10 + '').replace(/\.0$/, '') + '만';
     return Math.round(n) + '';
   }
   function J(word, a, b) {
