@@ -21144,6 +21144,12 @@ UI.help = function () {
 .cine-next .cine-btn{display:inline-flex; align-items:center; gap:6px; padding:11px 18px; border-radius:999px; white-space:nowrap; flex:none;
   background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.34); color:#fff; font:inherit; font-size:13px; font-weight:800;
   letter-spacing:0; min-height:44px; cursor:pointer; touch-action:manipulation}
+/* P0-9: 이미지가 오기 전엔 검은 화면 대신 따뜻한 자리 + 이전 이미지를 흐리게 */
+.v8-rm-stage{background:linear-gradient(160deg,#3a2a1d,#1d1712 70%) center/cover no-repeat}
+.v8-rm-stage img{transition:opacity .18s ease}
+.v8-rm-stage img.v10-wait{opacity:0}
+img.v10-ph{background-size:cover; background-position:center}
+img.v10-ph.v10-wait{filter:blur(3px) saturate(.9)}
 .cine-next .cine-btn:focus-visible{outline:2px solid #ffd58a; outline-offset:2px}
 </style>
 <script id="v10fix">
@@ -21286,6 +21292,81 @@ UI.help = function () {
       var i = h.indexOf('<div class="v7-mlist">');
       return i >= 0 ? h.slice(0, i) + card + h.slice(i) : h + card;
     } catch (e) { return h; }
+  };
+
+  /* ---------------------------------------------------------------- P0-9
+     장비·방 3초 검은 화면 / 증명사진 머리·눈 바꿀 때 사진이 비는 문제
+     · 쓸 이미지를 미리 받아 디코드해 둔다 (방 6단계 중 지금·다음 단계, 지금 피부톤 얼굴 8장, 착장 아틀라스)
+     · 아직 안 온 이미지는 이전 이미지를 배경으로 흐리게 보여 주다가 도착하면 바꾼다 */
+  var cache = {};
+  V10F.preload = function (urls) {
+    urls.forEach(function (u) {
+      if (!u || cache[u]) return;
+      var im = new Image();
+      im.decoding = 'async';
+      im.src = u;
+      cache[u] = im;
+      if (im.decode) im.decode().catch(function () { });
+    });
+  };
+  V10F.ready = function (u) { var im = cache[u]; return !!(im && im.complete && im.naturalWidth); };
+  function faceUrls() {
+    var out = [];
+    try {
+      var tone = ['light', 'mid', 'dark'][clamp((S && S.look ? S.look.skin : 1) | 0, 0, 2)];
+      for (var h = 0; h < 4; h++) for (var e = 1; e <= 2; e++) out.push('assets/face-h' + h + '-' + tone + '-e' + e + '.jpg');
+    } catch (err) { }
+    return out;
+  }
+  function roomUrls() {
+    var t = (window.S && S.house) | 0;
+    return ['assets/room-t' + t + '.jpg', 'assets/room-t' + Math.min(5, t + 1) + '.jpg'];
+  }
+  V10F.warm = function () {
+    V10F.preload(['assets/v92/parts0.webp', 'assets/v92/parts1.webp', 'assets/v92/parts2.webp', 'assets/v92/icons.webp'].concat(roomUrls(), faceUrls()));
+  };
+  var lastPhoto = '';
+  function markWait(root) {
+    var list = (root || document).querySelectorAll('img.v10-ph, .v8-rm-stage img, .v8-rm-inner img');
+    for (var i = 0; i < list.length; i++) {
+      var im = list[i];
+      if (im.__v10) continue;
+      im.__v10 = 1;
+      if (im.complete && im.naturalWidth) { if (im.classList.contains('v10-ph')) lastPhoto = im.getAttribute('src'); continue; }
+      im.classList.add('v10-wait');
+      var host = im.closest('.v8-rm-stage');
+      if (host && V10F.lastRoom && V10F.lastRoom !== im.getAttribute('src')) host.style.backgroundImage = 'url(' + V10F.lastRoom + ')';
+      im.addEventListener('load', function () {
+        this.classList.remove('v10-wait');
+        if (this.classList.contains('v10-ph')) lastPhoto = this.getAttribute('src');
+        if (this.closest('.v8-rm-stage,.v8-rm-inner')) V10F.lastRoom = this.getAttribute('src');
+      });
+      im.addEventListener('error', function () { this.classList.remove('v10-wait'); });
+    }
+  }
+  var _ph = window.portraitHTML;
+  window.portraitHTML = function (look) {
+    var h = _ph.apply(this, arguments);
+    var src = (h.match(/src="([^"]+)"/) || [])[1] || '';
+    var bg = (lastPhoto && lastPhoto !== src) ? ' style="background-image:url(' + lastPhoto + ')"' : '';
+    return h.replace('<img ', '<img class="v10-ph"' + bg + ' ');
+  };
+  var pend9 = false;
+  var mo9 = new MutationObserver(function () {
+    if (pend9 || (window.V96 && V96.live)) return;   /* 시합 중엔 건드리지 않는다 */
+    pend9 = true;
+    requestAnimationFrame(function () { pend9 = false; markWait(document); });
+  });
+  function start9() {
+    mo9.observe(document.body, { childList: true, subtree: true });
+    var go = function () { try { V10F.warm(); } catch (e) { } };
+    if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 1500 }); else setTimeout(go, 900);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start9); else start9();
+  var _v7Open = window.v7Open;
+  window.v7Open = function (kind) {
+    try { if (kind === 'room' || kind === 'shop' || kind === 'look' || kind === 'player') V10F.warm(); } catch (e) { }
+    return _v7Open.apply(this, arguments);
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', observe); else observe();
 })();

@@ -97,6 +97,7 @@ test('P0-5 선택 카드와 결과 기록의 성공 확률이 같은 값', async
     window.showActionResult = _s;
     await new Promise(r => setTimeout(r, 300));
     const rec = res ? String(Math.round(res.odds.succ * 100)) : undefined;
+    v7CloseAct(); v7CloseAllScenes(); closeSheet(); renderHome();
     return { shown, rec };
   });
   assert.ok(!r.err, r.err);
@@ -141,4 +142,30 @@ test('P0-8 미션 노트에 숨은 관장님 과제와 "과제 미달 −2 신�
   });
   assert.match(t, /과제 미달 −2 신뢰/);
   assert.match(t, /신뢰 \+6 · 용돈 8,000원/);
+});
+
+test('P0-9 장비·방은 검은 화면 대신 자리 표시 · 증명사진은 이전 사진을 흐리게 유지', async () => {
+  const { page: p } = await game();
+  // 이미지 응답을 1.5초 늦춰 느린 기기를 흉내
+  await p.route(/room-t\d\.jpg|face-h\d/, async (route) => { await new Promise(r => setTimeout(r, 1500)); await route.continue(); });
+  const r = await p.evaluate(async () => {
+    v7CloseAct(); v7CloseAllScenes(); closeSheet(); renderHome();
+    S.house = (S.house + 1) % 6;
+    UI.go('room');
+    await new Promise(r => setTimeout(r, 250));
+    const st = document.querySelector('.v8-rm-stage');
+    const bg = st ? getComputedStyle(st).backgroundImage : '';
+    const im = st && st.querySelector('img');
+    const waiting = !!(im && (im.classList.contains('v10-wait') || (im.complete && im.naturalWidth)));
+    UI.v7Back();
+    // 증명사진: 눈매를 바꿔 새 사진 → 로딩 동안 이전 사진이 배경
+    const h1 = portraitHTML(S.look);
+    const look2 = Object.assign({}, S.look, { eyes: S.look.eyes ? 0 : 1 });
+    const h2 = portraitHTML(look2);
+    return { bg, waiting, h1, h2 };
+  });
+  await p.unroute(/room-t\d\.jpg|face-h\d/);
+  assert.ok(/gradient|url\(/.test(r.bg), '방 자리 표시 배경: ' + r.bg);
+  assert.ok(r.waiting, '방 이미지는 미리 받아 두었거나, 아직이면 대기(흐림) 표시');
+  assert.match(r.h2, /class="v10-ph"/);
 });
