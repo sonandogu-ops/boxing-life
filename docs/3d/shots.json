@@ -1,0 +1,128 @@
+[
+ {
+  "name": "01-lobby-gym-coach",
+  "view": "gym:old",
+  "fps": 27,
+  "q": "mid",
+  "on": true
+ },
+ {
+  "name": "02-player-card-custom",
+  "view": "show",
+  "fps": 30,
+  "q": "mid",
+  "on": true
+ },
+ {
+  "name": "03-house-t0",
+  "view": "room",
+  "fps": 102,
+  "q": "mid",
+  "on": true
+ },
+ {
+  "name": "04-house-t3",
+  "view": "room",
+  "fps": 106,
+  "q": "mid",
+  "on": true
+ },
+ {
+  "name": "05-house-t5",
+  "view": "room",
+  "fps": 106,
+  "q": "mid",
+  "on": true
+ },
+ {
+  "name": "06-map-day",
+  "view": "town",
+  "fps": 56,
+  "q": "mid",
+  "on": true
+ },
+ {
+  "name": "07-map-night",
+  "view": "town",
+  "fps": 58,
+  "q": "mid",
+  "on": true
+ },
+ {
+  "name": "08-train-river-dawn",
+  "view": "out:river",
+  "fps": 39,
+  "q": "mid",
+  "on": true
+ },
+ {
+  "name": "09-train-mitt",
+  "view": "gym:old",
+  "fps": 27,
+  "q": "mid",
+  "on": true
+ },
+ {
+  "name": "10-train-bag",
+  "view": "gym:old",
+  "fps": 27,
+  "q": "mid",
+  "on": true
+ },
+ {
+  "name": "11-daily-street-rainnight",
+  "view": "out:street",
+  "fps": 28,
+  "q": "mid",
+  "on": true
+ },
+ {
+  "name": "12-daily-track-morning",
+  "view": "out:track",
+  "fps": 29,
+  "q": "mid",
+  "on": true
+ },
+ {
+  "name": "12b-daily-street-evening",
+  "view": "out:street",
+  "fps": 27,
+  "q": "mid",
+  "on": true
+ },
+ {
+  "name": "13-match-local-stance",
+  "view": "arena:local",
+  "fps": 38,
+  "q": "mid",
+  "on": true
+ },
+ {
+  "name": "14-match-local-jab",
+  "view": "arena:local",
+  "fps": 38,
+  "q": "mid",
+  "on": true
+ },
+ {
+  "name": "15-match-pro",
+  "view": "arena:pro",
+  "fps": 38,
+  "q": "mid",
+  "on": true
+ },
+ {
+  "name": "16-match-world",
+  "view": "arena:world",
+  "fps": 38,
+  "q": "mid",
+  "on": true
+ },
+ {
+  "name": "17-match-world-hook",
+  "view": "arena:world",
+  "fps": 38,
+  "q": "mid",
+  "on": true
+ }
+]

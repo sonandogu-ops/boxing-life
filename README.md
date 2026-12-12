@@ -27,6 +27,19 @@ python3 -m http.server 8080
 - 빌드 과정이 없습니다. 번들러·npm·컴파일 단계 없음.
 - `http://` 또는 `https://`로 열어야 하는 API는 쓰지 않았지만, GitHub Pages 배포와 모바일 래핑을 전제로 **상대 경로**(`assets/...`)만 사용합니다.
 
+### 1-1. 3D 화면 (v10)
+
+로비 체육관, 선수 카드, 시합 링, 집 6단계, 동네 지도, 훈련·일상 배경이 3D로 바뀌었습니다. 게임 로직은 그대로고, 3D는 기존 2D 화면 위에 얹히는 표현 층입니다.
+
+- 3D는 `http(s)://`로 열었을 때만 켜집니다. `index.html`을 파일로 바로 열면 glb를 읽을 수 없어 기존 2D로 돌아갑니다.
+- `?render=2d`를 붙이면 3D를 아예 띄우지 않습니다. `?render=3d`는 저장된 2D 설정이나 자동 폴백을 무시하고 3D를 강제합니다.
+- 설정 화면의 「3D 그래픽」 카드에서 자동/3D/2D와 품질(자동·낮음·중간·높음)을 고를 수 있습니다. 이 값은 세이브의 선택 필드 `S.v10 = { render, q, fb }`에만 들어가고, 없는 세이브는 기본값(자동)으로 읽습니다.
+- fps가 계속 낮으면 품질을 높음→중간→낮음으로 내리고, 그래도 안 되면 2D로 바꾼 뒤 `S.v10.fb = 1`을 남깁니다. WebGL이 없는 기기는 처음부터 2D입니다.
+- 런타임 파일: `assets/3d/lib/three.min.js`(three r171 + GLTFLoader 번들), `assets/3d/r3d.js`(엔진), `r3d-hero.js`(캐릭터·포즈), `r3d-scenes.js`(장면), `assets/3d/*.glb`(Blender에서 뽑은 배경·캐릭터).
+- 에셋 다시 만들기: Blender 4.x와 `python3-numpy`가 필요합니다. `bash tools/blender/build_all.sh`를 실행하면 `.cache/3d-raw`에 원본 glb를 만들고 `tools/optimize-glb.mjs`로 줄여 `assets/3d/`에 씁니다.
+- 장면만 따로 보기: 로컬 서버에서 `tools/preview-3d.html?scene=arena:world`처럼 엽니다(개발용).
+- 스크린샷: `node tools/shots-3d.mjs docs/3d`.
+
 ---
 
 ## 2. 파일 구조

@@ -7,9 +7,12 @@ const require = createRequire(import.meta.url);
 export const { chromium } = require('playwright');
 
 /** 정적 서버 + 브라우저 + 페이지. 콘솔 에러·페이지 에러·4xx 응답을 모은다. */
-export async function openGame({ root = '.', page = 'index.html', viewport = { width: 390, height: 844 }, deviceScaleFactor = 1, reducedMotion = 'no-preference', init } = {}) {
+// v10: 기존 시나리오는 2D 경로(?render=2d)로 돈다. 3D 검증은 render: '3d' + gl: true (SwiftShader WebGL2)로 따로.
+export const GL_ARGS = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
+export async function openGame({ root = '.', page = 'index.html', viewport = { width: 390, height: 844 }, deviceScaleFactor = 1, reducedMotion = 'no-preference', init, render = '2d', gl = false } = {}) {
+  if (render && !/[?&]render=/.test(page)) page += (page.includes('?') ? '&' : '?') + 'render=' + render;
   const server = await startStaticServer(root, 0);
-  const browser = await chromium.launch();
+  const browser = await chromium.launch(gl ? { args: GL_ARGS } : {});
   const context = await browser.newContext({ viewport, deviceScaleFactor, reducedMotion });
   if (init) await context.addInitScript(init);
   const p = await context.newPage();

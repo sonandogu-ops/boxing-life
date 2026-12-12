@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>R3D 미리보기 (개발용)</title>
+<style>
+html,body{margin:0;height:100%;background:#2a1d18}
+#host{position:fixed;inset:0;background:radial-gradient(120% 90% at 50% 20%,var(--r3d-bg1,#f7d7a8),var(--r3d-bg2,#e99a6a))}
+.r3d-cv{position:absolute;inset:0;display:block}
+.r3d-labels{position:absolute;inset:0;pointer-events:none;font:700 11px/1.2 system-ui,sans-serif}
+.r3d-lb{position:absolute;left:0;top:0;background:rgba(255,246,230,.92);color:#3a2a20;border-radius:9px;padding:3px 7px;text-align:center;white-space:nowrap;box-shadow:0 2px 6px rgba(60,30,10,.25)}
+.r3d-lb span{display:block;font-weight:600;font-size:10px;color:#8a5a36}
+.r3d-lb.me{background:#ffcf7a}
+#fps{position:fixed;left:6px;top:6px;color:#fff;font:12px monospace;z-index:9;text-shadow:0 1px 2px #000}
+</style></head><body><div id="host"></div><div id="fps"></div>
+<script>
+var S = { name: '나', look: { skin: 0, hair: 0, eyes: 0 }, gear: { glove: 'glove0', robe: 'robe0', shoe: 'shoe0', hair: 'hair0', face: 'face0', style: 'style0' }, v10: {} };
+var GEARS = {glove0:{col:'#d8412f'},glove1:{col:'#2f6fd0'},glove2:{col:'#eef2f8'},glove3:{col:'#2a2f38'},glove5:{col:'#d02a1e'},glove6:{col:'#22d6e6'},glove7:{col:'#3f4436'},
+ robe0:{col:'#8d94a0',acc:'#c7ccd4'},robe1:{col:'#1d2f52',acc:'#7fa0d0'},robe2:{col:'#f2ece0',acc:'#c9a13a'},robe3:{col:'#15171d',acc:'#e3bd6a'},robe4:{col:'#c79a2e',acc:'#fff3cf'},robe5:{col:'#eef2f8',acc:'#1d3a74'},robe6:{col:'#141823',acc:'#22d6e6'},robe7:{col:'#4a4f3c',acc:'#2a2d24'},robe8:{col:'#2a1013',acc:'#c9a13a'},
+ shoe0:{col:'#f4f1e8',acc:'#d8412f'},shoe1:{col:'#243a5e',acc:'#eaf0f7'},shoe2:{col:'#eaf0f7',acc:'#2f6fd0'},shoe3:{col:'#111418',acc:'#e2603c'},shoe6:{col:'#1a1d26',acc:'#22d6e6'},
+ style0:{},style1:{},style2:{aura:'#ffc963'},style3:{aura:'#ff7a3c'},style4:{aura:'#ffe08a'}};
+function gearById(id){ return GEARS[id] || null; }
+function currentGear(){ return S.gear; }
+var Q = new URLSearchParams(location.search);
+if (Q.get('gear')) { var gg = Q.get('gear').split(','); S.gear = { glove: gg[0], robe: gg[1], shoe: gg[2], hair: gg[3], face: gg[4], style: gg[5] }; }
+if (Q.get('skin')) S.look.skin = +Q.get('skin');
+if (Q.get('eyes')) S.look.eyes = +Q.get('eyes');
+</script>
+<script>window.R3D_BASE="../assets/3d/";</script><script src="../assets/3d/r3d.js"></script><script src="../assets/3d/r3d-hero.js"></script><script src="../assets/3d/r3d-scenes.js"></script>
+<script>
+R3D.noAuto = true;
+(function(){
+  var sc = (Q.get('scene') || 'show').split(':');
+  var host = document.getElementById('host');
+  document.querySelector('script[src="../assets/3d/r3d.js"]');
+  R3D.boot = (function(b){ return b; })(R3D.boot);
+  window.__ready = false;
+  var base = '../assets/3d/';
+  // 미리보기는 tools/ 아래라 경로 보정
+  var oldG = R3D.gltf;
+  R3D.boot().then(function(ok){
+    if (!ok) { document.body.insertAdjacentHTML('beforeend','<p style="color:#fff">3D 꺼짐: '+R3D.reason+'</p>'); return; }
+    var key = sc.join(':');
+    return R3D.show(host, key, function(v){
+      if (sc[0]==='show') return R3D.buildShowcase(v, { pose: sc[1] || 'stance' });
+      if (sc[0]==='arena') return R3D.buildArena(v, sc[1]||'pro', { title: sc[2] }).then(function(){ v.intro = 0; var F=v.fight; if (sc[3]) { F.D = +sc[3]; } if (sc[4]) { F.act('me', sc[4], 99999); } if (sc[5]==='ko') F.ko('op'); });
+      if (sc[0]==='gym') return R3D.buildGym(v, sc[1]||'old', { zone: sc[2]||'coach', act: sc[3] });
+      if (sc[0]==='out') return R3D.buildOutdoor(v, sc[1]||'river', { tod: sc[2]||'evening', weather: sc[3]||'clear' });
+      if (sc[0]==='room') return R3D.buildRoom(v, +(sc[1]||0), { deco: (sc[2]||'glove,trophy,medal,photo,plant,clock,frame,bottle').split(','), night: sc[3]==='night' });
+      if (sc[0]==='town') return R3D.buildTown(v, { night: sc[1]==='night', peers: [
+        {name:'나',tier:+(sc[2]||2),wealth:'320만',me:true},{name:'강태오',tier:4,wealth:'1,800만',rival:true},{name:'민서준',tier:1,wealth:'90만',rival:true},
+        {name:'김하늘',tier:0,wealth:'40만'},{name:'박도윤',tier:2,wealth:'260만'},{name:'이서연',tier:3,wealth:'700만'},{name:'최지호',tier:5,wealth:'2.6억'},
+        {name:'정우진',tier:1,wealth:'110만'},{name:'한지민',tier:2,wealth:'230만'},{name:'오세훈',tier:4,wealth:'1,300만'}]});
+    });
+  }).then(function(v){ window.__ready = true; window.__v = v; setInterval(function(){ document.getElementById('fps').textContent = R3D.stats.fps + 'fps ' + R3D.q; }, 500); })
+    .catch(function(e){ document.body.insertAdjacentHTML('beforeend','<p style="color:#fff">에러: '+e+'</p>'); console.error(e); });
+})();
+</script></body></html>

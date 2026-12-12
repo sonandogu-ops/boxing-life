@@ -29,10 +29,14 @@
   "devDependencies": {
     "@capacitor/cli": "9.2.0",
     "@firebase/rules-unit-testing": "6.0.0",
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
     "electron": "45.7.0",
     "electron-builder": "26.18.0",
+    "esbuild": "^0.24.2",
     "firebase": "13.5.0",
-    "firebase-tools": "15.39.0"
+    "firebase-tools": "15.39.0",
+    "three": "^0.171.0"
   },
   "build": {
     "appId": "com.sonandogu.boxinglife",

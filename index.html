@@ -19267,6 +19267,7 @@ UI.help = function () {
 
   var V97 = window.V97 = { ver: '9.7.0' };
   V97._shortWon = function (n) { return shortWon(n); };
+  V97.peerSet = function () { return peerSet(); };  /* v10: 3D 동네 지도가 같은 또래 목록을 쓴다 */
   var STAT_KEYS_ = ['pow', 'spd', 'sta', 'tec', 'def'];
   var STAT_NM = { pow: '파워', spd: '스피드', sta: '스태미나', tec: '기술', def: '디펜스' };
 
@@ -21407,5 +21408,339 @@ img.v10-ph.v10-wait{filter:blur(3px) saturate(.9)}
 })();
 </script>
 <!-- V10FE -->
+<!-- V10RS -->
+<style id="v10r3dcss">
+/* v10 3D: 캔버스는 호스트 맨 아래 층. 3D가 붙은 동안에만 같은 자리의 2D 그림을 숨긴다(떼면 바로 2D 복귀). */
+.r3d-rel{position:relative}
+.r3d-cv{position:absolute; inset:0; width:100%; height:100%; display:block; z-index:0; pointer-events:none}
+.r3d-host.r3d-touch .r3d-cv{pointer-events:auto}
+.r3d-labels{position:absolute; inset:0; pointer-events:none; z-index:2; overflow:hidden}
+.r3d-lb{position:absolute; left:0; top:0; background:rgba(255,246,230,.94); color:#3a2a20; border-radius:10px; padding:3px 8px 4px;
+  font:800 11px/1.2 "Pretendard",system-ui,sans-serif; text-align:center; white-space:nowrap; box-shadow:0 2px 8px rgba(70,35,12,.28); border:1px solid rgba(201,138,82,.35)}
+.r3d-lb span{display:block; font-weight:700; font-size:10px; color:#9a6236}
+.r3d-lb.me{background:#ffcf7a; border-color:#e0a64a}
+.r3d-lb.rival{background:#ffe2d2}
+.r3d-lb.t5 span{color:#b5762a}
+/* 로비(체육관) */
+.v7-bg.r3d-host{background:radial-gradient(130% 90% at 50% 25%,var(--r3d-bg1,#f6d2a2),var(--r3d-bg2,#c98a5a))}
+.v7-bg.r3d-host img{visibility:hidden}
+.v7-lobby.r3d-lobby .v7-hero .rig,.v7-lobby.r3d-lobby .v7-floor,.v7-lobby.r3d-lobby .v7-glow{opacity:0}
+/* 선수 카드 · 상점 미리보기 */
+.show-art.r3d-host > .rig,.v9s-fig.r3d-host > .rig,.fit-rig.r3d-host > .rig,.v9p-photo.r3d-host > img{visibility:hidden}
+.v9p-photo.r3d-host{background:radial-gradient(80% 70% at 50% 60%,#f6dcb0,#c98f5c)}
+.show-art.r3d-host,.v9s-fig.r3d-host,.fit-rig.r3d-host{background:radial-gradient(70% 60% at 50% 55%,rgba(255,222,170,.55),rgba(255,222,170,0))}
+/* 훈련 · 일상 연출 */
+.v7-act-bg.r3d-host{background-image:none!important; background:radial-gradient(130% 90% at 50% 25%,var(--r3d-bg1,#f6d2a2),var(--r3d-bg2,#c98a5a))}
+.v7-act.r3d-act .v7-act-hero .rig{opacity:0}
+/* 경기 */
+#stage.r3d-host{background:radial-gradient(120% 100% at 50% 10%,var(--r3d-bg1,#3a2430),var(--r3d-bg2,#1a1016))}
+#stage.r3d-host > .crowd,#stage.r3d-host > .canvas,#stage.r3d-host > .fighter,#stage.r3d-host > .vs,#stage.r3d-host > .ring,#stage.r3d-host > .v98-spot{visibility:hidden}
+#stage.r3d-host > *:not(.r3d-cv){position:absolute}
+#stage.r3d-host > .roundbadge{z-index:3}
+#stage.r3d-host:before,#stage.r3d-host:after{display:none}
+/* 집 */
+.v8-rm-stage.r3d-host{aspect-ratio:3/2; background:radial-gradient(120% 100% at 50% 20%,var(--r3d-bg1,#fbe8cc),var(--r3d-bg2,#e7bf90))}
+.v8-rm-stage.r3d-host > img,.v8-rm-stage.r3d-host > .v8-pin{visibility:hidden}
+.v8-rm-stage.r3d-host > .v8-rm-tier,.v8-rm-stage.r3d-host > .v8-rm-tag,.v8-rm-stage.r3d-host > .v8-rm-foot{z-index:2}
+.v8-rm-stage .r3d-hint{position:absolute; right:8px; top:8px; z-index:3; font:800 10px/1 system-ui,sans-serif; color:#5a3a26;
+  background:rgba(255,244,226,.88); border-radius:99px; padding:5px 8px; pointer-events:none}
+/* 동네 지도 (커리어 · 내 위치) */
+.r3d-map{position:relative; margin:4px 0 12px; border-radius:16px; overflow:hidden; border:1px solid rgba(201,138,82,.35);
+  box-shadow:0 6px 18px rgba(70,35,12,.18); background:linear-gradient(180deg,#fde6c4,#f2b888)}
+.r3d-map-host{position:relative; height:min(62vh,460px); background:radial-gradient(120% 100% at 50% 10%,var(--r3d-bg1,#fde6c4),var(--r3d-bg2,#f2b888))}
+.r3d-map-bar{position:absolute; left:8px; right:8px; top:8px; z-index:4; display:flex; gap:6px; align-items:center; pointer-events:none}
+.r3d-map-bar b{font:900 12px/1 system-ui,sans-serif; color:#4a2e1e; background:rgba(255,244,226,.92); border-radius:99px; padding:6px 10px}
+.r3d-map-bar button{pointer-events:auto; margin-left:auto; font:800 11px/1 system-ui,sans-serif; color:#4a2e1e; background:#fff1dc;
+  border:1px solid #e0b07a; border-radius:99px; padding:6px 10px; min-height:30px}
+.r3d-map-leg{position:absolute; left:8px; bottom:8px; z-index:4; font:700 10px/1.3 system-ui,sans-serif; color:#4a2e1e;
+  background:rgba(255,244,226,.9); border-radius:10px; padding:5px 8px; pointer-events:none}
+/* 설정 */
+.r3d-set .seg{display:flex; gap:6px; margin-top:6px}
+.r3d-set .seg button{flex:1; min-height:34px; border-radius:10px; border:1px solid #e0b07a; background:#fff6e8; color:#4a2e1e; font-weight:800}
+.r3d-set .seg button.on{background:#e0a64a; color:#fff}
+@media (prefers-reduced-motion: reduce){ .r3d-lb{transition:none} }
+</style>
+<script src="assets/3d/r3d.js"></script>
+<script src="assets/3d/r3d-hero.js"></script>
+<script src="assets/3d/r3d-scenes.js"></script>
+<script id="v10r3d">
+/* =====================================================================
+   v10 3D 연동 — 게임 로직은 그대로, 화면 호스트에 3D 캔버스만 붙인다.
+   저장: S.v10 (선택 필드) = { render:'auto'|'3d'|'2d', q:'auto'|'low'|'mid'|'high', fb:0|1 }
+   BOX96- 코드·localStorage 키는 바뀌지 않는다. 옛 세이브엔 S.v10 이 없어도 그대로 동작한다.
+   ===================================================================== */
+(function () {
+  'use strict';
+  if (!window.R3D) return;
+  var V10R = window.V10R = { night: null, act: null, matchKey: null };
+  function $(s, r) { return (r || document).querySelector(s); }
+  function vis(el) { if (!el || !el.isConnected) return false; var r = el.getBoundingClientRect(); return r.width > 20 && r.height > 20; }
+  function gymKind() {
+    try { return (S.gym === 'rise' || S.stage === 'adult') ? 'pro' : 'old'; } catch (e) { return 'old'; }
+  }
+  function decoKinds() {
+    try { return decoItems().filter(function (d) { return d.own; }).map(function (d) { return d.kind; }).slice(0, 12); } catch (e) { return []; }
+  }
+  function todOf() {
+    var m = (window.S && S.months) || 0;
+    return ['dawn', 'morning', 'day', 'evening', 'night', 'evening'][m % 6];
+  }
+  function rainy() { var m = ((window.S && S.months) || 0) % 12; return m === 5 || m === 6; }
+  /* 훈련·일상 tid → 3D 장소 */
+  function actScene(tid) {
+    switch (tid) {
+      case 'road': return { k: 'out:river', b: 'river', tod: 'dawn', pose: 'run' };   // 이름이 '새벽 로드워크' (해 뜨기 전 강변)
+      case 'cut': return { k: 'out:river', b: 'river', tod: 'evening', pose: 'run' };
+      case 'strength': case 'afternoon': return { k: 'gym:' + gymKind(), gym: 1, zone: 'bag', act: 'bag' };
+      case 'mitt': return { k: 'gym:' + gymKind(), gym: 1, zone: 'ring', act: 'mitt' };
+      case 'spar': return { k: 'gym:' + gymKind(), gym: 1, zone: 'ring', act: 'spar' };
+      case 'sauna': return { k: 'gym:' + gymKind(), gym: 1, zone: 'locker' };
+      case 'talk': return { k: 'gym:' + gymKind(), gym: 1, zone: 'coach', act: 'talk' };
+      case 'parttime': return { k: 'out:street', b: 'street', tod: 'night', weather: rainy() ? 'rain' : 'clear', pose: 'walk' };
+      case 'friend': return { k: 'out:street', b: 'street', tod: 'evening', pose: 'walk' };
+      case 'diet': return { k: 'out:track', b: 'track', tod: 'morning', pose: 'run' };
+      case 'rest': case 'meal1': case 'meal2': case 'meal3': case 'family': return { k: 'room', room: 1 };
+      default: return { k: 'gym:' + gymKind(), gym: 1, zone: 'coach' };
+    }
+  }
+  function buildFor(k, cfg) {
+    return function (v) {
+      if (k === 'show') return R3D.buildShowcase(v, { pose: 'stance' });
+      if (k === 'room') return R3D.buildRoom(v, (S && S.house) || 0, { deco: decoKinds() });
+      if (k === 'town') return R3D.buildTown(v, { night: V10R.night, peers: peers() });
+      if (k.indexOf('gym:') === 0) return R3D.buildGym(v, k.slice(4), { zone: cfg.zone || 'coach', act: cfg.act });
+      if (k.indexOf('out:') === 0) return R3D.buildOutdoor(v, k.slice(4), { tod: cfg.tod, weather: cfg.weather, pose: cfg.pose });
+      if (k.indexOf('arena:') === 0) return R3D.buildArena(v, k.slice(6), arenaOpt());
+    };
+  }
+  function freshLook(v, H) { var m = R3D.myLook(); if (H) H.set(m.look, m.gear); }
+  function mount(host, k, cfg, after) {
+    return R3D.show(host, k, buildFor(k, cfg || {})).then(function (v) {
+      if (!v) return null;
+      try { if (after) after(v); } catch (e) { console.warn('[v10r]', e); }
+      return v;
+    });
+  }
+
+  /* ---------------- 지도용 또래 ---------------- */
+  function peers() {
+    var rows = [];
+    try { rows = (window.V97 && V97.peerSet) ? V97.peerSet() : []; } catch (e) { rows = []; }
+    var sw = (window.V97 && V97._shortWon) || function (n) { return Math.round(n / 10000) + '만'; };
+    return rows.map(function (r) {
+      return { name: r.me ? (r.name + ' (나)') : r.name, tier: r.house | 0, wealth: '재산 ' + sw(r.wealth || 0), me: !!r.me, rival: !!r.rival };
+    });
+  }
+
+  /* ---------------- 경기 ---------------- */
+  function arenaOpt() {
+    var o = { title: '', oppName: '상대', headgear: false };
+    try {
+      o.title = compName(M.level); o.oppName = (M.opp && M.opp.name) || '상대'; o.headgear = !!M.headgear;
+    } catch (e) { }
+    return o;
+  }
+  function matchReset(v) {
+    var key = (window.M && (M.opp && M.opp.name) + '|' + M.level + '|' + (M.startedAt || '') + '|' + (S && S.months)) || 'm';
+    var F = v.fight;
+    if (V10R.matchKey !== key) {
+      V10R.matchKey = key;
+      F.me.ko = F.op.ko = 0; F.me.cmd = F.op.cmd = null;
+      v.introT = 0;
+      var o = arenaOpt();
+      var tierN = v.tier === 'world' ? 4 : v.tier === 'pro' ? 2 : 0;
+      var L = R3D.lookFor(o.oppName, tierN);
+      v.op.set(L.look, L.gear, { headgear: o.headgear, gloveCol: '#3b67b0', trunk: '#2d3e6e', trunkBand: '#f4ead6' });
+      freshLook(v, v.me);
+      v.me.set(v.me.look, v.me.gear, { headgear: o.headgear });
+      if (o.title) ['led_0', 'led_1', 'led_2', 'led_3', 'led_wall', 'bigscreen_0', 'bigscreen_1', 'bigscreen_2', 'bigscreen_3', 'banner_main'].forEach(function (n) { R3D.setSign(v.env, n, o.title); });
+    }
+    if (window.M && (M.finished || M.result) && !F.me.ko && !F.op.ko && M.method !== 'KO') {
+      // 판정 끝: 이긴 쪽 만세
+      if (M.result === 'win') v.me.setPose('win'); else if (M.result === 'loss') v.op.setPose('win');
+    }
+  }
+  function curArena() { var c = R3D.current(); return c && c.key.indexOf('arena:') === 0 ? c : null; }
+  function wrap(name, fn) {
+    var orig = window[name];
+    if (typeof orig !== 'function') return;
+    window[name] = function () { var r = orig.apply(this, arguments); try { fn.apply(this, arguments); } catch (e) { } return r; };
+  }
+  wrap('v8Move', function (hostId, act, ms) {
+    var v = curArena(); if (!v) return;
+    var who = hostId === 'fme' ? 'me' : hostId === 'fopp' ? 'op' : null; if (!who) return;
+    v.fight.act(who, act, ms);
+  });
+  wrap('v8Hit', function (stage, x, y, kind, grade) {
+    var v = curArena(); if (!v) return;
+    v.fight.hit(x < 50 ? 'me' : 'op', grade === 'perfect' || kind === 'upper' || kind === 'hook');
+  });
+  wrap('animateRig', function (host, act) {
+    var v = curArena(); if (!v || !host) return;
+    var who = host.id === 'fme' ? 'me' : host.id === 'fopp' ? 'op' : null; if (!who) return;
+    if (act === 'ko') v.fight.ko(who);
+    else if (act === 'hurt') v.fight[who].hurt = Math.max(v.fight[who].hurt, 0.3);
+    else if (act === 'jab' || act === 'hook' || act === 'upper' || act === 'counter') v.fight.act(who, act, 320);
+  });
+  wrap('v7PlayAction', function (res) { V10R.act = res && res.tid; scanSoon(); });
+
+  /* ---------------- 장면 고르기 ---------------- */
+  var mapBtnBound = false;
+  function ensureMap() {
+    var hero = $('.v97cmp-hero');
+    if (!hero || !R3D.on) return null;
+    var box = hero.parentNode;
+    var m = box.querySelector('.r3d-map');
+    if (!m) {
+      m = document.createElement('div'); m.className = 'r3d-map';
+      m.innerHTML = '<div class="r3d-map-host"></div><div class="r3d-map-bar"><b>우리 동네 · 동세대 ' + (peers().length) + '명</b>' +
+        '<button type="button" class="r3d-dn">' + (V10R.night ? '☀ 낮' : '☾ 밤') + '</button></div>' +
+        '<div class="r3d-map-leg">빌라촌 · 아파트 단지 · 고급 주택가 — 집이 좋아질수록 언덕 위로</div>';
+      box.insertBefore(m, hero);
+      m.querySelector('.r3d-dn').addEventListener('click', function (e) {
+        e.stopPropagation();
+        V10R.night = !V10R.night; this.textContent = V10R.night ? '☀ 낮' : '☾ 밤';
+        var v = R3D.view('town'); if (v && v.setNight) v.setNight(V10R.night);
+      });
+    }
+    return m.querySelector('.r3d-map-host');
+  }
+  function pick() {
+    if (!R3D.on) return;
+    // 1) 경기
+    var st = $('.arena #stage');
+    if (st && vis(st) && window.M && !(M.finished && !window.V96)) {
+      var tier = R3D.arenaTier((window.M && M.level) || 1);
+      return mount(st, 'arena:' + tier, {}, matchReset);
+    }
+    // 2) 훈련·일상 연출
+    var act = $('.v7-act'), bg = act && act.querySelector('.v7-act-bg');
+    if (bg && vis(bg)) {
+      var cfg = actScene(V10R.act || 'talk');
+      act.classList.add('r3d-act');
+      return mount(bg, cfg.k, cfg, function (v) {
+        R3D.setShift(v, 0.06);
+        if (cfg.gym) v.setZone(cfg.zone, cfg.act);
+        if (cfg.b) { v.setTime(cfg.tod, cfg.weather || 'clear'); v.me.setPose(cfg.pose || 'run'); }
+        if (cfg.room) { v.setTier((S && S.house) || 0, decoKinds()); v.me.setPose('sit'); }
+        freshLook(v, v.me);
+      });
+    }
+    // 3) 장비 상점 미리보기 (G3.preview 를 입혀 본다)
+    var fig = $('.v9s-fig') || $('.fit-rig');
+    if (fig && vis(fig)) return mount(fig, 'show', {}, function (v) {
+      var m = R3D.myLook(), g = {};
+      for (var k in m.gear) g[k] = m.gear[k];
+      try { if (G3.preview) { var slot = String(G3.preview).replace(/\d+$/, ''); g[slot] = G3.preview; } } catch (e) { }
+      R3D.setShift(v, 0); v.hero.set(m.look, g); v.camera.fov = 30;
+    });
+    // 4) 커리어 · 내 위치 → 동네 지도
+    var mh = ensureMap();
+    if (mh && vis(mh)) return mount(mh, 'town', {}, function (v) { v.setPeers(peers()); if (v.night !== V10R.night) v.setNight(V10R.night); });
+    // 5) 집
+    var rm = $('.v8-rm-stage');
+    if (rm && vis(rm)) {
+      if (!rm.querySelector('.r3d-hint')) rm.insertAdjacentHTML('beforeend', '<span class="r3d-hint">드래그 회전 · 두 손가락 확대</span>');
+      rm.classList.add('r3d-touch');
+      return mount(rm, 'room', {}, function (v) { v.setTier((S && S.house) || 0, decoKinds()); freshLook(v, v.me); });
+    }
+    // 6) 선수 카드
+    var sa = $('.show-art') || $('.v9p-photo');
+    if (sa && vis(sa)) return mount(sa, 'show', {}, function (v) {
+      R3D.setShift(v, sa.classList.contains('v9p-photo') ? -0.1 : 0);   // 카드 사진칸: 오른쪽 위 OVR 배지를 피해 조금 아래로
+      v.refresh();
+    });
+    // 7) 로비 = 체육관 (코치석: 최 코치님 + 나)
+    var lb = $('.v7-lobby .v7-bg');
+    if (lb && vis(lb)) {
+      var lob = lb.closest('.v7-lobby'); if (lob) lob.classList.add('r3d-lobby');
+      var coachOn = !!$('#v7coach.on');
+      return mount(lb, 'gym:' + gymKind(), { zone: 'coach' }, function (v) {
+        R3D.setShift(v, 0.17);   // 아래 패널에 가리지 않게 인물을 화면 위쪽으로
+        v.setZone('coach', coachOn ? 'talk' : null); freshLook(v, v.me);
+      });
+    }
+    R3D.detach();
+  }
+  var pend = 0;
+  function scanSoon() {
+    if (pend) return;
+    pend = requestAnimationFrame(function () { pend = 0; try { pick(); } catch (e) { console.warn('[v10r] pick', e); } });
+  }
+  V10R.scan = scanSoon;
+
+  /* ---------------- 시작 ---------------- */
+  function start() {
+    if (!R3D.want()) return;
+    R3D.boot().then(function (ok) {
+      if (!ok) return;
+      var mo = new MutationObserver(function (list) {
+        // 경기 중엔 팝 텍스트가 자주 붙는다 → 무대가 바뀐 경우만 본다
+        var c = R3D.current();
+        if (c && c.key.indexOf('arena:') === 0 && c.host && c.host.isConnected && window.V96 && V96.live) return;
+        scanSoon();
+      });
+      mo.observe(document.body, { childList: true, subtree: true });
+      window.addEventListener('resize', scanSoon);
+      // 라운드 표시: 경기장 LED에 현재 라운드
+      setInterval(function () {
+        var v = curArena(); if (!v || !window.M) return;
+        var r = 'ROUND ' + Math.min(3, M.round || 1);
+        ['led_0', 'led_1', 'led_2', 'led_3'].forEach(function (n) { R3D.setSign(v.env, n, r); });
+        R3D.setSign(v.env, 'scoreboard', Math.min(3, M.round || 1) + 'R');
+      }, 1000);
+      scanSoon();
+    });
+  }
+  R3D.onDisable = function () {
+    document.querySelectorAll('.r3d-lobby').forEach(function (e) { e.classList.remove('r3d-lobby'); });
+    document.querySelectorAll('.r3d-act').forEach(function (e) { e.classList.remove('r3d-act'); });
+    var m = $('.r3d-map'); if (m) m.parentNode.removeChild(m);
+    try { if (typeof save === 'function') save(); } catch (e) { }
+  };
+
+  /* ---------------- 설정: 3D 그래픽 ---------------- */
+  function setCard() {
+    var o = (window.S && S.v10) || {};
+    var mode = o.render === '2d' ? '2d' : o.render === '3d' ? '3d' : 'auto';
+    var q = o.q || 'auto';
+    function B(k, v, cur, label) { return '<button type="button" class="' + (cur === v ? 'on' : '') + '" onclick="V10R.set(\'' + k + '\',\'' + v + '\')">' + label + '</button>'; }
+    return '<div class="card r3d-set" id="r3dset"><div class="lbl">3D 그래픽</div>' +
+      '<div class="xs muted">' + (R3D.on ? '3D로 그리는 중 · ' + (R3D.stats.fps ? R3D.stats.fps + 'fps · ' : '') + '품질 ' + R3D.q :
+        (R3D.reason === 'nowebgl' ? '이 기기는 WebGL2가 없어 2D로 보여요' : R3D.reason.indexOf('auto') === 0 || o.fb ? '기기가 버거워해서 2D로 바꿨어요' : '2D 화면')) + '</div>' +
+      '<div class="seg">' + B('render', 'auto', mode, '자동') + B('render', '3d', mode, '3D') + B('render', '2d', mode, '2D') + '</div>' +
+      '<div class="seg">' + B('q', 'auto', q, '품질 자동') + B('q', 'low', q, '가볍게') + B('q', 'mid', q, '보통') + B('q', 'high', q, '선명하게') + '</div>' +
+      '<div class="xs muted" style="margin-top:6px">주소 끝에 <b>?render=2d</b> 를 붙여도 2D로 열려요.</div></div>';
+  }
+  V10R.set = function (k, val) {
+    if (!window.S) return;
+    S.v10 = S.v10 || {};
+    if (k === 'render') { S.v10.render = val; if (val !== '2d') S.v10.fb = 0; }
+    if (k === 'q') { S.v10.q = val; if (R3D.on) R3D.setQuality(val === 'auto' ? R3D.pickQuality() : val); }
+    try { save(); } catch (e) { }
+    if (k === 'render') {
+      if (val === '2d') R3D.disable();
+      else if (!R3D.on) { location.reload(); return; }
+    }
+    var c = $('#r3dset'); if (c) c.outerHTML = setCard();
+  };
+  if (window._v7R && typeof _v7R.set === 'function') {
+    var _set = _v7R.set;
+    _v7R.set = function () {
+      var r = _set.apply(this, arguments);
+      try {
+        var lbls = document.querySelectorAll('.card .lbl');
+        for (var i = 0; i < lbls.length; i++) {
+          if (lbls[i].textContent.indexOf('시합 · 진행') >= 0 && !$('#r3dset')) { lbls[i].parentNode.insertAdjacentHTML('afterend', setCard()); break; }
+        }
+      } catch (e) { }
+      return r;
+    };
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
+<!-- V10RE -->
+
 </body>
 </html>
