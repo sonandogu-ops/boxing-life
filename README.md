@@ -27,20 +27,20 @@ python3 -m http.server 8080
 - 빌드 과정이 없습니다. 번들러·npm·컴파일 단계 없음.
 - `http://` 또는 `https://`로 열어야 하는 API는 쓰지 않았지만, GitHub Pages 배포와 모바일 래핑을 전제로 **상대 경로**(`assets/...`)만 사용합니다.
 
-### 1-1. 3D 화면 (v10)
+### 1-1. 하이브리드 3D (v10): 캐릭터와 링 시합만 3D
 
-로비 체육관, 선수 카드, 시합 링, 집 6단계, 동네 지도, 훈련·일상 배경이 3D로 바뀌었습니다. 게임 로직은 그대로고, 3D는 기존 2D 화면 위에 얹히는 표현 층입니다.
+로비 체육관·집 6단계·훈련/일상·지도는 v9.8의 2D 일러스트와 UI 그대로입니다. 3D는 그 위에 얹히는 캐릭터(로비·집, 장비 상점 미리보기)와 링 위 시합에만 씁니다. 증명사진·선수 카드 초상은 기존 2D SD 그림입니다.
 
-- 3D는 `http(s)://`로 열었을 때만 켜집니다. `index.html`을 파일로 바로 열면 glb를 읽을 수 없어 기존 2D로 돌아갑니다.
-- `?render=2d`를 붙이면 3D를 아예 띄우지 않습니다. `?render=3d`는 저장된 2D 설정이나 자동 폴백을 무시하고 3D를 강제합니다.
-- 설정 화면의 「3D 그래픽」 카드에서 자동/3D/2D와 품질(자동·낮음·중간·높음)을 고를 수 있습니다. 이 값은 세이브의 선택 필드 `S.v10 = { render, q, fb }`에만 들어가고, 없는 세이브는 기본값(자동)으로 읽습니다.
+- 3D는 `http(s)://`로 열었을 때만 켜집니다. `index.html`을 파일로 바로 열면 glb를 읽을 수 없어 2D로 돌아갑니다.
+- `?render=2d`를 붙이면 3D를 아예 띄우지 않습니다(로비·시합도 2D 캐릭터). `?render=3d`는 저장된 2D 설정이나 자동 폴백을 무시하고 3D를 강제합니다.
+- 설정 화면의 「3D 캐릭터 · 링」 카드에서 자동/3D/2D와 품질(자동·낮음·중간·높음)을 고를 수 있습니다. 이 값은 세이브의 선택 필드 `S.v10 = { render, q, fb }`에만 들어가고, 없는 세이브는 기본값(자동)으로 읽습니다.
 - fps가 계속 낮으면 품질을 높음→중간→낮음으로 내리고, 그래도 안 되면 2D로 바꾼 뒤 `S.v10.fb = 1`을 남깁니다. WebGL이 없는 기기는 처음부터 2D입니다.
-- 런타임 파일: `assets/3d/lib/three.min.js`(three r171 + GLTFLoader 번들), `assets/3d/r3d.js`(엔진), `r3d-hero.js`(캐릭터·포즈), `r3d-scenes.js`(장면), `assets/3d/*.glb`(Blender에서 뽑은 배경·캐릭터).
-- 에셋 다시 만들기: Blender 4.x와 `python3-numpy`가 필요합니다. `bash tools/blender/build_all.sh`를 실행하면 `.cache/3d-raw`에 원본 glb를 만들고 `tools/optimize-glb.mjs`로 줄여 `assets/3d/`에 씁니다.
-- 위치·재력 지도(커리어 → 위치): 위는 지도, 좌하단은 돋보기 검색(도전자·지역·나라), 우하단은 나라(랭크) → 지역(랭크) → 나의 카드입니다. 지도는 세계 → 대한민국 → 도시(동네) 순서로 눌러 들어가고, ‹ 버튼으로 한 단계씩 올라옵니다. 데이터는 동세대 9명(`V97.peerSet()`)을 그대로 쓰고 세이브에는 아무것도 쓰지 않습니다. 2D 모드에서는 지도 자리에 같은 단계의 목록 판이 나옵니다.
-- 세계 지도 모양은 Natural Earth(퍼블릭 도메인)를 묶은 `world-atlas`에서 `node tools/geo-extract.mjs`로 뽑아 `tools/blender/data/geo.json`에 두고, `tools/blender/atlas.py`가 판으로 세웁니다.
-- 장면만 따로 보기: 로컬 서버에서 `tools/preview-3d.html?scene=arena:world`처럼 엽니다(개발용).
-- 스크린샷: `node tools/shots-3d.mjs docs/3d`.
+- 런타임 파일: `assets/3d/lib/three.min.js`(three r171 + GLTFLoader 번들), `assets/3d/r3d.js`(엔진), `r3d-hero.js`(캐릭터·포즈·표정), `r3d-scenes.js`(로비·집·상점 캐릭터), `r3d-ring.js`(코드로 만드는 사각 링 + 시합 연출), `assets/3d/hero.glb`(캐릭터), `assets/arena-*.webp`(시합 2D 배경 3종).
+- 캐릭터 다시 만들기: Blender 4.x와 `python3-numpy`가 필요합니다. `bash tools/blender/build_all.sh`가 표정 아틀라스(`tools/blender/face_tex.py`)와 `hero.glb`를 만들어 `assets/3d/`에 씁니다. 시합 배경은 `python3 tools/art/arena_bg.py`.
+- 위치·재력 지도(커리어 → 위치)는 2D 일러스트입니다. 위는 지도, 좌하단은 돋보기 검색(도전자·지역·나라), 우하단은 나라(랭크) → 지역(랭크) → 나의 카드입니다. 세계(아시아·태평양, 먼 나라는 가장자리 칩) → 대한민국 → 도시(동네 그림, 집 모양 = 주거 단계) 순서로 눌러 들어가고, ‹ 버튼으로 한 단계씩 올라옵니다. 데이터는 동세대 9명(`V97.peerSet()`)을 그대로 쓰고 세이브에는 아무것도 쓰지 않습니다. 3D/2D 설정과 상관없이 같은 화면입니다.
+- 지도 윤곽은 Natural Earth(퍼블릭 도메인)를 묶은 `world-atlas`에서 `node tools/geo-extract.mjs`로 `tools/data/geo.json`을 뽑고, `python3 tools/map2d.py`가 SVG path로 줄여 `assets/map2d.js`에 씁니다.
+- 장면만 따로 보기: 로컬 서버에서 `tools/preview-3d.html?scene=arena:world`, `?scene=fig`, `?scene=turn:stance`처럼 엽니다(개발용).
+- 스크린샷: `node tools/shots-3d.mjs docs/hybrid/final`. 품질 반복 기록은 `docs/hybrid/README.md`.
 
 ---
 

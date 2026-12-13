@@ -201,7 +201,7 @@
     if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
     if (cur.host) { cur.host.classList.remove('r3d-host'); cur.host.classList.remove('r3d-rel'); cur.host.classList.remove('r3d-hasbg'); cur.host.style.removeProperty('--r3d-bgimg'); }
     if (cur.labels && cur.labels.parentNode) cur.labels.parentNode.removeChild(cur.labels);
-    cur = null; stopLoop();
+    cur = null; stopLoop(); R3D.stats.view = null;
   }
   R3D.detach = detach;
   R3D.current = function () { return cur; };
