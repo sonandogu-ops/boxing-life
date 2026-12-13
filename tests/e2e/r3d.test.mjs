@@ -60,6 +60,10 @@ test('하이브리드: 로비·집 = 2D 그림 + 3D 캐릭터, 지도·훈련·�
     const vs = await p.evaluate(() => ({ url: R3D.vrmURL, hum: !!R3D.current().hero.humanoid, ex: Object.keys(R3D.current().hero.EX).length }));
     assert.match(String(vs.url), /assets\/characters\/(main|sample\.opt)\.vrm$/, 'VRM 모델 경로');
     assert.ok(vs.hum && vs.ex > 0, 'humanoid·표정');
+    // 헤어·눈썹: 외곽선 0(외곽선 패스는 숨김), 뒷머리도 알파 컷 불투명(깊이 씀)
+    const hair = await p.evaluate(() => R3D.current().hero.mats.filter(m => /Hair|Brow/i.test(m.name)).map(m => ({ n: m.name, w: m.outlineWidthFactor || 0, ol: !!m.isOutline, vis: m.visible, tr: m.transparent && /HAIR/.test(m.name) })));
+    assert.ok(hair.length >= 3, '헤어 재질 ' + hair.length);
+    assert.ok(hair.every(h => h.w === 0 && (!h.ol || !h.vis) && !h.tr), '헤어 외곽선 끔 ' + JSON.stringify(hair.filter(h => h.w || (h.ol && h.vis) || h.tr)));
     // 커스텀 변경이 즉시 반영되는지: 상의(로브)를 바꾸면 VRM 상의 색조(장비 색 + 티어 색)가 달라진다
     const col = () => p.evaluate(() => { const m = R3D.current().hero.mats.find(x => /Tops/i.test(x.name)); return m ? m.color.getHexString() : null; });
     const c0 = await col();

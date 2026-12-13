@@ -117,7 +117,16 @@
     if (m.shadeColorFactor && m.color) m.shadeColorFactor.copy(m.color).multiply(WARM_SHADE);
     if (m.giEqualizationFactor != null) m.giEqualizationFactor = 0.7;
     if (m.rimLightingMixFactor != null) m.rimLightingMixFactor = 0.6;
-    if (m.isOutline) {
+    // 헤어(앞머리·뒷머리)·눈썹: 얇은 카드에 외곽선 쉘 + 알파가 겹치면 검은 가시처럼 깨진다 → 외곽선 끄고 알파 컷 불투명으로
+    var hairy = /Hair|Brow/i.test(n);
+    if (hairy) {
+      m.outlineWidthFactor = 0;
+      if (m.isOutline) m.visible = false;
+      if (/HAIR/i.test(n) && m.transparent) { m.transparent = false; m.alphaTest = 0.5; m.depthWrite = true; }
+      if (m.matcapFactor) m.matcapFactor.setScalar(0.25);   // 원본의 주황 림 매트캡이 흑발을 붉게 물들인다
+      if (m.parametricRimColorFactor) m.parametricRimColorFactor.setScalar(0);
+    }
+    if (m.isOutline && !hairy) {
       m.outlineWidthMode = 'worldCoordinates';
       m.outlineWidthFactor = OUTLINE_W * (isFace ? 0.4 : 1) / R3D.vrmScale;
       m.outlineColorFactor.copy(OUTLINE);
@@ -451,7 +460,7 @@
 
   /* look/gear → 색조. 옷(상의) = 장비 티어 색(T1 회색 ~ T5 금색)과 장비 색을 섞는다. 상대는 opt 색으로 */
   // 머리색(장비 hair0~4 와 같은 순서): 기본 흑발 · 은발 언더컷 · 레드 브라운 · 블루 블랙 · 골드 블론드. 회색조 텍스처에 곱한다
-  var HAIR = ['#3a3234', '#d9dbe2', '#9a4a30', '#2c3450', '#e6bf62'];
+  var HAIR = ['#4a4246', '#d9dbe2', '#9a4a30', '#2c3450', '#e6bf62'];
   var TIER = ['#9a9ea6', '#9a9ea6', '#7f9fc4', '#a07bc8', '#d36a4a', '#e0b445'];
   function applyLook(H, look, gear, ex) {
     var T = R3D.T();
@@ -460,7 +469,7 @@
     var topTint = new T.Color(ex.shirt || ex.robeCol || robe.col || '#8d94a0').lerp(new T.Color(TIER[tier]), 0.45);
     var white = new T.Color(1, 1, 1);
     // 상대 선수(글러브 색을 받은 쪽): 상의를 그 색으로 확실히 갈라 놓는다
-    if (ex.gloveCol && !ex.shirt) topTint = new T.Color(ex.gloveCol).lerp(new T.Color(TIER[tier]), 0.25);
+    if (ex.gloveCol && !ex.shirt) topTint = new T.Color(ex.gloveCol).lerp(new T.Color(TIER[tier]), 0.12);
     var hairTint = new T.Color(ex.hairColor || HAIR[Math.max(0, Math.min(4, look.hair | 0))]);
     // 바지: 따로 준 색(상대·심판) 또는 상의 색을 어둡게
     var bottom = ex.trunk ? new T.Color(ex.trunk) : topTint.clone().multiplyScalar(0.5);
@@ -468,11 +477,21 @@
       var b = m.userData.base; if (!b || !m.color) return;
       var n = m.name || '', c = b.clone();
       // 남자 샘플(Sakurada Fumiriya): Tops = 셔츠, Bottoms = 바지, AccessoryNeck = 목 장식. 신발은 그대로
-      if (/Bottoms/i.test(n)) c.multiply(white.clone().lerp(bottom, 0.92));
-      else if (/CLOTH/i.test(n) && !/Shoes/i.test(n)) c.multiply(white.clone().lerp(topTint, 0.9));
+      // 옷 텍스처는 회색조라 색을 그대로 곱한다(흰 셔츠 부분 = 그 색의 밝은 톤, 조끼 = 짙은 톤)
+      if (/Bottoms/i.test(n)) c.multiply(bottom);
+      else if (/CLOTH/i.test(n) && !/Shoes/i.test(n)) c.multiply(topTint);
       else if (/HAIR/i.test(n)) c.multiply(hairTint);
       m.color.copy(c);
-      if (m.shadeColorFactor && WARM_SHADE) m.shadeColorFactor.copy(c).multiply(WARM_SHADE);
+      // 그림자색: 기본은 색 × 따뜻한 갈색. 머리는 짙은 색이라 그대로면 거의 검정이 돼 카드가 가시처럼 보인다 → 밝게
+      if (m.shadeColorFactor && WARM_SHADE) {
+        if (/HAIR/i.test(n)) m.shadeColorFactor.copy(c).multiplyScalar(0.72).lerp(WARM_SHADE, 0.08);
+        else m.shadeColorFactor.copy(c).multiply(WARM_SHADE);
+      }
+      // 머리 하이라이트(_spe 텍스처를 emissiveMap 으로 쓴다): 원본은 주황이라 흑발에 붉은 줄이 뜬다 → 머리색을 밝힌 은은한 광택으로
+      if (/HAIR/i.test(n) && m.emissive) {
+        m.emissive.copy(hairTint).lerp(white, 0.45).multiplyScalar(0.32);
+        m.userData.em0 = m.emissive.clone();
+      }
     });
     // 오라(이펙트)
     var style = gearOf(gear.style || 'style0') || {};
