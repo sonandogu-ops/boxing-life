@@ -44,3 +44,7 @@ ui-debug.log
 # Blender 원본 glb (tools/optimize-glb.mjs 가 assets/3d 로 압축)
 .cache/
 __pycache__/
+
+# Mixamo FBX: 라이선스상 저장소에 넣지 않는다(tools/mixamo/README.md)
+tools/mixamo/fbx/*
+!tools/mixamo/fbx/.gitkeep

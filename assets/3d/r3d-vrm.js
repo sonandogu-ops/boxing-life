@@ -155,6 +155,7 @@
   R3D.heroProto = function () {
     if (protoP) return protoP;
     var T = R3D.T(), VR = T.VRM;
+    R3D.animLoad();
     protoP = pickModel().then(function (url) {
       R3D.vrmURL = url;
       var L = new T.GLTFLoader();
@@ -197,6 +198,109 @@
     protoP.catch(function (e) { console.warn('[r3d] vrm', e); protoP = null; });
     return protoP;
   };
+
+  /* ---------------- Mixamo 클립(tools/mixamo/retarget.py 출력) ----------------
+     assets/3d/anim/clips.json 에 적힌 클립만 읽는다. 목록이 비었거나 파일이 없으면 조용히 절차 포즈만 쓴다.
+     GLB 의 노드 이름 = VRM humanoid 키. 노드 레스트·좌표 변환에 기대지 않으려고, 프레임마다 월드 회전 델타
+     D = 월드(t)·월드(레스트)^-1 를 구해 정규화 국소 회전 q = D(부모)^-1·D(본) 으로 바꿔 둔다(three-vrm 정규화 본에 그대로).
+     루트 모션은 엉덩이 높이(y)만 — 레스트 높이 대비 비율로 저장해 VRM 키에 맞춘다(제자리). */
+  var ANIM_DIR = window.R3D_ANIM || (window.R3D_BASE ? String(window.R3D_BASE).replace(/\/?$/, '/') : 'assets/3d/') + 'anim/';
+  var AKEYS = ['hips', 'spine', 'chest', 'upperChest', 'neck', 'head', 'leftShoulder', 'leftUpperArm', 'leftLowerArm', 'leftHand',
+    'rightShoulder', 'rightUpperArm', 'rightLowerArm', 'rightHand', 'leftUpperLeg', 'leftLowerLeg', 'leftFoot', 'leftToes',
+    'rightUpperLeg', 'rightLowerLeg', 'rightFoot', 'rightToes'];
+  function mirrorKey(k) { return /^left/.test(k) ? 'right' + k.slice(4) : /^right/.test(k) ? 'left' + k.slice(5) : k; }
+  // 게임 포즈 → 클립. 없는 클립은 절차 포즈 그대로(hit 은 세기에 따라 둘 중 하나)
+  var CLIPMAP = { idle: 'idle', stance: 'guard', guard: 'guard', step: 'step', back: 'step', weave: 'weave',
+    jab: 'jab', cross: 'cross', hook: 'hook', upper: 'uppercut', down: 'down', win: 'win' };
+  R3D.CLIPS = {};
+  var animP = null;
+  R3D.animLoad = function () {
+    if (animP) return animP;
+    var T = R3D.T();
+    animP = fetch(ANIM_DIR + 'clips.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : { clips: [] }; }, function () { return { clips: [] }; })
+      .then(function (man) {
+        var L = new T.GLTFLoader();
+        return Promise.all((man.clips || []).map(function (info) {
+          return L.loadAsync(ANIM_DIR + info.file).then(function (g) { R3D.CLIPS[info.name] = bakeClip(T, g, info); }, function (e) { console.warn('[r3d] anim', info.name, e && e.message); });
+        }));
+      }).then(function () { return Object.keys(R3D.CLIPS); }, function () { return []; });
+    return animP;
+  };
+  function bakeClip(T, g, info) {
+    var sc = g.scene, an = g.animations[0], nodes = {}, par = {};
+    sc.traverse(function (o) { if (AKEYS.indexOf(o.name) >= 0) nodes[o.name] = o; });
+    var keys = Object.keys(nodes);
+    keys.forEach(function (k) { var p = nodes[k].parent; while (p && AKEYS.indexOf(p.name) < 0) p = p.parent; par[k] = p ? p.name : null; });
+    sc.updateMatrixWorld(true);
+    var restInv = {}, hipY0 = nodes.hips ? nodes.hips.getWorldPosition(new T.Vector3()).y : 1;
+    keys.forEach(function (k) { restInv[k] = nodes[k].getWorldQuaternion(new T.Quaternion()).invert(); });
+    var fps = info.fps || 30, n = Math.max(2, info.frames || Math.round(an.duration * fps) + 1);
+    var mixer = new T.AnimationMixer(sc), act = mixer.clipAction(an);
+    act.setLoop(T.LoopOnce, 1); act.clampWhenFinished = true; act.play();
+    var Q = {}, hy = new Float32Array(n), D = {}, q = new T.Quaternion(), pv = new T.Vector3();
+    keys.forEach(function (k) { Q[k] = new Float32Array(n * 4); D[k] = new T.Quaternion(); });
+    for (var i = 0; i < n; i++) {
+      mixer.setTime(Math.min(an.duration, i / fps));
+      sc.updateMatrixWorld(true);
+      keys.forEach(function (k) { nodes[k].getWorldQuaternion(D[k]).multiply(restInv[k]); });
+      keys.forEach(function (k) {
+        q.copy(D[k]); if (par[k]) q.premultiply(D[par[k]].clone().invert());
+        q.normalize(); q.toArray(Q[k], i * 4);
+      });
+      hy[i] = nodes.hips ? nodes.hips.getWorldPosition(pv).y / hipY0 - 1 : 0;
+    }
+    return { name: info.name, n: n, fps: fps, dur: (n - 1) / fps, loop: !!info.loop, Q: Q, hy: hy };
+  }
+  var _qa = [0, 0, 0, 0];
+  function sampleQ(c, k, t, out) {
+    var arr = c.Q[k]; if (!arr) return false;
+    var f = Math.max(0, Math.min(c.n - 1, t * c.fps)), i = Math.min(c.n - 2, Math.floor(f)), a = f - i;
+    R3D.T().Quaternion.slerpFlat(_qa, 0, arr, i * 4, arr, (i + 1) * 4, a);
+    out.fromArray(_qa);
+    return true;
+  }
+  function sampleY(c, t) {
+    var f = Math.max(0, Math.min(c.n - 1, t * c.fps)), i = Math.min(c.n - 2, Math.floor(f)), a = f - i;
+    return c.hy[i] + (c.hy[i + 1] - c.hy[i]) * a;
+  }
+  function clipFor(H) {
+    var nm = H.pose === 'hit' ? (H.hitHeavy ? 'hit_heavy' : 'hit_light') : CLIPMAP[H.pose];
+    return (nm && R3D.CLIPS[nm]) || null;
+  }
+  // 포즈가 바뀌면 클립을 처음부터, 클립이 없는 포즈면 절차 포즈로 서서히 돌아간다(히트스톱 땐 update 가 안 불려 같이 멈춘다)
+  function stepAnim(H, dt) {
+    var c = clipFor(H), A = H.anim;
+    if (c && (!A || A.c !== c || A.pose !== H.pose)) {
+      if (!A || A.c !== c || !c.loop) { A = H.anim = { c: c, t: 0, w: A && A.c === c ? A.w : 0, pose: H.pose }; }
+      else A.pose = H.pose;
+    }
+    if (!A) return;
+    var fade = c && /jab|cross|hook|uppercut|hit/.test(c.name) ? 0.06 : 0.14;
+    A.t += dt;
+    if (A.c.loop) A.t %= A.c.dur; else A.t = Math.min(A.t, A.c.dur);
+    if (c === A.c) A.w = Math.min(1, A.w + dt / fade);
+    else { A.w -= dt / 0.12; if (A.w <= 0) H.anim = null; }
+  }
+  function applyAnim(H, T) {
+    var A = H.anim; if (!A || A.w <= 0) return 0;
+    var c = A.c, w = A.w, mir = !!H.mirror, q = H._aq || (H._aq = new T.Quaternion());
+    for (var i = 0; i < AKEYS.length; i++) {
+      var k = AKEYS[i], nd = H.humanoid.getNormalizedBoneNode(k); if (!nd) continue;
+      if (!sampleQ(c, mir ? mirrorKey(k) : k, A.t, q)) continue;
+      if (mir) { q.y = -q.y; q.z = -q.z; }       // 좌우 거울상(YZ 평면): 왼·오른 본을 바꾸고 y·z 회전 부호를 뒤집는다
+      nd.quaternion.slerp(q, w);
+    }
+    // 링에서 얼굴을 카메라 쪽으로 돌리던 보정(faceCam)을 클립 위에 다시 얹는다
+    var fa = H.faceAdd;
+    if (fa) {
+      var qa = H._aq2 || (H._aq2 = new T.Quaternion()), eu = H._ae || (H._ae = new T.Euler());
+      qa.setFromEuler(eu.set(fa[0] * 0.5 * w, fa[1] * 0.5 * w, 0));
+      ['neck', 'head'].forEach(function (k) { var nd = H.humanoid.getNormalizedBoneNode(k); if (nd) nd.quaternion.premultiply(qa); });
+      qa.setFromEuler(eu.set(0, fa[2] * 0.5 * w, 0));
+      ['spine', 'chest'].forEach(function (k) { var nd = H.humanoid.getNormalizedBoneNode(k); if (nd) nd.quaternion.premultiply(qa); });
+    }
+    return w;
+  }
 
   function gearOf(id) { try { return (typeof gearById === 'function' && gearById(id)) || null; } catch (e) { return null; } }
 
@@ -374,8 +478,9 @@
     put(H, 'leftLowerLeg', qOf(j.kneeL)); put(H, 'rightLowerLeg', qOf(j.kneeR));
     // 주먹: 손가락을 말아 쥔다
     FIST.forEach(function (n) { var nd = H.humanoid.getNormalizedBoneNode(n.b); if (nd) { nd.quaternion.setFromEuler(_e.set(0, n.y || 0, n.z)); } });
+    var aw = applyAnim(H, T), down = H.anim && H.anim.c.name === 'down' ? 1 - aw : 1;   // 다운 클립이 몸을 눕히면 절차 눕히기는 뺀다
     var hipN = H.humanoid.getNormalizedBoneNode('hips');
-    if (hipN) { if (H.hip0 == null) H.hip0 = hipN.position.y; hipN.position.y = H.hip0 + H.yoff / R3D.vrmScale; }
+    if (hipN) { if (H.hip0 == null) H.hip0 = hipN.position.y; hipN.position.y = H.hip0 + H.yoff / R3D.vrmScale + (aw ? aw * sampleY(H.anim.c, H.anim.t) * H.hip0 : 0); }
     H.humanoid.update();
     // 발 접지: 실제 발 본 높이를 재서 몸 전체를 캔버스(0)에 붙인다(점프·다운 자세는 제외)
     if (H.footL && !GROUND_SKIP[H.pose] && (H.downK || 0) < 0.05) {
@@ -385,9 +490,9 @@
       var want = H.footRest * R3D.vrmScale - lo + H.body.position.y;
       H.footFix += (want - H.footFix) * 0.35;
     } else H.footFix += (0 - H.footFix) * 0.2;
-    H.body.position.y = H.footFix + (H.downK || 0) * 0.1;
-    H.body.position.z = -(H.downK || 0) * 0.25;
-    H.body.rotation.x = -(H.downK || 0) * 1.45;
+    H.body.position.y = H.footFix + (H.downK || 0) * 0.1 * down;
+    H.body.position.z = -(H.downK || 0) * 0.25 * down;
+    H.body.rotation.x = -(H.downK || 0) * 1.45 * down;
     // 시선: 지금 화면의 카메라
     if (H.lookAt) {
       var cv = R3D.current && R3D.current();
@@ -426,6 +531,7 @@
   function stepPose(H, dt, snap) {
     if (!_v) { var T = R3D.T(); _v = new T.Vector3(); _v2 = new T.Vector3(); _v3 = new T.Vector3(); }
     H.t += dt; H._dt = dt;
+    stepAnim(H, dt);
     var tgt = P[H.pose] || P.idle;
     var k = snap ? 1 : Math.min(1, dt * H.speed);
     var t = H.t;

@@ -1,0 +1,71 @@
+{
+ "version": 1,
+ "clips": [
+  {
+   "name": "idle",
+   "file": "idle.glb",
+   "frames": 61,
+   "fps": 30,
+   "dur": 2.0,
+   "loop": true,
+   "bones": [
+    "chest",
+    "head",
+    "hips",
+    "leftFoot",
+    "leftHand",
+    "leftLowerArm",
+    "leftLowerLeg",
+    "leftShoulder",
+    "leftToes",
+    "leftUpperArm",
+    "leftUpperLeg",
+    "neck",
+    "rightFoot",
+    "rightHand",
+    "rightLowerArm",
+    "rightLowerLeg",
+    "rightShoulder",
+    "rightToes",
+    "rightUpperArm",
+    "rightUpperLeg",
+    "spine",
+    "upperChest"
+   ],
+   "maxErrDeg": 0.0
+  },
+  {
+   "name": "jab",
+   "file": "jab.glb",
+   "frames": 19,
+   "fps": 30,
+   "dur": 0.6,
+   "loop": false,
+   "bones": [
+    "chest",
+    "head",
+    "hips",
+    "leftFoot",
+    "leftHand",
+    "leftLowerArm",
+    "leftLowerLeg",
+    "leftShoulder",
+    "leftToes",
+    "leftUpperArm",
+    "leftUpperLeg",
+    "neck",
+    "rightFoot",
+    "rightHand",
+    "rightLowerArm",
+    "rightLowerLeg",
+    "rightShoulder",
+    "rightToes",
+    "rightUpperArm",
+    "rightUpperLeg",
+    "spine",
+    "upperChest"
+   ],
+   "maxErrDeg": 0.0
+  }
+ ]
+}

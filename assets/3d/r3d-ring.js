@@ -243,7 +243,7 @@
       act: function (who, cmd, ms) { var s = this[who]; s.cmd = cmd; s.t = (ms || 300) / 1000; },
       hit: function (who, strong) {
         var s = this[who]; s.hurt = strong ? 0.45 : 0.3;
-        var H = who === 'me' ? v.me : v.op; H.flash = 0.25; H.mouth = 0.45; H.expr('hurt', strong ? 0.7 : 0.45);
+        var H = who === 'me' ? v.me : v.op; H.hitHeavy = !!strong; H.flash = 0.25; H.mouth = 0.45; H.expr('hurt', strong ? 0.7 : 0.45);
         var P = H.root.position, dir = who === 'me' ? 1 : -1;
         var at = { x: P.x + dir * 0.12, y: 0.82, z: P.z + 0.05 };
         R3D.burst(v.sparks, at, strong ? 30 : 14, strong ? 2.8 : 1.8, 0.4, 0.32);
@@ -405,6 +405,8 @@
   var GUARD_LOW = { stance: 1, guard: 1, step: 1, back: 1, weave: 1 };
   function faceCam(H, side) {
     if (!H.j || H.downK > 0.3) return;
+    H.mirror = side < 0;   // Mixamo 클립도 거울상으로(r3d-vrm.js applyAnim)
+    H.faceAdd = [-0.14, -side * (side > 0 ? 0.57 : 0.34), -side * 0.12];   // 클립 위에 다시 얹는 얼굴·가슴 돌림
     if (side < 0 && H.cur && H.rest) {
       // 오른쪽 선수는 포즈 전체를 거울상으로: 좌우 관절을 맞바꾸고 y·z 회전 부호를 뒤집는다(앞손이 얼굴을 가리지 않게)
       for (var n in H.j) {

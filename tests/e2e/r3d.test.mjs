@@ -91,6 +91,9 @@ test('하이브리드: 로비·집 = 2D 그림 + 3D 캐릭터, 지도·훈련·�
     v = await viewOf(p, 2500); assert.match(v.view, /^arena:/); assert.ok(v.mounted, '시합 링');
     const gap = await p.evaluate(() => { const a = R3D.current(); return Math.abs(a.me.root.position.x - a.op.root.position.x); });
     assert.ok(gap > 0.46, '선수 간격 ' + gap.toFixed(2));
+    // Mixamo 클립이 하나도 없으면(assets/3d/anim/clips.json 빈 목록) 조용히 절차 포즈
+    assert.deepEqual(await p.evaluate(() => R3D.animLoad()), [], '기본 클립 목록 = 비어 있음');
+    assert.equal(await p.evaluate(() => R3D.current().me.anim || null), null, '절차 포즈 폴백');
     await landPunch(p, 'j');
     await p.waitForTimeout(400);
 
@@ -109,6 +112,38 @@ test('?render=2d 면 3D 를 아예 띄우지 않는다 (지도는 같은 2D 화�
     assert.equal(st.on, false); assert.equal(st.reason, 'url'); assert.equal(st.cv, false);
     assert.ok(await shown(p, '.v7-hero .rig'), '로비 2D 캐릭터');
     await mapFlow(p);
+    assert.deepEqual(g.errors, []);
+    assert.deepEqual(g.bad, []);
+  } finally { await g.close(); }
+});
+
+test('Mixamo 리타깃: --demo 클립(idle·jab)을 VRM 정규화 본에 그대로 재생한다', { timeout: 200000 }, async () => {
+  const g = await openGame({ render: '3d', gl: true, init: () => { window.R3D_ANIM = 'assets/3d/anim/demo/'; } });
+  try {
+    const p = g.page;
+    await createCharacter(p);
+    assert.deepEqual((await p.evaluate(() => R3D.animLoad())).sort(), ['idle', 'jab']);
+    await goToLiveMatch(p);
+    await viewOf(p, 2000);
+    // 잽: 클립이 걸리고, 가중치가 다 오르면 정규화 왼팔 회전 = 클립 값(거울상 아닌 내 선수)
+    await p.evaluate(() => R3D.current().fight.act('me', 'jab', 1500));
+    await p.waitForFunction(() => { const A = R3D.current().me.anim; return A && A.c.name === 'jab' && A.w >= 1; }, null, { timeout: 8000, polling: 16 });
+    const r = await p.evaluate(() => {
+      const v = R3D.current(), H = v.me;
+      const A = H.anim; if (!A) return { none: true };
+      const T = R3D.T(), q = new T.Quaternion(), c = R3D.CLIPS.jab;
+      const arr = c.Q.leftUpperArm, i = Math.min(c.n - 1, Math.round(A.t * c.fps));
+      q.fromArray(arr, i * 4);
+      const nd = H.humanoid.getNormalizedBoneNode('leftUpperArm').quaternion;
+      return { name: A.c.name, w: A.w, t: A.t, dot: Math.abs(q.dot(nd)), hy: c.hy.some(y => y < -0.005), mirOp: !!v.op.mirror };
+    });
+    assert.equal(r.name, 'jab', JSON.stringify(r));
+    assert.ok(r.w > 0.99, '가중치 ' + r.w);
+    assert.ok(r.dot > 0.98, '왼팔 = 클립 (dot ' + r.dot + ')');
+    assert.ok(r.hy, '엉덩이 위아래 루트 모션');
+    assert.ok(r.mirOp, '상대 선수는 거울상');
+    // 클립이 없는 포즈(가드 등)로 돌아가면 절차 포즈로 서서히 복귀
+    await p.waitForFunction(() => { const A = R3D.current().me.anim; return !A || A.c.name !== 'jab'; }, null, { timeout: 8000 });
     assert.deepEqual(g.errors, []);
     assert.deepEqual(g.bad, []);
   } finally { await g.close(); }
