@@ -399,6 +399,7 @@
     H.expr = function (ex, dur) { H.exprOv = ex; H.exprT = dur || 0.6; return H; };
     H.blinkT = 1 + Math.random() * 3;
     H.update = function (dt) { stepPose(H, dt); };
+    H.fx = function (dt) { flashStep(H, dt || 0); };
     H.snap = function () { stepPose(H, 1, true); H.commit(); };
     H.commit = function () { commit(H); };
     H.set(opt.look, opt.gear, opt);
@@ -464,6 +465,7 @@
   }
   function commit(H) {
     if (!Q) initQ();
+    if (H.playback) { H.humanoid.update(); return; }   // KO 리플레이: 링이 녹화한 정규화 본을 그대로 쓴다
     var j = H.j, T = R3D.T();
     put(H, 'hips', qOf(j.hips));
     split(H, 'spine', 'chest', qOf(j.chest).clone(), 0.5);
@@ -602,18 +604,23 @@
       if (Math.random() < dt * 14) R3D.burst(H.auraPts, { x: (Math.random() - 0.5) * 0.5, y: 0.1 + Math.random() * 0.6, z: (Math.random() - 0.5) * 0.3 }, 1, 0.15, 0.5, 1.1);
       R3D.stepPoints(H.auraPts, dt, -0.2);
     }
-    // 피격 순간 붉은 번쩍임(MToon emissive)
+    flashStep(H, dt);
+    if (snap) commit(H);
+  }
+  // 피격 순간 번쩍임(MToon emissive): 히트스톱 동안에도 링이 dt=0 으로 불러 맞는 순간부터 켜진다
+  function flashStep(H, dt) {
     if (H.flash > 0 || H._flashOn) {
       H.flash -= dt;
       var f2 = Math.max(0, H.flash) * 2.5;
       H.mats.forEach(function (m) {
         if (!m.emissive) return;
         if (!m.userData.em0) m.userData.em0 = m.emissive.clone();
-        m.emissive.copy(m.userData.em0); m.emissive.r += f2 * 0.6; m.emissive.g += f2 * 0.15; m.emissive.b += f2 * 0.1;
+        // 맞은 첫 순간은 하얗게, 이어서 붉게 식는다
+        var hot = Math.max(0, Math.min(1, (H.flash - 0.14) / 0.12));
+        m.emissive.copy(m.userData.em0); m.emissive.r += f2 * 0.62; m.emissive.g += f2 * (0.14 + 0.5 * hot); m.emissive.b += f2 * (0.1 + 0.48 * hot);
       });
       H._flashOn = H.flash > 0;
     }
-    if (snap) commit(H);
   }
 
   /* 게임 데이터 → 캐릭터 옵션 */

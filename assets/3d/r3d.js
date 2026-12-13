@@ -150,7 +150,7 @@
     try { cur.time += dt; if (cur.update) cur.update(dt, cur.time); } catch (e) { if (!R3D._err) { R3D._err = 1; console.warn('[r3d] update', e); } }
     // VRM 캐릭터: 이번 프레임의 관절(링 연출이 덧씌운 것까지)을 humanoid 본에 반영한 뒤 그린다
     var ch = cur.scene.children;
-    for (var hi = 0; hi < ch.length; hi++) { var hh = ch[hi].userData && ch[hi].userData.hero; if (hh && hh.commit) hh.commit(); }
+    for (var hi = 0; hi < ch.length; hi++) { var hh = ch[hi].userData && ch[hi].userData.hero; if (hh && hh.commit && ch[hi].visible) hh.commit(); }
     renderer.render(cur.scene, cur.camera);
     if (cur.post) cur.post(dt);
     fpsTick(dt);

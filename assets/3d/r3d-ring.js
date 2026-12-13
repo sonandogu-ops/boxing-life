@@ -229,7 +229,8 @@
       v.npcs = [];
       // 카메라: 눈높이보다 위, 3/4 측면
       v.camera.fov = 32; v.camera.near = 0.1; v.camera.far = 60; v.camera.updateProjectionMatrix();
-      v.camS = { x: 0, d: 6.5, shake: 0, zoom: 0, slow: 0, koFocus: null };
+      v.camS = { x: 0, d: 6.5, trauma: 0, zoom: 0, zx: 0, slow: 0, hs: 0, koFocus: null };
+      v.rec = recorder(); v.replay = null; v.koAt = null; v.replayed = false;
       v.intro = tier === 'world' ? 1.6 : tier === 'pro' ? 1.0 : 0; v.introT = 0;
       v.hitstop = 0;
       v.fight = ringFight(v);
@@ -243,19 +244,20 @@
       act: function (who, cmd, ms) { var s = this[who]; s.cmd = cmd; s.t = (ms || 300) / 1000; },
       hit: function (who, strong) {
         var s = this[who]; s.hurt = strong ? 0.45 : 0.3;
-        var H = who === 'me' ? v.me : v.op; H.hitHeavy = !!strong; H.flash = 0.25; H.mouth = 0.45; H.expr('hurt', strong ? 0.7 : 0.45);
-        var P = H.root.position, dir = who === 'me' ? 1 : -1;
-        var at = { x: P.x + dir * 0.12, y: 0.82, z: P.z + 0.05 };
-        R3D.burst(v.sparks, at, strong ? 30 : 14, strong ? 2.8 : 1.8, 0.4, 0.32);
-        R3D.burst(v.sweat, at, strong ? 16 : 7, 1.3, 0.7, 0.6);
-        v.impact.position.set(at.x, at.y, at.z + 0.1); v.impact.scale.setScalar(1); v.impact.material.opacity = 0.95; v.impact.userData.t = 0;
-        v.impactGlow.position.copy(v.impact.position); v.impactGlow.scale.setScalar(strong ? 0.9 : 0.6); v.impactGlow.material.opacity = 0.9;
-        v.hitstop = strong ? 0.075 : 0.045;   // 2~4프레임 멈춤
-        v.camS.shake = Math.max(v.camS.shake, strong ? 0.11 : 0.05);
-        v.camS.zoom = Math.max(v.camS.zoom, strong ? 0.45 : 0.22);
+        var H = who === 'me' ? v.me : v.op; H.hitHeavy = !!strong; H.flash = strong ? 0.36 : 0.24; H.mouth = 0.45; H.expr('hurt', strong ? 0.7 : 0.45);
+        var P = H.root.position, dir = who === 'me' ? 1 : -1;   // dir: 맞은 선수에서 때린 선수 쪽
+        var at = { x: P.x + dir * 0.12, y: (R3D.HERO_H || 1.15) * 0.86, z: P.z + 0.05 };
+        impactFx(v, at, -dir, strong);
+        v.rec.ev.push({ t: v.rec.now, at: at, dir: -dir, strong: !!strong });
+        v.hitstop = strong ? 0.09 : 0.06;   // 약타 0.06초(4프레임) · 강타 0.09초
+        var c = v.camS;
+        c.trauma = Math.min(1, c.trauma + (strong ? 0.62 : 0.34));
+        c.zoom = Math.max(c.zoom, strong ? 0.8 : 0.25); c.zx = at.x;
+        if (strong) c.hs = Math.max(c.hs, 0.32);   // 강타: 히트스톱 뒤 짧은 슬로모션
       },
       ko: function (who) {
-        this[who].ko = 1; v.camS.shake = 0.18; v.camS.slow = 1.4; v.camS.koFocus = who;
+        this[who].ko = 1; v.camS.trauma = 1; v.camS.slow = 1.4; v.camS.koFocus = who;
+        if (v.koAt == null) v.koAt = v.rec.now;
         v.refS.count = 0.001;
         var H = who === 'me' ? v.me : v.op; H.expr('ko', 99);
       }
@@ -273,10 +275,16 @@
 
   function ringTick(v, dt0, t) {
     var F = v.fight, c = v.camS;
-    // KO 슬로모션
-    var slow = c.slow > 0 ? 0.3 : 1;
+    if (!F.me.ko && !F.op.ko) { v.koAt = null; v.replayed = false; }
+    if (v.replay) { replayTick(v, dt0, t); return; }
+    // 슬로모션: KO 0.3배, 강타 직후 0.42배
+    var slow = c.slow > 0 ? 0.3 : c.hs > 0 ? 0.42 : 1;
     if (c.slow > 0) c.slow -= dt0;
+    if (c.hs > 0 && !(v.hitstop > 0)) c.hs -= dt0;
     var dt = dt0 * slow;
+    // 저품질: 심판을 뺀다(VRM 한 명 몫의 스키닝·드로콜)
+    var lowQ = R3D.q === 'low';
+    v.ref.root.visible = !lowQ;
     var R = window.V96 && V96.R;
     if (R && R.me && R.op) {
       F.D = Math.max(0, R.op.x - R.me.x); F.mid = (R.op.x + R.me.x) / 2;
@@ -327,7 +335,7 @@
     var pm = poseOf(F.me, true), po = poseOf(F.op, false);
     if (F.op.ko) pm = 'win'; if (F.me.ko) po = 'win';
     v.me.setPose(pm, fast[pm] ? 24 : 12); v.op.setPose(po, fast[po] ? 24 : 12);
-    if (!frozen) { v.me.update(dt); v.op.update(dt); }
+    if (!frozen) { v.me.update(dt); v.op.update(dt); } else { v.me.fx(0); v.op.fx(0); }
     faceCam(v.me, 1); faceCam(v.op, -1);
     // 심판: 선수들 맞은편(카메라 반대쪽)에서 거리를 두고 따라다닌다. 다운 때만 다가가 카운트.
     var rs = v.refS, down = F.me.ko ? v.me : F.op.ko ? v.op : null;
@@ -351,7 +359,7 @@
     v.ref.root.position.set(rs.x, 0, rs.z);
     var look = down ? Math.atan2(down.root.position.x - rs.x, down.root.position.z - rs.z) : Math.atan2(cx - rs.x, FZ - rs.z);
     v.ref.root.rotation.y += (look - v.ref.root.rotation.y) * Math.min(1, dt * 5);
-    v.ref.update(dt);
+    if (!lowQ) v.ref.update(dt);
     // 로프 장력: 선수가 로프 가까이 가면 그 변이 바깥으로 밀린다(스프링)
     v.ropes.forEach(function (rp) {
       var tgt = 0, u = rp.u;
@@ -370,7 +378,7 @@
     // 이펙트
     if (v.impact.material.opacity > 0) {
       v.impact.userData.t += dt0;
-      v.impact.scale.setScalar(1 + v.impact.userData.t * 9);
+      v.impact.scale.setScalar((1 + v.impact.userData.t * 9) * (v.impact.userData.k || 1));
       v.impact.material.opacity = Math.max(0, 0.95 - v.impact.userData.t * 4.5);
       v.impact.lookAt(v.camera.position);
       v.impactGlow.material.opacity = Math.max(0, v.impactGlow.material.opacity - dt0 * 5);
@@ -385,24 +393,157 @@
     // 링 앞단(에이프런·스커트 윗단) ≥ 화면 아래 끝, 두 선수 좌우 여백 확보 — 를 만족하는 가장 가까운 구도.
     var focusX = cx;
     if (c.koFocus && (F.me.ko || F.op.ko)) { var kh = c.koFocus === 'me' ? v.me : v.op; focusX = kh.root.position.x * 0.5 + cx * 0.5; }
+    if (c.zoom > 0.05 && !c.koFocus) focusX += (c.zx - focusX) * Math.min(0.5, c.zoom * 0.45);   // 강타 줌은 맞은 자리 쪽으로
     c.x += (focusX - c.x) * Math.min(1, dt0 * 3);
     c.solveT = (c.solveT || 0) - dt0;
     if (c.solveT <= 0 || !c.sol) { c.sol = solveCam(v, c.x, v.me.root.position.x, v.op.root.position.x); c.solveT = 0.12; }
     var want = c.sol.d, wantY = c.sol.y;
     if (c.koFocus && (F.me.ko || F.op.ko)) want *= 0.95;
-    want *= 1 - c.zoom * 0.1;
-    c.zoom = Math.max(0, c.zoom - dt0 * 1.6);
+    want *= 1 - c.zoom * 0.14;
+    c.zoom = Math.max(0, c.zoom - dt0 * 1.4);
     c.d += (want - c.d) * Math.min(1, dt0 * 2.4);
     c.ly = c.ly == null ? wantY : c.ly + (wantY - c.ly) * Math.min(1, dt0 * 2.4);
-    c.shake = Math.max(0, c.shake - dt0 * 0.7);
-    var sx = (Math.random() - 0.5) * c.shake, sy = (Math.random() - 0.5) * c.shake;
+    // 셰이크: 트라우마² 크기의 매끈한 흔들림(사인 합) + 살짝 기울기. 약타는 잔떨림, 강타·KO 는 크게
+    c.trauma = Math.max(0, c.trauma - dt0 * 1.5);
+    var tr = c.trauma * c.trauma;
+    var sx = tr * 0.12 * (Math.sin(t * 47.3) + 0.6 * Math.sin(t * 29.1 + 1.7)) / 1.6;
+    var sy = tr * 0.1 * (Math.sin(t * 41.7 + 0.5) + 0.6 * Math.sin(t * 23.9 + 2.9)) / 1.6;
     camAt(v.camera, c.x + sx * 0.3, c.ly + sy * 0.3, c.d + (1 - intro) * 3);
     v.camera.position.x += sx; v.camera.position.y += sy;
+    if (tr > 0.001) { v.camera.rotateZ(tr * 0.045 * Math.sin(t * 37.3 + 4.1)); v.camera.updateMatrixWorld(true); }
+    // 녹화(리플레이용) · KO 0.5초 뒤 리플레이 시작
+    v.rec.push(v, dt);
+    if (v.koAt != null && !v.replayed && v.rec.now - v.koAt >= 0.5) startReplay(v);
   }
   /* 포즈 표의 몸통 비틀기(y)는 왼쪽 선수 기준 → 오른쪽 선수는 좌우를 뒤집어 같은 반측면이 되게 하고,
      둘 다 머리를 카메라 쪽으로 조금 더 돌려 얼굴(눈·입)이 보이게 한다. update() 뒤에 매 프레임 덧씌운다. */
   var MIRROR = { armL: 'armR', armR: 'armL', foreL: 'foreR', foreR: 'foreL', legL: 'legR', legR: 'legL', kneeL: 'kneeR', kneeR: 'kneeL', gloveL: 'gloveR', gloveR: 'gloveL' };
   var GUARD_LOW = { stance: 1, guard: 1, step: 1, back: 1, weave: 1 };
+
+  /* ---------------- 타격 이펙트 ----------------
+     불꽃(맞은 방향으로 튀는 방사형) · 땀방울(주먹 진행 방향으로 뿌려짐) · 충격파 링 · 섬광. 강타는 더 크게. */
+  function spray(p, at, k, spd, dir, spread, up, life) {
+    var u = p.userData, pos = p.geometry.attributes.position.array;
+    for (var j = 0; j < k; j++) {
+      var i = u.i; u.i = (u.i + 1) % u.n;
+      pos[i * 3] = at.x; pos[i * 3 + 1] = at.y; pos[i * 3 + 2] = at.z;
+      var s = spd * (0.5 + Math.random() * 0.8);
+      u.vel[i * 3] = dir * s + (Math.random() - 0.5) * spread;
+      u.vel[i * 3 + 1] = (Math.random() - 0.3) * spread + (up || 0);
+      u.vel[i * 3 + 2] = (Math.random() - 0.5) * spread * 1.2;
+      u.life[i] = (life || 0.5) * (0.7 + Math.random() * 0.6);
+    }
+    p.geometry.attributes.position.needsUpdate = true;
+  }
+  function impactFx(v, at, dir, strong) {
+    R3D.burst(v.sparks, at, strong ? 26 : 12, strong ? 2.6 : 1.7, 0.4, 0.3);
+    spray(v.sparks, at, strong ? 14 : 6, strong ? 3.2 : 2.2, dir, 1.2, 0.2, 0.22);
+    spray(v.sweat, at, strong ? 22 : 9, strong ? 2.1 : 1.4, dir, 1.1, 0.9, 0.65);
+    v.impact.position.set(at.x, at.y, at.z + 0.1); v.impact.material.opacity = 0.95; v.impact.userData.t = 0; v.impact.userData.k = strong ? 1.5 : 1;
+    v.impact.scale.setScalar(v.impact.userData.k);
+    v.impactGlow.position.copy(v.impact.position); v.impactGlow.scale.setScalar(strong ? 1.05 : 0.6); v.impactGlow.material.opacity = strong ? 1 : 0.85;
+  }
+
+  /* ---------------- KO 리플레이 ----------------
+     매 틱 세 사람의 자세(루트·몸통·정규화 본 쿼터니언)를 게임 시간과 함께 링 버퍼(3초)에 담는다.
+     KO 0.5초 뒤, KO 1.5초 전 ~ 지금(2초)을 0.5배속으로, 다른 각도(앞쪽 낮은 카메라)에서 다시 튼다. 끝나면 실시간으로 이어진다. */
+  var REC_N = 240, REC_SPAN = 3;
+  function recorder() {
+    return {
+      now: 0, ev: [], frames: [], head: 0, len: 0,
+      heroes: function (v) { return [v.me, v.op, v.ref]; },
+      nodes: function (H) {
+        if (!H._recN) { var hum = H.humanoid, l = []; Object.keys(hum.humanBones).forEach(function (k) { var n = hum.getNormalizedBoneNode(k); if (n) l.push(n); }); H._recN = l; }
+        return H._recN;
+      },
+      push: function (v, gdt) {
+        this.now += gdt;
+        var hs = this.heroes(v), self = this, fr = this.frames[this.head];
+        if (!fr) { fr = this.frames[this.head] = { t: 0, s: hs.map(function (H) { return new Float32Array(8 + self.nodes(H).length * 4); }) }; }
+        fr.t = this.now;
+        hs.forEach(function (H, hi) {
+          var a = fr.s[hi], r = H.root, b = H.body, ns = self.nodes(H);
+          a[0] = r.position.x; a[1] = r.position.z; a[2] = r.rotation.y; a[3] = b.position.y; a[4] = b.position.z; a[5] = b.rotation.x;
+          var hip = H.humanoid.getNormalizedBoneNode('hips'); a[6] = hip ? hip.position.y : 0; a[7] = r.visible ? 1 : 0;
+          for (var i = 0; i < ns.length; i++) ns[i].quaternion.toArray(a, 8 + i * 4);
+        });
+        this.head = (this.head + 1) % REC_N; this.len = Math.min(REC_N, this.len + 1);
+        var t0 = this.now - REC_SPAN; this.ev = this.ev.filter(function (e) { return e.t >= t0; });
+      },
+      at: function (k) { return this.frames[(this.head - this.len + k + REC_N * 2) % REC_N]; },   // k=0 이 가장 오래된 프레임
+      find: function (t) {   // t 이하인 마지막 프레임 번호
+        var lo = 0, hi = this.len - 1;
+        while (lo < hi) { var m = (lo + hi + 1) >> 1; if (this.at(m).t <= t) lo = m; else hi = m - 1; }
+        return lo;
+      }
+    };
+  }
+  function startReplay(v) {
+    var r = v.rec; if (r.len < 4) return;
+    v.replayed = true;
+    var t1 = r.now, t0 = Math.max(r.at(0).t, v.koAt - 1.5);
+    var victim = v.fight.me.ko ? v.me : v.op;
+    v.replay = { t: t0, t0: t0, t1: t1, speed: 0.5, victim: victim, ev: r.ev.filter(function (e) { return e.t >= t0 && e.t <= t1; }), fired: 0, k: 0 };
+    [v.me, v.op, v.ref].forEach(function (H) { H.playback = true; });
+    var host = v.host || (v.renderer && v.renderer.domElement && v.renderer.domElement.parentElement);
+    if (host && host.appendChild) {
+      var b = document.createElement('div');
+      b.className = 'r3d-replay';
+      b.textContent = 'REPLAY ×0.5';
+      b.style.cssText = 'position:absolute;left:10px;top:10px;z-index:3;pointer-events:none;padding:3px 9px;border-radius:4px;font:800 12px/1.3 system-ui,sans-serif;letter-spacing:.12em;color:#fff;background:rgba(200,30,30,.82);box-shadow:0 1px 4px rgba(0,0,0,.4)';
+      if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+      host.appendChild(b); v.replay.badge = b;
+    }
+  }
+  function endReplay(v) {
+    var rp = v.replay; v.replay = null;
+    [v.me, v.op, v.ref].forEach(function (H) { H.playback = false; });
+    if (rp && rp.badge && rp.badge.parentNode) rp.badge.parentNode.removeChild(rp.badge);
+    v.camS.c2 = null;
+  }
+  function applySnap(v, k, a) {
+    var r = v.rec, fa = r.at(k), fb = r.at(Math.min(r.len - 1, k + 1));
+    var w = fb.t > fa.t ? Math.max(0, Math.min(1, (a - fa.t) / (fb.t - fa.t))) : 0;
+    [v.me, v.op, v.ref].forEach(function (H, hi) {
+      var A = fa.s[hi], B = fb.s[hi], ns = r.nodes(H), L = function (i) { return A[i] + (B[i] - A[i]) * w; };
+      H.root.position.x = L(0); H.root.position.z = L(1); H.root.rotation.y = L(2);
+      H.body.position.y = L(3); H.body.position.z = L(4); H.body.rotation.x = L(5);
+      var hip = H.humanoid.getNormalizedBoneNode('hips'); if (hip) hip.position.y = L(6);
+      H.root.visible = A[7] > 0.5;
+      for (var i = 0; i < ns.length; i++) R3D.T().Quaternion.slerpFlat(ns[i].quaternion._qa || (ns[i].quaternion._qa = [0, 0, 0, 1]), 0, A, 8 + i * 4, B, 8 + i * 4, w), ns[i].quaternion.fromArray(ns[i].quaternion._qa);
+    });
+  }
+  function replayTick(v, dt0, t) {
+    var rp = v.replay, r = v.rec;
+    rp.t += dt0 * rp.speed;
+    if (rp.t >= rp.t1) { applySnap(v, r.find(rp.t1), rp.t1); endReplay(v); return; }
+    applySnap(v, r.find(rp.t), rp.t);
+    // 녹화된 타격 순간이 오면 이펙트·셰이크를 다시
+    while (rp.fired < rp.ev.length && rp.ev[rp.fired].t <= rp.t) {
+      var e = rp.ev[rp.fired++];
+      impactFx(v, e.at, e.dir, e.strong); v.camS.trauma = Math.min(1, v.camS.trauma + (e.strong ? 0.5 : 0.25));
+    }
+    if (v.impact.material.opacity > 0) {
+      v.impact.userData.t += dt0 * rp.speed;
+      v.impact.scale.setScalar((1 + v.impact.userData.t * 9) * (v.impact.userData.k || 1));
+      v.impact.material.opacity = Math.max(0, 0.95 - v.impact.userData.t * 4.5);
+      v.impact.lookAt(v.camera.position);
+      v.impactGlow.material.opacity = Math.max(0, v.impactGlow.material.opacity - dt0 * rp.speed * 5);
+    }
+    R3D.stepPoints(v.sparks, dt0 * rp.speed, 3); R3D.stepPoints(v.sweat, dt0 * rp.speed, 6);
+    // 카메라: 맞은 선수 앞쪽 낮은 각도에서 천천히 돈다(실시간 측면 카메라와 다른 구도)
+    var u = (rp.t - rp.t0) / Math.max(0.01, rp.t1 - rp.t0);
+    var vx = rp.victim.root.position.x, mid = (v.me.root.position.x + v.op.root.position.x) / 2;
+    var x = mid * 0.4 + vx * 0.6, ang = (rp.victim === v.op ? -1 : 1) * (0.62 - 0.3 * u);
+    var d = 3.4 - 0.5 * u, ly = (R3D.HERO_H || 1.15) * 0.62, pitch = 0.16;
+    v.camera.position.set(x - Math.sin(ang) * d * Math.cos(pitch), ly + d * Math.sin(pitch), FZ + Math.cos(ang) * d * Math.cos(pitch));
+    v.camera.lookAt(x, ly, FZ);
+    var c = v.camS; c.trauma = Math.max(0, c.trauma - dt0 * 1.5);
+    var tr = c.trauma * c.trauma;
+    v.camera.position.x += tr * 0.08 * Math.sin(t * 47.3); v.camera.position.y += tr * 0.07 * Math.sin(t * 41.7 + 0.5);
+    v.camera.updateMatrixWorld(true);
+  }
+
   function faceCam(H, side) {
     if (!H.j || H.downK > 0.3) return;
     H.mirror = side < 0;   // Mixamo 클립도 거울상으로(r3d-vrm.js applyAnim)

@@ -148,3 +148,41 @@ test('Mixamo 리타깃: --demo 클립(idle·jab)을 VRM 정규화 본에 그대�
     assert.deepEqual(g.bad, []);
   } finally { await g.close(); }
 });
+
+test('타격감: 히트스톱 0.06/0.09 · 셰이크 · 섬광 · 강타 슬로모션 · KO 리플레이 · 저품질 심판 생략', { timeout: 240000 }, async () => {
+  const g = await openGame({ render: '3d', gl: true });
+  try {
+    const p = g.page;
+    await createCharacter(p);
+    await goToLiveMatch(p);
+    await viewOf(p, 2000);
+    const hit = (strong) => p.evaluate((s) => { const v = R3D.current(); v.fight.hit('op', s); const c = v.camS;
+      return { hs0: v.hitstop, trauma: c.trauma, slow: c.hs, zoom: c.zoom, ev: v.rec.ev.length }; }, strong);
+    const a = await hit(false);
+    assert.equal(a.hs0, 0.06, '약타 히트스톱'); assert.ok(a.trauma > 0.3 && a.slow === 0, JSON.stringify(a));
+    await p.waitForTimeout(1500);
+    const b = await hit(true);
+    assert.equal(b.hs0, 0.09, '강타 히트스톱'); assert.ok(b.slow > 0.3 && b.zoom >= 0.8, '강타 슬로모션·줌 ' + JSON.stringify(b));
+    // 히트스톱 중에도 섬광이 켜진다(MToon emissive)
+    await p.waitForTimeout(30);
+    const em = await p.evaluate(() => { const m = R3D.current().op.mats.find(x => x.emissive && x.userData.em0); return m ? m.emissive.r : 0; });
+    assert.ok(em > 0.2, '피격 섬광 ' + em);
+    // KO → 0.5배속 · 2초 리플레이 → 실시간 복귀
+    await p.evaluate(() => { const v = R3D.current(); v.fight.hit('op', true); v.fight.ko('op'); });
+    await p.waitForFunction(() => !!R3D.current().replay, null, { timeout: 30000 });
+    const r = await p.evaluate(() => { const rp = R3D.current().replay; return { span: rp.t1 - rp.t0, speed: rp.speed, ev: rp.ev.length, badge: !!document.querySelector('.r3d-replay'), pb: R3D.current().op.playback }; });
+    assert.ok(r.span > 1.9 && r.span < 2.1, '리플레이 길이 ' + r.span);
+    assert.equal(r.speed, 0.5); assert.ok(r.ev >= 1, '타격 이펙트 재생'); assert.ok(r.badge && r.pb);
+    await p.waitForFunction(() => !R3D.current().replay, null, { timeout: 60000 });
+    assert.equal(await p.evaluate(() => !document.querySelector('.r3d-replay') && !R3D.current().op.playback && R3D.current().replayed), true, '리플레이 끝 · 한 번만');
+    // 저품질: 심판을 뺀다
+    await p.evaluate(() => R3D.setQuality('low'));
+    await p.waitForTimeout(600);
+    assert.equal(await p.evaluate(() => R3D.current().ref.root.visible), false, '저품질 심판 생략');
+    await p.evaluate(() => R3D.setQuality('mid'));
+    await p.waitForTimeout(600);
+    assert.equal(await p.evaluate(() => R3D.current().ref.root.visible), true);
+    assert.deepEqual(g.errors, []);
+    assert.deepEqual(g.bad, []);
+  } finally { await g.close(); }
+});
