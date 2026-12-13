@@ -199,7 +199,7 @@
     if (!cur) return;
     if (cur.onHide) try { cur.onHide(); } catch (e) { }
     if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
-    if (cur.host) { cur.host.classList.remove('r3d-host'); cur.host.classList.remove('r3d-rel'); }
+    if (cur.host) { cur.host.classList.remove('r3d-host'); cur.host.classList.remove('r3d-rel'); cur.host.classList.remove('r3d-hasbg'); cur.host.style.removeProperty('--r3d-bgimg'); }
     if (cur.labels && cur.labels.parentNode) cur.labels.parentNode.removeChild(cur.labels);
     cur = null; stopLoop();
   }
@@ -272,7 +272,7 @@
     if (outlineMats[k]) return outlineMats[k];
     var m = new T.ShaderMaterial({
       uniforms: { c: { value: new T.Color(color) }, w: { value: w } },
-      vertexShader: 'uniform float w;\n#include <common>\n#include <skinning_pars_vertex>\nvoid main(){ vec4 mv = modelViewMatrix * vec4(position,1.0); vec3 n = normalize(normalMatrix * normal); mv.xyz += n * w * clamp(-mv.z, 1.0, 12.0); gl_Position = projectionMatrix * mv; }',
+      vertexShader: 'uniform float w;\n#include <common>\n#include <skinning_pars_vertex>\nvoid main(){ vec4 mv = modelViewMatrix * vec4(position,1.0); vec3 n = normalize(normalMatrix * normal); mv.xyz += n * w * clamp(-mv.z, 1.0, 14.0) * (2.747 / projectionMatrix[1][1]); gl_Position = projectionMatrix * mv; }',
       fragmentShader: 'uniform vec3 c; void main(){ gl_FragColor = vec4(c, 1.0); }',
       side: T.BackSide
     });
@@ -334,6 +334,53 @@
     if (old) old.dispose();
   };
 
+  /* 캐릭터 전용 툰: 3~4단 그라디언트 + 림라이트(위·왼쪽 가장자리) + 선택적 광택(가죽·금속·새틴) */
+  var GLOSS = { Glove: 0.6, Gold: 0.9, BeltLeather: 0.35, Lens: 0.8, Headgear: 0.35, Mitt: 0.35, Shoe: 0.12, ShoeAcc: 0.15, Hair0: 0.22, Hair1: 0.3, Hair2: 0.25, Hair3: 0.22, Hair4: 0.3, Trunk: 0.12, TrunkBand: 0.15 };
+  R3D.charMat = function (color, opt) {
+    opt = opt || {};
+    var m = new T.MeshToonMaterial({ color: new T.Color(color || '#ffffff'), gradientMap: gradTex, map: opt.map || null });
+    m.userData.rim = opt.rim == null ? 0.55 : opt.rim;
+    m.userData.gloss = opt.gloss || 0;
+    var u = { uRim: { value: m.userData.rim }, uGloss: { value: m.userData.gloss }, uRimCol: { value: new T.Color(opt.rimCol || '#fff1d6') } };
+    m.userData.uni = u;
+    m.onBeforeCompile = function (sh) {
+      sh.uniforms.uRim = u.uRim; sh.uniforms.uGloss = u.uGloss; sh.uniforms.uRimCol = u.uRimCol;
+      sh.fragmentShader = 'uniform float uRim; uniform float uGloss; uniform vec3 uRimCol;\n' + sh.fragmentShader.replace('#include <opaque_fragment>',
+        'vec3 vv = normalize(vViewPosition);\n' +
+        'float fr = 1.0 - max(dot(normal, vv), 0.0);\n' +
+        'float rimM = clamp(0.25 + 0.75 * dot(normal, normalize(vec3(-0.45, 0.75, 0.1))), 0.0, 1.0);\n' +
+        'float lum = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));\n' +
+        'outgoingLight += uRimCol * smoothstep(0.58, 0.72, fr) * rimM * uRim * (0.12 + 0.5 * lum);\n' +
+        'vec3 hv = normalize(vv + normalize(vec3(0.35, 0.75, 0.55)));\n' +
+        'float sp = smoothstep(0.90, 0.935, max(dot(normal, hv), 0.0));\n' +
+        'outgoingLight += (diffuseColor.rgb * 1.6 + 0.22) * sp * uGloss * 0.6;\n' +
+        '#include <opaque_fragment>');
+    };
+    m.customProgramCacheKey = function () { return 'charToon'; };
+    return m;
+  };
+  R3D.charToonify = function (root) {
+    var cache = {};
+    root.traverse(function (o) {
+      if (!o.isMesh || !o.material) return;
+      var m = o.material, n = m.name || '';
+      var nm = cache[n];
+      if (!nm) {
+        if (n === 'Face') {
+          var tx = m.map; if (tx) { tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = 4; }
+          nm = new T.MeshToonMaterial({ map: tx, gradientMap: gradTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+        } else {
+          nm = R3D.charMat('#' + (m.color ? m.color.getHexString() : 'ffffff'), { gloss: GLOSS[n] || 0, rim: n.indexOf('Hair') === 0 ? 0.3 : 0.5 });
+          if (m.emissive && (m.emissive.r + m.emissive.g + m.emissive.b) > 0.05) { nm.emissive = m.emissive.clone(); nm.emissiveIntensity = 0.5; }
+        }
+        nm.name = n; cache[n] = nm;
+      }
+      if (n === 'Face') { o.renderOrder = 2; o.userData.noOutline = true; }
+      o.material = nm;
+      if (m !== nm) m.dispose();
+    });
+    return root;
+  };
   /* glTF 씬을 툰 스타일로 바꾼다. 이름 규칙은 tools/blender/lib.py 참고. */
   R3D.toonify = function (root, opts) {
     opts = opts || {};
@@ -409,6 +456,7 @@
     arenaWorld: { sky: '#d898a8', gnd: '#2a1820', hemi: 1.15, sun: '#ffe6c0', si: 1.5, dir: [0, 12, 1], fog: '#3a2030', fn: 50, ff: 190, bg: ['#2c1a28', '#120a10'] },
     town: { sky: '#fff0d8', gnd: '#7a6a4a', hemi: 1.6, sun: '#ffe0b0', si: 1.4, dir: [-20, 30, 20], fog: '#f6dcb8', fn: 60, ff: 170, bg: ['#fde6c4', '#f2b888'] },
     townNight: { sky: '#7a5a80', gnd: '#20161e', hemi: 0.9, sun: '#ffc890', si: 0.6, dir: [-20, 30, 20], fog: '#2e2234', fn: 50, ff: 160, bg: ['#3e2c48', '#160f18'] },
+    char: { sky: '#fffaf2', gnd: '#c8a898', hemi: 1.15, sun: '#fff4e4', si: 2.1, dir: [-2.5, 4, 5], fog: '#f4e2c8', fn: 30, ff: 90, bg: ['#fbe9cf', '#f0c79a'] },
     stage: { sky: '#fff0d8', gnd: '#7a5a40', hemi: 1.6, sun: '#ffe0b0', si: 1.3, dir: [-2, 4, 5], fog: '#f4d6ae', fn: 8, ff: 30, bg: ['#fbe6c6', '#e6b07c'] }
   };
   R3D.PRESETS = PRESETS;
@@ -435,6 +483,9 @@
     if (!v.host || !v.bg) return;
     v.host.style.setProperty('--r3d-bg1', v.bg[0]);
     v.host.style.setProperty('--r3d-bg2', v.bg[1]);
+    // 2D 일러스트 배경(시합): 캔버스는 투명, 호스트 배경에 그림을 깐다
+    if (v.bgImg) { v.host.style.setProperty('--r3d-bgimg', 'url("' + v.bgImg + '")'); v.host.classList.add('r3d-hasbg'); }
+    else { v.host.style.removeProperty('--r3d-bgimg'); v.host.classList.remove('r3d-hasbg'); }
   }
   R3D.paintBg = paintBg;
 

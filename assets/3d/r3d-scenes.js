@@ -657,7 +657,7 @@
       }
       // 행인
       v.walkers = [];
-      var nW = R3D.q === 'low' ? 6 : 16;
+      var nW = !r[1].crowd ? 0 : R3D.q === 'low' ? 6 : 16;   // 하이브리드: 캐릭터 glb에 군중 원형이 없으면 행인 생략
       for (var w = 0; w < nW; w++) {
         var pm = new T3.Mesh(r[1].crowd.geometry, R3D.toon('#ffffff', { vcol: true }));
         pm.scale.setScalar(1.6);

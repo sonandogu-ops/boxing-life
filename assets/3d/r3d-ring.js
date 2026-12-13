@@ -1,0 +1,389 @@
+/* R3D 링 — v10 하이브리드: 시합만 3D. 배경(관중·조명·벽)은 2D 일러스트(assets/arena-*.webp)가 캔버스 뒤에 깔린다.
+   링 = 바닥에서 높이 올린 정사각 플랫폼(캔버스 매트 + 에이프런 + 링 스커트) + 코너 포스트 4개 + 사방 3줄 로프(처짐·장력).
+   3D 관중·벽 메시는 없다. 경기 판정(V96)은 건드리지 않고 상태만 읽어 보여 준다. */
+(function () {
+  'use strict';
+  var R3D = window.R3D;
+  if (!R3D) return;
+  function T() { return R3D.T(); }
+
+  var A = 2.15;         // 로프 안쪽 반폭(포스트 중심) — 선수 키의 약 4배 폭
+  var APR = 2.48;       // 에이프런 끝(플랫폼 반폭)
+  var FLOOR = -0.62;    // 링 바닥 높이 (캔버스 = 0)
+  var ROPE_Y = [0.3, 0.53, 0.77];
+  var TIER = {
+    local: { bg: 'arena-local.webp', canvas: '#efe3c8', grain: '#d7c39c', logo: '#b84a36', apron: '#d9c7a2', skirt: '#2c4a7e', skirtTxt: '#f6e6c4',
+      post: '#8a5a3a', ropes: ['#d0402e', '#f4ede0', '#2f5fb0'], pads: ['#c9372c', '#2f5fb0', '#f4ede0', '#f4ede0'], floor: '#3e2618',
+      key: '#fff3dc', keyI: 2.0, hemi: ['#fff6ea', '#a07c62', 1.15], spot: '#ffe2b0', spotI: 18, rim: '#ffd9a6', text: '목포 시민 복싱' },
+    pro: { bg: 'arena-pro.webp', canvas: '#f0e6d2', grain: '#d4c4a4', logo: '#a8302e', apron: '#cdb995', skirt: '#1b2742', skirtTxt: '#e9c15c',
+      post: '#2b2f3a', ropes: ['#c62f2a', '#f4ede0', '#22427e'], pads: ['#c62f2a', '#22427e', '#f4ede0', '#f4ede0'], floor: '#24141a',
+      key: '#fff0d8', keyI: 1.7, hemi: ['#ffe8d0', '#5a3a40', 1.0], spot: '#ffe6c0', spotI: 30, rim: '#ffc890', text: 'KBC 프로 복싱' },
+    world: { bg: 'arena-world.webp', canvas: '#f3ead8', grain: '#d8c7a6', logo: '#c79a2e', apron: '#d8c08c', skirt: '#4a1022', skirtTxt: '#f0ca66',
+      post: '#c79a2e', ropes: ['#c62f2a', '#f6efe2', '#22427e'], pads: ['#c62f2a', '#22427e', '#f0ca66', '#f0ca66'], floor: '#1c0c14',
+      key: '#fff2e0', keyI: 1.7, hemi: ['#ffe6dc', '#4a2838', 1.0], spot: '#fff0d0', spotI: 34, rim: '#ffd0a0', text: 'WORLD TITLE MATCH' }
+  };
+  R3D.RING = { A: A, APR: APR, FLOOR: FLOOR, TIER: TIER };
+
+  /* ---------------- 텍스처: 캔버스 매트(천 결 + 중앙 로고) · 링 스커트 ---------------- */
+  var FONT = '"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic","WenQuanYi Zen Hei",system-ui,sans-serif';
+  function rng(seed) { var s = seed >>> 0 || 1; return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+  function matTex(cfg, title) {
+    var N = 1024, c = document.createElement('canvas'); c.width = c.height = N;
+    var g = c.getContext('2d'), r = rng(7);
+    g.fillStyle = cfg.canvas; g.fillRect(0, 0, N, N);
+    // 천 결: 가는 가로·세로 실 + 얼룩
+    g.globalAlpha = 0.06; g.strokeStyle = cfg.grain; g.lineWidth = 1;
+    for (var i = 0; i < N; i += 3) { g.beginPath(); g.moveTo(0, i + r()); g.lineTo(N, i + r()); g.stroke(); g.beginPath(); g.moveTo(i + r(), 0); g.lineTo(i + r(), N); g.stroke(); }
+    g.globalAlpha = 0.05; g.fillStyle = '#8a6a48';
+    for (var k = 0; k < 40; k++) { var x = r() * N, y = r() * N, rr = 10 + r() * 60; g.beginPath(); g.ellipse(x, y, rr, rr * (0.5 + r() * 0.5), r() * 3, 0, 7); g.fill(); }
+    g.globalAlpha = 1;
+    // 에이프런(로프 바깥) 띠 + 로프 안쪽 테두리선
+    var e = Math.round(N * (APR - A) / (2 * APR));
+    g.fillStyle = cfg.apron; g.globalAlpha = 0.55;
+    g.fillRect(0, 0, N, e); g.fillRect(0, N - e, N, e); g.fillRect(0, 0, e, N); g.fillRect(N - e, 0, e, N);
+    g.globalAlpha = 0.35; g.strokeStyle = '#7a5a40'; g.lineWidth = 3; g.strokeRect(e, e, N - 2 * e, N - 2 * e);
+    g.globalAlpha = 1;
+    // 중앙 로고: 링 문양 원 + 별 + 글자
+    var cx = N / 2, cy = N / 2;
+    g.globalAlpha = 0.85;
+    g.strokeStyle = cfg.logo; g.lineWidth = 14; g.beginPath(); g.arc(cx, cy, 170, 0, 7); g.stroke();
+    g.lineWidth = 4; g.beginPath(); g.arc(cx, cy, 145, 0, 7); g.stroke();
+    g.fillStyle = cfg.logo; g.beginPath();
+    for (var s = 0; s < 10; s++) { var a = -Math.PI / 2 + s * Math.PI / 5, rad = s % 2 ? 34 : 82; g.lineTo(cx + Math.cos(a) * rad, cy - 26 + Math.sin(a) * rad); }
+    g.closePath(); g.fill();
+    g.font = '900 46px ' + FONT; g.textAlign = 'center'; g.textBaseline = 'middle';
+    var txt = String(title || cfg.text);
+    var tw = g.measureText(txt).width; if (tw > 250) g.font = '900 ' + Math.round(46 * 250 / tw) + 'px ' + FONT;
+    g.fillText(txt, cx, cy + 92);
+    g.globalAlpha = 0.5; g.font = '800 30px ' + FONT;
+    // 코너 문양
+    [[e + 60, e + 60], [N - e - 60, e + 60], [e + 60, N - e - 60], [N - e - 60, N - e - 60]].forEach(function (p) { g.beginPath(); g.arc(p[0], p[1], 18, 0, 7); g.fill(); });
+    g.globalAlpha = 1;
+    var t = new (T().CanvasTexture)(c); t.colorSpace = T().SRGBColorSpace; t.anisotropy = 4; t.userData.own = true;
+    return t;
+  }
+  function skirtTex(cfg, title) {
+    var c = document.createElement('canvas'); c.width = 1024; c.height = 128;
+    var g = c.getContext('2d');
+    var gr = g.createLinearGradient(0, 0, 0, 128); gr.addColorStop(0, cfg.skirt); gr.addColorStop(1, '#0c0a10');
+    g.fillStyle = gr; g.fillRect(0, 0, 1024, 128);
+    g.fillStyle = cfg.skirtTxt; g.fillRect(0, 0, 1024, 7);
+    g.globalAlpha = 0.9; g.font = '900 44px ' + FONT; g.textAlign = 'center'; g.textBaseline = 'middle';
+    var txt = String(title || cfg.text);
+    g.fillText(txt, 256, 56); g.fillText(txt, 768, 56);
+    g.globalAlpha = 0.6; g.beginPath(); g.arc(512, 56, 16, 0, 7); g.fill();
+    var t = new (T().CanvasTexture)(c); t.colorSpace = T().SRGBColorSpace; t.anisotropy = 4; t.userData.own = true;
+    return t;
+  }
+  function floorTex(col) {
+    var c = document.createElement('canvas'); c.width = c.height = 256;
+    var g = c.getContext('2d');
+    var gr = g.createRadialGradient(128, 128, 30, 128, 128, 128);
+    gr.addColorStop(0, col); gr.addColorStop(0.55, col); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+    var t = new (T().CanvasTexture)(c); t.colorSpace = T().SRGBColorSpace; t.userData.own = true;
+    return t;
+  }
+
+  /* ---------------- 로프: 처짐 + 장력(선수가 기대면 바깥으로 밀림) — 정점 셰이더 ---------------- */
+  var ROPE_VS = 'float ru = uv.x; float rs = 4.0 * ru * (1.0 - ru);\n' +
+    'transformed.y -= uSag * rs;\n' +
+    'transformed += uOut * (uPush * exp(-pow((ru - uPU) / 0.2, 2.0)) * rs * 1.6);\n';
+  function ropeMat(color, U) {
+    var m = R3D.charMat(color, { gloss: 0.25, rim: 0.4 });
+    var ob = m.onBeforeCompile;
+    m.onBeforeCompile = function (sh) {
+      ob(sh);
+      sh.uniforms.uSag = U.uSag; sh.uniforms.uPush = U.uPush; sh.uniforms.uPU = U.uPU; sh.uniforms.uOut = U.uOut;
+      sh.vertexShader = 'uniform float uSag; uniform float uPush; uniform float uPU; uniform vec3 uOut;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n' + ROPE_VS);
+    };
+    m.customProgramCacheKey = function () { return 'rope'; };
+    return m;
+  }
+  function ropeOutline(U, col) {
+    return new (T().ShaderMaterial)({
+      uniforms: { uSag: U.uSag, uPush: U.uPush, uPU: U.uPU, uOut: U.uOut, c: { value: new (T().Color)(col) } },
+      vertexShader: 'uniform float uSag; uniform float uPush; uniform float uPU; uniform vec3 uOut;\nvoid main(){ vec3 transformed = position;\n' + ROPE_VS +
+        'vec4 mv = modelViewMatrix * vec4(transformed + normal * 0.012, 1.0); gl_Position = projectionMatrix * mv; }',
+      fragmentShader: 'uniform vec3 c; void main(){ gl_FragColor = vec4(c, 1.0); }',
+      side: T().BackSide
+    });
+  }
+
+  /* ---------------- 링 조립 ---------------- */
+  function buildRing(v, cfg, title) {
+    var T3 = T(), g = new T3.Group(); g.name = 'ring';
+    var OL = '#4a2a20';
+    // 바닥 그림자(링 아래) + 은은한 바닥
+    var fl = new T3.Mesh(new T3.PlaneGeometry(14, 14), new T3.MeshBasicMaterial({ map: floorTex(cfg.floor), transparent: true, depthWrite: false }));
+    fl.rotation.x = -Math.PI / 2; fl.position.y = FLOOR - 0.005; fl.renderOrder = -5; g.add(fl);
+    var sh = new T3.Mesh(new T3.PlaneGeometry(APR * 2.5, APR * 2.5), new T3.MeshBasicMaterial({ map: R3D.soft(), color: '#000000', transparent: true, opacity: 0.55, depthWrite: false }));
+    sh.rotation.x = -Math.PI / 2; sh.position.y = FLOOR; sh.renderOrder = -4; g.add(sh);
+    // 플랫폼: 캔버스 윗면
+    var top = new T3.Mesh(new T3.PlaneGeometry(APR * 2, APR * 2), R3D.charMat('#ffffff', { map: matTex(cfg, title), rim: 0 }));
+    top.rotation.x = -Math.PI / 2; top.name = 'canvas'; g.add(top);
+    // 캔버스 가장자리 패드(둥근 말림)
+    var edgeM = R3D.charMat(cfg.apron, { rim: 0.3 });
+    for (var s = 0; s < 4; s++) {
+      var e = new T3.Mesh(new T3.CylinderGeometry(0.06, 0.06, APR * 2 + 0.12, 10), edgeM);
+      e.rotation.z = Math.PI / 2; e.position.set(0, -0.045, APR);
+      var pv = new T3.Group(); pv.rotation.y = s * Math.PI / 2; pv.add(e); g.add(pv);
+    }
+    // 링 스커트(옆면) — 글자 띠
+    var skM = R3D.charMat('#ffffff', { map: skirtTex(cfg, title), rim: 0.25 });
+    for (s = 0; s < 4; s++) {
+      var sk = new T3.Mesh(new T3.PlaneGeometry(APR * 2 + 0.1, -FLOOR - 0.06), skM); if (!s) sk.name = 'skirt';
+      sk.position.set(0, (FLOOR - 0.06) / 2 - 0.03, APR + 0.05);
+      var p2 = new T3.Group(); p2.rotation.y = s * Math.PI / 2; p2.add(sk); g.add(p2);
+    }
+    // 코너 포스트 + 턴버클 패드
+    var postM = R3D.charMat(cfg.post, { gloss: 0.5, rim: 0.4 });
+    var corners = [[-A, A], [A, -A], [A, A], [-A, -A]];   // 빨강(나), 파랑(상대), 중립, 중립
+    corners.forEach(function (c, i) {
+      var p = new T3.Mesh(new T3.CylinderGeometry(0.055, 0.065, ROPE_Y[2] + 0.18 - FLOOR, 12), postM);
+      p.position.set(c[0] * 1.02, (ROPE_Y[2] + 0.18 + FLOOR) / 2, c[1] * 1.02); g.add(p);
+      var cap = new T3.Mesh(new T3.SphereGeometry(0.075, 12, 8), postM); cap.position.set(c[0] * 1.02, ROPE_Y[2] + 0.19, c[1] * 1.02); g.add(cap);
+      var pad = new T3.Mesh(new T3.CapsuleGeometry(0.1, ROPE_Y[2] - ROPE_Y[0] + 0.02, 6, 12), R3D.charMat(cfg.pads[i], { gloss: 0.35, rim: 0.5 }));
+      pad.scale.set(1, 1, 0.85);
+      pad.position.set(c[0] * 0.985, (ROPE_Y[0] + ROPE_Y[2]) / 2, c[1] * 0.985); pad.rotation.y = Math.atan2(c[0], c[1]); g.add(pad);
+    });
+    // 계단(나의 코너 쪽 바깥)
+    var stM = R3D.charMat('#8a5a3a', { rim: 0.3 });
+    for (var k = 0; k < 3; k++) {
+      var h = (-FLOOR) * (k + 1) / 3;
+      var st = new T3.Mesh(new T3.BoxGeometry(0.62, h, 0.26), stM);
+      st.position.set(-A + 0.2, FLOOR + h / 2, APR + 0.13 + (2 - k) * 0.24); g.add(st);
+    }
+    R3D.outline(g, OL, 0.0028);
+    fl.remove(fl.userData.outline); sh.remove(sh.userData.outline); top.remove(top.userData.outline);
+    // 로프 12줄 (변 4 × 높이 3) — 셰이더로 처짐·장력
+    v.ropes = [];
+    for (s = 0; s < 4; s++) {
+      var ang = s * Math.PI / 2;
+      var out = new T3.Vector3(Math.sin(ang), 0, Math.cos(ang));   // 바깥 방향
+      var side = new T3.Vector3(Math.cos(ang), 0, -Math.sin(ang));
+      var U = { uSag: { value: 0.035 }, uPush: { value: 0 }, uPU: { value: 0.5 }, uOut: { value: out.clone() } };
+      ROPE_Y.forEach(function (y, k) {
+        var a = out.clone().multiplyScalar(A * 0.985).add(side.clone().multiplyScalar(-A)).setY(y);
+        var b = out.clone().multiplyScalar(A * 0.985).add(side.clone().multiplyScalar(A)).setY(y);
+        var geo = new T3.TubeGeometry(new T3.LineCurve3(a, b), 40, 0.03, 8, false);
+        var m = new T3.Mesh(geo, ropeMat(cfg.ropes[k], U)); g.add(m);
+        var o = new T3.Mesh(geo, ropeOutline(U, OL)); o.renderOrder = -1; g.add(o);
+      });
+      v.ropes.push({ U: U, out: out, side: side, push: 0, vel: 0, u: 0.5 });
+    }
+    return g;
+  }
+
+  /* ---------------- 장면 ---------------- */
+  R3D.arenaTier = function (level) { return level >= 6 ? 'world' : level >= 3 ? 'pro' : 'local'; };
+  R3D.buildArena = function (v, tier, opt) {
+    opt = opt || {};
+    var T3 = T(), cfg = TIER[tier] || TIER.local;
+    v.tier = tier; v.cfg = cfg;
+    // 조명: 반구(채움) + 키(앞 위 왼쪽) + 링 위 스폿. 하늘·안개 없음 — 2D 배경이 비친다.
+    R3D.light(v, 'char');
+    v.lights.hemi.color.set(cfg.hemi[0]); v.lights.hemi.groundColor.set(cfg.hemi[1]); v.lights.hemi.intensity = cfg.hemi[2];
+    v.lights.sun.color.set(cfg.key); v.lights.sun.intensity = cfg.keyI; v.lights.sun.position.set(-3, 6, 6);
+    v.scene.fog = null;
+    v.bgImg = (window.R3D_BASE || 'assets/3d/') + '../' + cfg.bg; R3D.paintBg(v);
+    return R3D.heroProto().then(function (proto) {
+      v.ring = buildRing(v, cfg, opt.title); v.scene.add(v.ring);
+      // 대회명이 바뀌면 매트 로고·스커트 글자만 다시 그린다
+      v.title = opt.title || '';
+      v.setTitle = function (tt) {
+        if (tt === v.title) return; v.title = tt;
+        var top = v.ring.getObjectByName('canvas'), sk = v.ring.getObjectByName('skirt');
+        if (top) { var o1 = top.material.map; top.material.map = matTex(cfg, tt); top.material.needsUpdate = true; if (o1) o1.dispose(); }
+        if (sk) { var o2 = sk.material.map; sk.material.map = skirtTex(cfg, tt); sk.material.needsUpdate = true; if (o2) o2.dispose(); }
+      };
+      v.half = A;
+      var spot = new T3.SpotLight(cfg.spot, cfg.spotI, 16, 0.55, 0.6, 1.4);
+      spot.position.set(0, 7, 1.5); spot.target.position.set(0, 0, 0);
+      v.scene.add(spot); v.scene.add(spot.target); v.keyLight = spot; v.keyI = cfg.spotI;
+      // 타격 이펙트
+      v.sparks = R3D.points(90, '#ffe0a0', 0.07); v.scene.add(v.sparks);
+      v.sweat = R3D.points(70, '#eef8ff', 0.035, false); v.scene.add(v.sweat);
+      var ring = new T3.Mesh(new T3.RingGeometry(0.06, 0.13, 24), new T3.MeshBasicMaterial({ color: '#fff4d6', transparent: true, opacity: 0, depthWrite: false, blending: T3.AdditiveBlending, side: T3.DoubleSide }));
+      v.scene.add(ring); v.impact = ring;
+      var star = new T3.Sprite(new T3.SpriteMaterial({ map: R3D.soft(), color: '#fff0c0', transparent: true, opacity: 0, depthWrite: false, blending: T3.AdditiveBlending }));
+      v.scene.add(star); v.impactGlow = star;
+      // 선수 · 심판
+      var me = R3D.myLook();
+      var oppL = opt.opp || R3D.lookFor(opt.oppName || '상대', tier === 'world' ? 4 : tier === 'pro' ? 2 : 0);
+      v.me = R3D.Hero(proto, { look: me.look, gear: me.gear, pose: 'stance', headgear: !!opt.headgear });
+      v.op = R3D.Hero(proto, { look: oppL.look, gear: oppL.gear, pose: 'stance', headgear: !!opt.headgear, gloveCol: opt.oppGlove || '#3b67b0', trunk: '#2d3e6e', trunkBand: '#f4ead6' });
+      v.me.root.rotation.y = Math.PI / 2; v.op.root.rotation.y = -Math.PI / 2;
+      v.me.root.position.set(-1.1, 0, 0); v.op.root.position.set(1.1, 0, 0);
+      v.scene.add(v.me.root); v.scene.add(v.op.root);
+      v.ref = R3D.Hero(proto, { look: { skin: 1, hair: 3, eyes: 1 }, gear: { hair: 'hair3' }, top: 'shirt', shirt: '#f4f1e8', trunk: '#2b2630', noGloves: true, pose: 'idle', noAura: true });
+      v.ref.root.position.set(0, 0, -1.5); v.scene.add(v.ref.root);
+      v.refS = { x: 0, z: -1.5, count: 0 };
+      v.npcs = [];
+      // 카메라: 눈높이보다 위, 3/4 측면
+      v.camera.fov = 32; v.camera.near = 0.1; v.camera.far = 60; v.camera.updateProjectionMatrix();
+      v.camS = { x: 0, d: 6.5, shake: 0, zoom: 0, slow: 0, koFocus: null };
+      v.intro = tier === 'world' ? 1.6 : tier === 'pro' ? 1.0 : 0; v.introT = 0;
+      v.hitstop = 0;
+      v.fight = ringFight(v);
+      v.update = function (dt, t) { ringTick(v, dt, t); };
+    });
+  };
+
+  function ringFight(v) {
+    return {
+      D: 36, mid: 50, me: { cmd: null, t: 0, hurt: 0, ko: 0, guard: 0, duck: 0 }, op: { cmd: null, t: 0, hurt: 0, ko: 0, guard: 0, duck: 0 },
+      act: function (who, cmd, ms) { var s = this[who]; s.cmd = cmd; s.t = (ms || 300) / 1000; },
+      hit: function (who, strong) {
+        var s = this[who]; s.hurt = strong ? 0.45 : 0.3;
+        var H = who === 'me' ? v.me : v.op; H.flash = 0.25; H.mouth = 0.45; H.expr('hurt', strong ? 0.7 : 0.45);
+        var P = H.root.position, dir = who === 'me' ? 1 : -1;
+        var at = { x: P.x + dir * 0.12, y: 0.82, z: P.z + 0.05 };
+        R3D.burst(v.sparks, at, strong ? 30 : 14, strong ? 2.8 : 1.8, 0.4, 0.32);
+        R3D.burst(v.sweat, at, strong ? 16 : 7, 1.3, 0.7, 0.6);
+        v.impact.position.set(at.x, at.y, at.z + 0.1); v.impact.scale.setScalar(1); v.impact.material.opacity = 0.95; v.impact.userData.t = 0;
+        v.impactGlow.position.copy(v.impact.position); v.impactGlow.scale.setScalar(strong ? 0.9 : 0.6); v.impactGlow.material.opacity = 0.9;
+        v.hitstop = strong ? 0.075 : 0.045;   // 2~4프레임 멈춤
+        v.camS.shake = Math.max(v.camS.shake, strong ? 0.11 : 0.05);
+        v.camS.zoom = Math.max(v.camS.zoom, strong ? 0.45 : 0.22);
+      },
+      ko: function (who) {
+        this[who].ko = 1; v.camS.shake = 0.18; v.camS.slow = 1.4; v.camS.koFocus = who;
+        v.refS.count = 0.001;
+        var H = who === 'me' ? v.me : v.op; H.expr('ko', 99);
+      }
+    };
+  }
+
+  // 거리 매핑: 엔진 D(%) → 간격(키 H≈1 배수). 기본 스탠스도 링 안에 둘이 같이 크게 보이게 조였다. 최소 0.48 → 겹침 없음.
+  var GAPK = [[0, 0.48], [7, 0.48], [13, 0.62], [18, 0.78], [24, 1.05], [30, 1.55], [36, 2.1], [50, 2.9], [70, 3.6]];
+  R3D.gapOf = function (D) {
+    for (var i = 1; i < GAPK.length; i++) {
+      if (D <= GAPK[i][0]) { var a = GAPK[i - 1], b = GAPK[i]; return a[1] + (b[1] - a[1]) * (D - a[0]) / (b[0] - a[0]); }
+    }
+    return GAPK[GAPK.length - 1][1];
+  };
+
+  function ringTick(v, dt0, t) {
+    var F = v.fight, c = v.camS;
+    // KO 슬로모션
+    var slow = c.slow > 0 ? 0.3 : 1;
+    if (c.slow > 0) c.slow -= dt0;
+    var dt = dt0 * slow;
+    var R = window.V96 && V96.R;
+    if (R && R.me && R.op) {
+      F.D = Math.max(0, R.op.x - R.me.x); F.mid = (R.op.x + R.me.x) / 2;
+      F.me.guard = R.me.guard ? 1 : 0; F.op.guard = R.op.guardT > R.w ? 1 : 0;
+      F.me.duck = (V96.duckOn || R.me.weaveT > R.w) ? 1 : 0;
+      F.me.stun = R.me.stunT > R.w; F.op.stun = R.op.stunT > R.w;
+      F.op.wind = R.op.windup ? R.op.windup.cmd : null;
+    } else if (F.demo) { F.demo(dt, t); }
+    var gap = R3D.gapOf(F.D);
+    var lim = A - 0.45;
+    var cx = (F.mid - 50) * 0.035;
+    cx = Math.max(-lim + gap / 2, Math.min(lim - gap / 2, cx));
+    function lunge(s) {
+      if (!s.cmd || s.t <= 0) return 0;
+      if (s.cmd === 'jab' || s.cmd === 'hook' || s.cmd === 'upper' || s.cmd === 'cross' || s.cmd === 'straight' || s.cmd === 'counter') return Math.max(0, Math.min(0.32, gap - 0.62));
+      if (s.cmd === 'step') return 0.28;
+      if (s.cmd === 'back') return -0.3;
+      return 0;
+    }
+    // 히트스톱: 선수 애니메이션·이동을 잠깐 멈춘다(카메라·이펙트는 계속)
+    var frozen = v.hitstop > 0;
+    if (frozen) v.hitstop -= dt0;
+    var adt = frozen ? 0 : dt;
+    ['me', 'op'].forEach(function (w) { var s = F[w]; if (s.t > 0) { s.t -= adt; if (s.t <= 0) s.cmd = null; } if (s.hurt > 0) s.hurt -= adt; });
+    var lm = lunge(F.me), lo = lunge(F.op);
+    var mx = cx - gap / 2 + lm, ox = cx + gap / 2 - lo;
+    if (ox - mx < 0.46) { var mid = (ox + mx) / 2; mx = mid - 0.23; ox = mid + 0.23; }   // 충돌: 절대 겹치지 않음
+    if (!frozen) {
+      v.me.root.position.x += (mx - v.me.root.position.x) * Math.min(1, dt * 14);
+      v.op.root.position.x += (ox - v.op.root.position.x) * Math.min(1, dt * 14);
+    }
+    function poseOf(s, isMe) {
+      if (s.ko) return 'down';
+      if (s.hurt > 0) return 'hit';
+      if (s.stun) return 'stun';
+      if (s.cmd === 'jab') return 'jab';
+      if (s.cmd === 'hook') return 'hook';
+      if (s.cmd === 'upper') return 'upper';
+      if (s.cmd === 'cross' || s.cmd === 'straight' || s.cmd === 'counter') return 'cross';
+      if (s.cmd === 'back') return 'back';
+      if (s.cmd === 'step') return 'step';
+      if (s.cmd === 'weave' || s.duck) return 'weave';
+      if (s.guard || s.cmd === 'guard') return 'guard';
+      if (!isMe && s.wind) return 'guard';
+      return 'stance';
+    }
+    var fast = { jab: 1, cross: 1, hook: 1, upper: 1 };
+    var pm = poseOf(F.me, true), po = poseOf(F.op, false);
+    if (F.op.ko) pm = 'win'; if (F.me.ko) po = 'win';
+    v.me.setPose(pm, fast[pm] ? 24 : 12); v.op.setPose(po, fast[po] ? 24 : 12);
+    if (!frozen) { v.me.update(dt); v.op.update(dt); }
+    // 심판: 선수들 맞은편(카메라 반대쪽)에서 거리를 두고 따라다닌다. 다운 때만 다가가 카운트.
+    var rs = v.refS, down = F.me.ko ? v.me : F.op.ko ? v.op : null;
+    var tx, tz;
+    if (down) {
+      var dside = down === v.me ? -1 : 1;
+      tx = down.root.position.x + dside * 0.7; tz = -0.6;    // 쓰러진 선수 머리맡 뒤쪽(이긴 선수와 반대편)
+      rs.count += dt0;
+      v.ref.setPose(rs.count > 0.6 ? 'count' : 'point', 9);
+    } else {
+      tx = cx * 0.85 + Math.sin(t * 0.35) * 0.25; tz = -1.55 + Math.sin(t * 0.27) * 0.12;
+      v.ref.setPose(Math.abs(tx - rs.x) > 0.08 ? 'walk' : 'ref', 8);
+    }
+    var rk = Math.min(1, dt * (down ? 2.2 : 1.6));
+    rs.x += (tx - rs.x) * rk; rs.z += (tz - rs.z) * rk;
+    v.ref.root.position.set(rs.x, 0, rs.z);
+    var look = down ? Math.atan2(down.root.position.x - rs.x, down.root.position.z - rs.z) : Math.atan2(cx - rs.x, 0.0 - rs.z);
+    v.ref.root.rotation.y += (look - v.ref.root.rotation.y) * Math.min(1, dt * 5);
+    v.ref.update(dt);
+    // 로프 장력: 선수가 로프 가까이 가면 그 변이 바깥으로 밀린다(스프링)
+    v.ropes.forEach(function (rp) {
+      var tgt = 0, u = rp.u;
+      [v.me, v.op, v.ref].forEach(function (H) {
+        var p = H.root.position;
+        var dOut = p.x * rp.out.x + p.z * rp.out.z;          // 바깥 방향 거리
+        var near = dOut - (A - 0.55);
+        if (near > 0) { tgt = Math.max(tgt, near * 0.5); u = 0.5 + (p.x * rp.side.x + p.z * rp.side.z) / (2 * A); }
+      });
+      rp.vel += ((tgt - rp.push) * 90 - rp.vel * 9) * dt0;
+      rp.push += rp.vel * dt0;
+      rp.u += (u - rp.u) * Math.min(1, dt0 * 8);
+      rp.U.uPush.value = rp.push; rp.U.uPU.value = rp.u;
+      rp.U.uSag.value = 0.035 + Math.sin(t * 1.3 + rp.out.x * 2) * 0.004;
+    });
+    // 이펙트
+    if (v.impact.material.opacity > 0) {
+      v.impact.userData.t += dt0;
+      v.impact.scale.setScalar(1 + v.impact.userData.t * 9);
+      v.impact.material.opacity = Math.max(0, 0.95 - v.impact.userData.t * 4.5);
+      v.impact.lookAt(v.camera.position);
+      v.impactGlow.material.opacity = Math.max(0, v.impactGlow.material.opacity - dt0 * 5);
+    }
+    R3D.stepPoints(v.sparks, dt, 3); R3D.stepPoints(v.sweat, dt, 6);
+    // 등장 조명
+    var intro = v.intro > 0 ? Math.min(1, v.introT / v.intro) : 1;
+    v.introT += dt0;
+    if (v.keyLight) v.keyLight.intensity = v.keyI * (intro < 1 ? (intro > 0.55 ? 1 : 0.15) : 1);
+    // 카메라: 눈높이 위에서 3/4 측면. 두 선수의 가운데를 화면 중심에 두고, 간격·타격에 따라 살짝 줌.
+    var aspect = Math.max(0.45, v.camera.aspect || 1);
+    var tanV = Math.tan(v.camera.fov * Math.PI / 360), tanH = tanV * aspect;
+    var ang = 0.36;                                 // 3/4 측면
+    var span = gap * Math.cos(ang) / 2 + 0.8;       // 화면 가로로 담을 반폭(가까운 선수 원근 여유 포함)
+    var want = Math.max(span / tanH, 6.8);          // 링 앞 에이프런·스커트까지 들어오는 최소 거리
+    var focusX = cx;
+    if (c.koFocus && (F.me.ko || F.op.ko)) { var kh = c.koFocus === 'me' ? v.me : v.op; focusX = kh.root.position.x * 0.6 + cx * 0.4; want *= 0.88; }
+    want *= 1 - c.zoom * 0.12;
+    c.zoom = Math.max(0, c.zoom - dt0 * 1.6);
+    c.d += (want - c.d) * Math.min(1, dt0 * 2.4); c.x += (focusX - c.x) * Math.min(1, dt0 * 3);
+    c.shake = Math.max(0, c.shake - dt0 * 0.7);
+    var sx = (Math.random() - 0.5) * c.shake, sy = (Math.random() - 0.5) * c.shake;
+    var dd = c.d + (1 - intro) * 3;
+    var pitch = 0.42;                                // 내려다보는 각(약 24°)
+    var ty = 0.45, look = 0.18;   // 선수 발 근처를 겨눈다 → 선수는 화면 가운데, 아래엔 링 앞단·스커트, 위엔 2D 배경   // 선수(0.5)보다 위를 바라봐서 선수는 화면 아래쪽, 위쪽엔 2D 배경
+    v.camera.position.set(c.x - Math.sin(ang) * dd * Math.cos(pitch) + sx, ty + dd * Math.sin(pitch) + sy, Math.cos(ang) * dd * Math.cos(pitch));
+    v.camera.lookAt(c.x + sx * 0.3, look, 0);
+  }
+})();

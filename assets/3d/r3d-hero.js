@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var R3D = window.R3D;
-  var SKIN = ['#f6d3b3', '#e2ad82', '#b07650'];
+  var SKIN = ['#ffe0c8', '#f0bf98', '#c88a60'];
   var JOINTS = ['hips', 'chest', 'head', 'armL', 'armR', 'foreL', 'foreR', 'gloveL', 'gloveR', 'legL', 'legR', 'kneeL', 'kneeR'];
   var TOPS = { robe0: 'hood', robe1: 'tank', robe2: 'tank', robe3: 'robe', robe4: 'robe', robe5: 'tank', robe6: 'hood', robe7: 'hood', robe8: 'robe' };
   var FX = { face1: 'fx_bandage', face2: 'fx_eyeblack', face3: 'fx_scar', face4: 'fx_star', face5: 'fx_sun' };
@@ -17,7 +17,7 @@
   P.stance = {
     hips: [0, -0.35, 0], chest: [0.12, 0.25, 0], head: [-0.05, 0.12, 0],
     armL: [-1.25, 0.1, 0.32], foreL: [-1.75, 0, 0], armR: [-0.95, -0.2, -0.38], foreR: [-2.05, 0, 0],
-    legL: [-0.32, 0, 0.08], legR: [0.28, 0, -0.06], kneeL: [0.32, 0, 0], kneeR: [0.4, 0, 0]
+    legL: [-0.3, 0, 0.1], legR: [0.3, 0, -0.08], kneeL: [0.22, 0, 0], kneeR: [0.22, 0, 0], _y: -0.012
   };
   P.guard = {
     hips: [0, -0.3, 0], chest: [0.3, 0.15, 0], head: [0.15, 0.1, 0],
@@ -78,6 +78,18 @@
   P.wave = { armR: [-2.6, 0, -0.5], foreR: [-0.6, 0, 0], armL: [-0.15, 0, 0.12], foreL: [-0.3, 0, 0] };
   P.clap = { armL: [-1.2, -0.5, 0.2], foreL: [-1.0, 0, 0], armR: [-1.2, 0.5, -0.2], foreR: [-1.0, 0, 0] };
   P.rope = { armL: [-0.4, 0, 0.5], foreL: [-1.2, 0, 0], armR: [-0.4, 0, -0.5], foreR: [-1.2, 0, 0], kneeL: [0.25, 0, 0], kneeR: [0.25, 0, 0] };
+  P.step = {
+    hips: [0, -0.4, 0], chest: [0.3, 0.2, 0], head: [0.1, 0.1, 0],
+    armL: [-1.15, 0.1, 0.28], foreL: [-1.9, 0, 0], armR: [-1.0, -0.2, -0.35], foreR: [-2.1, 0, 0],
+    legL: [-0.6, 0, 0.08], legR: [0.45, 0, -0.06], kneeL: [0.5, 0, 0], kneeR: [0.3, 0, 0], _y: -0.03
+  };
+  P.back = {
+    hips: [0, -0.3, 0], chest: [-0.12, 0.3, 0], head: [-0.1, 0.15, 0],
+    armL: [-1.1, 0.15, 0.25], foreL: [-2.2, 0, 0], armR: [-1.0, -0.15, -0.3], foreR: [-2.25, 0, 0],
+    legL: [-0.1, 0, 0.08], legR: [0.55, 0, -0.06], kneeL: [0.25, 0, 0], kneeR: [0.6, 0, 0], _y: -0.02
+  };
+  P.ref = { chest: [0.08, 0, 0], head: [0.05, 0, 0], armL: [-0.45, 0.2, 0.25], foreL: [-1.2, 0, 0], armR: [-0.45, -0.2, -0.25], foreR: [-1.2, 0, 0], kneeL: [0.15, 0, 0], kneeR: [0.15, 0, 0], legL: [-0.08, 0, 0.1], legR: [-0.08, 0, -0.1], _y: -0.015 };
+  P.count = { chest: [0.35, 0, 0], head: [0.2, 0, 0], armR: [-2.2, 0, -0.3], foreR: [-0.3, 0, 0], armL: [-0.2, 0, 0.2], foreL: [-0.6, 0, 0], legL: [-0.5, 0, 0.12], kneeL: [0.6, 0, 0], legR: [0.2, 0, -0.1], kneeR: [0.4, 0, 0], _y: -0.06 };
   R3D.POSES = P;
 
   var protoP = null;
@@ -85,12 +97,34 @@
     if (protoP) return protoP;
     protoP = R3D.gltf('hero').then(function (g) {
       var sc = g.scene;
-      R3D.toonify(sc);
-      return { hero: sc.getObjectByName('hero'), crowd: sc.getObjectByName('crowd_person'), scene: sc };
+      R3D.charToonify(sc);
+      return { hero: sc.getObjectByName('hero'), scene: sc };
     });
     protoP.catch(function () { protoP = null; });
     return protoP;
   };
+
+  function cloneMat(m) {
+    if (m.userData && m.userData.uni) {
+      var c = R3D.charMat('#' + m.color.getHexString(), { gloss: m.userData.gloss, rim: m.userData.rim });
+      c.name = m.name; if (m.emissive) { c.emissive.copy(m.emissive); c.emissiveIntensity = m.emissiveIntensity; }
+      return c;
+    }
+    var k = m.clone();
+    if (m.name === 'Face' && m.map) { k.map = m.map.clone(); k.map.needsUpdate = true; k.map.userData = { own: true }; }
+    return k;
+  }
+  // 표정 아틀라스(face.png): 열 = 표정, 행 = 눈 모양(0 동그란 · 1 매서운)
+  var EXPR = { neutral: 0, attack: 1, hurt: 2, ko: 3, blink: 4, happy: 5 };
+  var POSE_EXPR = { jab: 'attack', cross: 'attack', hook: 'attack', upper: 'attack', hit: 'hurt', stun: 'hurt', down: 'ko', win: 'happy', clap: 'happy', wave: 'happy' };
+  function setFace(H, ex) {
+    var f = H.mats.Face; if (!f || !f.map) return;
+    var col = EXPR[ex] == null ? 0 : EXPR[ex];
+    var row = H.look && (H.look.eyes | 0) ? 1 : 0;
+    if (H._fc === col && H._fr === row) return;
+    H._fc = col; H._fr = row;
+    f.map.offset.set(col / 6, row * 0.5);
+  }
 
   function gearOf(id) { try { return (typeof gearById === 'function' && gearById(id)) || null; } catch (e) { return null; } }
 
@@ -103,7 +137,7 @@
     root.traverse(function (o) {
       if (o.isMesh && o.material) {
         var n = o.material.name;
-        if (!mats[n]) mats[n] = o.material.clone();
+        if (!mats[n]) mats[n] = cloneMat(o.material);
         o.material = mats[n];
       }
     });
@@ -116,12 +150,14 @@
       H.j[n] = o; H.rest[n] = o.rotation.clone(); H.cur[n] = [0, 0, 0];
     });
     H.restHipY = H.j.hips ? H.j.hips.position.y : 0;
-    if (opt.outline !== false) R3D.outline(root, opt.outlineColor || '#3b2418', opt.outlineW || 0.0045);
+    if (opt.outline !== false) R3D.outline(root, opt.outlineColor || '#4a2a20', opt.outlineW || 0.0034);
     var sh = R3D.blob(0.26, 0.26); wrap.add(sh); H.shadow = sh;
     H.show = function (n, on) { var o = H.parts[n]; if (o) o.visible = !!on; };
     H.color = function (n, c) { if (mats[n] && c) mats[n].color.set(c); };
     H.set = function (look, gear, extra) { applyLook(H, look || {}, gear || {}, extra || {}); return H; };
     H.setPose = function (name, speed) { if (P[name]) { H.pose = name; H.speed = speed || 10; } return H; };
+    H.expr = function (ex, dur) { H.exprOv = ex; H.exprT = dur || 0.6; return H; };
+    H.blinkT = 1 + Math.random() * 3;
     H.update = function (dt) { stepPose(H, dt); };
     H.snap = function () { stepPose(H, 1, true); };
     H.set(opt.look, opt.gear, opt);
@@ -181,7 +217,7 @@
       H.root.add(sp); H.aura = sp;
       var pts = R3D.points(40, style.aura, 0.05); H.root.add(pts); H.auraPts = pts;
     }
-    H.look = look; H.gear = gear;
+    H.look = look; H.gear = gear; H._fc = -1;
   }
 
   var _tmp = [0, 0, 0];
@@ -210,6 +246,11 @@
         if (n === 'armL' || n === 'armR') _tmp[1] += Math.sin(t * 12) * 0.25 * (n === 'armL' ? 1 : -1);
       } else if (H.pose === 'clap') {
         if (n === 'armL') _tmp[1] += Math.sin(t * 14) * 0.2; if (n === 'armR') _tmp[1] -= Math.sin(t * 14) * 0.2;
+      } else if (H.pose === 'count') {
+        if (n === 'armR') _tmp[0] += (Math.sin(t * 6.3) > 0 ? -0.15 : 0.95);   // 1초에 한 번 팔을 내리꽂는다
+        if (n === 'foreR') _tmp[0] += (Math.sin(t * 6.3) > 0 ? 0 : -0.3);
+      } else if (H.pose === 'ref') {
+        if (n === 'chest') _tmp[1] += Math.sin(t * 1.7) * 0.06;
       } else if (H.pose === 'wave') {
         if (n === 'foreR') _tmp[1] += Math.sin(t * 8) * 0.5;
       } else if (n === 'chest') _tmp[0] += Math.sin(t * 2) * 0.03;
@@ -233,9 +274,15 @@
     H.body.rotation.x = -H.downK * 1.45;
     H.body.position.y = H.downK * 0.12;
     H.body.position.z = -H.downK * 0.25;
-    var mo = tgt._mouth || H.mouth > 0;
     if (H.mouth > 0) H.mouth -= dt;
-    H.show('mouth', !mo); H.show('mouth_open', !!mo);
+    // 표정: 일시 표정(피격 등) > 포즈 표정 > 기본 + 깜빡임
+    var ex = POSE_EXPR[H.pose] || 'neutral';
+    if (H.mouth > 0 && ex === 'neutral') ex = 'hurt';
+    if (H.exprT > 0) { H.exprT -= dt; ex = H.exprOv; }
+    H.blinkT -= dt;
+    if (H.blinkT < 0) { H.blinkT = 2.2 + Math.random() * 2.8; }
+    if (ex === 'neutral' && H.blinkT < 0.12) ex = 'blink';
+    setFace(H, ex);
     if (H.shadow) { H.shadow.scale.setScalar(1 + H.downK * 1.6); H.shadow.position.z = -H.downK * 0.35; }
     if (H.aura) { H.aura.material.opacity = 0.42 + Math.sin(t * 3) * 0.12; }
     if (H.auraPts) {

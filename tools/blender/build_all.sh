@@ -6,6 +6,7 @@ cd "$(dirname "$0")/../.."
 OUT=.cache/3d-raw; mkdir -p "$OUT"
 B="blender --background --python"
 run() { echo "· $*"; $B "$@" > "$OUT/$(basename "${@: -1}" .glb).log" 2>&1 || { echo "실패: $*"; tail -20 "$OUT/$(basename "${@: -1}" .glb).log"; exit 1; }; }
+python3 tools/blender/face_tex.py "$OUT/face.png"   # 표정 아틀라스(hero.glb에 임베드)
 run tools/blender/hero.py -- "$OUT/hero.glb" &
 for t in local pro world; do run tools/blender/arena.py -- "$t" "$OUT/arena_$t.glb" & done
 for k in old pro; do run tools/blender/gym.py -- "$k" "$OUT/gym_$k.glb" & done

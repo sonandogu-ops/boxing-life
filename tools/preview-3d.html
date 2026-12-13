@@ -4,6 +4,7 @@
 <style>
 html,body{margin:0;height:100%;background:#2a1d18}
 #host{position:fixed;inset:0;background:radial-gradient(120% 90% at 50% 20%,var(--r3d-bg1,#f7d7a8),var(--r3d-bg2,#e99a6a))}
+#host.r3d-hasbg{background:var(--r3d-bgimg) center 30%/cover no-repeat,#1a1012}
 .r3d-cv{position:absolute;inset:0;display:block}
 .r3d-labels{position:absolute;inset:0;pointer-events:none;font:700 11px/1.2 system-ui,sans-serif}
 .r3d-lb{position:absolute;left:0;top:0;background:rgba(255,246,230,.92);color:#3a2a20;border-radius:9px;padding:3px 7px;text-align:center;white-space:nowrap;box-shadow:0 2px 6px rgba(60,30,10,.25)}
@@ -24,7 +25,7 @@ if (Q.get('gear')) { var gg = Q.get('gear').split(','); S.gear = { glove: gg[0],
 if (Q.get('skin')) S.look.skin = +Q.get('skin');
 if (Q.get('eyes')) S.look.eyes = +Q.get('eyes');
 </script>
-<script>window.R3D_BASE="../assets/3d/";</script><script src="../assets/3d/r3d.js"></script><script src="../assets/3d/r3d-hero.js"></script><script src="../assets/3d/r3d-scenes.js"></script>
+<script>window.R3D_BASE="../assets/3d/";</script><script src="../assets/3d/r3d.js"></script><script src="../assets/3d/r3d-hero.js"></script><script src="../assets/3d/r3d-scenes.js"></script><script src="../assets/3d/r3d-ring.js"></script>
 <script>
 R3D.noAuto = true;
 (function(){
@@ -40,8 +41,25 @@ R3D.noAuto = true;
     if (!ok) { document.body.insertAdjacentHTML('beforeend','<p style="color:#fff">3D 꺼짐: '+R3D.reason+'</p>'); return; }
     var key = sc.join(':');
     return R3D.show(host, key, function(v){
+      if (sc[0]==='turn') return R3D.heroProto().then(function(proto){
+        // 턴어라운드: 앞 / 옆 / 뒤 (+ 3/4) — 2D 일러스트 배경 위에 놓이는 느낌을 보려고 크림 배경
+        var T3 = R3D.T(); R3D.light(v, 'char');
+        var me = R3D.myLook(); var yaws = [0, -Math.PI/4, -Math.PI/2, Math.PI];
+        var hs = yaws.map(function(y, i){ var H = R3D.Hero(proto, { look: me.look, gear: me.gear, pose: sc[1] || 'idle' }); H.root.rotation.y = y; H.root.position.x = (i - 1.5) * 0.78; v.scene.add(H.root); return H; });
+        v.camera.fov = 22; v.camera.position.set(0, 0.62, 7.6); v.camera.lookAt(0, 0.5, 0); v.camera.updateProjectionMatrix();
+        v.update = function (dt) { hs.forEach(function(H){ H.update(dt); }); v.camera.lookAt(0, 0.5, 0); };
+        window.__heroes = hs;
+      });
+      if (sc[0]==='face') return R3D.heroProto().then(function(proto){
+        R3D.light(v, 'char'); var me = R3D.myLook();
+        var H = R3D.Hero(proto, { look: me.look, gear: me.gear, pose: 'idle' }); v.scene.add(H.root);
+        H.root.rotation.y = +(sc[2] || 0);
+        v.camera.fov = 20; v.camera.position.set(0, 0.86, 2.4); v.camera.lookAt(0, 0.82, 0); v.camera.updateProjectionMatrix();
+        v.update = function (dt) { H.update(dt); if (sc[1]) H.expr(sc[1], 9); v.camera.lookAt(0, 0.82, 0); };
+        window.__heroes = [H];
+      });
       if (sc[0]==='show') return R3D.buildShowcase(v, { pose: sc[1] || 'stance' });
-      if (sc[0]==='arena') return R3D.buildArena(v, sc[1]||'pro', { title: sc[2] }).then(function(){ v.intro = 0; var F=v.fight; if (sc[3]) { F.D = +sc[3]; } if (sc[4]) { F.act('me', sc[4], 99999); } if (sc[5]==='ko') F.ko('op'); });
+      if (sc[0]==='arena') return R3D.buildArena(v, sc[1]||'pro', { title: sc[2] }).then(function(){ v.intro = 0; var F=v.fight; if (sc[3]) { F.D = +sc[3]; } if (sc[4]) { F.act('me', sc[4], 99999); } if (sc[5]==='ko') F.ko('op'); if (sc[5]==='hit') { setTimeout(function(){ F.hit('op', true); }, 2300); } if (sc[5]==='down') { F.ko('op'); v.camS.slow = 0; } });
       if (sc[0]==='gym') return R3D.buildGym(v, sc[1]||'old', { zone: sc[2]||'coach', act: sc[3] });
       if (sc[0]==='out') return R3D.buildOutdoor(v, sc[1]||'river', { tod: sc[2]||'evening', weather: sc[3]||'clear' });
       if (sc[0]==='room') return R3D.buildRoom(v, +(sc[1]||0), { deco: (sc[2]||'glove,trophy,medal,photo,plant,clock,frame,bottle').split(','), night: sc[3]==='night' });

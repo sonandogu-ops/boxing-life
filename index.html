@@ -21437,6 +21437,7 @@ img.v10-ph.v10-wait{filter:blur(3px) saturate(.9)}
 .v7-act.r3d-act .v7-act-hero .rig{opacity:0}
 /* 경기 */
 #stage.r3d-host{background:radial-gradient(120% 100% at 50% 10%,var(--r3d-bg1,#3a2430),var(--r3d-bg2,#1a1016))}
+#stage.r3d-host.r3d-hasbg{background:var(--r3d-bgimg) center 30%/cover no-repeat,#1a1012}
 #stage.r3d-host > .crowd,#stage.r3d-host > .canvas,#stage.r3d-host > .fighter,#stage.r3d-host > .vs,#stage.r3d-host > .ring,#stage.r3d-host > .v98-spot{visibility:hidden}
 #stage.r3d-host > *:not(.r3d-cv){position:absolute}
 #stage.r3d-host > .roundbadge{z-index:3}
@@ -21532,6 +21533,7 @@ img.v10-ph.v10-wait{filter:blur(3px) saturate(.9)}
 <script src="assets/3d/r3d.js"></script>
 <script src="assets/3d/r3d-hero.js"></script>
 <script src="assets/3d/r3d-scenes.js"></script>
+<script src="assets/3d/r3d-ring.js"></script>
 <script id="v10r3d">
 /* =====================================================================
    v10 3D 연동 — 게임 로직은 그대로, 화면 호스트에 3D 캔버스만 붙인다.
@@ -21624,7 +21626,7 @@ img.v10-ph.v10-wait{filter:blur(3px) saturate(.9)}
       v.op.set(L.look, L.gear, { headgear: o.headgear, gloveCol: '#3b67b0', trunk: '#2d3e6e', trunkBand: '#f4ead6' });
       freshLook(v, v.me);
       v.me.set(v.me.look, v.me.gear, { headgear: o.headgear });
-      if (o.title) ['led_0', 'led_1', 'led_2', 'led_3', 'led_wall', 'bigscreen_0', 'bigscreen_1', 'bigscreen_2', 'bigscreen_3', 'banner_main'].forEach(function (n) { R3D.setSign(v.env, n, o.title); });
+      if (o.title && v.setTitle) v.setTitle(o.title);
     }
     if (window.M && (M.finished || M.result) && !F.me.ko && !F.op.ko && M.method !== 'KO') {
       // 판정 끝: 이긴 쪽 만세
@@ -21916,13 +21918,7 @@ img.v10-ph.v10-wait{filter:blur(3px) saturate(.9)}
       });
       mo.observe(document.body, { childList: true, subtree: true });
       window.addEventListener('resize', scanSoon);
-      // 라운드 표시: 경기장 LED에 현재 라운드
-      setInterval(function () {
-        var v = curArena(); if (!v || !window.M) return;
-        var r = 'ROUND ' + Math.min(3, M.round || 1);
-        ['led_0', 'led_1', 'led_2', 'led_3'].forEach(function (n) { R3D.setSign(v.env, n, r); });
-        R3D.setSign(v.env, 'scoreboard', Math.min(3, M.round || 1) + 'R');
-      }, 1000);
+      // 라운드 표시는 2D 라운드 배지가 맡는다(하이브리드: 3D 경기장 LED 없음)
       scanSoon();
     });
   }
