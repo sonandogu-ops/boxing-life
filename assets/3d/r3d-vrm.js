@@ -436,6 +436,7 @@
     var _p = new T.Vector3();
     H.footRest = fL ? fL.getWorldPosition(_p).y : 0.06;
     H.footL = fL; H.footR = fR; H.footFix = 0;
+    buildGear(H, hum);
     // 그림자: 발밑 진한 접지 그림자 + 키 라이트 반대쪽으로 늘어진 그림자
     var sg = new T.Group(); sg.position.y = 0.004; wrap.add(sg);
     var softBlack = function (op) { return new T.MeshBasicMaterial({ map: R3D.soft(), color: '#1a0c08', transparent: true, opacity: op, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }); };
@@ -458,6 +459,88 @@
     return H;
   };
 
+  /* 복싱 글러브(VRM 에 없어 코드로 만든다). 손 raw 본의 자식이라 스키닝을 그대로 따라간다.
+     크기는 월드 미터로 정하고 본의 월드 스케일로 나눈다(정지 자세에서 한 번). */
+  function buildGear(H, hum) {
+    var T = R3D.T(), mats = { glove: R3D.charMat('#c84a3a', { gloss: 0.55, rim: 0.5 }), cuff: R3D.charMat('#efe7d8', { gloss: 0.2, rim: 0.35 }) };
+    var Y = new T.Vector3(0, 1, 0), a = new T.Vector3(), b = new T.Vector3(), sc = new T.Vector3();
+    function along(node, toName, fallback) {   // node 국소 공간에서 다음 관절 쪽 방향과 길이
+      var to = hum.getRawBoneNode(toName); node.getWorldPosition(a);
+      if (to) to.getWorldPosition(b); else b.copy(a).add(fallback);
+      var l = node.worldToLocal(b.clone()); return l;
+    }
+    var gloves = [];
+    ['left', 'right'].forEach(function (sd) {
+      var hand = hum.getRawBoneNode(sd + 'Hand'); if (!hand) return;
+      var d = along(hand, sd + 'MiddleProximal', new T.Vector3(sd === 'left' ? 0.08 : -0.08, 0, 0));
+      var ws = hand.getWorldScale(sc).x || 1, u = 1 / ws;
+      var g = new T.Group(); g.quaternion.setFromUnitVectors(Y, d.clone().normalize());
+      var ball = new T.Mesh(new T.SphereGeometry(0.062 * u, 18, 14), mats.glove); ball.scale.set(1, 1.22, 0.9); ball.position.y = 0.06 * u;
+      var thumb = new T.Mesh(new T.SphereGeometry(0.03 * u, 12, 10), mats.glove); thumb.position.set((sd === 'left' ? -1 : 1) * 0.0 * u, 0.045 * u, 0.045 * u); thumb.scale.set(1, 1.5, 1);
+      var cuff = new T.Mesh(new T.CylinderGeometry(0.047 * u, 0.044 * u, 0.075 * u, 16), mats.glove); cuff.position.y = -0.012 * u;
+      var band = new T.Mesh(new T.CylinderGeometry(0.049 * u, 0.049 * u, 0.02 * u, 16), mats.cuff); band.position.y = -0.03 * u;
+      g.add(ball, thumb, cuff, band);
+      R3D.outline(g, '#3a2418', 0.0032);
+      hand.add(g); gloves.push(g);
+    });
+    trunkShader(H, hum);
+    H.gearMats = mats; H.gloves = gloves;
+  }
+  /* 트렁크: 긴 바지(Bottoms)를 높이로 칠한다. 정지 자세에서 정점마다 '무릎 0 · 엉덩이 1' 높이를 vertex color.r 에 넣고(지오메트리는
+     복제본끼리 공유 — 값이 같으니 상관없다), 셰이더가 그 높이로 트렁크 색 / 밑단·허리 밴드 / 아래 다리(어두운 타이츠) 를 나눈다.
+     통 메시를 덧씌우면 치마처럼 보여서 이 방식으로 몸에 딱 붙는 반바지를 만든다. 색은 재질별 uniform(선수마다 다름). */
+  var TK_CUT = 0.56, TK_BW = 0.07;
+  function trunkShader(H, hum) {
+    var T = R3D.T(), hips = hum.getRawBoneNode('hips'), knee = hum.getRawBoneNode('leftLowerLeg');
+    if (!hips || !knee) return;
+    var hy = hips.getWorldPosition(new T.Vector3()).y, ky = knee.getWorldPosition(new T.Vector3()).y, span = (hy - ky) || 1;
+    var v = new T.Vector3();
+    H.vrmScene.traverse(function (o) {
+      if (!o.isMesh) return;
+      var ms = Array.isArray(o.material) ? o.material : [o.material];
+      var mats = ms.filter(function (m) { return /Bottoms/i.test(m.name || '') && !m.isOutline && m.isMToonMaterial; });
+      if (!mats.length) return;
+      var g = o.geometry;
+      if (!g.userData.tkTop) {
+        var n = g.attributes.position.count, col = new Float32Array(n * 3), top = 0;
+        o.updateMatrixWorld(true);
+        for (var i = 0; i < n; i++) {
+          if (o.isSkinnedMesh) o.getVertexPosition(i, v); else v.fromBufferAttribute(g.attributes.position, i);
+          v.applyMatrix4(o.matrixWorld);
+          var h = (v.y - ky) / span; col[i * 3] = h; col[i * 3 + 1] = col[i * 3 + 2] = 1;
+        }
+        // 바지 윗단 높이: Bottoms 그룹 정점만
+        var idx = g.index, grp = g.groups.length ? g.groups.filter(function (gg) { return mats.indexOf(ms[gg.materialIndex]) >= 0; }) : [{ start: 0, count: idx ? idx.count : n }];
+        grp.forEach(function (gg) { for (var k = gg.start; k < gg.start + gg.count; k++) { var vi = idx ? idx.getX(k) : k; if (col[vi * 3] > top) top = col[vi * 3]; } });
+        g.setAttribute('color', new T.BufferAttribute(col, 3));
+        g.userData.tkTop = top || 1.2;
+      }
+      mats.forEach(function (m) {
+        if (m.userData.tk) return;
+        var u = m.userData.tk = { uTkTrunk: { value: new T.Color('#3a4a7a') }, uTkBand: { value: new T.Color('#efe7d8') }, uTkLeg: { value: new T.Color('#25262c') },
+          uTkCut: { value: TK_CUT }, uTkBw: { value: TK_BW }, uTkTop: { value: g.userData.tkTop } };
+        Object.keys(u).forEach(function (k) { m.uniforms[k] = u[k]; });
+        m.ignoreVertexColor = false; m.vertexColors = true;
+        var ob = m.onBeforeCompile, ok = m.customProgramCacheKey;
+        m.onBeforeCompile = function (sh, r) {
+          if (ob) ob.call(this, sh, r);
+          sh.fragmentShader = sh.fragmentShader
+            .replace('uniform vec3 litFactor;', 'uniform vec3 litFactor;\nuniform vec3 uTkTrunk; uniform vec3 uTkBand; uniform vec3 uTkLeg; uniform float uTkCut; uniform float uTkBw; uniform float uTkTop;')
+            .replace('// == main procedure', 'vec3 tkCol() {\n  float h = vColor.r;\n  float aa = max(fwidth(h), 1e-4);\n  float tr = smoothstep(uTkCut - aa, uTkCut + aa, h);\n  float hem = tr * (1.0 - smoothstep(uTkCut + uTkBw - aa, uTkCut + uTkBw + aa, h));\n  float wb = smoothstep(uTkTop - 0.075 - aa, uTkTop - 0.075 + aa, h);\n  return mix(mix(uTkLeg, uTkTrunk, tr), uTkBand, max(hem, wb));\n}\n// == main procedure')
+            .split('*= vColor;').join('*= tkCol();');
+        };
+        m.customProgramCacheKey = function () { return (ok ? ok.call(this) : '') + '|tk'; };
+        m.needsUpdate = true;
+      });
+      H.tkMats = (H.tkMats || []).concat(mats);
+    });
+  }
+  var _gc = null;
+  function tone(c, T) {   // 너무 튀는 원색을 살짝 죽인다(체력바·이펙트 톤과 맞게)
+    _gc = _gc || new T.Color('#6a5448');
+    return c.lerp(_gc, 0.16);
+  }
+
   /* look/gear → 색조. 옷(상의) = 장비 티어 색(T1 회색 ~ T5 금색)과 장비 색을 섞는다. 상대는 opt 색으로 */
   // 머리색(장비 hair0~4 와 같은 순서): 기본 흑발 · 은발 언더컷 · 레드 브라운 · 블루 블랙 · 골드 블론드. 회색조 텍스처에 곱한다
   var HAIR = ['#4a4246', '#d9dbe2', '#9a4a30', '#2c3450', '#e6bf62'];
@@ -472,7 +555,7 @@
     if (ex.gloveCol && !ex.shirt) topTint = new T.Color(ex.gloveCol).lerp(new T.Color(TIER[tier]), 0.12);
     var hairTint = new T.Color(ex.hairColor || HAIR[Math.max(0, Math.min(4, look.hair | 0))]);
     // 바지: 따로 준 색(상대·심판) 또는 상의 색을 어둡게
-    var bottom = ex.trunk ? new T.Color(ex.trunk) : topTint.clone().multiplyScalar(0.5);
+    var bottom = ex.trunk ? new T.Color(ex.trunk).multiplyScalar(0.55) : topTint.clone().multiplyScalar(0.42);   // 트렁크 아래 바지는 더 어둡게
     H.mats.forEach(function (m) {
       var b = m.userData.base; if (!b || !m.color) return;
       var n = m.name || '', c = b.clone();
@@ -492,6 +575,21 @@
         m.emissive.copy(hairTint).lerp(white, 0.45).multiplyScalar(0.32);
         m.userData.em0 = m.emissive.clone();
       }
+    });
+    // 글러브·트렁크 색: 내 선수 = 장비 글러브 색 · 트렁크 = 로브 색(+티어) · 밴드 = 로브 포인트 색. 상대·심판은 opt 색
+    if (H.gearMats) {
+      var gl = gearOf(gear.glove || 'glove0') || { col: '#d8412f' };
+      tone(H.gearMats.glove.color.set(ex.gloveCol || gl.col || '#d8412f'), T);
+      H.gearMats.cuff.color.set('#efe7d8');
+      var noG = !!ex.noGloves;
+      H.gloves.forEach(function (g) { g.visible = !noG; });
+    }
+    (H.tkMats || []).forEach(function (m) {
+      var u = m.userData.tk, tr = tone(ex.trunk ? new T.Color(ex.trunk) : topTint.clone(), T);
+      m.color.setRGB(1, 1, 1); if (m.shadeColorFactor) m.shadeColorFactor.copy(WARM_SHADE || white);
+      u.uTkTrunk.value.copy(tr);
+      u.uTkBand.value.set(ex.trunkBand || robe.acc || '#efe7d8');
+      u.uTkLeg.value.copy(tr).multiplyScalar(0.22).lerp(new T.Color('#1e1f25'), 0.6);   // 아래 다리: 트렁크 색을 띤 짙은 타이츠
     });
     // 오라(이펙트)
     var style = gearOf(gear.style || 'style0') || {};

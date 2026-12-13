@@ -64,6 +64,14 @@ test('하이브리드: 로비·집 = 2D 그림 + 3D 캐릭터, 지도·훈련·�
     const hair = await p.evaluate(() => R3D.current().hero.mats.filter(m => /Hair|Brow/i.test(m.name)).map(m => ({ n: m.name, w: m.outlineWidthFactor || 0, ol: !!m.isOutline, vis: m.visible, tr: m.transparent && /HAIR/.test(m.name) })));
     assert.ok(hair.length >= 3, '헤어 재질 ' + hair.length);
     assert.ok(hair.every(h => h.w === 0 && (!h.ol || !h.vis) && !h.tr), '헤어 외곽선 끔 ' + JSON.stringify(hair.filter(h => h.w || (h.ol && h.vis) || h.tr)));
+    // 복싱 글러브: 손 본에 붙고 장비 글러브 색을 따른다. 트렁크: 바지 재질이 높이 마스크 셰이더를 쓴다
+    const gv = await p.evaluate(() => { const H = R3D.current().hero, gb = gearById(S.gear.glove || 'glove0');
+      return { n: (H.gloves || []).length, par: (H.gloves || []).map(g => g.parent && g.parent.name), vis: (H.gloves || []).every(g => g.visible), col: H.gearMats.glove.color.getHexString(), gear: gb && gb.col, tk: (H.tkMats || []).length, vc: (H.tkMats || []).every(m => m.vertexColors && !m.ignoreVertexColor) }; });
+    assert.equal(gv.n, 2, '글러브 2개');
+    assert.ok(gv.vis && gv.par.every(n => /Hand/.test(n)), '글러브는 손 본에 ' + JSON.stringify(gv.par));
+    const hue = h => { const T = { r: parseInt(h.slice(-6, -4), 16), g: parseInt(h.slice(-4, -2), 16), b: parseInt(h.slice(-2), 16) }; return Object.entries(T).sort((a, b) => b[1] - a[1])[0][0]; };
+    assert.equal(hue(gv.col), hue(gv.gear), '글러브 색 = 장비 색 계열 ' + gv.col + ' / ' + gv.gear);
+    assert.ok(gv.tk >= 1 && gv.vc, '트렁크 셰이더 ' + JSON.stringify(gv));
     // 커스텀 변경이 즉시 반영되는지: 상의(로브)를 바꾸면 VRM 상의 색조(장비 색 + 티어 색)가 달라진다
     const col = () => p.evaluate(() => { const m = R3D.current().hero.mats.find(x => /Tops/i.test(x.name)); return m ? m.color.getHexString() : null; });
     const c0 = await col();

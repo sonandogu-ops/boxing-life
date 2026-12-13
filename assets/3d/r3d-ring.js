@@ -222,10 +222,13 @@
       var me = R3D.myLook();
       var oppL = opt.opp || R3D.lookFor(opt.oppName || '상대', tier === 'world' ? 4 : tier === 'pro' ? 2 : 0);
       v.me = R3D.Hero(proto, { look: me.look, gear: me.gear, pose: 'stance', headgear: !!opt.headgear });
-      v.op = R3D.Hero(proto, { look: oppL.look, gear: oppL.gear, pose: 'stance', headgear: !!opt.headgear, gloveCol: opt.oppGlove || '#3b67b0', trunk: '#2d3e6e', trunkBand: '#f4ead6' });
+      v.op = R3D.Hero(proto, { look: oppL.look, gear: oppL.gear, pose: 'stance', headgear: !!opt.headgear, gloveCol: oppGlove(opt.oppGlove || '#3b67b0'), trunk: '#2d3e6e', trunkBand: '#f4ead6' });
       v.me.root.rotation.y = Math.PI / 2 - TURN; v.op.root.rotation.y = -Math.PI / 2 + TURN;   // 카메라 쪽으로 몸을 틀어 반측면 얼굴
       v.me.root.position.set(-1.1, 0, FZ); v.op.root.position.set(1.1, 0, FZ);
       v.scene.add(v.me.root); v.scene.add(v.op.root);
+      // 호스트가 시합마다 상대 색을 다시 넣어도(op.set) 같은 규칙을 거친다
+      var opSet = v.op.set;
+      v.op.set = function (lk, g, ex) { if (ex && ex.gloveCol) { ex = Object.assign({}, ex); ex.gloveCol = oppGlove(ex.gloveCol); } return opSet(lk, g, ex); };
       v.ref = R3D.Hero(proto, { look: { skin: 1, hair: 3, eyes: 1 }, gear: { hair: 'hair3' }, top: 'shirt', shirt: '#f4f1e8', trunk: '#2b2630', trunkBand: '#3a3440', noGloves: true, pose: 'idle', noAura: true });
       v.ref.root.position.set(0.8, 0, -A + 0.42); v.scene.add(v.ref.root);
       v.refS = { x: 0.8, z: -A + 0.42, count: 0, side: 1 };
@@ -616,6 +619,16 @@
      내 머리 꼭대기는 화면 위 끝 근처(살짝 잘려도 됨). 0.12초마다 격자로 찾는다(투영 몇 백 번). */
   var OTS_FOV = 50, OTS_TURN_ME = 0.2, OTS_TURN_OP = 0.42;
   var oc = null;
+  /* 상대 글러브 = 파랑(청코너). 내 장갑이 푸른 계열이면 둘이 겹쳐 누가 누군지 안 읽히니 상대를 홍코너(차분한 빨강)로 */
+  function oppGlove(col) {
+    try {
+      var T3 = T(), m = R3D.myLook(), g = (typeof gearById === 'function' && gearById(m.gear.glove)) || null;
+      if (!g || !g.col) return col;
+      var a = {}, b = {}; new T3.Color(g.col).getHSL(a); new T3.Color(col).getHSL(b);
+      var blue = function (h) { return h.s > 0.25 && h.h > 0.5 && h.h < 0.72; };
+      return blue(a) && blue(b) ? '#b8463a' : col;
+    } catch (e) { return col; }
+  }
   function otsCam(v, mx, ox) {
     var T3 = T();
     if (!scratch) { scratch = new T3.PerspectiveCamera(); P3 = new T3.Vector3(); }
