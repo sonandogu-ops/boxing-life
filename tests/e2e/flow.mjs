@@ -14,13 +14,17 @@ export async function openGame({ root = '.', page = 'index.html', viewport = { w
   const server = await startStaticServer(root, 0);
   const browser = await chromium.launch(gl ? { args: GL_ARGS } : {});
   const context = await browser.newContext({ viewport, deviceScaleFactor, reducedMotion });
+  // gl: SwiftShader(소프트웨어 WebGL) — VRM 캐릭터는 여기서 20~30fps 라 자동 2D 전환이 걸린다. 테스트에선 끈다.
+  if (gl) await context.addInitScript(() => { window.R3D_NOAUTO = 1; });
   if (init) await context.addInitScript(init);
   const p = await context.newPage();
   const errors = [];
   const bad = [];
   p.on('pageerror', e => errors.push('pageerror: ' + e.message));
-  p.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
-  p.on('response', r => { if (r.status() >= 400) bad.push(r.status() + ' ' + r.url()); });
+  // assets/characters/main.vrm 은 선택 파일: 없으면 404 로 존재를 확인하고 sample.vrm 을 쓴다(의도된 확인이라 실패로 세지 않는다)
+  const optional = (u) => /\/assets\/characters\/main\.vrm$/.test(String(u || ''));
+  p.on('console', m => { if (m.type() === 'error' && !(optional(m.location().url) && /404/.test(m.text()))) errors.push('console: ' + m.text()); });
+  p.on('response', r => { if (r.status() >= 400 && !(r.status() === 404 && optional(r.url()))) bad.push(r.status() + ' ' + r.url()); });
   await p.goto(`${server.url}/${page}`, { waitUntil: 'networkidle' });
   return {
     page: p, browser, server, errors, bad,

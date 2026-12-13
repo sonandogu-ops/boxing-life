@@ -31,12 +31,12 @@ python3 -m http.server 8080
 
 로비 체육관·집 6단계·훈련/일상·지도는 v9.8의 2D 일러스트와 UI 그대로입니다. 3D는 그 위에 얹히는 캐릭터(로비·집, 장비 상점 미리보기)와 링 위 시합에만 씁니다. 증명사진·선수 카드 초상은 기존 2D SD 그림입니다.
 
-- 3D는 `http(s)://`로 열었을 때만 켜집니다. `index.html`을 파일로 바로 열면 glb를 읽을 수 없어 2D로 돌아갑니다.
+- 3D는 `http(s)://`로 열었을 때만 켜집니다. `index.html`을 파일로 바로 열면 VRM을 읽을 수 없어 2D로 돌아갑니다.
 - `?render=2d`를 붙이면 3D를 아예 띄우지 않습니다(로비·시합도 2D 캐릭터). `?render=3d`는 저장된 2D 설정이나 자동 폴백을 무시하고 3D를 강제합니다.
 - 설정 화면의 「3D 캐릭터 · 링」 카드에서 자동/3D/2D와 품질(자동·낮음·중간·높음)을 고를 수 있습니다. 이 값은 세이브의 선택 필드 `S.v10 = { render, q, fb }`에만 들어가고, 없는 세이브는 기본값(자동)으로 읽습니다.
 - fps가 계속 낮으면 품질을 높음→중간→낮음으로 내리고, 그래도 안 되면 2D로 바꾼 뒤 `S.v10.fb = 1`을 남깁니다. WebGL이 없는 기기는 처음부터 2D입니다.
-- 런타임 파일: `assets/3d/lib/three.min.js`(three r171 + GLTFLoader 번들), `assets/3d/r3d.js`(엔진), `r3d-hero.js`(캐릭터·포즈·표정), `r3d-scenes.js`(로비·집·상점 캐릭터), `r3d-ring.js`(코드로 만드는 사각 링 + 시합 연출), `assets/3d/hero.glb`(캐릭터), `assets/arena-*.webp`(시합 2D 배경 3종).
-- 캐릭터 다시 만들기: Blender 4.x와 `python3-numpy`가 필요합니다. `bash tools/blender/build_all.sh`가 표정 아틀라스(`tools/blender/face_tex.py`)와 `hero.glb`를 만들어 `assets/3d/`에 씁니다. 시합 배경은 `python3 tools/art/arena_bg.py`.
+- 런타임 파일: `assets/3d/lib/three.min.js`(three r171 + GLTFLoader + `@pixiv/three-vrm` 3.6.1 번들, `node tools/build-three.mjs`), `assets/3d/r3d.js`(엔진), `r3d-vrm.js`(VRM 캐릭터·포즈·표정), `r3d-scenes.js`(로비·집·상점 캐릭터), `r3d-ring.js`(코드로 만드는 사각 링 + 시합 연출), `assets/arena-*.webp`(시합 2D 배경 3종).
+- 캐릭터 모델: `assets/characters/main.vrm`이 있으면 그것을, 없으면 `assets/characters/sample.vrm`(VRoid 공식 샘플, `docs/vrm/LICENSE-SAMPLE.md`)을 씁니다. 자기 VRM을 `main.vrm`으로 넣기만 하면 바뀝니다. 구조·예산·fps는 `docs/vrm/README.md`. 시합 배경은 `python3 tools/art/arena_bg.py`.
 - 위치·재력 지도(커리어 → 위치)는 2D 일러스트입니다. 위는 지도, 좌하단은 돋보기 검색(도전자·지역·나라), 우하단은 나라(랭크) → 지역(랭크) → 나의 카드입니다. 세계(아시아·태평양, 먼 나라는 가장자리 칩) → 대한민국 → 도시(동네 그림, 집 모양 = 주거 단계) 순서로 눌러 들어가고, ‹ 버튼으로 한 단계씩 올라옵니다. 데이터는 동세대 9명(`V97.peerSet()`)을 그대로 쓰고 세이브에는 아무것도 쓰지 않습니다. 3D/2D 설정과 상관없이 같은 화면입니다.
 - 지도 윤곽은 Natural Earth(퍼블릭 도메인)를 묶은 `world-atlas`에서 `node tools/geo-extract.mjs`로 `tools/data/geo.json`을 뽑고, `python3 tools/map2d.py`가 SVG path로 줄여 `assets/map2d.js`에 씁니다.
 - 장면만 따로 보기: 로컬 서버에서 `tools/preview-3d.html?scene=arena:world`, `?scene=fig`, `?scene=turn:stance`처럼 엽니다(개발용).

@@ -23,7 +23,7 @@
       H.root.rotation.y = opt.yaw == null ? -0.35 : opt.yaw;
       v.scene.add(H.root); v.hero = H;
       v.camera.fov = 30; v.camera.updateProjectionMatrix();
-      var orb = R3D.orbit(v, { target: new T3.Vector3(0, 0.52, 0), dist: opt.dist || 3.0, pitch: 0.16, yaw: 0, min: 1.8, max: 4.2, pmin: 0.02, pmax: 0.5, auto: opt.auto || 0 });
+      var orb = R3D.orbit(v, { target: new T3.Vector3(0, (R3D.HERO_H || 1.15) * 0.46, 0), dist: opt.dist || 3.0 * (R3D.HERO_H || 1.15) / 1.15, pitch: 0.16, yaw: 0, min: 1.8, max: 4.2, pmin: 0.02, pmax: 0.5, auto: opt.auto || 0 });
       v.update = function (dt) { H.update(dt); orb.tick(dt); };
       v.refresh = function () { var m = R3D.myLook(); H.set(m.look, m.gear); };
     });
@@ -52,7 +52,7 @@
         m.rotation.x = -Math.PI / 2; m.scale.set(q[0], q[1], 1); m.position.set(0.04, 0.004, 0.02); m.renderOrder = -1;
         v.scene.add(m);
       });
-      var cam = v.camera, top = 1.3, foot = -0.13, fov = 24;
+      var cam = v.camera, top = (R3D.HERO_H || 1.15) + 0.15, foot = -0.13, fov = 24;
       cam.fov = fov; cam.updateProjectionMatrix();
       function fit() {
         var a = cam.aspect || 0.6, tn = Math.tan(fov * Math.PI / 360);

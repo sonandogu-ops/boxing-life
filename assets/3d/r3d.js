@@ -9,6 +9,8 @@
 (function () {
   'use strict';
   var R3D = window.R3D = window.R3D || {};
+  // 테스트·촬영(소프트웨어 WebGL)에선 fps 자동 2D 전환을 끈다 — 실기기 판단 기준이 아니다
+  if (window.R3D_NOAUTO) R3D.noAuto = true;
   var T = null;            // THREE
   var BASE = window.R3D_BASE || 'assets/3d/';
   R3D.on = false; R3D.ready = false; R3D.reason = ''; R3D.q = 'mid';
@@ -146,6 +148,9 @@
     resize(cur);
     if (!cur.w || !cur.h) return;
     try { cur.time += dt; if (cur.update) cur.update(dt, cur.time); } catch (e) { if (!R3D._err) { R3D._err = 1; console.warn('[r3d] update', e); } }
+    // VRM 캐릭터: 이번 프레임의 관절(링 연출이 덧씌운 것까지)을 humanoid 본에 반영한 뒤 그린다
+    var ch = cur.scene.children;
+    for (var hi = 0; hi < ch.length; hi++) { var hh = ch[hi].userData && ch[hi].userData.hero; if (hh && hh.commit) hh.commit(); }
     renderer.render(cur.scene, cur.camera);
     if (cur.post) cur.post(dt);
     fpsTick(dt);

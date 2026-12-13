@@ -437,7 +437,7 @@
     var T3 = T();
     if (!scratch) { scratch = new T3.PerspectiveCamera(); P3 = new T3.Vector3(); }
     var cam = scratch; cam.fov = v.camera.fov; cam.aspect = v.camera.aspect || 1; cam.near = 0.1; cam.far = 80; cam.updateProjectionMatrix();
-    var HEAD = 1.14, TOP = 0.3, BOT = -0.97, SIDE = 0.86;
+    var HEAD = (R3D.HERO_H || 1.14) - 0.01, TOP = 0.3, BOT = -0.97, SIDE = 0.86;
     var lo = Math.min(mx, ox) - 0.45, hi = Math.max(mx, ox) + 0.45;
     var best = null;
     for (var d = 3.8; d < 16; d *= 1.045) {

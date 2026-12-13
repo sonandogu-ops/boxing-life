@@ -12,7 +12,8 @@ const log = [];
 // 확인용: 내 선수(왼쪽) 얼굴 상자(CSS px). 머리 관절 기준 얼굴 중심·정수리를 화면에 투영한다.
 function headRect() {
   const v = R3D.current(), T3 = R3D.T(), hd = v.me.j.head, cv = v.host.querySelector('canvas').getBoundingClientRect();
-  const a = hd.localToWorld(new T3.Vector3(0, 0.2, 0)).project(v.camera), b = hd.localToWorld(new T3.Vector3(0, 0.45, 0)).project(v.camera);
+  const hp = (v.me.humanoid ? v.me.humanoid.getRawBoneNode('head') : hd).getWorldPosition(new T3.Vector3());
+  const a = hp.clone().add(new T3.Vector3(0, 0.08, 0)).project(v.camera), b = hp.clone().add(new T3.Vector3(0, 0.2, 0)).project(v.camera);
   const x = cv.left + (a.x + 1) / 2 * cv.width, y = cv.top + (1 - a.y) / 2 * cv.height;
   const rr = Math.max(28, Math.abs((b.y - a.y) / 2 * cv.height) * 1.5);
   return { x: x - rr, y: y - rr, w: rr * 2 };

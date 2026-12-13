@@ -56,13 +56,17 @@ test('하이브리드: 로비·집 = 2D 그림 + 3D 캐릭터, 지도·훈련·�
     assert.equal(v.view, 'fig:lobby'); assert.ok(v.mounted, '로비 3D 캐릭터');
     assert.ok(await shown(p, '.v7-lobby .v7-bg img'), '로비 2D 체육관 그림');
     assert.equal(await p.evaluate(() => document.querySelector('.r3d-cv').parentElement.classList.contains('v7-hero')), true);
-    // 커스텀 변경이 즉시 반영되는지: 글러브를 바꾸면 3D 모델 글러브 색이 달라진다
-    const col = () => p.evaluate(() => { const m = R3D.current().hero.mats.Glove; return m ? m.color.getHexString() : null; });
+    // VRM 캐릭터가 실제로 떴는지(모델·humanoid·표정)
+    const vs = await p.evaluate(() => ({ url: R3D.vrmURL, hum: !!R3D.current().hero.humanoid, ex: Object.keys(R3D.current().hero.EX).length }));
+    assert.match(String(vs.url), /assets\/characters\/(main|sample)\.vrm$/, 'VRM 모델 경로');
+    assert.ok(vs.hum && vs.ex > 0, 'humanoid·표정');
+    // 커스텀 변경이 즉시 반영되는지: 상의(로브)를 바꾸면 VRM 상의 색조(장비 색 + 티어 색)가 달라진다
+    const col = () => p.evaluate(() => { const m = R3D.current().hero.mats.find(x => /Tops/i.test(x.name)); return m ? m.color.getHexString() : null; });
     const c0 = await col();
-    await p.evaluate(() => { S.gear = S.gear || {}; S.gear.glove = 'glove1'; save(); v7Refresh(); });
+    await p.evaluate(() => { S.gear = S.gear || {}; S.gear.robe = S.gear.robe === 'robe1' ? 'robe0' : 'robe1'; save(); v7Refresh(); });
     await p.waitForTimeout(900);
     const c1 = await col();
-    assert.ok(c0 && c1 && c0 !== c1, '글러브 색 즉시 반영 ' + c0 + '→' + c1);
+    assert.ok(c0 && c1 && c0 !== c1, '상의 색조 즉시 반영 ' + c0 + '→' + c1);
 
     // 선수 카드: 증명사진·초상은 2D 그대로(3D 캔버스가 붙지 않는다)
     await p.evaluate(() => UI.go('player'));
