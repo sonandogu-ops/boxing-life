@@ -11,6 +11,7 @@
   var APR = 2.48;       // 에이프런 끝(플랫폼 반폭)
   var FLOOR = -0.62;    // 링 바닥 높이 (캔버스 = 0)
   var ROPE_Y = [0.3, 0.53, 0.77];
+  var FZ = 0.3;         // 선수가 싸우는 줄(z): 링 중앙보다 카메라 쪽 → 앞쪽 빈 캔버스가 줄고 얼굴이 크게 보인다
   var TIER = {
     local: { bg: 'arena-local.webp', canvas: '#efe3c8', grain: '#d7c39c', logo: '#b84a36', apron: '#d9c7a2', skirt: '#2c4a7e', skirtTxt: '#f6e6c4',
       post: '#8a5a3a', ropes: ['#d0402e', '#f4ede0', '#2f5fb0'], pads: ['#c9372c', '#2f5fb0', '#f4ede0', '#f4ede0'], floor: '#3e2618',
@@ -213,8 +214,8 @@
       var oppL = opt.opp || R3D.lookFor(opt.oppName || '상대', tier === 'world' ? 4 : tier === 'pro' ? 2 : 0);
       v.me = R3D.Hero(proto, { look: me.look, gear: me.gear, pose: 'stance', headgear: !!opt.headgear });
       v.op = R3D.Hero(proto, { look: oppL.look, gear: oppL.gear, pose: 'stance', headgear: !!opt.headgear, gloveCol: opt.oppGlove || '#3b67b0', trunk: '#2d3e6e', trunkBand: '#f4ead6' });
-      v.me.root.rotation.y = Math.PI / 2; v.op.root.rotation.y = -Math.PI / 2;
-      v.me.root.position.set(-1.1, 0, 0); v.op.root.position.set(1.1, 0, 0);
+      v.me.root.rotation.y = Math.PI / 2 - 0.42; v.op.root.rotation.y = -Math.PI / 2 + 0.42;   // 카메라 쪽으로 몸을 틀어 반측면 얼굴
+      v.me.root.position.set(-1.1, 0, FZ); v.op.root.position.set(1.1, 0, FZ);
       v.scene.add(v.me.root); v.scene.add(v.op.root);
       v.ref = R3D.Hero(proto, { look: { skin: 1, hair: 3, eyes: 1 }, gear: { hair: 'hair3' }, top: 'shirt', shirt: '#f4f1e8', trunk: '#2b2630', noGloves: true, pose: 'idle', noAura: true });
       v.ref.root.position.set(0, 0, -1.5); v.scene.add(v.ref.root);
@@ -326,17 +327,17 @@
     var tx, tz;
     if (down) {
       var dside = down === v.me ? -1 : 1;
-      tx = down.root.position.x + dside * 0.7; tz = -0.6;    // 쓰러진 선수 머리맡 뒤쪽(이긴 선수와 반대편)
+      tx = down.root.position.x + dside * 0.7; tz = FZ - 1.15;   // 쓰러진 선수 머리맡 뒤쪽(이긴 선수와 반대편)
       rs.count += dt0;
       v.ref.setPose(rs.count > 0.6 ? 'count' : 'point', 9);
     } else {
-      tx = cx * 0.85 + Math.sin(t * 0.35) * 0.25; tz = -1.55 + Math.sin(t * 0.27) * 0.12;
+      tx = cx * 0.85 + Math.sin(t * 0.35) * 0.25; tz = FZ - 1.75 + Math.sin(t * 0.27) * 0.12;
       v.ref.setPose(Math.abs(tx - rs.x) > 0.08 ? 'walk' : 'ref', 8);
     }
     var rk = Math.min(1, dt * (down ? 2.2 : 1.6));
     rs.x += (tx - rs.x) * rk; rs.z += (tz - rs.z) * rk;
     v.ref.root.position.set(rs.x, 0, rs.z);
-    var look = down ? Math.atan2(down.root.position.x - rs.x, down.root.position.z - rs.z) : Math.atan2(cx - rs.x, 0.0 - rs.z);
+    var look = down ? Math.atan2(down.root.position.x - rs.x, down.root.position.z - rs.z) : Math.atan2(cx - rs.x, FZ - rs.z);
     v.ref.root.rotation.y += (look - v.ref.root.rotation.y) * Math.min(1, dt * 5);
     v.ref.update(dt);
     // 로프 장력: 선수가 로프 가까이 가면 그 변이 바깥으로 밀린다(스프링)
@@ -367,23 +368,54 @@
     var intro = v.intro > 0 ? Math.min(1, v.introT / v.intro) : 1;
     v.introT += dt0;
     if (v.keyLight) v.keyLight.intensity = v.keyI * (intro < 1 ? (intro > 0.55 ? 1 : 0.15) : 1);
-    // 카메라: 눈높이 위에서 3/4 측면. 두 선수의 가운데를 화면 중심에 두고, 간격·타격에 따라 살짝 줌.
-    var aspect = Math.max(0.45, v.camera.aspect || 1);
-    var tanV = Math.tan(v.camera.fov * Math.PI / 360), tanH = tanV * aspect;
-    var ang = 0.36;                                 // 3/4 측면
-    var span = gap * Math.cos(ang) / 2 + 0.8;       // 화면 가로로 담을 반폭(가까운 선수 원근 여유 포함)
-    var want = Math.max(span / tanH, 6.8);          // 링 앞 에이프런·스커트까지 들어오는 최소 거리
+    // 카메라: 두 선수를 잇는 축(x)에 거의 수직인 측면, 살짝 위에서. 선수는 카메라 쪽으로 몸을 틀어 둘 다 반측면 얼굴이 보인다.
+    // 화면비마다 (거리, 시선 높이)를 풀어서: 머리 꼭대기 ≤ 화면 위 1/3 선(위 1/3은 2D 배경),
+    // 링 앞단(에이프런·스커트 윗단) ≥ 화면 아래 끝, 두 선수 좌우 여백 확보 — 를 만족하는 가장 가까운 구도.
     var focusX = cx;
-    if (c.koFocus && (F.me.ko || F.op.ko)) { var kh = c.koFocus === 'me' ? v.me : v.op; focusX = kh.root.position.x * 0.6 + cx * 0.4; want *= 0.88; }
-    want *= 1 - c.zoom * 0.12;
+    if (c.koFocus && (F.me.ko || F.op.ko)) { var kh = c.koFocus === 'me' ? v.me : v.op; focusX = kh.root.position.x * 0.5 + cx * 0.5; }
+    c.x += (focusX - c.x) * Math.min(1, dt0 * 3);
+    c.solveT = (c.solveT || 0) - dt0;
+    if (c.solveT <= 0 || !c.sol) { c.sol = solveCam(v, c.x, v.me.root.position.x, v.op.root.position.x); c.solveT = 0.12; }
+    var want = c.sol.d, wantY = c.sol.y;
+    if (c.koFocus && (F.me.ko || F.op.ko)) want *= 0.95;
+    want *= 1 - c.zoom * 0.1;
     c.zoom = Math.max(0, c.zoom - dt0 * 1.6);
-    c.d += (want - c.d) * Math.min(1, dt0 * 2.4); c.x += (focusX - c.x) * Math.min(1, dt0 * 3);
+    c.d += (want - c.d) * Math.min(1, dt0 * 2.4);
+    c.ly = c.ly == null ? wantY : c.ly + (wantY - c.ly) * Math.min(1, dt0 * 2.4);
     c.shake = Math.max(0, c.shake - dt0 * 0.7);
     var sx = (Math.random() - 0.5) * c.shake, sy = (Math.random() - 0.5) * c.shake;
-    var dd = c.d + (1 - intro) * 3;
-    var pitch = 0.42;                                // 내려다보는 각(약 24°)
-    var ty = 0.45, look = 0.18;   // 선수 발 근처를 겨눈다 → 선수는 화면 가운데, 아래엔 링 앞단·스커트, 위엔 2D 배경   // 선수(0.5)보다 위를 바라봐서 선수는 화면 아래쪽, 위쪽엔 2D 배경
-    v.camera.position.set(c.x - Math.sin(ang) * dd * Math.cos(pitch) + sx, ty + dd * Math.sin(pitch) + sy, Math.cos(ang) * dd * Math.cos(pitch));
-    v.camera.lookAt(c.x + sx * 0.3, look, 0);
+    camAt(v.camera, c.x + sx * 0.3, c.ly + sy * 0.3, c.d + (1 - intro) * 3);
+    v.camera.position.x += sx; v.camera.position.y += sy;
+  }
+  var CAM_ANG = 0.1, CAM_PITCH = 0.44;  // 측면에서 6° 앞쪽, 25° 내려다봄(앞 로프가 선수 발 아래로 지나가게)
+  function camAt(cam, x, ly, d) {
+    cam.position.set(x - Math.sin(CAM_ANG) * d * Math.cos(CAM_PITCH), ly + d * Math.sin(CAM_PITCH), FZ + Math.cos(CAM_ANG) * d * Math.cos(CAM_PITCH));
+    cam.lookAt(x, ly, FZ);
+    cam.updateMatrixWorld(true);
+  }
+  var scratch = null, P3 = null;
+  function ndcY(cam, x, y, z) { P3.set(x, y, z).project(cam); return P3.y; }
+  function ndcX(cam, x, y, z) { P3.set(x, y, z).project(cam); return P3.x; }
+  function solveCam(v, x, mx, ox) {
+    var T3 = T();
+    if (!scratch) { scratch = new T3.PerspectiveCamera(); P3 = new T3.Vector3(); }
+    var cam = scratch; cam.fov = v.camera.fov; cam.aspect = v.camera.aspect || 1; cam.near = 0.1; cam.far = 80; cam.updateProjectionMatrix();
+    var HEAD = 1.14, TOP = 0.3, BOT = -0.97, SIDE = 0.86;
+    var lo = Math.min(mx, ox) - 0.45, hi = Math.max(mx, ox) + 0.45;
+    var best = null;
+    for (var d = 3.8; d < 16; d *= 1.045) {
+      // 머리 꼭대기가 TOP에 오는 시선 높이(시선을 올릴수록 장면은 아래로)
+      var a = -1.5, b = 2.5;
+      for (var k = 0; k < 14; k++) {
+        var m = (a + b) / 2; camAt(cam, x, m, d);
+        if (Math.max(ndcY(cam, mx, HEAD, FZ), ndcY(cam, ox, HEAD, FZ)) > TOP) a = m; else b = m;
+      }
+      camAt(cam, x, b, d);
+      best = { d: d, y: b };
+      var apron = ndcY(cam, x, -0.2, APR);                       // 링 앞단(에이프런 끝 바로 아래 = 스커트 윗단)
+      var side = Math.max(Math.abs(ndcX(cam, lo, 0.6, FZ)), Math.abs(ndcX(cam, hi, 0.6, FZ)));
+      if (apron >= BOT && side <= SIDE) break;
+    }
+    return best;
   }
 })();

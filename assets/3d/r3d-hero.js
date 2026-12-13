@@ -151,13 +151,21 @@
     });
     H.restHipY = H.j.hips ? H.j.hips.position.y : 0;
     if (opt.outline !== false) R3D.outline(root, opt.outlineColor || '#4a2a20', opt.outlineW || 0.0034);
-    var sh = R3D.blob(0.26, 0.26); wrap.add(sh); H.shadow = sh;
+    // 그림자: 발밑 진한 접지 그림자 + 키 라이트 반대쪽으로 늘어진 그림자 (월드 축 기준으로 방향 유지)
+    var sg = new T.Group(); sg.position.y = 0.004; wrap.add(sg);
+    var softBlack = function (op) { return new T.MeshBasicMaterial({ map: R3D.soft(), color: '#1a0c08', transparent: true, opacity: op, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }); };
+    var contact = new T.Mesh(new T.PlaneGeometry(0.62, 0.5), softBlack(0.85)); contact.rotation.x = -Math.PI / 2; contact.renderOrder = 1; sg.add(contact);
+    var cast = new T.Mesh(new T.PlaneGeometry(1, 1), softBlack(0.42)); cast.rotation.x = -Math.PI / 2; cast.renderOrder = 1; sg.add(cast);
+    H.shadow = sg; H.shContact = contact; H.shCast = cast;
+    H.shadowDir = opt.shadowDir || [0.32, -0.22];   // 키 라이트(앞 위 왼쪽) 반대쪽
+    H.footFix = 0.036;   // 서 있을 때 밑창이 바닥(0)에 닿는 높이
     H.show = function (n, on) { var o = H.parts[n]; if (o) o.visible = !!on; };
     H.color = function (n, c) { if (mats[n] && c) mats[n].color.set(c); };
     H.set = function (look, gear, extra) { applyLook(H, look || {}, gear || {}, extra || {}); return H; };
     H.setPose = function (name, speed) { if (P[name]) { H.pose = name; H.speed = speed || 10; } return H; };
     H.expr = function (ex, dur) { H.exprOv = ex; H.exprT = dur || 0.6; return H; };
     H.blinkT = 1 + Math.random() * 3;
+    if (!_v3) { _v3 = new T.Vector3(); _v3b = new T.Vector3(); _v3c = new T.Vector3(); }
     H.update = function (dt) { stepPose(H, dt); };
     H.snap = function () { stepPose(H, 1, true); };
     H.set(opt.look, opt.gear, opt);
@@ -221,6 +229,8 @@
   }
 
   var _tmp = [0, 0, 0];
+  var GROUND_SKIP = { run: 1, walk: 1, win: 1, rope: 1, down: 1, sit: 1 };
+  var _v3 = null, _v3b = null, _v3c = null;
   function stepPose(H, dt, snap) {
     H.t += dt;
     var tgt = P[H.pose] || P.idle;
@@ -272,7 +282,16 @@
     var down = tgt._down ? 1 : 0;
     H.downK = (H.downK || 0) + (down - (H.downK || 0)) * Math.min(1, dt * (down ? 5 : 3));
     H.body.rotation.x = -H.downK * 1.45;
-    H.body.position.y = H.downK * 0.12;
+    // 발 접지: 전투 자세에선 실제 무릎 위치로 밑창 높이를 계산해 캔버스(0)에 붙인다
+    var ft = 0.036;
+    if (!GROUND_SKIP[H.pose] && H.downK < 0.05 && H.j.kneeL && H.j.kneeR) {
+      H.root.updateMatrixWorld(true);
+      var rootY = H.root.getWorldPosition(_v3).y;
+      var yl = H.j.kneeL.localToWorld(_v3b.set(0, -0.15, 0.02)).y, yr = H.j.kneeR.localToWorld(_v3c.set(0, -0.15, 0.02)).y;
+      ft = H.footFix - (Math.min(yl, yr) - rootY);
+    }
+    H.footFix += (ft - H.footFix) * Math.min(1, dt * 18);
+    H.body.position.y = H.footFix + H.downK * 0.12;
     H.body.position.z = -H.downK * 0.25;
     if (H.mouth > 0) H.mouth -= dt;
     // 표정: 일시 표정(피격 등) > 포즈 표정 > 기본 + 깜빡임
@@ -283,7 +302,19 @@
     if (H.blinkT < 0) { H.blinkT = 2.2 + Math.random() * 2.8; }
     if (ex === 'neutral' && H.blinkT < 0.12) ex = 'blink';
     setFace(H, ex);
-    if (H.shadow) { H.shadow.scale.setScalar(1 + H.downK * 1.6); H.shadow.position.z = -H.downK * 0.35; }
+    if (H.shadow) {
+      var ry = H.root.rotation.y; H.shadow.rotation.y = -ry;
+      var dK = H.downK, dir = H.shadowDir;
+      // 다운: 누운 몸 쪽(캐릭터 뒤)으로 그림자를 늘린다
+      var bx = -Math.sin(ry) * dK * 0.45, bz = -Math.cos(ry) * dK * 0.45;
+      H.shContact.position.set(bx, 0, bz); H.shContact.scale.set(1 + dK * 0.8, 1 + dK * 1.6, 1);
+      var air = Math.max(0, H.footFix - 0.036);   // 뛰면 그림자가 옅고 작아진다
+      H.shContact.material.opacity = 0.85 * Math.max(0.35, 1 - air * 6);
+      H.shCast.position.set(bx + dir[0] * 0.55, 0, bz + dir[1] * 0.55);
+      var dl = Math.sqrt(dir[0] * dir[0] + dir[1] * dir[1]);
+      H.shCast.scale.set(0.5 + dl * 1.3 + dK * 0.6, 0.42 + dK * 0.6, 1);
+      H.shCast.rotation.z = Math.atan2(-dir[1], dir[0]);   // 평면 로컬 y = 월드 -z
+    }
     if (H.aura) { H.aura.material.opacity = 0.42 + Math.sin(t * 3) * 0.12; }
     if (H.auraPts) {
       if (Math.random() < dt * 14) R3D.burst(H.auraPts, { x: (Math.random() - 0.5) * 0.5, y: 0.1 + Math.random() * 0.6, z: (Math.random() - 0.5) * 0.3 }, 1, 0.15, 0.5, 1.1);

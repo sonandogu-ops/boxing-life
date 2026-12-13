@@ -143,65 +143,65 @@ def vignette(img, k=0.55, col=(20, 10, 8)):
 
 def local():
     w, h = W * S, H * S
-    img = vgrad(w, h, [(0, (96, 62, 44)), (0.35, (150, 98, 62)), (0.62, (122, 78, 50)), (1, (60, 38, 28))]).convert('RGBA')
+    img = vgrad(w, h, [(0, (110, 70, 48)), (0.25, (150, 98, 62)), (0.42, (122, 78, 50)), (0.6, (70, 44, 32)), (1, (40, 26, 20))]).convert('RGBA')
     d = ImageDraw.Draw(img)
     # 높은 창문 (노을빛)
     for i in range(4):
         x = 60 * S + i * 210 * S
-        img.alpha_composite(glow((w, h), (x + 70 * S, 300 * S), (110 * S, 150 * S), (255, 196, 120), 90, 40 * S))
-        d.rounded_rectangle([x, 150 * S, x + 140 * S, 420 * S], radius=8 * S, fill=(255, 214, 150, 255), outline=(92, 58, 38, 255), width=int(10 * S))
-        d.line([(x + 70 * S, 150 * S), (x + 70 * S, 420 * S)], fill=(92, 58, 38, 255), width=int(8 * S))
-        d.line([(x, 285 * S), (x + 140 * S, 285 * S)], fill=(92, 58, 38, 255), width=int(8 * S))
-        img.alpha_composite(beam((w, h), (x + 70 * S, 300 * S), (x - 90 * S, 1100 * S), (x + 120 * S, 1100 * S), (255, 200, 130), 45, 26 * S))
+        img.alpha_composite(glow((w, h), (x + 70 * S, 150 * S), (110 * S, 110 * S), (255, 196, 120), 90, 40 * S))
+        d.rounded_rectangle([x, 50 * S, x + 140 * S, 250 * S], radius=8 * S, fill=(255, 214, 150, 255), outline=(92, 58, 38, 255), width=int(10 * S))
+        d.line([(x + 70 * S, 50 * S), (x + 70 * S, 250 * S)], fill=(92, 58, 38, 255), width=int(8 * S))
+        d.line([(x, 150 * S), (x + 140 * S, 150 * S)], fill=(92, 58, 38, 255), width=int(8 * S))
+        img.alpha_composite(beam((w, h), (x + 70 * S, 160 * S), (x - 90 * S, 800 * S), (x + 120 * S, 800 * S), (255, 200, 130), 45, 26 * S))
     # 나무 벽판
-    for y in range(450 * S, 720 * S, 22 * S):
+    for y in range(270 * S, 440 * S, 22 * S):
         d.line([(0, y), (w, y)], fill=(110, 70, 44, 255), width=int(2 * S))
     # 현수막(글자 없이 띠 + 엠블럼)
-    banner(img, (330 * S, 470 * S, 570 * S, 560 * S), (190, 62, 48), (246, 214, 160), emblem=True)
+    banner(img, (330 * S, 268 * S, 570 * S, 340 * S), (190, 62, 48), (246, 214, 160), emblem=True)
     for bx, bc in ((90 * S, (52, 82, 140)), (690 * S, (52, 82, 140))):
-        banner(img, (bx, 480 * S, bx + 110 * S, 560 * S), bc, (246, 214, 160))
+        banner(img, (bx, 275 * S, bx + 110 * S, 335 * S), bc, (246, 214, 160))
     # 접이식 의자 관중(성기게)
-    crowd(img, 760 * S, 2, (74, 46, 36), (255, 196, 130), density=0.6, seed=11, scale=1.0, chairs=True)
+    crowd(img, 400 * S, 3, (74, 46, 36), (255, 196, 130), density=0.7, seed=11, scale=1.0, chairs=True)
     img = img.filter(ImageFilter.GaussianBlur(0.6 * S))
     vignette(img, 0.5, (40, 22, 14))
     return img
 
 def pro():
     w, h = W * S, H * S
-    img = vgrad(w, h, [(0, (34, 20, 24)), (0.4, (78, 36, 36)), (0.65, (58, 28, 30)), (1, (24, 14, 16))]).convert('RGBA')
-    truss(img, 90 * S, (40, 30, 32), [150 * S, 330 * S, 570 * S, 750 * S], (255, 214, 150))
+    img = vgrad(w, h, [(0, (40, 22, 26)), (0.22, (84, 38, 38)), (0.45, (58, 28, 30)), (1, (22, 12, 14))]).convert('RGBA')
+    truss(img, 30 * S, (40, 30, 32), [150 * S, 330 * S, 570 * S, 750 * S], (255, 214, 150))
     for lx, tx in ((150, 330), (330, 420), (570, 480), (750, 570)):
-        img.alpha_composite(beam((w, h), (lx * S, 150 * S), ((tx - 160) * S, 1200 * S), ((tx + 160) * S, 1200 * S), (255, 214, 160), 55, 22 * S))
+        img.alpha_composite(beam((w, h), (lx * S, 90 * S), ((tx - 160) * S, 800 * S), ((tx + 160) * S, 800 * S), (255, 214, 160), 55, 22 * S))
     # 뒤 벽 LED 띠(글자 없음, 은은한 그라데이션)
     d = ImageDraw.Draw(img)
-    d.rounded_rectangle([60 * S, 470 * S, 840 * S, 540 * S], radius=10 * S, fill=(120, 34, 34, 255))
-    img.alpha_composite(glow((w, h), (450 * S, 505 * S), (380 * S, 40 * S), (255, 140, 90), 120, 22 * S))
+    d.rounded_rectangle([60 * S, 250 * S, 840 * S, 300 * S], radius=10 * S, fill=(120, 34, 34, 255))
+    img.alpha_composite(glow((w, h), (450 * S, 275 * S), (380 * S, 40 * S), (255, 140, 90), 120, 22 * S))
     for i in range(3):
-        banner(img, ((120 + i * 270) * S, 300 * S, (220 + i * 270) * S, 400 * S), (150, 32, 36), (233, 193, 92), emblem=(i == 1))
-    crowd(img, 600 * S, 4, (40, 22, 24), (255, 190, 130), density=0.92, seed=21, scale=1.0, flashes=10, signs=[(246, 226, 180), (233, 193, 92)])
-    bokeh(img, 40, (0, 560 * S, w, 760 * S), [(255, 214, 150), (255, 170, 120)], seed=8)
+        banner(img, ((120 + i * 270) * S, 140 * S, (220 + i * 270) * S, 220 * S), (150, 32, 36), (233, 193, 92), emblem=(i == 1))
+    crowd(img, 330 * S, 5, (40, 22, 24), (255, 190, 130), density=0.92, seed=21, scale=1.0, flashes=14, signs=[(246, 226, 180), (233, 193, 92)])
+    bokeh(img, 40, (0, 300 * S, w, 560 * S), [(255, 214, 150), (255, 170, 120)], seed=8)
     vignette(img, 0.6, (14, 6, 8))
     return img
 
 def world():
     w, h = W * S, H * S
-    img = vgrad(w, h, [(0, (26, 14, 30)), (0.35, (84, 30, 52)), (0.6, (70, 26, 40)), (1, (20, 10, 16))]).convert('RGBA')
-    truss(img, 70 * S, (36, 24, 36), [120 * S, 280 * S, 450 * S, 620 * S, 780 * S], (255, 222, 150))
+    img = vgrad(w, h, [(0, (40, 18, 40)), (0.2, (96, 34, 58)), (0.45, (70, 26, 40)), (1, (20, 10, 16))]).convert('RGBA')
+    truss(img, 20 * S, (36, 24, 36), [120 * S, 280 * S, 450 * S, 620 * S, 780 * S], (255, 222, 150))
     for lx, tx, c in ((120, 300, (255, 206, 120)), (280, 400, (255, 236, 190)), (450, 450, (255, 220, 150)), (620, 500, (255, 236, 190)), (780, 600, (255, 206, 120))):
-        img.alpha_composite(beam((w, h), (lx * S, 130 * S), ((tx - 150) * S, 1200 * S), ((tx + 150) * S, 1200 * S), c, 60, 20 * S))
+        img.alpha_composite(beam((w, h), (lx * S, 80 * S), ((tx - 150) * S, 800 * S), ((tx + 150) * S, 800 * S), c, 60, 20 * S))
     d = ImageDraw.Draw(img)
     # 대형 스크린 2개 (금색 테두리, 글로우)
     for x0 in (70, 560):
-        d.rounded_rectangle([x0 * S, 250 * S, (x0 + 270) * S, 400 * S], radius=12 * S, fill=(52, 18, 34, 255), outline=(233, 193, 92, 255), width=int(5 * S))
-        img.alpha_composite(glow((w, h), ((x0 + 135) * S, 325 * S), (120 * S, 60 * S), (255, 120, 110), 110, 26 * S))
+        d.rounded_rectangle([x0 * S, 110 * S, (x0 + 270) * S, 220 * S], radius=12 * S, fill=(52, 18, 34, 255), outline=(233, 193, 92, 255), width=int(5 * S))
+        img.alpha_composite(glow((w, h), ((x0 + 135) * S, 165 * S), (120 * S, 60 * S), (255, 120, 110), 110, 26 * S))
     # 가운데 벨트 엠블럼(금)
-    banner(img, (380 * S, 250 * S, 520 * S, 400 * S), (110, 22, 40), (240, 202, 102), emblem=True)
-    crowd(img, 520 * S, 6, (36, 16, 28), (255, 200, 150), density=0.97, seed=31, scale=0.95, flashes=34, signs=[(240, 202, 102), (246, 226, 200), (220, 70, 70)])
-    bokeh(img, 90, (0, 470 * S, w, 820 * S), [(255, 222, 150), (255, 160, 140), (240, 202, 102)], seed=9, rmax=12)
+    banner(img, (380 * S, 110 * S, 520 * S, 220 * S), (110, 22, 40), (240, 202, 102), emblem=True)
+    crowd(img, 280 * S, 7, (36, 16, 28), (255, 200, 150), density=0.97, seed=31, scale=0.9, flashes=40, signs=[(240, 202, 102), (246, 226, 200), (220, 70, 70)])
+    bokeh(img, 90, (0, 250 * S, w, 600 * S), [(255, 222, 150), (255, 160, 140), (240, 202, 102)], seed=9, rmax=12)
     # 금 꽃가루
     rnd = random.Random(4)
     for _ in range(70):
-        x, y = rnd.uniform(0, w), rnd.uniform(0, 900 * S)
+        x, y = rnd.uniform(0, w), rnd.uniform(0, 600 * S)
         r = rnd.uniform(2, 5) * S
         d.polygon([(x, y - r), (x + r * 0.5, y), (x, y + r), (x - r * 0.5, y)], fill=(250, 214, 120, 200))
     vignette(img, 0.6, (12, 4, 10))
