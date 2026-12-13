@@ -72,6 +72,13 @@ test('하이브리드: 로비·집 = 2D 그림 + 3D 캐릭터, 지도·훈련·�
     const hue = h => { const T = { r: parseInt(h.slice(-6, -4), 16), g: parseInt(h.slice(-4, -2), 16), b: parseInt(h.slice(-2), 16) }; return Object.entries(T).sort((a, b) => b[1] - a[1])[0][0]; };
     assert.equal(hue(gv.col), hue(gv.gear), '글러브 색 = 장비 색 계열 ' + gv.col + ' / ' + gv.gear);
     assert.ok(gv.tk >= 1 && gv.vc, '트렁크 셰이더 ' + JSON.stringify(gv));
+    // 헤어 장비를 바꾸면 3D 머리색이 바로 바뀐다(hair0 흑발 → hair4 골드)
+    const hairCol = () => p.evaluate(() => { const m = R3D.current().hero.mats.find(x => /HAIR/.test(x.name) && !x.isOutline); return m.color.getHexString(); });
+    const h0 = await hairCol();
+    await p.evaluate(() => { S.gear.hair = S.gear.hair === 'hair4' ? 'hair0' : 'hair4'; save(); v7Refresh(); });
+    await p.waitForTimeout(900);
+    assert.notEqual(await hairCol(), h0, '헤어 장비 색 반영');
+    await p.evaluate(() => { S.gear.hair = 'hair0'; save(); v7Refresh(); });
     // 커스텀 변경이 즉시 반영되는지: 상의(로브)를 바꾸면 VRM 상의 색조(장비 색 + 티어 색)가 달라진다
     const col = () => p.evaluate(() => { const m = R3D.current().hero.mats.find(x => /Tops/i.test(x.name)); return m ? m.color.getHexString() : null; });
     const c0 = await col();

@@ -553,7 +553,9 @@
     var white = new T.Color(1, 1, 1);
     // 상대 선수(글러브 색을 받은 쪽): 상의를 그 색으로 확실히 갈라 놓는다
     if (ex.gloveCol && !ex.shirt) topTint = new T.Color(ex.gloveCol).lerp(new T.Color(TIER[tier]), 0.12);
-    var hairTint = new T.Color(ex.hairColor || HAIR[Math.max(0, Math.min(4, look.hair | 0))]);
+    // 머리색: 헤어 장비(hair0~4)가 우선, 없으면 캐릭터 생성 때 고른 look.hair (예전 hero.glb 와 같은 규칙)
+    var hidx = gear.hair ? (parseInt(String(gear.hair).replace('hair', ''), 10) || 0) : (look.hair | 0);
+    var hairTint = new T.Color(ex.hairColor || HAIR[Math.max(0, Math.min(4, hidx))]);
     // 바지: 따로 준 색(상대·심판) 또는 상의 색을 어둡게
     var bottom = ex.trunk ? new T.Color(ex.trunk).multiplyScalar(0.55) : topTint.clone().multiplyScalar(0.42);   // 트렁크 아래 바지는 더 어둡게
     H.mats.forEach(function (m) {
