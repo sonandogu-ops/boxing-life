@@ -11,6 +11,7 @@
   var APR = 2.48;       // 에이프런 끝(플랫폼 반폭)
   var FLOOR = -0.62;    // 링 바닥 높이 (캔버스 = 0)
   var ROPE_Y = [0.3, 0.53, 0.77];
+  var TURN = 0.78;     // 선수 몸통 회전(측면 기준 약 45°): 예전 24°에 20°를 더 틀어 둘 다 반측면 얼굴이 보인다
   var FZ = 0.3;         // 선수가 싸우는 줄(z): 링 중앙보다 카메라 쪽 → 앞쪽 빈 캔버스가 줄고 얼굴이 크게 보인다
   var TIER = {
     local: { bg: 'arena-local.webp', canvas: '#efe3c8', grain: '#d7c39c', logo: '#b84a36', apron: '#d9c7a2', skirt: '#2c4a7e', skirtTxt: '#f6e6c4',
@@ -35,8 +36,13 @@
     // 천 결: 가는 가로·세로 실 + 얼룩
     g.globalAlpha = 0.06; g.strokeStyle = cfg.grain; g.lineWidth = 1;
     for (var i = 0; i < N; i += 3) { g.beginPath(); g.moveTo(0, i + r()); g.lineTo(N, i + r()); g.stroke(); g.beginPath(); g.moveTo(i + r(), 0); g.lineTo(i + r(), N); g.stroke(); }
-    g.globalAlpha = 0.05; g.fillStyle = '#8a6a48';
-    for (var k = 0; k < 40; k++) { var x = r() * N, y = r() * N, rr = 10 + r() * 60; g.beginPath(); g.ellipse(x, y, rr, rr * (0.5 + r() * 0.5), r() * 3, 0, 7); g.fill(); }
+    // 땀 자국: 적고 진하게, 선수 줄(z=FZ)보다 뒤쪽(텍스처 위쪽 = 링 안쪽 깊은 곳)에만
+    g.fillStyle = '#6e4a30';
+    for (var k = 0; k < 6; k++) {
+      var x = N * (0.24 + r() * 0.52), y = N * (0.16 + r() * 0.26), rr = 7 + r() * 13;
+      g.globalAlpha = 0.16 + r() * 0.08; g.beginPath(); g.ellipse(x, y, rr, rr * (0.45 + r() * 0.35), r() * 3, 0, 7); g.fill();
+      g.globalAlpha = 0.1; g.beginPath(); g.ellipse(x + rr * 1.3, y + rr * 0.4, rr * 0.35, rr * 0.25, 0, 0, 7); g.fill();
+    }
     g.globalAlpha = 1;
     // 에이프런(로프 바깥) 띠 + 로프 안쪽 테두리선
     var e = Math.round(N * (APR - A) / (2 * APR));
@@ -214,12 +220,12 @@
       var oppL = opt.opp || R3D.lookFor(opt.oppName || '상대', tier === 'world' ? 4 : tier === 'pro' ? 2 : 0);
       v.me = R3D.Hero(proto, { look: me.look, gear: me.gear, pose: 'stance', headgear: !!opt.headgear });
       v.op = R3D.Hero(proto, { look: oppL.look, gear: oppL.gear, pose: 'stance', headgear: !!opt.headgear, gloveCol: opt.oppGlove || '#3b67b0', trunk: '#2d3e6e', trunkBand: '#f4ead6' });
-      v.me.root.rotation.y = Math.PI / 2 - 0.42; v.op.root.rotation.y = -Math.PI / 2 + 0.42;   // 카메라 쪽으로 몸을 틀어 반측면 얼굴
+      v.me.root.rotation.y = Math.PI / 2 - TURN; v.op.root.rotation.y = -Math.PI / 2 + TURN;   // 카메라 쪽으로 몸을 틀어 반측면 얼굴
       v.me.root.position.set(-1.1, 0, FZ); v.op.root.position.set(1.1, 0, FZ);
       v.scene.add(v.me.root); v.scene.add(v.op.root);
       v.ref = R3D.Hero(proto, { look: { skin: 1, hair: 3, eyes: 1 }, gear: { hair: 'hair3' }, top: 'shirt', shirt: '#f4f1e8', trunk: '#2b2630', noGloves: true, pose: 'idle', noAura: true });
-      v.ref.root.position.set(0, 0, -1.5); v.scene.add(v.ref.root);
-      v.refS = { x: 0, z: -1.5, count: 0 };
+      v.ref.root.position.set(0.8, 0, -A + 0.42); v.scene.add(v.ref.root);
+      v.refS = { x: 0.8, z: -A + 0.42, count: 0, side: 1 };
       v.npcs = [];
       // 카메라: 눈높이보다 위, 3/4 측면
       v.camera.fov = 32; v.camera.near = 0.1; v.camera.far = 60; v.camera.updateProjectionMatrix();
@@ -322,6 +328,7 @@
     if (F.op.ko) pm = 'win'; if (F.me.ko) po = 'win';
     v.me.setPose(pm, fast[pm] ? 24 : 12); v.op.setPose(po, fast[po] ? 24 : 12);
     if (!frozen) { v.me.update(dt); v.op.update(dt); }
+    faceCam(v.me, 1); faceCam(v.op, -1);
     // 심판: 선수들 맞은편(카메라 반대쪽)에서 거리를 두고 따라다닌다. 다운 때만 다가가 카운트.
     var rs = v.refS, down = F.me.ko ? v.me : F.op.ko ? v.op : null;
     var tx, tz;
@@ -331,7 +338,12 @@
       rs.count += dt0;
       v.ref.setPose(rs.count > 0.6 ? 'count' : 'point', 9);
     } else {
-      tx = cx * 0.85 + Math.sin(t * 0.35) * 0.25; tz = FZ - 1.75 + Math.sin(t * 0.27) * 0.12;
+      // 평소엔 링 뒤 로프 가까이 물러나 있고, 두 선수 사이(화면상 겹침)를 피해 한쪽 옆으로 비켜 선다
+      var gapX = Math.abs(v.op.root.position.x - v.me.root.position.x);
+      if (rs.side == null) rs.side = 1;
+      if (Math.abs(rs.x - cx) < 0.3 && gapX < 1.4) rs.side = rs.x < cx ? -1 : 1;
+      tx = cx + rs.side * (gapX / 2 + 0.85) + Math.sin(t * 0.35) * 0.12; tz = -A + 0.42 + Math.sin(t * 0.27) * 0.06;
+      tx = Math.max(-A + 0.4, Math.min(A - 0.4, tx));
       v.ref.setPose(Math.abs(tx - rs.x) > 0.08 ? 'walk' : 'ref', 8);
     }
     var rk = Math.min(1, dt * (down ? 2.2 : 1.6));
@@ -343,7 +355,7 @@
     // 로프 장력: 선수가 로프 가까이 가면 그 변이 바깥으로 밀린다(스프링)
     v.ropes.forEach(function (rp) {
       var tgt = 0, u = rp.u;
-      [v.me, v.op, v.ref].forEach(function (H) {
+      [v.me, v.op].forEach(function (H) {   // 심판은 뒤 로프 앞에 서 있을 뿐 로프를 밀지 않는다
         var p = H.root.position;
         var dOut = p.x * rp.out.x + p.z * rp.out.z;          // 바깥 방향 거리
         var near = dOut - (A - 0.55);
@@ -386,6 +398,24 @@
     var sx = (Math.random() - 0.5) * c.shake, sy = (Math.random() - 0.5) * c.shake;
     camAt(v.camera, c.x + sx * 0.3, c.ly + sy * 0.3, c.d + (1 - intro) * 3);
     v.camera.position.x += sx; v.camera.position.y += sy;
+  }
+  /* 포즈 표의 몸통 비틀기(y)는 왼쪽 선수 기준 → 오른쪽 선수는 좌우를 뒤집어 같은 반측면이 되게 하고,
+     둘 다 머리를 카메라 쪽으로 조금 더 돌려 얼굴(눈·입)이 보이게 한다. update() 뒤에 매 프레임 덧씌운다. */
+  var MIRROR = { armL: 'armR', armR: 'armL', foreL: 'foreR', foreR: 'foreL', legL: 'legR', legR: 'legL', kneeL: 'kneeR', kneeR: 'kneeL', gloveL: 'gloveR', gloveR: 'gloveL' };
+  function faceCam(H, side) {
+    if (!H.j || H.downK > 0.3) return;
+    if (side < 0 && H.cur && H.rest) {
+      // 오른쪽 선수는 포즈 전체를 거울상으로: 좌우 관절을 맞바꾸고 y·z 회전 부호를 뒤집는다(앞손이 얼굴을 가리지 않게)
+      for (var n in H.j) {
+        var j = H.j[n], pn = MIRROR[n] || n, cp = H.cur[pn], r = H.rest[n];
+        if (!j || !cp || !r) continue;
+        j.rotation.set(r.x + cp[0], r.y - cp[1], r.z - cp[2]);
+      }
+    }
+    // 포즈의 가슴·머리 비틀기가 얼굴을 카메라 반대로 돌리므로, 두 선수 모두 머리·가슴을 카메라 쪽으로 더 돌린다
+    var hd = H.j.head, ch = H.j.chest;
+    if (hd) hd.rotation.y -= side * 0.34;
+    if (ch) ch.rotation.y -= side * 0.12;
   }
   var CAM_ANG = 0.1, CAM_PITCH = 0.44;  // 측면에서 6° 앞쪽, 25° 내려다봄(앞 로프가 선수 발 아래로 지나가게)
   function camAt(cam, x, ly, d) {

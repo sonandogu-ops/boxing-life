@@ -20793,7 +20793,7 @@ UI.help = function () {
   };
 
   /* UI 참조 갱신 (마지막에 재정의된 함수들을 UI에 다시 연결) */
-  try { V7SCENES.career.sub = 'CAREER · 랭킹 · 위치 · 연표 · 전당 · 기록'; } catch (e) { }
+  try { V7SCENES.career.sub = 'CAREER · 랭킹·위치·연표·전당·기록'; } catch (e) { }
   UI.renderHome = renderHome;
   UI.v97Version = V97.ver;
 })();
@@ -21421,13 +21421,15 @@ img.v10-ph.v10-wait{filter:blur(3px) saturate(.9)}
 /* 로비: 2D 체육관 그림은 그대로, 2D 캐릭터 자리에 3D 캐릭터 */
 .v7-hero.r3d-host > .rig{visibility:hidden}
 .v7-hero.r3d-host .r3d-cv{z-index:1}
-.v7-hero.r3d-host:after{content:""; position:absolute; left:22%; right:22%; bottom:-1.5%; height:6%; border-radius:50%; z-index:0; pointer-events:none;
-  background:radial-gradient(closest-side,rgba(20,10,4,.55),rgba(20,10,4,0))}
 /* 집: 2D 방 그림 위에 3D 캐릭터 (2D 모드에선 이 칸이 비어 있어 main 화면과 같다) */
-.v8-rm-stage .r3d-fig{position:absolute; left:54%; bottom:5%; height:64%; aspect-ratio:300/520; transform:translateX(-50%); pointer-events:none; z-index:1}
-.v8-rm-stage .r3d-fig:after{content:""; position:absolute; left:14%; right:14%; bottom:-1%; height:7%; border-radius:50%;
-  background:radial-gradient(closest-side,rgba(40,22,10,.42),rgba(40,22,10,0)); z-index:-1}
-.v8-rm-stage .r3d-fig:not(.r3d-host):after{display:none}
+.v8-rm-stage .r3d-fig{position:absolute; left:54%; bottom:7%; height:min(46%,236px); aspect-ratio:300/520; transform:translateX(-50%); pointer-events:none; z-index:1}
+/* 집 화면은 390×844 세로를 꽉 채운다: 방 그림이 남는 높이를 모두 쓰고(cover), 금색 핀은 잘린 만큼 JS로 다시 놓는다 */
+.v7-scene-body > .page:has(> .v8-rm){min-height:100%; display:flex; flex-direction:column}
+.v7-scene-body .v8-rm{flex:1 1 auto; min-height:100%; box-sizing:border-box}
+.v7-scene-body .v8-rm-stage{flex:1 1 auto; min-height:240px}
+.v7-scene-body .v8-rm-stage > img{position:absolute; inset:0; width:100%; height:100%; aspect-ratio:auto; object-fit:cover; object-position:50% 60%}
+/* 커리어 등 장면 부제는 한 줄 — 넘치면 말줄임 */
+.v7-scene-t span{white-space:nowrap; overflow:hidden; text-overflow:ellipsis; letter-spacing:.1em}
 /* 상점 미리보기 */
 .v9s-fig.r3d-host > .rig,.fit-rig.r3d-host > .rig{visibility:hidden}
 .v9s-fig.r3d-host,.fit-rig.r3d-host{background:radial-gradient(70% 60% at 50% 55%,rgba(255,222,170,.55),rgba(255,222,170,0))}
@@ -21841,9 +21843,26 @@ img.v10-ph.v10-wait{filter:blur(3px) saturate(.9)}
     }
     return m;
   }
+  /* 집 화면: 방 그림이 cover 로 잘리면(세로로 꽉 채움) 그림 기준 % 로 찍힌 금색 핀을 잘린 그림 위 자리로 옮긴다 */
+  function fitRoomPins() {
+    document.querySelectorAll('.v7-scene-body .v8-rm-stage').forEach(function (st) {
+      var im = st.querySelector(':scope > img'); if (!im) return;
+      var W = st.clientWidth, H = st.clientHeight; if (!W || !H) return;
+      var ar = (im.naturalWidth && im.naturalHeight) ? im.naturalWidth / im.naturalHeight : 1.5;
+      var Wi = Math.max(W, H * ar), Hi = Math.max(H, W / ar), ox = (W - Wi) * 0.5, oy = (H - Hi) * 0.6;
+      if (!im.dataset.fitHook) { im.dataset.fitHook = 1; im.addEventListener('load', fitRoomPins); }
+      st.querySelectorAll('.v8-pin').forEach(function (pn) {
+        if (!pn.dataset.ox) { pn.dataset.ox = parseFloat(pn.style.left); pn.dataset.oy = parseFloat(pn.style.top); }
+        var x = ox + Wi * pn.dataset.ox / 100, y = oy + Hi * pn.dataset.oy / 100;
+        pn.style.left = (x / W * 100).toFixed(2) + '%'; pn.style.top = (y / H * 100).toFixed(2) + '%';
+        pn.style.display = (x < 12 || x > W - 12 || y < 12 || y > H - 12) ? 'none' : '';
+      });
+    });
+  }
   (function watchMap() {
     var pend2 = 0;
-    function run() { try { ensureMap(); } catch (e) { console.warn('[v10r] map', e); } }
+    function run() { try { ensureMap(); } catch (e) { console.warn('[v10r] map', e); } try { fitRoomPins(); } catch (e) { } }
+    window.addEventListener('resize', function () { try { fitRoomPins(); } catch (e) { } });
     new MutationObserver(function () {
       if (pend2) return;
       pend2 = requestAnimationFrame(function () { pend2 = 0; run(); });

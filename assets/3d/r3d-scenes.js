@@ -45,13 +45,20 @@
       var yaw = opt.yaw == null ? -0.3 : opt.yaw, sway = 0;
       H.root.rotation.y = yaw;
       v.scene.add(H.root); v.hero = H; v.me = H;
-      var cam = v.camera, top = 1.3, foot = -0.03, fov = 24;
+      // 접지 그림자: 발밑에 진한 접촉 그림자 + 넓고 옅은 그림자(카메라를 조금 내려다보게 해서 바닥 면이 보인다)
+      var T3 = T(), sm = R3D.soft();
+      [[0.5, 0.2, 1], [0.62, 0.3, 0.9], [1.1, 0.5, 0.5]].forEach(function (q) {
+        var m = new T3.Mesh(new T3.PlaneGeometry(1, 1), new T3.MeshBasicMaterial({ map: sm, color: '#000000', transparent: true, opacity: q[2], depthWrite: false }));
+        m.rotation.x = -Math.PI / 2; m.scale.set(q[0], q[1], 1); m.position.set(0.04, 0.004, 0.02); m.renderOrder = -1;
+        v.scene.add(m);
+      });
+      var cam = v.camera, top = 1.3, foot = -0.13, fov = 24;
       cam.fov = fov; cam.updateProjectionMatrix();
       function fit() {
         var a = cam.aspect || 0.6, tn = Math.tan(fov * Math.PI / 360);
         var d = Math.max((top - foot) / 0.94 / 2 / tn, 0.9 / 2 / (tn * a));
         var cy = (top + foot) / 2;
-        cam.position.set(0, cy + d * 0.05, d); cam.lookAt(0, cy, 0);
+        cam.position.set(0, cy + d * 0.14, d); cam.lookAt(0, cy, 0);
       }
       v.onResize = fit; fit();
       v.update = function (dt) {
