@@ -95,6 +95,16 @@ test('하이브리드: 로비·집 = 2D 그림 + 3D 캐릭터, 지도·훈련·�
     v = await viewOf(p, 2500); assert.match(v.view, /^arena:/); assert.ok(v.mounted, '시합 링');
     const gap = await p.evaluate(() => { const a = R3D.current(); return Math.abs(a.me.root.position.x - a.op.root.position.x); });
     assert.ok(gap > 0.46, '선수 간격 ' + gap.toFixed(2));
+    // 어깨 너머 로우 앵글: 내 선수 = 왼쪽 전경, 상대 = 오른쪽 가운데 전신(머리는 타이머 아래, 발은 아래 로프 띠 위)
+    await p.waitForFunction(() => (R3D.current().camS.k || 0) > 0.98, null, { timeout: 20000 });
+    const cam = await p.evaluate(() => {
+      const v = R3D.current(), T3 = R3D.T(), H = R3D.HERO_H, pr = (x, y, z) => new T3.Vector3(x, y, z).project(v.camera);
+      const m = v.me.root.position, o = v.op.root.position;
+      return { fov: v.camera.fov, camY: v.camera.position.y, meX: pr(m.x, H * 0.8, m.z).x, opX: pr(o.x, H * 0.55, o.z).x, opHead: pr(o.x, H, o.z).y, opFeet: pr(o.x, 0, o.z).y };
+    });
+    assert.ok(cam.camY < (await p.evaluate(() => R3D.HERO_H)) * 0.85, '로우 앵글(어깨보다 낮게) ' + JSON.stringify(cam));
+    assert.ok(cam.meX < -0.15 && cam.opX > 0 && cam.opX > cam.meX + 0.3, '나 왼쪽 · 상대 오른쪽 ' + JSON.stringify(cam));
+    assert.ok(cam.opHead < 0.75 && cam.opFeet > -0.75, '상대 전신 ' + JSON.stringify(cam));
     // Mixamo 클립이 하나도 없으면(assets/3d/anim/clips.json 빈 목록) 조용히 절차 포즈
     assert.deepEqual(await p.evaluate(() => R3D.animLoad()), [], '기본 클립 목록 = 비어 있음');
     assert.equal(await p.evaluate(() => R3D.current().me.anim || null), null, '절차 포즈 폴백');

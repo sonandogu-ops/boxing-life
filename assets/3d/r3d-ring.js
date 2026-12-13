@@ -174,8 +174,11 @@
         var a = out.clone().multiplyScalar(A * 0.985).add(side.clone().multiplyScalar(-A)).setY(y);
         var b = out.clone().multiplyScalar(A * 0.985).add(side.clone().multiplyScalar(A)).setY(y);
         var geo = new T3.TubeGeometry(new T3.LineCurve3(a, b), 40, 0.03, 8, false);
-        var m = new T3.Mesh(geo, ropeMat(cfg.ropes[k], U)); g.add(m);
-        var o = new T3.Mesh(geo, ropeOutline(U, OL)); o.renderOrder = -1; g.add(o);
+        var rmM = ropeMat(cfg.ropes[k], U), rmO = ropeOutline(U, OL);
+        rmM.userData.front = rmO.userData.front = s === 3 ? 1 : s === 0 ? 0.6 : 0;   // OTS 카메라 앞을 지나는 변(내 등 뒤·관중석 쪽)
+        (v.ropeMats = v.ropeMats || []).push(rmM, rmO);
+        var m = new T3.Mesh(geo, rmM); g.add(m);
+        var o = new T3.Mesh(geo, rmO); o.renderOrder = -1; g.add(o);
       });
       v.ropes.push({ U: U, out: out, side: side, push: 0, vel: 0, u: 0.5 });
     }
@@ -336,6 +339,7 @@
     if (F.op.ko) pm = 'win'; if (F.me.ko) po = 'win';
     v.me.setPose(pm, fast[pm] ? 24 : 12); v.op.setPose(po, fast[po] ? 24 : 12);
     if (!frozen) { v.me.update(dt); v.op.update(dt); } else { v.me.fx(0); v.op.fx(0); }
+    v.me.faceK = v.op.faceK = v.faceK == null ? 1 : v.faceK;
     faceCam(v.me, 1); faceCam(v.op, -1);
     // 심판: 선수들 맞은편(카메라 반대쪽)에서 거리를 두고 따라다닌다. 다운 때만 다가가 카운트.
     var rs = v.refS, down = F.me.ko ? v.me : F.op.ko ? v.op : null;
@@ -351,6 +355,11 @@
       if (rs.side == null) rs.side = 1;
       if (Math.abs(rs.x - cx) < 0.3 && gapX < 1.4) rs.side = rs.x < cx ? -1 : 1;
       tx = cx + rs.side * (gapX / 2 + 0.85) + Math.sin(t * 0.35) * 0.12; tz = -A + 0.42 + Math.sin(t * 0.27) * 0.06;
+      // OTS 카메라: 두 선수 사이 한가운데 뒤에 서면 시선을 뺏는다 → 내 등 뒤 쪽 먼 로프 앞(화면에선 내 몸 뒤로 가려지는 자리)
+      if ((c.k || 0) > 0.5 && c.op) {
+        var mp = v.me.root.position, ddx = mp.x - c.op[0], ddz = mp.z - c.op[2];
+        tz = -A + 0.45; tx = mp.x + ddx * (tz - mp.z) / (ddz || -1) + Math.sin(t * 0.35) * 0.06;   // 카메라→내 선수 직선의 먼 로프 쪽 연장선
+      }
       tx = Math.max(-A + 0.4, Math.min(A - 0.4, tx));
       v.ref.setPose(Math.abs(tx - rs.x) > 0.08 ? 'walk' : 'ref', 8);
     }
@@ -409,6 +418,34 @@
     var sx = tr * 0.12 * (Math.sin(t * 47.3) + 0.6 * Math.sin(t * 29.1 + 1.7)) / 1.6;
     var sy = tr * 0.1 * (Math.sin(t * 41.7 + 0.5) + 0.6 * Math.sin(t * 23.9 + 2.9)) / 1.6;
     camAt(v.camera, c.x + sx * 0.3, c.ly + sy * 0.3, c.d + (1 - intro) * 3);
+    // 어깨 너머 로우 앵글(OTS): 내 선수 오른쪽 어깨 뒤·어깨보다 조금 낮은 곳에서 상대를 본다.
+    // 인트로와 KO 때는 위의 측면 카메라(얼굴이 보이는 구도)로 돌아간다. k = OTS 섞는 정도
+    var otsOn = v.camMode !== 'side' && intro >= 1 && !(F.me.ko || F.op.ko);
+    c.k = c.k == null ? (otsOn ? 1 : 0) : c.k + ((otsOn ? 1 : 0) - c.k) * Math.min(1, dt0 * (otsOn ? 1.8 : 3.2));
+    if (c.k > 0.002) {
+      c.otsT = (c.otsT || 0) - dt0;
+      if (c.otsT <= 0 || !c.ots) { c.ots = otsCam(v, v.me.root.position.x, v.op.root.position.x); c.otsT = 0.12; }
+      var o = c.ots, zk = 1 - c.zoom * 0.1;
+      if (!c.op) { c.op = o.p.slice(); c.oq = o.q.slice(); }
+      for (var ii = 0; ii < 3; ii++) { c.op[ii] += (o.p[ii] - c.op[ii]) * Math.min(1, dt0 * 3); c.oq[ii] += (o.q[ii] - c.oq[ii]) * Math.min(1, dt0 * 3); }
+      var sp = v.camera.position, sq = c.sq || (c.sq = [0, 0, 0]);
+      sq[0] = c.x + sx * 0.3; sq[1] = c.ly + sy * 0.3; sq[2] = FZ;
+      var k = c.k * c.k * (3 - 2 * c.k);
+      // 강타 줌: 카메라를 목표 쪽으로 살짝 당긴다
+      var px = c.op[0] + (c.oq[0] - c.op[0]) * (1 - zk), py = c.op[1] + (c.oq[1] - c.op[1]) * (1 - zk), pz = c.op[2] + (c.oq[2] - c.op[2]) * (1 - zk);
+      sp.set(sp.x + (px - sp.x) * k, sp.y + (py - sp.y) * k, sp.z + (pz - sp.z) * k);
+      v.camera.lookAt(sq[0] + (c.oq[0] - sq[0]) * k, sq[1] + (c.oq[1] - sq[1]) * k, sq[2] + (c.oq[2] - sq[2]) * k);
+      var fov = 32 + (OTS_FOV - 32) * k;
+      if (Math.abs(v.camera.fov - fov) > 0.01) { v.camera.fov = fov; v.camera.updateProjectionMatrix(); }
+      v.camera.updateMatrixWorld(true);
+    } else if (v.camera.fov !== 32) { v.camera.fov = 32; v.camera.updateProjectionMatrix(); }
+    // 몸 방향: OTS 에선 나는 등·어깨 3/4 뒷측면, 상대는 카메라 정면 쪽
+    var kk = c.k || 0;
+    v.me.root.rotation.y = Math.PI / 2 - (TURN + (OTS_TURN_ME - TURN) * kk);
+    v.op.root.rotation.y = -Math.PI / 2 + (TURN + (OTS_TURN_OP - TURN) * kk);
+    v.faceK = 1 - kk;
+    // 앞 로프가 화면 아래에서 선수 몸·글러브를 가리지 않게 OTS 땐 조금 투명하게
+    if (v.ropeMats) v.ropeMats.forEach(function (rm) { var op = 1 - 0.45 * kk * rm.userData.front; if (rm.isShaderMaterial) { rm.visible = op > 0.8; return; } if (rm.opacity !== op) { rm.opacity = op; rm.transparent = op < 0.999; rm.depthWrite = op > 0.999; } });
     v.camera.position.x += sx; v.camera.position.y += sy;
     if (tr > 0.001) { v.camera.rotateZ(tr * 0.045 * Math.sin(t * 37.3 + 4.1)); v.camera.updateMatrixWorld(true); }
     // 녹화(리플레이용) · KO 0.5초 뒤 리플레이 시작
@@ -547,7 +584,8 @@
   function faceCam(H, side) {
     if (!H.j || H.downK > 0.3) return;
     H.mirror = side < 0;   // Mixamo 클립도 거울상으로(r3d-vrm.js applyAnim)
-    H.faceAdd = [-0.14, -side * (side > 0 ? 0.57 : 0.34), -side * 0.12];   // 클립 위에 다시 얹는 얼굴·가슴 돌림
+    var fk = H.faceK == null ? 1 : H.faceK;   // OTS 카메라에선 얼굴을 카메라로 돌리는 보정을 뺀다(나는 상대를 본다)
+    H.faceAdd = [-0.14 * fk, -side * (side > 0 ? 0.57 : 0.34) * fk, -side * 0.12 * fk];   // 클립 위에 다시 얹는 얼굴·가슴 돌림
     if (side < 0 && H.cur && H.rest) {
       // 오른쪽 선수는 포즈 전체를 거울상으로: 좌우 관절을 맞바꾸고 y·z 회전 부호를 뒤집는다(앞손이 얼굴을 가리지 않게)
       for (var n in H.j) {
@@ -559,8 +597,8 @@
     // 포즈의 가슴·머리 비틀기가 얼굴을 카메라 반대로 돌리므로, 두 선수 모두 머리·가슴을 카메라 쪽으로 더 돌린다
     var hd = H.j.head, ch = H.j.chest;
     // 내 선수(왼쪽)는 카메라가 대각선 위에서 보는 쪽이라 더 돌린다(+13°). 턱을 살짝 들어 앞머리가 눈을 덮지 않게 한다.
-    if (hd) { hd.rotation.y -= side * (side > 0 ? 0.57 : 0.34); hd.rotation.x -= 0.14; }
-    if (ch) ch.rotation.y -= side * 0.12;
+    if (hd) { hd.rotation.y -= side * (side > 0 ? 0.57 : 0.34) * fk; hd.rotation.x -= 0.14 * fk; }
+    if (ch) ch.rotation.y -= side * 0.12 * fk;
     // 가드(기본 자세·가드·스텝): 글러브를 턱 아래로 내려 눈 위를 가리지 않게
     if (GUARD_LOW[H.pose]) {
       ['armL', 'armR'].forEach(function (n) { var a = H.j[n]; if (a) a.rotation.x += 0.26; });
@@ -572,6 +610,44 @@
     cam.position.set(x - Math.sin(CAM_ANG) * d * Math.cos(CAM_PITCH), ly + d * Math.sin(CAM_PITCH), FZ + Math.cos(CAM_ANG) * d * Math.cos(CAM_PITCH));
     cam.lookAt(x, ly, FZ);
     cam.updateMatrixWorld(true);
+  }
+  /* OTS 구도 풀이: 카메라 = 내 선수 뒤(b)·관중석 쪽 옆(s)·높이 h, 시선 = 내 어깨 → 상대 가슴 사이(u).
+     목표: 상대 전신이 오른쪽 가운데(머리 ≤ 타이머 아래 · 발 ≥ 아래 1/4 띠 위), 내 선수는 왼쪽 전경 35~40%,
+     내 머리 꼭대기는 화면 위 끝 근처(살짝 잘려도 됨). 0.12초마다 격자로 찾는다(투영 몇 백 번). */
+  var OTS_FOV = 50, OTS_TURN_ME = 0.2, OTS_TURN_OP = 0.42;
+  var oc = null;
+  function otsCam(v, mx, ox) {
+    var T3 = T();
+    if (!scratch) { scratch = new T3.PerspectiveCamera(); P3 = new T3.Vector3(); }
+    oc = oc || new T3.PerspectiveCamera();
+    oc.fov = OTS_FOV; oc.aspect = v.camera.aspect || 1; oc.near = 0.1; oc.far = 80; oc.updateProjectionMatrix();
+    if (!P3) P3 = new T3.Vector3();
+    var HH = R3D.HERO_H || 1.45, best = null, bs = 1e9;
+    for (var hi = 0; hi < 3; hi++) for (var b = 0.4; b <= 2.6; b += 0.15) for (var sd = 0.4; sd <= 2.6; sd += 0.15) for (var u = 0.45; u <= 0.9; u += 0.075) {
+      var h = HH * (0.62 + 0.08 * hi);
+      var px = mx - b, py = h, pz = FZ + sd;
+      var qx = mx + (ox - mx) * u, qy = HH * (0.62 - 0.08 * u), qz = FZ;
+      oc.position.set(px, py, pz); oc.lookAt(qx, qy, qz); oc.updateMatrixWorld(true);
+      P3.set(ox, HH + 0.04, FZ).project(oc); var oh = P3.y, ohx = P3.x;
+      P3.set(ox, 0, FZ).project(oc); var of = P3.y;
+      P3.set(ox, HH * 0.55, FZ).project(oc); var ocx = P3.x;
+      P3.set(mx, HH * 0.82, FZ).project(oc); var msx = P3.x, msz = P3.z;
+      P3.set(mx, HH + 0.04, FZ).project(oc); var mh = P3.y;
+      if (msz > 1 || msz < -1) continue;
+      var sc = 0;
+      sc += Math.max(0, oh - 0.68) * 12 + Math.max(0, -0.6 - of) * 12;     // 상대 전신: 머리는 타이머(캔버스 위 10%) 아래, 발은 로프 띠 위
+      sc += Math.abs(ocx - 0.3) * 4;                                       // 상대는 오른쪽 가운데
+      sc += Math.abs(msx + 0.52) * 3;                                      // 내 어깨는 왼쪽 전경(화면 왼쪽 35~40%)
+      sc += Math.max(0, 0.9 - mh) * 7 + Math.max(0, mh - 1.12) * 3;       // 내 머리 꼭대기 = 위 끝 근처(살짝 잘려도 됨)
+      sc += Math.max(0, 0.75 - (oh - of)) * 4;                             // 상대가 너무 작지 않게
+      // 링 앞 로프(관중석 쪽 변 z = A, 맨 윗줄)가 화면 아래 1/4 띠에 사선으로 걸리는지
+      var rp = 0;
+      for (var rx = -A; rx <= A + 0.01; rx += A / 3) { P3.set(rx, ROPE_Y[2], A).project(oc); if (P3.z > -1 && P3.z < 1 && P3.y > -1 && P3.y < -0.5 && Math.abs(P3.x) < 1) rp++; }
+      sc += rp >= 2 ? 0 : (2 - rp) * 1.1;
+      sc += b * 0.12;
+      if (sc < bs) { bs = sc; best = { p: [px, py, pz], q: [qx, qy, qz], s: sc }; }
+    }
+    return best;
   }
   var scratch = null, P3 = null;
   function ndcY(cam, x, y, z) { P3.set(x, y, z).project(cam); return P3.y; }
