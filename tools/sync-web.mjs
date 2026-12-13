@@ -21,7 +21,9 @@ export function injectPlatform(html) {
 export function syncWeb(outDir = path.join(ROOT, 'www')) {
   fs.rmSync(outDir, { recursive: true, force: true });
   fs.mkdirSync(outDir, { recursive: true });
-  fs.cpSync(path.join(ROOT, 'assets'), path.join(outDir, 'assets'), { recursive: true });
+  // assets/characters/sample.vrm 은 가공 전 원본(출처 보존용) — 게임은 sample.opt.vrm 을 읽으니 앱에는 넣지 않는다
+  const SKIP = new Set([path.join(ROOT, 'assets', 'characters', 'sample.vrm')]);
+  fs.cpSync(path.join(ROOT, 'assets'), path.join(outDir, 'assets'), { recursive: true, filter: (f) => !SKIP.has(f) });
   fs.cpSync(path.join(ROOT, 'platform'), path.join(outDir, 'platform'), { recursive: true });
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   fs.writeFileSync(path.join(outDir, 'index.html'), injectPlatform(html));

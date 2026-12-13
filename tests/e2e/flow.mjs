@@ -21,7 +21,7 @@ export async function openGame({ root = '.', page = 'index.html', viewport = { w
   const errors = [];
   const bad = [];
   p.on('pageerror', e => errors.push('pageerror: ' + e.message));
-  // assets/characters/main.vrm 은 선택 파일: 없으면 404 로 존재를 확인하고 sample.vrm 을 쓴다(의도된 확인이라 실패로 세지 않는다)
+  // assets/characters/main.vrm 은 선택 파일: 없으면 404 로 존재를 확인하고 sample.opt.vrm 을 쓴다(의도된 확인이라 실패로 세지 않는다)
   const optional = (u) => /\/assets\/characters\/main\.vrm$/.test(String(u || ''));
   p.on('console', m => { if (m.type() === 'error' && !(optional(m.location().url) && /404/.test(m.text()))) errors.push('console: ' + m.text()); });
   p.on('response', r => { if (r.status() >= 400 && !(r.status() === 404 && optional(r.url()))) bad.push(r.status() + ' ' + r.url()); });

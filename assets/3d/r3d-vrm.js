@@ -10,7 +10,7 @@
   var TARGET_H = 1.45;     // 머리 꼭대기 높이(월드). 링(사각 4.3)에 사람 비율로 선다. 카메라 구도는 R3D.HERO_H 를 읽는다.
   R3D.HERO_H = TARGET_H;
   var CB = window.R3D_BASE ? String(window.R3D_BASE).replace(/3d\/?$/, 'characters/') : 'assets/characters/';   // tools/preview-3d.html 은 ../assets/
-  var MODELS = [CB + 'main.vrm', CB + 'sample.vrm'];
+  var MODELS = [CB + 'main.vrm', CB + 'sample.opt.vrm'];   // sample.opt.vrm = sample.vrm(원본) 을 tools/vrm-opt.mjs 로 예산에 맞춘 것
 
   /* ---- 포즈 표: 관절별 [x, y, z] 회전 오프셋(라디안). 캐릭터 정면 = +Z, 왼쪽 = +X ---- */
   var P = {};
@@ -152,6 +152,47 @@
   }
 
   var protoP = null;
+  /* 옷(셔츠·바지)·머리 텍스처를 회색조로 바꾸고 밝기를 끌어올린다(로드 때 한 번, 복제본이 같이 쓴다).
+     원본 색(짙은 남색 조끼·주황 머리)에 곱하기만 해선 티어 색·상대 파랑이 안 읽혀서, 명암만 남기고 색은 재질 color 로 준다. */
+  function neutralize(root) {
+    var T = R3D.T(), done = new Map();
+    function gray(tex, lo, gam) {
+      if (!tex || !tex.image) return tex;
+      if (done.has(tex)) return done.get(tex);
+      var im = tex.image, w = im.width, h = im.height, cv = document.createElement('canvas');
+      cv.width = w; cv.height = h;
+      var cx = cv.getContext('2d'); cx.drawImage(im, 0, 0);
+      var d = cx.getImageData(0, 0, w, h), a = d.data;
+      for (var i = 0; i < a.length; i += 4) {
+        var L = (a[i] * 0.299 + a[i + 1] * 0.587 + a[i + 2] * 0.114) / 255;
+        var v = Math.round(255 * (lo + (1 - lo) * Math.pow(L, gam)));
+        a[i] = a[i + 1] = a[i + 2] = v;
+      }
+      cx.putImageData(d, 0, 0);
+      var t = new T.CanvasTexture(cv);
+      t.colorSpace = tex.colorSpace; t.flipY = tex.flipY; t.wrapS = tex.wrapS; t.wrapT = tex.wrapT;
+      t.magFilter = tex.magFilter; t.minFilter = tex.minFilter; t.anisotropy = tex.anisotropy; t.channel = tex.channel;
+      t.needsUpdate = true;
+      done.set(tex, t);
+      return t;
+    }
+    root.traverse(function (o) {
+      if (!o.isMesh) return;
+      (Array.isArray(o.material) ? o.material : [o.material]).forEach(function (m) {
+        var n = String(m.name || '');
+        var cloth = /Tops|Bottoms|Accessory/i.test(n), hair = /HAIR/i.test(n);
+        if (!(cloth || hair) || !m.map) return;
+        var lo = hair ? 0.2 : 0.3, gam = hair ? 0.9 : 0.75;
+        var src = m.map;
+        m.map = gray(src, lo, gam);
+        if (m.shadeMultiplyTexture === src) m.shadeMultiplyTexture = m.map;
+        else if (m.shadeMultiplyTexture) m.shadeMultiplyTexture = gray(m.shadeMultiplyTexture, lo * 0.8, gam);
+        if (m.color) m.color.setRGB(1, 1, 1);
+        m.needsUpdate = true;
+      });
+    });
+  }
+
   R3D.heroProto = function () {
     if (protoP) return protoP;
     var T = R3D.T(), VR = T.VRM;
@@ -181,6 +222,7 @@
         o.frustumCulled = false;
         (Array.isArray(o.material) ? o.material : [o.material]).forEach(tuneMToon);
       });
+      neutralize(vrm.scene);
       // 통계(예산 기록용)
       var st = { tris: 0, meshes: 0, mats: new Set(), tex: new Set(), drawCalls: 0 };
       vrm.scene.traverse(function (o) {
@@ -408,7 +450,8 @@
   };
 
   /* look/gear → 색조. 옷(상의) = 장비 티어 색(T1 회색 ~ T5 금색)과 장비 색을 섞는다. 상대는 opt 색으로 */
-  var HAIR = ['#ffffff', '#5a5a66', '#c08a5a', '#f0d27a', '#9a8a7a'];   // 머리색 조(곱하기): 그대로 · 흑발 · 갈색 · 금발 · 잿빛
+  // 머리색(장비 hair0~4 와 같은 순서): 기본 흑발 · 은발 언더컷 · 레드 브라운 · 블루 블랙 · 골드 블론드. 회색조 텍스처에 곱한다
+  var HAIR = ['#3a3234', '#d9dbe2', '#9a4a30', '#2c3450', '#e6bf62'];
   var TIER = ['#9a9ea6', '#9a9ea6', '#7f9fc4', '#a07bc8', '#d36a4a', '#e0b445'];
   function applyLook(H, look, gear, ex) {
     var T = R3D.T();
@@ -419,13 +462,15 @@
     // 상대 선수(글러브 색을 받은 쪽): 상의를 그 색으로 확실히 갈라 놓는다
     if (ex.gloveCol && !ex.shirt) topTint = new T.Color(ex.gloveCol).lerp(new T.Color(TIER[tier]), 0.25);
     var hairTint = new T.Color(ex.hairColor || HAIR[Math.max(0, Math.min(4, look.hair | 0))]);
-    var bottom = ex.trunk ? new T.Color(ex.trunk) : null;
+    // 바지: 따로 준 색(상대·심판) 또는 상의 색을 어둡게
+    var bottom = ex.trunk ? new T.Color(ex.trunk) : topTint.clone().multiplyScalar(0.5);
     H.mats.forEach(function (m) {
       var b = m.userData.base; if (!b || !m.color) return;
       var n = m.name || '', c = b.clone();
-      // VRoid 샘플은 겉옷(가디건)이 Bottoms 재질, 긴 원피스가 Tops 재질이다 → 옷(CLOTH) 전체에 색조를 곱한다(신발 제외)
-      if (/CLOTH/i.test(n) && !/Shoes/i.test(n)) c.multiply(white.clone().lerp(topTint, 0.9));
-      else if (/HAIR/i.test(n)) c.multiply(white.clone().lerp(hairTint, 0.6));
+      // 남자 샘플(Sakurada Fumiriya): Tops = 셔츠, Bottoms = 바지, AccessoryNeck = 목 장식. 신발은 그대로
+      if (/Bottoms/i.test(n)) c.multiply(white.clone().lerp(bottom, 0.92));
+      else if (/CLOTH/i.test(n) && !/Shoes/i.test(n)) c.multiply(white.clone().lerp(topTint, 0.9));
+      else if (/HAIR/i.test(n)) c.multiply(hairTint);
       m.color.copy(c);
       if (m.shadeColorFactor && WARM_SHADE) m.shadeColorFactor.copy(c).multiply(WARM_SHADE);
     });

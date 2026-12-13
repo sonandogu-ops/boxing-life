@@ -58,7 +58,7 @@ test('하이브리드: 로비·집 = 2D 그림 + 3D 캐릭터, 지도·훈련·�
     assert.equal(await p.evaluate(() => document.querySelector('.r3d-cv').parentElement.classList.contains('v7-hero')), true);
     // VRM 캐릭터가 실제로 떴는지(모델·humanoid·표정)
     const vs = await p.evaluate(() => ({ url: R3D.vrmURL, hum: !!R3D.current().hero.humanoid, ex: Object.keys(R3D.current().hero.EX).length }));
-    assert.match(String(vs.url), /assets\/characters\/(main|sample)\.vrm$/, 'VRM 모델 경로');
+    assert.match(String(vs.url), /assets\/characters\/(main|sample\.opt)\.vrm$/, 'VRM 모델 경로');
     assert.ok(vs.hum && vs.ex > 0, 'humanoid·표정');
     // 커스텀 변경이 즉시 반영되는지: 상의(로브)를 바꾸면 VRM 상의 색조(장비 색 + 티어 색)가 달라진다
     const col = () => p.evaluate(() => { const m = R3D.current().hero.mats.find(x => /Tops/i.test(x.name)); return m ? m.color.getHexString() : null; });
