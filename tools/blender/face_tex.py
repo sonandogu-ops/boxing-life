@@ -166,11 +166,10 @@ def cell(expr, sharp):
             open_eye(img, cx, cy, side, sharp)
             brow(img, cx, by, side, angle=0.18 if not sharp else 0.42)
         elif expr == 'attack':
-            open_eye(img, cx, cy, side, sharp, narrow=0.45)
+            open_eye(img, cx, cy, side, sharp, narrow=0.72)   # 작은 화면에서도 눈동자가 보이게(실눈 X)
             brow(img, cx, by + EYE_W * 0.32, side, angle=0.95, thick=1.15)
         elif expr == 'hurt':
-            if side > 0: closed_eye(img, cx, cy, 'squeeze', side)
-            else: open_eye(img, cx, cy, side, sharp, narrow=0.2)
+            open_eye(img, cx, cy, side, sharp, narrow=0.5 if side > 0 else 0.62)   # 찡그려도 두 눈은 뜬 채(시합 중 얼굴이 읽히게)
             brow(img, cx, by - EYE_W * 0.1, side, angle=-0.7)
         elif expr == 'ko':
             closed_eye(img, cx, cy, 'x')

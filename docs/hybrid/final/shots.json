@@ -2,84 +2,84 @@
  {
   "name": "01-lobby",
   "view": "fig:lobby",
-  "fps": 57,
+  "fps": 43,
   "q": "mid",
   "on": true
  },
  {
   "name": "02-player-card",
   "view": null,
-  "fps": 57,
+  "fps": 43,
   "q": "mid",
   "on": true
  },
  {
   "name": "03-house-t0",
   "view": "fig:room",
-  "fps": 59,
+  "fps": 60,
   "q": "mid",
   "on": true
  },
  {
   "name": "04-house-t3",
   "view": "fig:room",
-  "fps": 89,
+  "fps": 88,
   "q": "mid",
   "on": true
  },
  {
   "name": "05-house-t5",
   "view": "fig:room",
-  "fps": 95,
+  "fps": 87,
   "q": "mid",
   "on": true
  },
  {
   "name": "06-map-world",
   "view": null,
-  "fps": 95,
+  "fps": 87,
   "q": "mid",
   "on": true
  },
  {
   "name": "07-map-korea",
   "view": null,
-  "fps": 95,
+  "fps": 87,
   "q": "mid",
   "on": true
  },
  {
   "name": "08-map-mokpo",
   "view": null,
-  "fps": 95,
+  "fps": 87,
   "q": "mid",
   "on": true
  },
  {
   "name": "09-map-search",
   "view": null,
-  "fps": 95,
+  "fps": 87,
   "q": "mid",
   "on": true
  },
  {
   "name": "10-map-card-peer",
   "view": null,
-  "fps": 95,
+  "fps": 87,
   "q": "mid",
   "on": true
  },
  {
   "name": "11-map-my-card",
   "view": null,
-  "fps": 95,
+  "fps": 87,
   "q": "mid",
   "on": true
  },
  {
   "name": "12-train-road-2d",
   "view": null,
-  "fps": 95,
+  "fps": 87,
   "q": "mid",
   "on": true
  },
@@ -100,21 +100,21 @@
  {
   "name": "15-match-pro",
   "view": "arena:pro",
-  "fps": 38,
+  "fps": 37,
   "q": "mid",
   "on": true
  },
  {
   "name": "16-match-world",
   "view": "arena:world",
-  "fps": 38,
+  "fps": 37,
   "q": "mid",
   "on": true
  },
  {
   "name": "17-match-world-hook",
   "view": "arena:world",
-  "fps": 38,
+  "fps": 37,
   "q": "mid",
   "on": true
  }

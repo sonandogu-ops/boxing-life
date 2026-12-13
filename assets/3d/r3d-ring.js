@@ -223,7 +223,7 @@
       v.me.root.rotation.y = Math.PI / 2 - TURN; v.op.root.rotation.y = -Math.PI / 2 + TURN;   // 카메라 쪽으로 몸을 틀어 반측면 얼굴
       v.me.root.position.set(-1.1, 0, FZ); v.op.root.position.set(1.1, 0, FZ);
       v.scene.add(v.me.root); v.scene.add(v.op.root);
-      v.ref = R3D.Hero(proto, { look: { skin: 1, hair: 3, eyes: 1 }, gear: { hair: 'hair3' }, top: 'shirt', shirt: '#f4f1e8', trunk: '#2b2630', noGloves: true, pose: 'idle', noAura: true });
+      v.ref = R3D.Hero(proto, { look: { skin: 1, hair: 3, eyes: 1 }, gear: { hair: 'hair3' }, top: 'shirt', shirt: '#f4f1e8', trunk: '#2b2630', trunkBand: '#3a3440', noGloves: true, pose: 'idle', noAura: true });
       v.ref.root.position.set(0.8, 0, -A + 0.42); v.scene.add(v.ref.root);
       v.refS = { x: 0.8, z: -A + 0.42, count: 0, side: 1 };
       v.npcs = [];
@@ -402,6 +402,7 @@
   /* 포즈 표의 몸통 비틀기(y)는 왼쪽 선수 기준 → 오른쪽 선수는 좌우를 뒤집어 같은 반측면이 되게 하고,
      둘 다 머리를 카메라 쪽으로 조금 더 돌려 얼굴(눈·입)이 보이게 한다. update() 뒤에 매 프레임 덧씌운다. */
   var MIRROR = { armL: 'armR', armR: 'armL', foreL: 'foreR', foreR: 'foreL', legL: 'legR', legR: 'legL', kneeL: 'kneeR', kneeR: 'kneeL', gloveL: 'gloveR', gloveR: 'gloveL' };
+  var GUARD_LOW = { stance: 1, guard: 1, step: 1, back: 1, weave: 1 };
   function faceCam(H, side) {
     if (!H.j || H.downK > 0.3) return;
     if (side < 0 && H.cur && H.rest) {
@@ -414,8 +415,14 @@
     }
     // 포즈의 가슴·머리 비틀기가 얼굴을 카메라 반대로 돌리므로, 두 선수 모두 머리·가슴을 카메라 쪽으로 더 돌린다
     var hd = H.j.head, ch = H.j.chest;
-    if (hd) hd.rotation.y -= side * 0.34;
+    // 내 선수(왼쪽)는 카메라가 대각선 위에서 보는 쪽이라 더 돌린다(+13°). 턱을 살짝 들어 앞머리가 눈을 덮지 않게 한다.
+    if (hd) { hd.rotation.y -= side * (side > 0 ? 0.57 : 0.34); hd.rotation.x -= 0.14; }
     if (ch) ch.rotation.y -= side * 0.12;
+    // 가드(기본 자세·가드·스텝): 글러브를 턱 아래로 내려 눈 위를 가리지 않게
+    if (GUARD_LOW[H.pose]) {
+      ['armL', 'armR'].forEach(function (n) { var a = H.j[n]; if (a) a.rotation.x += 0.26; });
+      ['foreL', 'foreR'].forEach(function (n) { var f = H.j[n]; if (f) f.rotation.x += 0.12; });
+    }
   }
   var CAM_ANG = 0.1, CAM_PITCH = 0.44;  // 측면에서 6° 앞쪽, 25° 내려다봄(앞 로프가 선수 발 아래로 지나가게)
   function camAt(cam, x, ly, d) {

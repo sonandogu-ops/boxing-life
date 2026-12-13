@@ -195,7 +195,7 @@
     H.show('collar_fur', robeId === 'robe8'); H.show('chain', robeId === 'robe8');
     H.color('Robe', ex.robeCol || robe.col); H.color('RobeAcc', ex.robeAcc || robe.acc || '#efe2c6');
     H.color('Trunk', ex.trunk || (top === 'tank' ? robe.col : '#2b2630'));
-    H.color('TrunkBand', ex.trunkBand || robe.acc || '#d8412f');
+    H.color('TrunkBand', ex.trunkBand || (top === 'tank' ? robe.acc : null) || '#d8412f');   // 후드티 차림이면 회색 대신 빨간 밴드·스트라이프
     if (top === 'shirt') H.color('Shirt', ex.shirt || '#f4f1e8');
     var glove = gearOf(gear.glove || 'glove0') || { col: '#d8412f' };
     H.color('Glove', ex.gloveCol || glove.col);

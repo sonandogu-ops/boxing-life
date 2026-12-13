@@ -9,10 +9,33 @@ fs.mkdirSync(out, { recursive: true });
 const g = await openGame({ render: '3d', gl: true, deviceScaleFactor: 2 });
 const p = g.page;
 const log = [];
+// 확인용: 내 선수(왼쪽) 얼굴 상자(CSS px). 머리 관절 기준 얼굴 중심·정수리를 화면에 투영한다.
+function headRect() {
+  const v = R3D.current(), T3 = R3D.T(), hd = v.me.j.head, cv = v.host.querySelector('canvas').getBoundingClientRect();
+  const a = hd.localToWorld(new T3.Vector3(0, 0.2, 0)).project(v.camera), b = hd.localToWorld(new T3.Vector3(0, 0.45, 0)).project(v.camera);
+  const x = cv.left + (a.x + 1) / 2 * cv.width, y = cv.top + (1 - a.y) / 2 * cv.height;
+  const rr = Math.max(28, Math.abs((b.y - a.y) / 2 * cv.height) * 1.5);
+  return { x: x - rr, y: y - rr, w: rr * 2 };
+}
+// 방금 저장한 스크린샷(같은 프레임)에서 얼굴만 잘라 3배로 키워 face/ 에 남긴다 — 두 눈이 보이는지 확인용
+let cropPage = null;
+async function cropFace(buf, r, path) {
+  fs.mkdirSync(`${out}/face`, { recursive: true });
+  cropPage = cropPage || await p.context().newPage();
+  const Z = 3;
+  await cropPage.setViewportSize({ width: Math.ceil(r.w * Z), height: Math.ceil(r.w * Z) });
+  await cropPage.setContent(`<body style="margin:0;overflow:hidden"><img id="i" style="position:absolute;left:${-r.x * Z}px;top:${-r.y * Z}px;width:${390 * Z}px" src="data:image/jpeg;base64,${buf.toString('base64')}"></body>`);
+  await cropPage.waitForFunction(() => document.getElementById('i').complete);
+  await cropPage.screenshot({ path });
+}
 async function shot(name, wait = 2200) {
   await p.waitForTimeout(wait);
   const st = await p.evaluate(() => ({ view: R3D.stats.view, fps: R3D.stats.fps, q: R3D.q, on: R3D.on }));
-  if (!only || only.test(name)) await p.screenshot({ path: `${out}/${name}.jpg`, type: 'jpeg', quality: 84 });
+  const face = st.view && st.view.indexOf('arena:') === 0 ? await p.evaluate(headRect) : null;
+  if (!only || only.test(name)) {
+    const buf = await p.screenshot({ path: `${out}/${name}.jpg`, type: 'jpeg', quality: 84 });
+    if (face) await cropFace(buf, face, `${out}/face/${name}-me.png`);
+  }
   log.push({ name, ...st });
   console.log(name, JSON.stringify(st));
 }

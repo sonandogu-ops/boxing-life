@@ -26,9 +26,9 @@ def _faces_from_rings(bm, rings, cap0=None, cap1=None):
         for i in range(n): out.append(bm.faces.new((c, rings[-1][i], rings[-1][(i + 1) % n])))
     return out
 
-def lathe(b, prof, loc=(0, 0, 0), rot=(0, 0, 0), seg=22, m=None, sy=1.0, wave=None, smooth=True, close=(True, True)):
+def lathe(b, prof, loc=(0, 0, 0), rot=(0, 0, 0), seg=22, m=None, sy=1.0, wave=None, smooth=True, close=(True, True), zw=None):
     """회전체. prof = [(z, r)] 또는 [(z, rx, ry, yoff)] (위→아래 어느 쪽이든). 단면은 타원.
-    wave(theta, t) → 반지름 배율 (옷 주름)."""
+    wave(theta, t) → 반지름 배율 (옷 주름). zw(theta, t) → z 오프셋 (트렁크 옆 트임처럼 단을 들어 올릴 때)."""
     bm = b.bm
     mtx = M(loc, rot)
     rings = []
@@ -39,7 +39,7 @@ def lathe(b, prof, loc=(0, 0, 0), rot=(0, 0, 0), seg=22, m=None, sy=1.0, wave=No
         for i in range(seg):
             th = i / seg * math.pi * 2
             w = wave(th, t) if wave else 1.0
-            v = Vector((math.cos(th) * rx * w, math.sin(th) * ry * w + yo, z))
+            v = Vector((math.cos(th) * rx * w, math.sin(th) * ry * w + yo, z + (zw(th, t) if zw else 0.0)))
             ring.append(bm.verts.new(mtx @ v))
         rings.append(ring)
     z0 = prof[0]; z1 = prof[-1]
@@ -297,16 +297,26 @@ def build_hero(out):
         return lambda th, t: 1.0 + amp * max(0.0, (t - start) / (1 - start)) * math.sin(th * n)
     b = MB('trunks', smooth=True)
     lathe(b, [(0.095, 0.0, 0.0), (0.094, 0.128), (0.075, 0.137), (0.04, 0.136), (0.0, 0.142), (-0.05, 0.146), (-0.085, 0.13), (-0.1, 0.0)], m=TR, sy=0.8, seg=24)
-    lathe(b, [(0.098, 0.128), (0.098, 0.141), (0.05, 0.144), (0.05, 0.13)], m=TB, sy=0.8, seg=24, close=(False, False))  # 허리 밴드
+    # 허리 밴드: 상의 밑단 바로 아래에 보이도록 낮게, 몸통보다 살짝 두껍게(복싱 트렁크의 넓은 고무 밴드)
+    lathe(b, [(0.034, 0.138), (0.034, 0.152), (0.028, 0.157), (0.0, 0.157), (-0.006, 0.152), (-0.006, 0.14)], m=TB, sy=0.8, seg=28, close=(False, False))
+    # 옆 스트라이프(밴드 아래 → 다리 통으로 이어짐)
+    for sx in (1, -1):
+        blob(b, 0.03, (sx * 0.146, 0, -0.05), (0.3, 0.55, 1.25), m=TB, seg=10, rings=8)
     b.obj(hips)
     # ---- 다리
     for side, sx in (('L', 1), ('R', -1)):
         leg = empty('leg' + side, (sx * 0.072, 0, -0.04), hips)
         lb = MB('leg' + side + '_m', smooth=True)
         lathe(lb, capsule_prof(0.066, 0.056, 0.165), m=SK, sy=0.95, seg=16)
-        # 트렁크 다리 통(주름 단) + 옆선
-        lathe(lb, [(0.04, 0.08), (0.0, 0.085), (-0.05, 0.09), (-0.095, 0.093), (-0.1, 0.066)], m=TR, sy=0.92, seg=20, wave=fold(7, 0.05, 0.3), close=(False, False))
-        lathe(lb, [(-0.09, 0.0935), (-0.1, 0.0938), (-0.1, 0.082), (-0.09, 0.082)], m=TB, sy=0.92, seg=20, close=(False, False))
+        # 트렁크 다리 통: 치마처럼 퍼지지 않게 거의 곧게, 짧게. 바깥쪽 단은 옆 트임(뒤집힌 V)으로 들어 올린다.
+        tho = 0.0 if sx > 0 else math.pi
+        def slit(th, t, tho=tho, k=0.042):
+            d = math.cos(th - tho)
+            return k * max(0.0, d) ** 10 * max(0.0, (t - 0.55) / 0.45)
+        lathe(lb, [(0.04, 0.08), (0.0, 0.083), (-0.04, 0.085), (-0.075, 0.086), (-0.083, 0.08)], m=TR, sy=0.92, seg=28, wave=fold(6, 0.012, 0.5), zw=slit, close=(False, False))
+        lathe(lb, [(-0.066, 0.0868), (-0.0835, 0.0872), (-0.0835, 0.08), (-0.066, 0.08)], m=TB, sy=0.92, seg=28, zw=lambda th, t, f=slit: f(th, 1.0), close=(False, False))  # 단 테두리(트임을 따라감)
+        # 옆 스트라이프: 다리 통 바깥 옆면, 트임 꼭대기까지
+        blob(lb, 0.03, (sx * 0.087, 0, -0.005), (0.3, 0.55, 1.25), m=TB, seg=10, rings=8)
         lb.obj(leg)
         knee = empty('knee' + side, (0, 0, -0.175), leg)
         kb = MB('shin' + side, smooth=True)
@@ -339,15 +349,15 @@ def build_hero(out):
     tb.obj(chest)
     def grow(pr, d, sy=1.0):
         return [(z, r + d) for z, r in pr]
-    # 후드티: 주름진 밑단 + 후드 + 주머니 + 끈
+    # 후드티: 주름진 밑단 + 후드 + 주머니 + 끈 (밑단은 트렁크 허리 밴드가 보이게 허리선에서 끝난다)
     h = MB('top_hood', smooth=True)
-    lathe(h, [(-0.085, 0.126), (-0.07, 0.136)] + grow(TORSO[1:-2], 0.014) + [(0.245, 0.11), (0.262, 0.075)], m=RB, sy=0.74, seg=26, wave=lambda th, t: 1.0 + 0.035 * max(0, 0.35 - t) * 3 * math.sin(th * 9), close=(True, False))
-    lathe(h, [(-0.09, 0.124), (-0.095, 0.132), (-0.065, 0.138), (-0.06, 0.13)], m=RB, sy=0.75, seg=26, close=(False, False))  # 밑단 시보리
+    lathe(h, [(-0.05, 0.126), (-0.038, 0.136)] + grow(TORSO[1:-2], 0.014) + [(0.245, 0.11), (0.262, 0.075)], m=RB, sy=0.74, seg=26, wave=lambda th, t: 1.0 + 0.035 * max(0, 0.35 - t) * 3 * math.sin(th * 9), close=(True, False))
+    lathe(h, [(-0.055, 0.124), (-0.06, 0.132), (-0.035, 0.138), (-0.03, 0.13)], m=RB, sy=0.75, seg=26, close=(False, False))  # 밑단 시보리
     # 후드(목 뒤 두툼한 덩어리 + 목둘레 고리)
     blob(h, 0.1, (0, 0.075, 0.235), (1.15, 0.62, 0.62), m=RB)
     ring = [Vector((math.cos(a) * 0.092, math.sin(a) * 0.078 + 0.008, 0.232 + 0.035 * max(0, math.sin(a)) - 0.012 * max(0, -math.sin(a)))) for a in (i / 18 * math.pi * 2 for i in range(19))]
     sweep(h, ring, [0.034] * 19, thick=1.0, m=RB, seg=8, out_ref=lambda p: Vector((p.x, p.y, 0)).normalized() if Vector((p.x, p.y, 0)).length > 1e-4 else Vector((1, 0, 0)), cap=False)
-    blob(h, 0.085, (0, -0.103, 0.02), (1.0, 0.14, 0.38), m=RB)   # 캥거루 주머니
+    blob(h, 0.085, (0, -0.103, 0.045), (1.0, 0.14, 0.38), m=RB)   # 캥거루 주머니
     for sx in (1, -1):  # 끈 + 쇠 마개
         pts = bez(Vector((sx * 0.03, -0.088, 0.25)), Vector((sx * 0.034, -0.112, 0.18)), Vector((sx * 0.028, -0.112, 0.11)), 6)
         sweep(h, pts, [0.0065] * 6, m=RA, seg=6)
@@ -355,11 +365,11 @@ def build_hero(out):
     h.obj(chest)
     # 민소매(탱크톱): 어깨끈
     t = MB('top_tank', smooth=True)
-    lathe(t, [(-0.075, 0.126), (-0.02, 0.129), (0.05, 0.139), (0.12, 0.155), (0.175, 0.159), (0.19, 0.152)], m=RB, sy=0.735, seg=26, close=(False, False))
+    lathe(t, [(-0.045, 0.126), (-0.02, 0.129), (0.05, 0.139), (0.12, 0.155), (0.175, 0.159), (0.19, 0.152)], m=RB, sy=0.735, seg=26, close=(False, False))
     for sx in (1, -1):
         pts = bez(Vector((sx * 0.1, -0.1, 0.185)), Vector((sx * 0.095, -0.02, 0.27)), Vector((sx * 0.1, 0.09, 0.185)), 7)
         sweep(t, pts, [0.022] * 7, thick=0.35, m=RB, seg=8, out_ref=lambda p: Vector((0, 0, 1)))
-    lathe(t, [(-0.08, 0.124), (-0.085, 0.131), (-0.06, 0.133), (-0.055, 0.127)], m=RA, sy=0.75, seg=26, close=(False, False))
+    lathe(t, [(-0.05, 0.124), (-0.055, 0.131), (-0.03, 0.133), (-0.025, 0.127)], m=RA, sy=0.75, seg=26, close=(False, False))
     blob(t, 0.03, (0, -0.116, 0.12), (1, 0.15, 1), m=RA, rot=(0, 0.785, 0))  # 엠블럼
     t.obj(chest)
     # 가운(로브): 무릎까지, 깃·허리끈, 굵은 주름
