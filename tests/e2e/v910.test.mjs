@@ -330,35 +330,48 @@ test('SD 레이어: 복장·글러브·신발이 한 층씩만 그려지고, 고
   });
 });
 
-test('커스텀 저장: 고른 헤어·피부·눈매가 로비 SD와 작은 아바타(머리색)에 함께 반영된다', async () => {
+test('커스텀 저장: 고른 헤어·피부·눈매가 로비 SD와 좌상단 작은 아바타에 함께 반영된다', async () => {
   await withGame(async (p) => {
     await newLife(p);
-    const before = await p.evaluate(() => ({ src: (document.querySelector('.v7-av img') || {}).src || '', veil: !!document.querySelector('.v7-av .v910-hv') }));
+    const before = await p.evaluate(() => ({
+      mini: !!document.querySelector('.v7-av .v910-mr-in .rig'),
+      photo: (document.querySelector('.pf-photo img, .id-photo img') || {}).src || ''
+    }));
+    assert.equal(before.mini, true, '작은 아바타는 SD 파츠로 그린다');
     await p.evaluate(() => { S.look = { face: 0, eyes: 0, nose: 1, hair: 4, skin: 2 }; ensureGear(); S.gear.hair = 'hair4'; S.gearOwned['hair4'] = 1; save(); renderHome(); });
-    await p.waitForTimeout(400);
+    await p.waitForTimeout(450);
     const r = await p.evaluate(() => {
       const rig = document.querySelector('.rig.art');
-      const photo = document.querySelector('.v7-av') || document.querySelector('.pf-photo');
+      const mini = document.querySelector('.v7-av .v910-mr-in .rig');
+      const photo = document.querySelector('.pf-photo');
+      const tone = el => (el && el.querySelector('.l4') ? (el.querySelector('.l4').style.backgroundPosition + '|' + el.querySelector('.l4').style.backgroundSize) : '');
       return {
-        hairBg: (rig.querySelector('.l4') || {}).style.backgroundImage || '',
-        eyesOn: !!rig.querySelector('.l8'),
-        src: (photo.querySelector('img') || {}).src || '',
-        veil: !!photo.querySelector('.v910-hv'),
-        veilBg: (photo.querySelector('.v910-hv') || {}).style.background || ''
+        hairBg: tone(rig), miniHair: tone(mini),
+        eyesOn: !!rig.querySelector('.l8'), miniEyes: !!mini.querySelector('.l8'),
+        miniBase: mini ? mini.querySelector('.l0').style.backgroundImage : '',
+        photoSrc: photo ? (photo.querySelector('img') || {}).src || '' : '',
+        photoVeil: photo ? (photo.querySelector('.v910-hv') || {}).style?.background || '' : ''
       };
     });
-    assert.match(r.src, /face-h\d-dark-e1\.jpg/, '구릿빛 피부는 dark 사진 (' + r.src + ')');
-    assert.equal(r.veil, true, '머리색 레이어가 붙는다');
-    assert.match(r.veilBg, /217, 166, 58|#d9a63a/i, '골드 머리색');
-    assert.match(r.hairBg, /parts2/, 'SD 머리 레이어');
-    assert.equal(r.eyesOn, true, '눈매 0(동그란 눈)이 SD 눈 레이어로 반영');
-    const r2 = await p.evaluate(() => {
-      S.look.hair = 2; save(); renderHome();
-      const photo = document.querySelector('.v7-av');
-      return { veilBg: (photo.querySelector('.v910-hv') || {}).style.background || '', src: (photo.querySelector('img') || {}).src || '' };
+    assert.ok(r.miniHair && r.miniHair !== '|', '작은 아바타도 헤어 파츠');
+    assert.equal(r.miniHair, r.hairBg, '큰 캐릭터와 같은 머리 파츠');
+    assert.match(r.miniBase, /base-dk/, '구릿빛 피부(dk) 파츠');
+    assert.equal(r.miniEyes, true, '작은 아바타도 눈매 반영');
+    assert.equal(r.eyesOn, true, 'SD 눈 레이어');
+    // 증명사진(portraitHTML)에도 머리색 레이어가 붙는다 (파일이 아니라 CSS 레이어)
+    const veil = await p.evaluate(() => {
+      const h = portraitHTML({ face: 0, eyes: 0, nose: 1, hair: 4, skin: 2 });
+      return { hasVeil: /v910-hv/.test(h), gold: /217, 166, 58|#d9a63a/i.test(h) };
     });
-    assert.notEqual(r2.veilBg, r.veilBg, '머리색이 바뀌면 작은 아바타 색도 바뀐다');
-    assert.notEqual(r2.src, before.src === r.src ? '' : r.src, '사진도 함께 바뀐다');
+    assert.equal(veil.hasVeil, true, '증명사진에 머리색 레이어');
+    assert.equal(veil.gold, true, '골드 색');
+    // 머리색을 바꾸면 작은 아바타 파츠도 바뀐다
+    const r2 = await p.evaluate(() => {
+      S.look.hair = 2; ensureGear(); S.gear.hair = 'hair2'; save(); renderHome();
+      const l = document.querySelector('.v7-av .v910-mr-in .rig .l4');
+      return l.style.backgroundPosition + '|' + l.style.backgroundSize;
+    });
+    assert.notEqual(r2, r.hairBg, '머리색이 바뀌면 작은 아바타도 바뀐다');
   });
 });
 

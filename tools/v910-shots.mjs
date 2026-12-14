@@ -126,38 +126,32 @@ for (const b of [{ country: 'USA', city: '뉴욕', dec: 5 }, { country: 'JPN', c
 /* ── D. 커스텀 외형: 전/후 + 작은 아바타 + 겹침 확대 ────────────────── */
 {
   const { g, p } = await startGame({ country: 'KOR', city: '목포', dec: 6 });
-  await shot(p, '14-lobby-default');
-  const avatarSel = await p.evaluate(() => {
-    const el = document.querySelector('.pf-photo') || document.querySelector('.id-photo');
-    return { has: !!el, html: el ? el.outerHTML.slice(0, 220) : '' };
-  });
-  // 외형 편집: 헤어(골드)·피부(구릿빛)·눈매 변경 후 저장
+  const avatarShot = async (name) => {
+    const el = await p.$('.v7-av');
+    if (el) await el.screenshot({ path: path.join(out, name + '.png') });
+  };
+  await p.screenshot({ path: path.join(out, '14-lobby-default.png') });
+  await avatarShot('18-avatar-default');
   await p.evaluate(() => UI.openLook());
-  await p.waitForTimeout(400);
-  await shot(p, '15-look-editor-before');
-  await p.evaluate(() => {
-    const t = G2.lookTmp;
-    t.look.hair = 4;   // 골드 블론드
-    t.look.skin = 2;   // 구릿빛
-    t.look.eyes = 0;   // 동그란 눈(1에서 변경) — SD 눈 레이어 반영 확인
-  });
-  await p.evaluate(() => { try { UI.lookPart('hair', 0); } catch (e) { } });  // 화면 갱신
-  await p.waitForTimeout(400);
-  await shot(p, '16-look-editor-after');
-  await p.evaluate(() => { S.look = { face: G2.lookTmp.look.face, eyes: 0, nose: G2.lookTmp.look.nose, hair: 4, skin: 2 }; S.gear.hair = 'hair4'; save(); });
+  await p.waitForTimeout(450);
+  await p.screenshot({ path: path.join(out, '15-look-editor-before.png') });
+  // 골드 머리 · 구릿빛 피부 · 동그란 눈 (편집 화살표가 실제로 도는지도 함께 확인)
+  await p.evaluate(() => { const t = G2.lookTmp; t.look.hair = 4; t.look.skin = 2; t.look.eyes = 0; });
+  await p.evaluate(() => { try { renderLook(); } catch (e) { } });
+  await p.waitForTimeout(450);
+  await p.screenshot({ path: path.join(out, '16-look-editor-after.png') });
   await p.evaluate(() => UI.saveLook());
-  await p.waitForTimeout(600);
-  await shot(p, '17-lobby-custom');
+  await p.waitForTimeout(800);
   const applied = await p.evaluate(() => ({
-    look: S.look, gear: S.gear,
-    rig: !!document.querySelector('.rig.art .l4'),
-    hv: !!document.querySelector('.v910-hv'),
-    portrait: (document.querySelector('.pf-photo img, .id-photo img') || {}).src || ''
+    look: S.look, gear: S.gear, rig: !!document.querySelector('.rig.art .l4'),
+    hv: !!document.querySelector('.v7-av .v910-hv'),
+    veilBg: (document.querySelector('.v7-av .v910-hv') || {}).style?.background || '',
+    avatar: (document.querySelector('.v7-av img') || {}).src || '',
+    eyes: !!document.querySelector('.rig.art .l8')
   }));
-  report.push({ step: 'custom', avatarSel, applied });
-  // 작은 아바타 확대 컷
-  const box = await p.$('.pf-photo, .id-photo');
-  if (box) await box.screenshot({ path: path.join(out, '18-avatar-custom.png') });
+  report.push({ step: 'custom', applied });
+  await p.screenshot({ path: path.join(out, '17-lobby-custom.png') });
+  await avatarShot('18-avatar-custom');
   await g.close();
 }
 
