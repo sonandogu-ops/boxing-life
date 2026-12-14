@@ -1,7 +1,7 @@
 // v9.9 P0 버그 회귀 테스트 (순수 2D)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { openGame, createCharacter } from './flow.mjs';
+import { openGame, createCharacter, birthStep } from './flow.mjs';
 
 let G = null;
 async function game() {
@@ -205,6 +205,8 @@ test('P0-11 인트로 "다음"은 표준 <button>이고 한 번 누르면 한 �
   try {
     const p = g.page;
     await p.click('text=시작하기');
+    await p.waitForTimeout(300);
+    await birthStep(p);
     const steps = ["UI.saveName()", "UI.createLookDone()", "UI.pickTrait('complete')", "UI.traitDone()",
       "UI.pickAnswer(0)", "UI.pickAnswer(0)", "UI.pickAnswer(0)", "UI.pickAnswer(0)", "UI.pickGym('daeseong')"];
     for (const oc of steps) {

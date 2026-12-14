@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- 링 위의 계절 · 복싱 인생 — build v9.7 (성장서사 분기 · 50명 인연 · 연표 · 위치 비교 · 톡방) -->
+<!-- 링 위의 계절 · 복싱 인생 — build v9.9 (P0 버그 11건 · 손그림 2D 지도 · 세계 출생 통계·소득 분위) -->
 <html lang="ko" data-wide>
 <head>
 <meta charset="utf-8">
@@ -11558,13 +11558,14 @@ function renderCreate() {
   document.body.classList.add('hub');
   if (!G2.create) return startCreate();
   var c = G2.create;
-  var total = 8;
+  var bstep = c.birth ? 1 : 0;            /* v9.9 출생 카드도 생성 흐름의 첫 칸이다 */
+  var total = 8 + bstep;
   var steps = '';
-  for (var i = 0; i < total; i++) steps += '<i class="' + (i <= c.step ? 'on' : '') + '"></i>';
+  for (var i = 0; i < total; i++) steps += '<i class="' + (i <= c.step + bstep ? 'on' : '') + '"></i>';
   var title = c.step === 0 ? '나에 대한 몇 가지' : c.step === 1 ? '증명사진 촬영' : c.step === 2 ? '타고난 특성' : (c.step === 7 ? '첫 체육관' : '나에 대한 몇 가지');
   var html = '<div class="hub-page" style="padding-top:calc(12px + env(safe-area-inset-top))">' +
     '<div class="hub-top"><button class="hub-tool" onclick="UI.backCreate()" aria-label="뒤로">' + icon('chevL') + '</button>' +
-    '<div class="hub-date" style="flex:1;text-align:center"><b>' + title + '</b><span>' + (c.step + 1) + ' / ' + total + '</span></div>' +
+    '<div class="hub-date" style="flex:1;text-align:center"><b>' + title + '</b><span>' + (c.step + 1 + bstep) + ' / ' + total + '</span></div>' +
     '<button class="hub-tool" data-nosfx="1" onclick="UI.sound(true)">' + icon(SFX.isMuted() ? 'mute' : 'sound') + '</button></div>' +
     '<div class="prog" style="margin:0 2px 12px">' + steps + '</div>';
 
@@ -19538,7 +19539,18 @@ UI.help = function () {
     try { wealth = wealthOf(S); } catch (e) { wealth = S.money || 0; }
     var econ = b.pr.econ;
     var econCls = b.key === 'fast' ? 'warn' : (b.key === 'rich' || b.key === 'sports' ? 'ok' : '');
-    var rows = '' +
+    /* v9.9 출생 통계: 출생 국가·도시 · 시각 · 소득 분위 */
+    var bt = myBirth();
+    var birthRow = '';
+    if (bt) {
+      birthRow = '<div class="v97bg-row"><span class="k">출생</span><span class="v">' + esc(bt.c + ' · ' + bt.city) + '</span>' +
+        '<span class="x">' + esc((window.V99B && V99B.timeLabel ? V99B.timeLabel(bt.t) : bt.t) || '') + '</span></div>' +
+        '<div class="v97bg-row"><span class="k">가구 소득</span><span class="v">' + bt.dec + '분위 · 가족 주거 ' + bt.tier + '단계</span>' +
+        '<span class="x">T' + bt.tier + '</span></div>';
+    } else {
+      birthRow = '<div class="v97bg-row"><span class="k">출생</span><span class="v">기록 없음 · 업데이트 전 인생</span><span class="x">—</span></div>';
+    }
+    var rows = birthRow +
       '<div class="v97bg-row"><span class="k">월 지원금</span><span class="v">용돈 ' + wonTxt(b.support) + '</span><span class="x ' + econCls + '">' + (b.supportLv >= 3 ? '넉넉' : b.supportLv === 2 ? '보통' : '빠듯') + '</span>' +
       '<span class="v97bg-bar"><i style="width:' + (b.supportLv * 33) + '%"></i></span></div>' +
       '<div class="v97bg-row"><span class="k">부모님</span><span class="v">' + esc(b.pr.p) + '</span><span class="x ' + econCls + '">' + econ + '</span></div>' +
@@ -19620,7 +19632,7 @@ UI.help = function () {
     v.tl.push({ n: S.months || 0, a: S.age || 13, k: kind, t: title, s: sub || '' });
     if (v.tl.length > 160) v.tl.shift();
   }
-  function tlIcon(k) { return k === 'ch' ? '🏁' : k === 'pick' ? '🧭' : k === 'fight' ? '🥊' : k === 'love' ? '💗' : '·'; }
+  function tlIcon(k) { return k === 'ch' ? '🏁' : k === 'pick' ? '🧭' : k === 'fight' ? '🥊' : k === 'love' ? '💗' : k === 'birth' ? '👶' : '·'; }
   function v97Snapshot(force) {
     var v = V(); if (!v) return;
     var ch = 0;
@@ -19655,6 +19667,14 @@ UI.help = function () {
     var list = limit ? v.tl.slice(-limit) : v.tl;
     var h = '<div class="v97tl">', cy = -1;
     list.forEach(function (e) {
+      /* v9.9 출생 통계: 연표 맨 앞 한 줄 — 0세, 출생 국가·도시 · 시각 · 소득 분위 */
+      if (e.k === 'birth') {
+        if (cy !== -2) { cy = -2; h += '<div class="v97tl-year">0세</div>'; }
+        h += '<div class="v97tl-i k-birth"><span class="v97tl-m">출생</span>' +
+          '<span class="v97tl-b"><span class="v97tl-t">' + esc(e.t) + '</span>' +
+          (e.s ? '<span class="v97tl-s">' + esc(e.s) + '</span>' : '') + '</span></div>';
+        return;
+      }
       var y = 13 + Math.floor((e.n || 0) / 12);
       if (y !== cy) { cy = y; h += '<div class="v97tl-year">' + y + '세</div>'; }
       h += '<div class="v97tl-i k-' + e.k + '">' +
@@ -20100,6 +20120,18 @@ UI.help = function () {
      7. 위치 · 랭킹 비교
      ========================================================================== */
   var MY_CITY = '목포';   /* 지역 랭킹(rankRows)과 같은 내 지역 */
+  /* v9.9 출생 통계: 국내 출생이면 태어난 도시가 내 동네가 된다. 해외 출생이면 거점(목포)은 그대로
+     두고 출생지·국가는 지도 카드와 세계 지도에 따로 찍는다 — 한국 랭킹 목록은 건드리지 않는다. */
+  function myBirth() { try { return (S && S.birth) || null; } catch (e) { return null; } }
+  function myBirthCountry() { var b = myBirth(); return (b && b.c) || '대한민국'; }
+  function myCityNow() {
+    var b = myBirth();
+    if (b && b.c === '대한민국' && b.city) {
+      try { if (MAP2D.korea.pins[b.city]) return b.city; } catch (e) { }
+    }
+    return MY_CITY;
+  }
+  V97.myBirth = myBirth; V97.myBirthCountry = myBirthCountry; V97.myCityNow = myCityNow;
   function peerSet() {
     var t = S.months || 0;
     var rows = [];
@@ -20114,7 +20146,7 @@ UI.help = function () {
           l: clampN(Math.round((r.rec ? r.rec[1] : 1) + t / 40), 0, 40),
           wealth: 400000 + t * 52000,
           house: 2, rival: true,
-          city: MY_CITY, img: r.img   /* v9.9 지도: 라이벌은 같은 시·도 대회에서 만나는 우리 지역 선수 */
+          city: myCityNow(), img: r.img   /* v9.9 지도: 라이벌은 같은 시·도 대회에서 만나는 우리 지역 선수 */
         });
       });
     } catch (e) { }
@@ -20133,7 +20165,7 @@ UI.help = function () {
       name: S.name, tag: (function () { try { return tierDef().id; } catch (e) { return ''; } })(), sub: '나 · ' + schoolLabel(),
       ovr: ovrOf(), w: S.wins || 0, l: S.losses || 0,
       wealth: (function () { try { return wealthOf(S); } catch (e) { return S.money || 0; } })(),
-      house: S.house || 0, me: true, city: MY_CITY, look: S.look
+      house: S.house || 0, me: true, city: myCityNow(), birth: myBirth(), look: S.look
     };
     rows.push(me);
     return rows;
@@ -21602,6 +21634,10 @@ img.v99-ph.v99-wait{filter:blur(3px) saturate(.9)}
   }
   function sWon(n) { var sw = (window.V97 && V97._shortWon) || function (x) { return Math.round(x / 10000) + '만'; }; return sw(n || 0); }
   var MAP = V99M.mapS = { lv: 'world', country: '대한민국', region: null, sheet: null, q: '', card: null };
+  /* v9.9 출생 통계: 내 출생지(나라·도시) — 세이브 S.birth 에서 읽는다 */
+  function birthInfo() { try { return (S && S.birth) || null; } catch (e) { return null; } }
+  function birthCountry() { var b = birthInfo(); return (b && b.c) || '대한민국'; }
+  V99M.birthInfo = birthInfo; V99M.birthCountry = birthCountry;
   var COUNTRIES = ['대한민국', '일본', '중국', '필리핀', '태국', '카자흐스탄', '영국', '미국', '멕시코', '브라질'];
   function escH(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function model() {
@@ -21652,19 +21688,24 @@ img.v99-ph.v99-wait{filter:blur(3px) saturate(.9)}
     var W = window.MAP2D && MAP2D.world; if (!W) return '';
     var hot = {}; md.countries.forEach(function (c) { hot[c.name] = c; });
     var ids = {}; COUNTRIES.forEach(function (n) { if (W.pins[n]) ids[W.pins[n][2]] = n; });
+    /* 출생국이 지도 목록(10개국) 밖이면 M49 숫자로 그 나라 땅을 직접 칠한다 (예: 인도 356) */
+    var bi0 = birthInfo(), bcNum = (bi0 && window.V99B && V99B.m49) ? (V99B.m49[bi0.cc] || '') : '';
     var s = svgOpen('450 -6 262 300');
     s += '<defs><pattern id="mpw" width="14" height="8" patternUnits="userSpaceOnUse"><path d="M0 5q3.5-3 7 0t7 0" fill="none" stroke="#e2d3b2" stroke-width=".55" opacity=".8"/></pattern></defs>';
     s += '<rect x="300" y="-120" width="560" height="540" fill="url(#mpw)"/>';
     for (var lon = 60; lon <= 180; lon += 30) s += '<line x1="' + ((lon + 180) * 2) + '" y1="-120" x2="' + ((lon + 180) * 2) + '" y2="420" stroke="#c8e4dc" stroke-width=".45" stroke-dasharray="2 4"/>';
+    var birthC = birthCountry();   /* v9.9: 출생국을 표시, 거점(대한민국)은 그대로 */
     s += '<g stroke="#a8875f" stroke-width=".4" stroke-linejoin="round">';
     W.paths.forEach(function (p) {
-      var n = ids[p[0]], col = n === '대한민국' ? '#ffb15e' : n ? '#f6d9a8' : '#efe2c4';
-      s += '<path d="' + p[1] + '" fill="' + col + '"' + (n === '대한민국' ? ' stroke="#b5622a" stroke-width=".9"' : '') + '/>';
+      var n = ids[p[0]];
+      if (!n && bcNum && p[0] === bcNum) n = birthC;
+      var col = n === birthC ? '#ffb15e' : (n === '대한민국' ? '#f7c98a' : n ? '#f6d9a8' : '#efe2c4');
+      s += '<path d="' + p[1] + '" fill="' + col + '"' + (n === birthC ? ' stroke="#b5622a" stroke-width=".9"' : '') + '/>';
     });
     s += '</g>';
     COUNTRIES.forEach(function (n) {
       var p = W.pins[n]; if (!p) return;
-      var c = hot[n] || { n: 0 }, me = n === '대한민국', sub = c.n ? '도전자 ' + c.n + '명 · ' + c.rank + '위' : '준비 중';
+      var c = hot[n] || { n: 0 }, me = n === birthC, sub = c.n ? '도전자 ' + c.n + '명 · ' + c.rank + '위' : '준비 중';
       var far = WORLD_FAR[n];
       if (far) {
         s += pill(far[0], far[1], far[2] === '◀' ? '◀ ' + n : n + ' ▶', sub, { fs: 8, go: 'country:' + n, fill: 'rgba(255,246,234,.9)', ink: '#8a6a52' });
@@ -21676,6 +21717,12 @@ img.v99-ph.v99-wait{filter:blur(3px) saturate(.9)}
       if (d[0] || d[1]) s += '<line x1="' + p[0] + '" y1="' + p[1] + '" x2="' + x + '" y2="' + y + '" stroke="#8a6142" stroke-width=".5"/>';
       s += pill(x, y, n, sub, { fs: me ? 11 : 8.4, go: 'country:' + n, fill: me ? '#ffcf7a' : c.n ? '#fff6ea' : 'rgba(255,246,234,.88)', stroke: me ? '#c07a2a' : '#d9a670', ink: c.n ? '#3a2a20' : '#8a6a52' });
     });
+    /* 출생국이 이 지도에 없는 나라라면(인도·독일 등) 남쪽 바다에 작은 이름표로 따로 찍는다 */
+    if (birthC && COUNTRIES.indexOf(birthC) < 0) {
+      var bi = birthInfo();
+      s += pill(497, 250, '출생 ' + birthC, (bi && bi.city) || '',
+        { fs: 8.6, go: 'country:' + birthC, fill: '#fff0c8', stroke: '#c07a2a', ink: '#8a4a20', subInk: '#a8642a', aria: '내 출생지 ' + birthC });
+    }
     return s + '</svg>';
   }
   var CITY_LB = { '서울': [0, -18], '인천': [-30, 6], '수원': [28, 10], '춘천': [22, -14], '강릉': [10, -16], '청주': [30, 2], '대전': [-30, 6], '전주': [-30, 0],
@@ -21861,6 +21908,9 @@ img.v99-ph.v99-wait{filter:blur(3px) saturate(.9)}
   /* 나라: 대한민국은 손그림 지도, 그 밖의 나라는 도시 일러스트 + 대표 체육관 */
   function foreignSVG(md) {
     var f = FOREIGN[MAP.country];
+    var bi = (MAP.country === birthCountry()) ? birthInfo() : null;
+    var mine = bi ? '<g><rect x="72" y="236" width="216" height="26" rx="10" fill="rgba(255,240,200,.95)" stroke="#c07a2a" stroke-width="1"/>' +
+      '<text x="180" y="253" text-anchor="middle" font-size="10" font-weight="900" fill="#8a4a20">⚑ 내 출생지 · ' + escH(bi.city) + ' ' + escH((window.V99B && V99B.timeLabel ? V99B.timeLabel(bi.t) : bi.t) || '') + '</text></g>' : '';
     var s;
     if (f) {
       s = boardBase(MPIMG[f.bg]);
@@ -21868,6 +21918,7 @@ img.v99-ph.v99-wait{filter:blur(3px) saturate(.9)}
       s += '<g><rect x="96" y="196" width="168" height="30" rx="10" fill="rgba(255,248,234,.9)" stroke="#d9a670"/>' +
         '<text x="180" y="215" text-anchor="middle" font-size="10" font-weight="800" fill="#7a5a3c">도전자 집계 준비 중 · 구경만 가능</text></g>';
       s += placeCard(f.city, f.line, f.marks, MAP.country);
+      s += mine;
     } else {
       s = svgOpen('0 0 360 430', ' style="background:#0d141c"') + mapLens();
       s += '<rect x="0" y="0" width="360" height="430" fill="#f6e7cb"/>';
@@ -21875,6 +21926,7 @@ img.v99-ph.v99-wait{filter:blur(3px) saturate(.9)}
       s += '<g fill="#8cbf7a" opacity=".55"><circle cx="70" cy="180" r="9"/><circle cx="300" cy="70" r="8"/><circle cx="250" cy="210" r="6"/></g>';
       s += '<text x="180" y="176" text-anchor="middle" font-size="40" font-weight="900" fill="#e3cba4">🥊</text>';
       s += placeCard(MAP.country, '이 나라 도전자는 다음 업데이트에 집계돼요', [FOREIGN_PLAN[MAP.country] || '준비 중'], '');
+      s += mine;
     }
     return s + '</svg>';
   }
@@ -21901,12 +21953,20 @@ img.v99-ph.v99-wait{filter:blur(3px) saturate(.9)}
       }).join('') + '</div>';
     }
     var N = md.rows.length;
+    var birthKV = '';
+    if (r.me) {
+      var bi = birthInfo();
+      birthKV = '<div><span>출생</span><b>' + (bi
+        ? escH(bi.c + ' · ' + bi.city + ' · ' + bi.dec + '분위')
+        : '기록 없음') + '</b></div>';
+    }
     return '<div class="mp-card' + (r.me ? ' me' : r.rival ? ' rival' : '') + '">' +
       '<div class="mp-ph">' + photo(r) + '</div>' +
       '<div class="mp-id"><small>' + escH(r.country) + ' · ' + escH(r.city) + (r.rival ? ' · 라이벌' : '') + '</small><b>' + escH(r.name) + (r.me ? ' <em>나</em>' : '') + '</b>' +
       '<span>' + escH(r.tag || '') + ' · ' + r.w + '승 ' + r.l + '패</span></div>' +
       '<div class="mp-ovr"><b>' + r.ovr + '</b><span>OVR</span></div></div>' + st +
       '<div class="mp-kv">' +
+      birthKV +
       '<div><span>재산</span><b>' + sWon(r.wealth) + '</b></div>' +
       '<div><span>주거</span><b>' + escH(houseNm(r.house)) + '</b></div>' +
       '<div><span>나라 OVR</span><b>' + r.r_ovr + '<i>/' + N + '</i></b></div>' +
@@ -22052,6 +22112,564 @@ img.v99-ph.v99-wait{filter:blur(3px) saturate(.9)}
 
 })();
 </script>
+<!-- V99B -->
+<style id="v99bcss">
+/* ==========================================================================
+   v9.9 — 출생 통계 화면 (새 게임 첫 화면)
+   ========================================================================== */
+.bp-wrap{position:relative; max-width:560px; margin:0 auto; min-height:100dvh;
+  padding:calc(10px + env(safe-area-inset-top)) 13px calc(20px + env(safe-area-inset-bottom))}
+.bp-head{display:flex; align-items:center; gap:9px; margin:0 2px 12px}
+.bp-kick{flex:1; min-width:0}
+.bp-kick b{display:block; font-family:var(--latin); font-size:9.5px; letter-spacing:.22em; font-weight:900; color:#c3a674}
+.bp-kick span{display:block; font-size:9.5px; color:#7d8891; font-weight:800; margin-top:2px}
+.bp-card{position:relative; border-radius:20px; overflow:hidden; padding:17px 16px 15px;
+  background:radial-gradient(130% 92% at 50% -12%, rgba(255,214,130,.18), rgba(255,214,130,0) 62%),
+    linear-gradient(170deg,#141d2b,#080d15 80%);
+  border:1px solid rgba(255,214,130,.22);
+  box-shadow:0 26px 50px -34px #000, inset 0 1px 0 rgba(255,255,255,.07)}
+.bp-card:before{content:""; position:absolute; inset:0; pointer-events:none; opacity:.45;
+  background-image:repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 1px, transparent 1px 3px)}
+.bp-kicker{position:relative; font-size:8.5px; letter-spacing:.2em; font-weight:900; color:#8a7a5f}
+.bp-hero{position:relative; display:flex; align-items:center; gap:11px; margin-top:11px}
+.bp-code{flex:none; display:inline-grid; place-items:center; min-width:48px; height:48px; padding:0 9px;
+  border-radius:13px; font-family:var(--latin); font-size:17px; font-weight:900; letter-spacing:.08em;
+  color:#2f1d06; background:linear-gradient(180deg,#ffeec4,#e2b263);
+  border:1px solid rgba(255,255,255,.42); box-shadow:0 10px 22px -14px rgba(255,214,130,.95)}
+.bp-hero-t{min-width:0}
+.bp-country{position:relative; font-family:var(--display); font-size:27px; line-height:1.06; color:#fff;
+  letter-spacing:-.01em; text-shadow:0 4px 18px rgba(0,0,0,.6)}
+.bp-city{position:relative; font-size:13px; font-weight:900; color:#ffd08a; margin-top:4px}
+.bp-when{position:relative; font-size:10px; font-weight:800; color:#8a99ab; margin-top:6px}
+.bp-rule{position:relative; height:1px; margin:14px 0 12px;
+  background:linear-gradient(90deg, rgba(255,214,130,.5), rgba(255,214,130,0) 78%)}
+.bp-kv{position:relative; display:grid; gap:7px}
+.bp-row{display:grid; grid-template-columns:66px 1fr auto; align-items:center; gap:8px}
+.bp-row .k{font-size:9.5px; font-weight:800; color:#8a99ab}
+.bp-row .v{font-size:11.5px; font-weight:900; color:#eef4fa; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.bp-row .x{font-family:var(--num); font-size:10px; font-weight:800; color:#c3a674}
+.bp-dec{display:grid; grid-template-columns:repeat(10,1fr); gap:3px; margin:1px 0 2px}
+.bp-dec i{height:6px; border-radius:2px; background:rgba(255,255,255,.1)}
+.bp-dec i.on{background:linear-gradient(180deg,#ffe6ae,#e2b263)}
+.bp-dec i.on.hi{background:linear-gradient(180deg,#ffd0a8,#ff8f66)}
+.bp-money{position:relative; display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-top:13px}
+.bp-money>div{padding:8px 10px; border-radius:11px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.08)}
+.bp-money .k{font-size:8.5px; font-weight:800; color:#8a99ab; letter-spacing:.05em}
+.bp-money .v{font-family:var(--num); font-size:15px; font-weight:900; color:#ffe6ae; margin-top:2px}
+.bp-odds{position:relative; margin-top:12px; font-size:9.5px; font-weight:800; color:#8a99ab; line-height:1.5}
+.bp-odds b{color:#ffd08a; font-family:var(--num)}
+.bp-acts{display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-top:12px}
+.bp-acts button{height:44px; border-radius:13px; font-size:12px; font-weight:900; letter-spacing:-.01em;
+  display:flex; align-items:center; justify-content:center; gap:4px;
+  background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.14); color:#e7edf0}
+.bp-acts button:active{transform:scale(.98); background:rgba(255,255,255,.1)}
+.bp-acts button.main{border-color:rgba(255,214,130,.42); color:#ffe6ae; background:rgba(255,214,130,.1)}
+.bp-note{font-size:9.5px; line-height:1.6; color:#6f7a83; margin:11px 4px 0; text-align:center}
+.bp-note b{color:#9aa8b6}
+/* ---------- 나라 · 도시 고르기 ---------- */
+.bp-q{width:100%; margin:0 0 9px; padding:11px 12px; border-radius:11px; font-size:13px;
+  background:#0f1216; border:1px solid rgba(255,255,255,.12); color:#eef4fa}
+.bp-q::placeholder{color:#5f6a73}
+.bp-sec{font-size:9px; letter-spacing:.16em; font-weight:900; color:#c3a674; margin:6px 2px 7px}
+.bp-clist{display:grid; grid-template-columns:1fr 1fr; gap:6px}
+.bp-co{display:grid; grid-template-columns:22px 1fr auto; align-items:center; gap:6px; padding:9px 9px;
+  border-radius:11px; background:#111418; border:1px solid rgba(255,255,255,.08); color:#eef4fa; text-align:left}
+.bp-co:active{background:rgba(255,214,130,.1)}
+.bp-co em{font-style:normal; font-family:var(--num); font-size:8.5px; font-weight:900; letter-spacing:.04em;
+  color:#c3a674; text-align:center}
+.bp-co b{font-size:11.5px; font-weight:900; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.bp-co span{font-family:var(--num); font-size:9px; font-weight:800; color:#8a99ab}
+.bp-co.kr{border-color:rgba(255,214,130,.45); background:rgba(255,214,130,.08)}
+.bp-cities{display:flex; flex-wrap:wrap; gap:6px; margin:4px 0 2px}
+.bp-cities button{padding:9px 13px; border-radius:11px; font-size:12.5px; font-weight:900;
+  background:#111418; border:1px solid rgba(255,255,255,.1); color:#eef4fa}
+.bp-cities button:active{background:rgba(255,214,130,.12); border-color:rgba(255,214,130,.4)}
+.bp-pickhead{display:flex; align-items:center; gap:9px; margin:2px 2px 10px}
+.bp-pickhead .bp-code{min-width:44px; height:44px; font-size:15px; color:#2f1d06}
+.bp-pickhead b{display:block; font-family:var(--display); font-size:20px; color:#fff; line-height:1.15}
+.bp-pickhead span{display:block; font-size:9.5px; color:#8a99ab; font-weight:800; margin-top:2px}
+.bp-empty{padding:14px 2px; font-size:11px; color:#6f7a83}
+/* 연표 출생 줄 */
+.v97tl-i.k-birth:before{background:#ffd76a; box-shadow:0 0 8px rgba(255,215,106,.9)}
+.v97tl-i.k-birth .v97tl-t{color:#ffe0a4}
+@media (min-width:1000px){ .bp-wrap{max-width:620px} .bp-act2{max-width:520px; margin:9px auto 0} }
+</style>
+<script id="v99bjs">
+/* ============================================================================
+   v9.9 — 세계 출생 통계 · 가족 소득 분위 · 출생 시각  (v99b)
+   ----------------------------------------------------------------------------
+   · 새 게임 첫 화면에서 "지금 출생하기": 실제 세계 출생아 수 비율로 나라·도시를 뽑는다.
+   · 원자료: UN, World Population Prospects 2024 (2023년 추정), Our World in Data 가공 CSV.
+       아래 120개국 합 = 129,102,645명 = 2023년 세계 출생아 132,110,264명의 97.72%.
+       목록 밖 나라(2.28%)는 뽑지 않고, 목록 안에서 합이 1이 되도록 정규화한다(조건부 확률).
+   · 가구 소득 1~10분위와 출생 시각(HH:MM)은 균등 추첨.
+   · 소득 분위 → 가족 재력 티어(주거 0~5단계) → 초기 자금 · 월 용돈으로 이어진다.
+   · 뽑힌 값은 세이브(S.birth)에 남는다. 옛 BOX96 세이브는 birth=null 로 읽고 화면에서 '기록 없음'.
+   ========================================================================== */
+(function () {
+  'use strict';
+  if (window.__v99b) return;
+  window.__v99b = true;
+  var B = window.V99B = { ver: '9.9.0' };
+  var WORLD = 132110264;          /* 2023년 세계 출생아 (UN WPP 2024) */
+  var LISTED = 129102645;         /* 아래 120개국 합 = 세계의 97.72% */
+  B.world = WORLD; B.listed = LISTED; B.source = 'UN World Population Prospects 2024 · 2023년 출생아 수';
+
+  /* [ISO, 이름, 2023 출생아 수, 도시(도시|도시)] — 출생아 수 내림차순 */
+  var DATA = [
+    ['IND', '인도', 23219488, '델리|뭄바이|콜카타|첸나이|하이데라바드'],
+    ['CHN', '중국', 8899881, '베이징|상하이|광저우|청두'],
+    ['NGA', '나이지리아', 7509758, '라고스|아부자|카노|이바단'],
+    ['PAK', '파키스탄', 6882058, '카라치|라호르|이슬라마바드|페샤와르'],
+    ['IDN', '인도네시아', 4482359, '자카르타|수라바야|메단|반둥'],
+    ['COD', '콩고민주공화국', 4369683, '킨샤사|루붐바시|고마'],
+    ['ETH', '에티오피아', 4105685, '아디스아바바|디레다와|곤다르'],
+    ['USA', '미국', 3657476, '뉴욕|로스앤젤레스|시카고|휴스턴'],
+    ['BGD', '방글라데시', 3489953, '다카|치타공|실렛'],
+    ['BRA', '브라질', 2601670, '상파울루|리우데자네이루|살바도르'],
+    ['EGY', '이집트', 2405717, '카이로|알렉산드리아|기자'],
+    ['TZA', '탄자니아', 2346391, '다르에스살람|도도마|아루샤'],
+    ['MEX', '멕시코', 2037689, '멕시코시티|과달라하라|몬테레이'],
+    ['PHL', '필리핀', 1840477, '마닐라|세부|다바오'],
+    ['UGA', '우간다', 1712750, '캄팔라|진자|리라'],
+    ['SDN', '수단', 1682049, '하르툼|오름두르만|포트수단'],
+    ['KEN', '케냐', 1499998, '나이로비|몸바사|키수무'],
+    ['AFG', '아프가니스탄', 1469029, '카불|칸다하르|헤라트'],
+    ['VNM', '베트남', 1387961, '하노이|호찌민|다낭'],
+    ['YEM', '예멘', 1386914, '사나|아덴|타이즈'],
+    ['AGO', '앙골라', 1381370, '루안다|벵겔라|우암보'],
+    ['RUS', '러시아', 1297207, '모스크바|상트페테르부르크|노보시비르스크'],
+    ['MOZ', '모잠비크', 1260855, '마푸투|베이라|나мпу라'],
+    ['ZAF', '남아프리카공화국', 1186793, '요하네스버그|케이프타운|더반'],
+    ['IRN', '이란', 1173463, '테헤란|마슈하드|이스파한'],
+    ['IRQ', '이라크', 1159682, '바그다드|바스라|모술'],
+    ['NER', '니제르', 1095892, '니아메|진데르|마라디'],
+    ['TUR', '튀르키예', 1072014, '이스탄불|앙카라|이즈미르'],
+    ['MDG', '마다가스카르', 1001244, '안타나나리보|토아마시나|마하장가'],
+    ['CIV', '코트디부아르', 997001, '아비장|야무수크로|부아케'],
+    ['CMR', '카메룬', 957392, '야운데|두알라|가루아'],
+    ['MLI', '말리', 951445, '바마코|시카소|모프티'],
+    ['UZB', '우즈베키스탄', 943547, '타슈켄트|사마르칸트|나망간'],
+    ['DZA', '알제리', 905981, '알제|오랑|콘스탄틴'],
+    ['MMR', '미얀마', 903822, '양곤|만달레이|네피도'],
+    ['GHA', '가나', 888947, '아크라|쿠마시|타말레'],
+    ['TCD', '차드', 819054, '은자메나|문두|아베셰'],
+    ['SOM', '소말리아', 788763, '모가디슈|하르게이사|보사소'],
+    ['JPN', '일본', 749884, '도쿄|오사카|나고야|후쿠오카'],
+    ['BFA', '부르키나파소', 728612, '와가두구|보보디울라소|쿠두구'],
+    ['DEU', '독일', 719249, '베를린|함부르크|뮌헨'],
+    ['COL', '콜롬비아', 705009, '보고타|메데진|칼리'],
+    ['GBR', '영국', 688388, '런던|맨체스터|버밍엄'],
+    ['ZMB', '잠비아', 685565, '루사카|키트웨|은돌라'],
+    ['MWI', '말라위', 662289, '릴롱궤|블랜타이어|음주주'],
+    ['FRA', '프랑스', 638891, '파리|마르세유|리옹'],
+    ['THA', '태국', 591200, '방콕|치앙마이|콘깬'],
+    ['NPL', '네팔', 574297, '카트만두|포카라|비라트나가르'],
+    ['SAU', '사우디아라비아', 546038, '리야드|제다|메카'],
+    ['PER', '페루', 539623, '리마|아레키파|트루히요'],
+    ['SEN', '세네갈', 531890, '다카르|티에스|생루이'],
+    ['SYR', '시리아', 521601, '다마스쿠스|알레포|홈스'],
+    ['ARG', '아르헨티나', 503823, '부에노스아이레스|코르도바|로사리오'],
+    ['ZWE', '짐바브웨', 496917, '하라레|불라와요|무타레'],
+    ['GIN', '기니', 487595, '코나크리|캉칸|라베'],
+    ['BEN', '베냉', 478062, '코토누|포르토노보|파라쿠'],
+    ['BDI', '부룬디', 460882, '기테가|부줌부라|은고지'],
+    ['MYS', '말레이시아', 435989, '쿠알라룸푸르|조호르바루|조지타운'],
+    ['VEN', '베네수엘라', 426984, '카라카스|마라카이보|발렌시아'],
+    ['KAZ', '카자흐스탄', 409417, '알마티|아스타나|심켄트'],
+    ['RWA', '르완다', 395578, '키갈리|후예|무산제'],
+    ['ITA', '이탈리아', 384627, '로마|밀라노|나폴리'],
+    ['GTM', '과테말라', 377167, '과테말라시티|케살테낭고'],
+    ['KHM', '캄보디아', 361586, '프놈펜|시엠립|바탐방'],
+    ['CAN', '캐나다', 356745, '토론토|밴쿠버|몬트리올'],
+    ['PRK', '북한', 342038, '평양|함흥|청진'],
+    ['ESP', '스페인', 336821, '마드리드|바르셀로나|세비야'],
+    ['SSD', '남수단', 328308, '주바|와우|말라칼'],
+    ['LKA', '스리랑카', 324102, '콜롬보|캔디|갈레'],
+    ['POL', '폴란드', 317916, '바르샤바|크라쿠프|그단스크'],
+    ['AUS', '호주', 304340, '시드니|멜버른|브리즈번'],
+    ['TJK', '타지키스탄', 271420, '두샨베|후잔드'],
+    ['ECU', '에콰도르', 270300, '키토|과야킬|쿠엥카'],
+    ['TGO', '토고', 268455, '로메|소코데|카라'],
+    ['BOL', '볼리비아', 260151, '라파스|산타크루스|코차밤바'],
+    ['SLE', '시에라리온', 258903, '프리타운|보|케네마'],
+    ['HTI', '아이티', 258348, '포르토프랭스|카프아이시앵'],
+    ['PNG', '파푸아뉴기니', 255331, '포트모르즈비|라에'],
+    ['CAF', '중앙아프리카공화국', 238858, '방기|비아오'],
+    ['KOR', '대한민국', 236394, '목포|무안|광주|서울|인천|수원|성남|세종|춘천|강릉|청주|대전|전주|대구|포항|울산|부산|제주|여수|순천|나주'],
+    ['JOR', '요르단', 235776, '암만|이르비드|아카바'],
+    ['HND', '온두라스', 233793, '테구시갈파|산페드로술라'],
+    ['DOM', '도미니카공화국', 203183, '산토도밍고|산티아고'],
+    ['COG', '콩고공화국', 189365, '브라자빌|푸앵트누아르'],
+    ['CHL', '칠레', 176196, '산티아고|발파라이소|콘셉시온'],
+    ['MRT', '모리타니', 172885, '누악쇼트|누아디부'],
+    ['ISR', '이스라엘', 172312, '텔아비브|예루살렘|하이파'],
+    ['LBR', '라이베리아', 170065, '몬로비아|간타'],
+    ['NLD', '네덜란드', 167842, '암스테르담|로테르담|헤이그'],
+    ['TUN', '튀니지', 167729, '튀니스|스팍스|수스'],
+    ['LAO', '라오스', 163043, '비엔티안|루앙프라방'],
+    ['TKM', '투르크메니스탄', 160100, '아시가바트|투르크메나바트'],
+    ['KGZ', '키르기스스탄', 150759, '비슈케크|오시'],
+    ['PRY', '파라과이', 136778, '아순시온|시우다드델에스테'],
+    ['TWN', '대만', 132404, '타이베이|가오슝|타이중'],
+    ['NIC', '니카라과', 132214, '마나과|레온'],
+    ['AZE', '아제르바이잔', 125136, '바쿠|간자'],
+    ['LBY', '리비아', 124371, '트리폴리|벵가지'],
+    ['ARE', '아랍에미리트', 104015, '두바이|아부다비|샤르자'],
+    ['BEL', '벨기에', 101686, '브뤼셀|앤트워프'],
+    ['SLV', '엘살바도르', 99428, '산살바도르|산타아나'],
+    ['SWE', '스웨덴', 97915, '스톡홀름|예테보리'],
+    ['CUB', '쿠바', 95938, '아바나|산티아고데쿠바'],
+    ['LBN', '레바논', 93205, '베이루트|트리폴리'],
+    ['CZE', '체코', 91845, '프라하|브르노'],
+    ['OMN', '오만', 85065, '무스카트|살랄라'],
+    ['CHE', '스위스', 83702, '취리히|제네바|베른'],
+    ['AUT', '오스트리아', 77054, '빈|잘츠부르크'],
+    ['GRC', '그리스', 73661, '아테네|테살로니키'],
+    ['PAN', '파나마', 71469, '파나마시티|콜론'],
+    ['MNG', '몽골', 65019, '울란바토르|에르데네트'],
+    ['NZL', '뉴질랜드', 59236, '오클랜드|웰링턴'],
+    ['DNK', '덴마크', 57810, '코펜하겐|오르후스'],
+    ['IRL', '아일랜드', 53268, '더블린|코크'],
+    ['CRI', '코스타리카', 51969, '산호세|리몬'],
+    ['NOR', '노르웨이', 51545, '오슬로|베르겐'],
+    ['KWT', '쿠웨이트', 49342, '쿠웨이트시티|알아마디'],
+    ['SGP', '싱가포르', 47472, '싱가포르'],
+    ['FIN', '핀란드', 43556, '헬싱키|탐페레'],
+    ['URY', '우루과이', 33443, '몬테비데오|살토']
+  ];
+
+  /* ---------- 값 표 ---------- */
+  var TIERS = [
+    { t: 0, house: '반지하 · 노후 옥탑방', cash: 8000, allow: 12000, line: '월세 걱정이 집 안에 늘 있다' },
+    { t: 1, house: '낡은 다세대 빌라 원룸', cash: 22000, allow: 24000, line: '좁아도 내 방은 있다' },
+    { t: 2, house: '역세권 오피스텔', cash: 50000, allow: 38000, line: '평범한 동네, 평범한 살림' },
+    { t: 3, house: '신축 브랜드 아파트', cash: 120000, allow: 60000, line: '학원도 차도 부족함이 없다' },
+    { t: 4, house: '고급 아파트 · 홈짐', cash: 300000, allow: 95000, line: '집에 운동 기구가 있다' },
+    { t: 5, house: '고급 단독주택 · 홈짐', cash: 900000, allow: 180000, line: '마당과 홈짐, 상위 1%' }
+  ];
+  function tierOf(dec) { return dec <= 2 ? 0 : dec <= 4 ? 1 : dec <= 6 ? 2 : dec <= 8 ? 3 : dec === 9 ? 4 : 5; }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function timeLabel(t) {
+    var p = String(t || '').split(':'); if (p.length < 2) return '';
+    var h = parseInt(p[0], 10), m = parseInt(p[1], 10);
+    if (isNaN(h) || isNaN(m)) return '';
+    var ap = h < 12 ? '오전 ' : '오후 ';
+    var hh = h === 0 ? 12 : (h > 12 ? h - 12 : h);
+    return ap + hh + ':' + pad2(m);
+  }
+  function decRange(d) {
+    if (d <= 1) return '하위 0~10%';
+    if (d >= 10) return '하위 90~100% · 상위 1% 포함';
+    return '하위 ' + ((d - 1) * 10) + '~' + (d * 10) + '%';
+  }
+  function wonTxt(n) { return String(Math.round(n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '원'; }
+  /* ISO3 → ISO2 (화면에는 두 글자 코드 배지로 쓴다) / ISO3 → M49 숫자(지도에서 그 나라 땅을 칠할 때) */
+  var M49 = {
+    IND:'356', CHN:'156', NGA:'566', PAK:'586', IDN:'360', COD:'180', ETH:'231', USA:'840',
+    BGD:'050', BRA:'076', EGY:'818', TZA:'834', MEX:'484', PHL:'608', UGA:'800', SDN:'729',
+    KEN:'404', AFG:'004', VNM:'704', YEM:'887', AGO:'024', RUS:'643', MOZ:'508', ZAF:'710',
+    IRN:'364', IRQ:'368', NER:'562', TUR:'792', MDG:'450', CIV:'384', CMR:'120', MLI:'466',
+    UZB:'860', DZA:'012', MMR:'104', GHA:'288', TCD:'148', SOM:'706', JPN:'392', BFA:'854',
+    DEU:'276', COL:'170', GBR:'826', ZMB:'894', MWI:'454', FRA:'250', THA:'764', NPL:'524',
+    SAU:'682', PER:'604', SEN:'686', SYR:'760', ARG:'032', ZWE:'716', GIN:'324', BEN:'204',
+    BDI:'108', MYS:'458', VEN:'862', KAZ:'398', RWA:'646', ITA:'380', GTM:'320', KHM:'116',
+    CAN:'124', PRK:'408', ESP:'724', SSD:'728', LKA:'144', POL:'616', AUS:'036', TJK:'762',
+    ECU:'218', TGO:'768', BOL:'068', SLE:'694', HTI:'332', PNG:'598', CAF:'140', KOR:'410',
+    JOR:'400', HND:'340', DOM:'214', COG:'178', CHL:'152', MRT:'478', ISR:'376', LBR:'430',
+    NLD:'528', TUN:'788', LAO:'418', TKM:'795', KGZ:'417', PRY:'600', TWN:'158', NIC:'558',
+    AZE:'031', LBY:'434', ARE:'784', BEL:'056', SLV:'222', SWE:'752', CUB:'192', LBN:'422',
+    CZE:'203', OMN:'512', CHE:'756', AUT:'040', GRC:'300', PAN:'591', MNG:'496', NZL:'554',
+    DNK:'208', IRL:'372', CRI:'188', NOR:'578', KWT:'414', SGP:'702', FIN:'246', URY:'858'
+  };
+  B.m49 = M49;
+  var ISO2 = {
+    IND:'IN', CHN:'CN', NGA:'NG', PAK:'PK', IDN:'ID', COD:'CD', ETH:'ET', USA:'US', BGD:'BD',
+    BRA:'BR', EGY:'EG', TZA:'TZ', MEX:'MX', PHL:'PH', UGA:'UG', SDN:'SD', KEN:'KE', AFG:'AF',
+    VNM:'VN', YEM:'YE', AGO:'AO', RUS:'RU', MOZ:'MZ', ZAF:'ZA', IRN:'IR', IRQ:'IQ', NER:'NE',
+    TUR:'TR', MDG:'MG', CIV:'CI', CMR:'CM', MLI:'ML', UZB:'UZ', DZA:'DZ', MMR:'MM', GHA:'GH',
+    TCD:'TD', SOM:'SO', JPN:'JP', BFA:'BF', DEU:'DE', COL:'CO', GBR:'GB', ZMB:'ZM', MWI:'MW',
+    FRA:'FR', THA:'TH', NPL:'NP', SAU:'SA', PER:'PE', SEN:'SN', SYR:'SY', ARG:'AR', ZWE:'ZW',
+    GIN:'GN', BEN:'BJ', BDI:'BI', MYS:'MY', VEN:'VE', KAZ:'KZ', RWA:'RW', ITA:'IT', GTM:'GT',
+    KHM:'KH', CAN:'CA', PRK:'KP', ESP:'ES', SSD:'SS', LKA:'LK', POL:'PL', AUS:'AU', TJK:'TJ',
+    ECU:'EC', TGO:'TG', BOL:'BO', SLE:'SL', HTI:'HT', PNG:'PG', CAF:'CF', KOR:'KR', JOR:'JO',
+    HND:'HN', DOM:'DO', COG:'CG', CHL:'CL', MRT:'MR', ISR:'IL', LBR:'LR', NLD:'NL', TUN:'TN',
+    LAO:'LA', TKM:'TM', KGZ:'KG', PRY:'PY', TWN:'TW', NIC:'NI', AZE:'AZ', LBY:'LY', ARE:'AE',
+    BEL:'BE', SLV:'SV', SWE:'SE', CUB:'CU', LBN:'LB', CZE:'CZ', OMN:'OM', CHE:'CH', AUT:'AT',
+    GRC:'GR', PAN:'PA', MNG:'MN', NZL:'NZ', DNK:'DK', IRL:'IE', CRI:'CR', NOR:'NO', KWT:'KW',
+    SGP:'SG', FIN:'FI', URY:'UY'
+  };
+  /* 국기 이모지(🇰🇷)는 기기 폰트에 따라 두 글자 네모로 보여서, 어디서나 같은 두 글자 코드 배지를 쓴다 */
+  function codeOf(cc) { return ISO2[cc] || String(cc).slice(0, 2); }
+
+  /* ---------- 국가 목록 · 누적 확률 ---------- */
+  var CO = DATA.map(function (r) {
+    return { cc: r[0], n: r[1], w: r[2], cities: String(r[3]).split('|'), code: codeOf(r[0]) };
+  });
+  var TOTAL = 0, CUM = [];
+  CO.forEach(function (c) { TOTAL += c.w; CUM.push(TOTAL); });
+  B.countries = CO.map(function (c, i) {
+    return { cc: c.cc, n: c.n, w: c.w, p: c.w / TOTAL, rank: i + 1, code: c.code, cities: c.cities };
+  });
+  B.total = TOTAL;
+  B.tiers = TIERS;
+  B.tierOf = tierOf;
+  B.timeLabel = timeLabel;
+  B.decRange = decRange;
+  B.data = DATA;
+
+  function findCountry(v) {
+    if (!v) return null;
+    for (var i = 0; i < CO.length; i++) if (CO[i].cc === v || CO[i].n === v) return CO[i];
+    return null;
+  }
+  B.find = findCountry;
+
+  function mk(c, city, dec) {
+    var d = dec || (1 + Math.floor(Math.random() * 10));
+    d = Math.max(1, Math.min(10, d | 0));
+    return {
+      cc: c.cc, c: c.n, code: c.code, city: city || c.cities[0],
+      t: pad2(Math.floor(Math.random() * 24)) + ':' + pad2(Math.floor(Math.random() * 60)),
+      dec: d, tier: tierOf(d), p: c.w / TOTAL
+    };
+  }
+  /* 실제 통계 비율로 뽑기 */
+  B.roll = function () {
+    var r = Math.random() * TOTAL, i = 0;
+    while (i < CUM.length - 1 && r >= CUM[i]) i++;
+    var c = CO[i];
+    return mk(c, c.cities[Math.floor(Math.random() * c.cities.length)]);
+  };
+  /* 나라/도시 직접 고르기 — 소득 분위·출생 시각은 그대로 추첨 */
+  B.direct = function (cc, city, dec) {
+    var c = findCountry(cc); if (!c) return null;
+    var ci = (city && c.cities.indexOf(city) >= 0) ? city : c.cities[0];
+    return mk(c, ci, dec);
+  };
+
+  /* ---------- 세이브 ---------- */
+  function applyTo(st, b) {
+    if (!st) return;
+    if (!b) { if (st.birth === undefined) st.birth = null; return; }
+    st.birth = { c: b.c, cc: b.cc, city: b.city, t: b.t, dec: b.dec, tier: b.tier, p: b.p };
+    var tr = TIERS[tierOf(b.dec)];
+    var survey = (st.allowance || 0) - 38000;              /* 인트로 설문이 더하고 뺀 값 */
+    st.allowance = Math.max(5000, Math.round(tr.allow + survey));
+    st.money = tr.cash + (st.home === '넉넉' ? 30000 : 0);
+    try { st.pct = percentile(wealthOf(st)); st.prevPct = st.pct; } catch (e) { }
+    try {
+      ensureState(st);
+      var v = st.v97;
+      if (v && Array.isArray(v.tl) && !v.tl.some(function (e) { return e.k === 'birth'; })) {
+        v.tl.unshift({
+          n: 0, a: 0, k: 'birth',
+          t: '출생 · ' + b.c + ' ' + b.city,
+          s: timeLabel(b.t) + ' · 가구 소득 ' + b.dec + '분위 · 가족 주거 ' + tr.t + '단계(' + tr.house + ')'
+        });
+      }
+    } catch (e) { }
+  }
+  B.applyTo = applyTo;
+
+  /* ---------- 화면 ---------- */
+  function escH(t) {
+    return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function pctTxt(p) { return p < 0.01 ? (p * 100).toFixed(2) + '%' : (p * 100).toFixed(1) + '%'; }
+  B.pctTxt = pctTxt;
+
+  function renderBirth() {
+    document.body.classList.remove('night');
+    document.body.classList.add('hub');
+    var b = B.cur || (B.cur = B.roll());
+    var tr = TIERS[tierOf(b.dec)];
+    var rank = 0;
+    for (var j = 0; j < CO.length; j++) { if (CO[j].cc === b.cc) { rank = j + 1; break; } }
+    var dec = '';
+    for (var i = 1; i <= 10; i++) dec += '<i class="' + (i <= b.dec ? 'on' : '') + (i >= 9 ? ' hi' : '') + '"></i>';
+    var html = '<div class="bp-wrap">' +
+      '<div class="bp-head">' +
+      '<button class="hub-tool" onclick="UI.backBirth()" aria-label="뒤로">' + icon('chevL') + '</button>' +
+      '<div class="bp-kick"><b>BIRTH LOTTERY</b><span>세계 출생 통계로 뽑는 첫 운</span></div>' +
+      '<button class="hub-tool" data-nosfx="1" onclick="UI.sound(true)" aria-label="소리">' + icon(SFX.isMuted() ? 'mute' : 'sound') + '</button>' +
+      '</div>' +
+      '<div class="bp-card">' +
+      '<div class="bp-kicker">지금, 이 지구에 태어난다면</div>' +
+      '<div class="bp-hero"><span class="bp-code">' + escH(b.code || '') + '</span>' +
+      '<div class="bp-hero-t"><div class="bp-country">' + escH(b.c) + '</div>' +
+      '<div class="bp-city">' + escH(b.city) + '</div></div></div>' +
+      '<div class="bp-when">' + escH(timeLabel(b.t)) + ' 출생 · 가구 소득 ' + b.dec + '분위</div>' +
+      '<div class="bp-rule"></div>' +
+      '<div class="bp-kv">' +
+      '<div class="bp-row"><span class="k">출생 시각</span><span class="v">' + escH(timeLabel(b.t)) + '</span><span class="x">' + escH(b.t) + '</span></div>' +
+      '<div class="bp-row"><span class="k">가구 소득</span><span class="v">' + b.dec + '분위 · ' + escH(decRange(b.dec)) + '</span><span class="x">/10</span></div>' +
+      '<div class="bp-dec">' + dec + '</div>' +
+      '<div class="bp-row"><span class="k">가족 주거</span><span class="v">' + tr.t + '단계 · ' + escH(tr.house) + '</span><span class="x">T' + tr.t + '</span></div>' +
+      '<div class="bp-row"><span class="k">집안 형편</span><span class="v">' + escH(tr.line) + '</span><span class="x"></span></div>' +
+      '</div>' +
+      '<div class="bp-money">' +
+      '<div><div class="k">초기 자금</div><div class="v">' + wonTxt(tr.cash) + '</div></div>' +
+      '<div><div class="k">월 용돈</div><div class="v">' + wonTxt(tr.allow) + '</div></div>' +
+      '</div>' +
+      '<div class="bp-odds">이 나라에서 태어날 확률 <b>' + pctTxt(b.p) + '</b> · 120개국 중 <b>' + (rank || '-') + '위</b></div>' +
+      '</div>' +
+      '<div class="bp-acts">' +
+      '<button onclick="UI.birthRoll()">🎲 다시 굴리기</button>' +
+      '<button onclick="UI.birthPick()">🌍 나라·도시 고르기</button>' +
+      '</div>' +
+      '<div class="bp-act2">' +
+      '<button class="btn-go" style="margin-top:9px" onclick="UI.birthStart()">이 아이로 시작' + icon('arrow') + '</button>' +
+      '</div>' +
+      '<div class="bp-note">태어난 나라·도시가 지도에 찍혀요.<br>국내 출생이면 그 동네가 내 지역, 해외 출생이면 출생지가 세계 지도에 남아요.</div>' +
+      '<div class="bp-note" style="margin-top:6px;color:#55606a">' + escH(B.source) + ' · 목록 120개국이 세계 출생의 97.7%</div>' +
+      '</div>';
+    if (window.APP) APP.innerHTML = html; else document.getElementById('app').innerHTML = html;
+    window.scrollTo(0, 0);
+  }
+  B.renderBirth = renderBirth;
+
+  function countryListHTML(q) {
+    var s = q ? String(q).trim() : '';
+    var out = '', n = 0;
+    CO.forEach(function (c, i) {
+      if (s && c.n.indexOf(s) < 0) return;
+      n++;
+      out += '<button class="bp-co' + (c.cc === 'KOR' ? ' kr' : '') + '" onclick="UI.birthPickCountry(\'' + c.cc + '\')">' +
+        '<em>' + escH(c.code) + '</em><b>' + escH(c.n) + '</b><span>' + pctTxt(c.w / TOTAL) + '</span></button>';
+    });
+    return n ? out : '<div class="bp-empty">「' + escH(s) + '」에 맞는 나라가 없어요.</div>';
+  }
+
+  function renderPick() {
+    document.body.classList.remove('night');
+    document.body.classList.add('hub');
+    var sel = B.pickCC ? findCountry(B.pickCC) : null;
+    var html = '<div class="bp-wrap">' +
+      '<div class="bp-head">' +
+      '<button class="hub-tool" onclick="UI.birthPickBack()" aria-label="뒤로">' + icon('chevL') + '</button>' +
+      '<div class="bp-kick"><b>PICK A PLACE</b><span>나라 · 도시 직접 고르기</span></div>' +
+      '<span style="width:1px"></span>' +
+      '</div>';
+    if (sel) {
+      html += '<div class="bp-pickhead"><span class="bp-code">' + escH(sel.code) + '</span><div><b>' + escH(sel.n) + '</b>' +
+        '<span>출생 확률 ' + pctTxt(sel.w / TOTAL) + ' · 도시를 고르세요</span></div></div>' +
+        '<div class="bp-clist" style="grid-template-columns:1fr 1fr">' +
+        sel.cities.map(function (city) {
+          return '<button class="bp-co" style="grid-template-columns:1fr" onclick="UI.birthPickCity(\'' + sel.cc + '\',\'' + city + '\')"><b>' + escH(city) + '</b></button>';
+        }).join('') + '</div>' +
+        '<div class="bp-note">도시를 고르면 출생 시각과 가구 소득 분위는 그대로 새로 뽑혀요.</div>' +
+        '<div class="bp-act2"><button class="btn-go" style="margin-top:10px" onclick="UI.birthPickBack2()">나라 다시 고르기</button></div>';
+    } else {
+      html += '<input id="bpq" class="bp-q" type="search" enterkeyhint="search" autocomplete="off" placeholder="나라 검색 (예: 인도, 캐나다)" value="' + escH(B.q || '') + '" oninput="UI.birthPickQuery(this.value)">' +
+        '<div class="bp-sec">출생 확률 높은 순 · 120개국</div>' +
+        '<div class="bp-clist" id="bpcl">' + countryListHTML(B.q || '') + '</div>';
+    }
+    html += '</div>';
+    if (window.APP) APP.innerHTML = html; else document.getElementById('app').innerHTML = html;
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- UI 연결 ---------- */
+  var SFXok = function (name) { try { SFX.play(name); } catch (e) { } };
+  UI.birthRoll = function () { B.cur = B.roll(); renderBirth(); SFXok('card'); };
+  UI.birthPick = function () { B.q = ''; B.pickCC = null; renderPick(); SFXok('tap'); };
+  UI.birthPickQuery = function (v) {
+    B.q = v || '';
+    var box = document.getElementById('bpcl');
+    if (box) box.innerHTML = countryListHTML(B.q);
+  };
+  UI.birthPickCountry = function (cc) { B.pickCC = cc; renderPick(); SFXok('tap'); };
+  UI.birthPickBack2 = function () { B.pickCC = null; renderPick(); SFXok('tap'); };
+  UI.birthPickCity = function (cc, city) {
+    var b = B.direct(cc, city);
+    if (!b) return;
+    B.cur = b; B.pickCC = null; renderBirth(); SFXok('card');
+  };
+  UI.birthPickBack = function () { B.pickCC = null; B.q = ''; renderBirth(); SFXok('tap'); };
+  UI.birthStart = function () {
+    if (!G2.create) G2.create = { step: 0, ans: {}, traits: [], traitPts: 3 };
+    G2.create.birth = B.cur || B.roll();
+    G2.create.step = 0;
+    G2.view = 'create';
+    renderCreate();
+    SFXok('tap');
+  };
+  UI.birthDirect = function (cc, city, dec) {
+    var b = B.direct(cc || 'KOR', city || '목포', dec);
+    if (b) B.cur = b;
+    return B.cur;
+  };
+  UI.backBirth = function () {
+    B.cur = null; B.pickCC = null;
+    G2.view = 'title';
+    renderTitle();
+  };
+
+  /* ---------- 새 게임 첫 화면 = 출생 화면 ---------- */
+  var _startCreate = window.startCreate;
+  window.startCreate = function () {
+    try {
+      G2.create = {
+        step: 0, name: (S && S.name) || '김도윤', ans: {}, birth: null,
+        look: (S && S.look) || defaultLook(),
+        body: S ? { height: bodyOf().height, weight: bodyOf().weight, cls: wclassIndex(bodyOf().weight) }
+          : { height: 172, weight: 56, cls: 1 },
+        traits: [], traitPts: 3
+      };
+      G2.view = 'birth';
+      B.cur = B.roll();
+      renderBirth();
+      return;
+    } catch (e) {
+      try { console.warn('[v99b] birth screen', e); } catch (e2) { }
+    }
+    return _startCreate.apply(this, arguments);
+  };
+  /* 이름 화면에서 뒤로 → 출생 화면 */
+  var _backCreate = UI.backCreate;
+  UI.backCreate = function () {
+    try {
+      if (G2 && G2.create && G2.create.step === 0 && B.cur) { G2.view = 'birth'; renderBirth(); return; }
+    } catch (e) { }
+    return _backCreate.apply(this, arguments);
+  };
+
+  /* 새 인생 = newState 직후에 출생값을 얹는다 (유산 계승 계산 전) */
+  var _newState = window.newState;
+  window.newState = function () {
+    var st = _newState.apply(this, arguments);
+    try { applyTo(st, (G2.create && G2.create.birth) || B.cur || null); } catch (e) { }
+    return st;
+  };
+
+  /* 옛 세이브: birth 없음 → null 로 채운다(화면에서 '기록 없음') */
+  var _ensure = window.ensureState;
+  window.ensureState = function (st) {
+    st = _ensure.apply(this, arguments);
+    if (st && st.birth === undefined) st.birth = null;
+    return st;
+  };
+
+  /* 구 랭킹 화면(rankRows)의 내 도시도 출생/거점에 맞춘다 */
+  var _rankRows = window.rankRows;
+  if (typeof _rankRows === 'function') {
+    window.rankRows = function () {
+      var rows = _rankRows.apply(this, arguments);
+      try {
+        if (S && S.birth && S.birth.c === '대한민국') {
+          for (var i = 0; i < rows.length; i++) if (rows[i].me) rows[i].city = S.birth.city;
+        }
+      } catch (e) { }
+      return rows;
+    };
+  }
+})();
+</script>
+<!-- V99BE -->
+
 <!-- V99MAPE -->
 <!-- ============================================================================
      3D (v10 하이브리드): 기능 플래그로만 켠다. 기본 OFF → 2D 실행에서는 three.js·glb 요청이 0.

@@ -25,6 +25,19 @@ export async function openGame({ root = '.', page = 'index.html', viewport = { w
   };
 }
 
+/** 출생 카드 단계: 나라·도시·소득 분위를 정해 두고 '이 아이로 시작' (기본: 대한민국 목포 6분위 = 옛 기본값) */
+export async function birthStep(p, { country = 'KOR', city = '목포', dec = 6 } = {}) {
+  await p.waitForTimeout(250);
+  const view = await p.evaluate(() => window.G2 && G2.view);
+  const set = await p.evaluate(({ country, city, dec }) => {
+    if (!window.UI || !UI.birthDirect) return false;
+    return !!UI.birthDirect(country, city, dec);
+  }, { country, city, dec });
+  if (!set) throw new Error('출생 화면이 뜨지 않음 (view=' + view + ')');
+  await p.waitForTimeout(150);
+  if (!(await press(p, 'UI.birthStart()'))) throw new Error('출생 확정 버튼을 찾지 못함');
+}
+
 export const visible = (p) => p.$$eval('[onclick]', els => [...new Set(els.filter(e => {
   const r = e.getBoundingClientRect(); const cs = getComputedStyle(e);
   return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && !e.disabled;
@@ -37,11 +50,19 @@ export const press = (p, oc) => p.evaluate(oc => {
   return false;
 }, oc);
 
-/** 첫 화면에서 '시작하기' → 이름 → 사진 → 특성 → 질문 4개 → 체육관 → 오프닝 컷신까지 */
-export async function createCharacter(p, { onStep } = {}) {
+/** 첫 화면에서 '시작하기' → 출생 카드 → 이름 → 사진 → 특성 → 질문 4개 → 체육관 → 오프닝 컷신까지 */
+export async function createCharacter(p, { onStep, birth = {} } = {}) {
   await p.click('text=시작하기');
   await p.waitForTimeout(400);
+  if (onStep) await onStep('birth');
+  await birthStep(p, birth);
+  await p.waitForTimeout(300);
   if (onStep) await onStep('create');
+  await completeCreate(p);
+}
+
+/** 출생 카드를 확정한 뒤 이름 → 사진 → 특성 → 질문 4개 → 체육관 → 오프닝 컷신 */
+export async function completeCreate(p) {
   const steps = ["UI.saveName()", "UI.createLookDone()", "UI.pickTrait('complete')", "UI.traitDone()",
     "UI.pickAnswer(0)", "UI.pickAnswer(0)", "UI.pickAnswer(0)", "UI.pickAnswer(0)", "UI.pickGym('daeseong')"];
   for (const oc of steps) {

@@ -3,11 +3,13 @@
 //  ② 외형 편집에서 저장한 피부·헤어가 로비에 바로 반영되고, 새로고침(세이브 로드) 후에도 유지되는지
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { openGame, press } from './flow.mjs';
+import { openGame, press, birthStep } from './flow.mjs';
 
 async function createWithLook(p, { hair = 0, skin = 1 } = {}) {
   await p.click('text=시작하기');
   await p.waitForTimeout(300);
+  await birthStep(p);
+  await p.waitForTimeout(250);
   await press(p, 'UI.saveName()');
   await p.waitForTimeout(250);
   for (const [k, d] of [['hair', hair], ['skin', skin - 1]]) {
