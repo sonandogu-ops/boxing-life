@@ -22602,7 +22602,10 @@ img.v99-ph.v99-wait{filter:blur(3px) saturate(.9)}
   };
   UI.birthDirect = function (cc, city, dec) {
     var b = B.direct(cc || 'KOR', city || '목포', dec);
-    if (b) B.cur = b;
+    if (b) {
+      B.cur = b;
+      if (window.G2 && G2.view === 'birth') renderBirth();   /* 화면과 값이 어긋나지 않게 */
+    }
     return B.cur;
   };
   UI.backBirth = function () {

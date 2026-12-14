@@ -111,6 +111,19 @@ test('새 게임 첫 화면: 출생 카드에 나라·도시·시각·소득 분
   const live = await p.evaluate(() => ({ view: G2.view, label: (document.querySelector('.bp-country') || {}).textContent }));
   assert.equal(live.view, 'birth', '굴려도 화면 유지(새 인생으로 넘어가지 않음)');
   assert.equal(live.label, await p.evaluate(() => V99B.cur.c), '카드 이름 = 뽑힌 나라');
+
+  // 직접 지정해도 카드가 그 자리에서 바뀐다(값과 화면이 어긋나지 않게)
+  await p.evaluate(() => UI.birthDirect('JPN', '도쿄', 7));
+  await p.waitForTimeout(200);
+  const jp = await p.evaluate(() => ({
+    c: (document.querySelector('.bp-country') || {}).textContent,
+    city: (document.querySelector('.bp-city') || {}).textContent,
+    tier: (document.querySelector('.bp-row .v') || {}).textContent,
+    dec: V99B.cur.dec
+  }));
+  assert.equal(jp.c, '일본');
+  assert.equal(jp.city, '도쿄');
+  assert.equal(jp.dec, 7, '지정한 분위 그대로');
 });
 
 test('나라·도시 직접 고르기: 검색으로 찾아 고르면 카드와 세이브에 그대로 들어간다', async () => {
