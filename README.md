@@ -128,7 +128,7 @@ v9.8 `main` 위에 **2D 를 기본으로** 올린 판입니다. 화면·연출·
 ```
 boxing-life/
 ├── index.html                 # 앱 전체 (HTML + CSS + JS 단일 파일, v9.9 ≈ 22,714줄)
-└── assets/                    # 정적 리소스 77개 (이미지·사운드)
+└── assets/                    # 정적 리소스 92개 (이미지·사운드)
     ├── title.jpg, stage.jpg, sky.jpg, bg-gym.jpg, bg-river.jpg, gym-interior.jpg
     ├── intro-*.jpg            # 인트로(괴롭힘·글러브·체육관)
     ├── art-*.jpg              # 코너·집·리포트·튜토리얼 아트
@@ -137,7 +137,8 @@ boxing-life/
     ├── opp-a.png, rival-a.png, rival-b.png
     ├── room-t0.jpg … room-t5.jpg   # 사는 집 단계별 방
     ├── love-s.jpg, love-d.jpg      # 인연 등급 아트
-    ├── face-h0…h3-{light,mid,dark}-e{1,2}.jpg  # 4헤어 × 3톤 × 2표정 = 24장 (합성용 얼굴 파츠)
+    ├── face-h0…h3-{light,mid,dark}-e1.jpg  # 4헤어 × 3톤 = 12장 (증명사진 아트)
+    │                          # v9.9: 눈매 변형(e2)은 미니앱 폴더 80파일 제한 때문에 덜어 냄
     ├── map2d.js               # 위치·재력 지도용 세계/한국 윤곽 + 도시 핀 (v9.9, tools/map2d.py 생성)
     ├── v92/                   # 부위별 착장 아틀라스 (v9.2)
     │   ├── base-lt/md/dk.webp # 피부 톤별 베이스 바디

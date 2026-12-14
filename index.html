@@ -8793,7 +8793,10 @@ function portraitSrc(look) {
   var s = clamp((typeof look.skin === 'number' ? look.skin : 1) | 0, 0, 2);
   var hi = clamp((typeof look.hair === 'number' ? look.hair : 0) | 0, 0, 4);
   var h = clamp((PH_OF_HAIR[hi] == null ? 0 : PH_OF_HAIR[hi]), 0, 3);
-  var e = ((typeof look.eyes === 'number' ? look.eyes : 1) | 0) === 0 ? 2 : 1;
+  /* v9.9: 사진 눈매 변형(e2)은 24장 → 12장으로 줄이며 e1 한 벌로 통일했다.
+     (미니앱 번들은 폴더 파일 80개까지만 실을 수 있어서, 화면에 늘 보이는 사진보다
+      켜고 끄는 눈매 변형을 먼저 덜어 냈다. 눈매 선택은 SD 캐릭터에 그대로 반영된다.) */
+  var e = 1;
   return 'assets/face-h' + h + '-' + FACE_SKIN_ART[s] + '-e' + e + '.jpg';
 }
 function portraitHTML(look) {
@@ -21446,7 +21449,7 @@ img.v99-ph.v99-wait{filter:blur(3px) saturate(.9)}
     var out = [];
     try {
       var tone = ['light', 'mid', 'dark'][clamp((S && S.look ? S.look.skin : 1) | 0, 0, 2)];
-      for (var h = 0; h < 4; h++) for (var e = 1; e <= 2; e++) out.push('assets/face-h' + h + '-' + tone + '-e' + e + '.jpg');
+      for (var h = 0; h < 4; h++) out.push('assets/face-h' + h + '-' + tone + '-e1.jpg');
     } catch (err) { }
     return out;
   }
