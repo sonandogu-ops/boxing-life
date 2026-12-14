@@ -1,0 +1,24 @@
+/* v9.9 — 3D(기능 플래그 ENABLE_3D) 전용 스타일. 플래그가 꺼져 있으면 내려받지 않는다. */
+/* v10 하이브리드: 3D는 캐릭터와 링 시합만. 캔버스는 호스트 맨 아래 층(투명) — 3D가 붙은 동안에만 같은 자리의 2D 캐릭터를 숨긴다. */
+.r3d-rel{position:relative}
+.r3d-cv{position:absolute; inset:0; width:100%; height:100%; display:block; z-index:0; pointer-events:none}
+.r3d-host.r3d-touch .r3d-cv{pointer-events:auto}
+.r3d-labels{position:absolute; inset:0; pointer-events:none; z-index:2; overflow:hidden}
+/* 로비: 2D 체육관 그림은 그대로, 2D 캐릭터 자리에 3D 캐릭터 */
+.v7-hero.r3d-host > .rig{visibility:hidden}
+.v7-hero.r3d-host .r3d-cv{z-index:1}
+/* 집: 2D 방 그림 위에 3D 캐릭터 (2D 모드에선 이 칸이 비어 있어 main 화면과 같다) */
+.v8-rm-stage .r3d-fig{position:absolute; left:54%; bottom:7%; height:min(46%,236px); aspect-ratio:300/520; transform:translateX(-50%); pointer-events:none; z-index:1}
+/* 상점 미리보기 */
+.v9s-fig.r3d-host > .rig,.fit-rig.r3d-host > .rig{visibility:hidden}
+.v9s-fig.r3d-host,.fit-rig.r3d-host{background:radial-gradient(70% 60% at 50% 55%,rgba(255,222,170,.55),rgba(255,222,170,0))}
+/* 경기 */
+#stage.r3d-host{background:radial-gradient(120% 100% at 50% 10%,var(--r3d-bg1,#3a2430),var(--r3d-bg2,#1a1016))}
+#stage.r3d-host.r3d-hasbg{background:var(--r3d-bgimg) center 30%/cover no-repeat,#1a1012}
+#stage.r3d-host > .crowd,#stage.r3d-host > .canvas,#stage.r3d-host > .fighter,#stage.r3d-host > .vs,#stage.r3d-host > .ring,#stage.r3d-host > .v98-spot{visibility:hidden}
+#stage.r3d-host > *:not(.r3d-cv){position:absolute}
+#stage.r3d-host > .roundbadge{z-index:3}
+#stage.r3d-host:before,#stage.r3d-host:after{display:none}
+.r3d-set .seg{display:flex; gap:6px; margin-top:6px}
+.r3d-set .seg button{flex:1; min-height:34px; border-radius:10px; border:1px solid #e0b07a; background:#fff6e8; color:#4a2e1e; font-weight:800}
+.r3d-set .seg button.on{background:#e0a64a; color:#fff}
