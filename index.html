@@ -23425,25 +23425,9 @@ img.v99-ph.v99-wait{filter:blur(3px) saturate(.9)}
   /* ---------------------------------------------------------------- 8. 증명사진 머리색 연동
      사진 에셋은 머리 모양 4종만 있어서 레드/골드 같은 색이 안 따라간다.
      작은 아바타·증명사진 위에 머리카락 색만 얹어(믹스블렌드 color) 큰 캐릭터와 맞춘다. */
-  var HAIR_TINT = { 0: '', 1: '#d8dbe3', 2: '#8a3b27', 3: '#1d2434', 4: '#d9a63a' };
-  var _portrait = window.portraitHTML;
-  if (typeof _portrait === 'function') {
-    window.portraitHTML = function (look) {
-      var html = _portrait.apply(this, arguments);
-      try {
-        var hi = (look && look.hair != null) ? (look.hair | 0) : ((window.S && S.look ? S.look.hair : 0) | 0);
-        var col = HAIR_TINT[clamp(hi, 0, 4)];
-        if (!col) {
-          /* 흑발(0)은 사진 그대로 — 이전에 붙은 염색 레이어가 남지 않게 지운다 */
-          return html.replace(/<span class="v910-hv"[\s\S]*?<\/span>/, '');
-        }
-        var veil = '<span class="v910-hv" style="background:radial-gradient(58% 64% at 50% 26%,' + col +
-          ' 0%,' + col + ' 62%,transparent 100%);mix-blend-mode:color;opacity:.62"></span>';
-        return html.replace(/(<img\b[^>]*>)/, '$1' + veil)
-          .replace('<img ', '<img data-v910hair="' + hi + '" ');
-      } catch (e) { return html; }
-    };
-  }
+  /* 사진(증명사진)은 사진대로 두고, 작은 아바타만 파츠로 그린다.
+     (사진 위에 색 레이어를 얹으면 머리 위쪽에 색 번짐이 생겨서 걷어 냈다 — 작은 아바타는 miniAvatarHTML) */
+
   /* 외형 편집의 헤어 화살표 — 보유 목록에 갇히면 헤어를 바꿔도 그대로라 '적용이 안 된' 것처럼 보였다.
      헤어는 외형(5종)이므로 편집 화면에서는 다섯 종을 그대로 넘길 수 있게 한다. 저장하면 그 헤어가 장착된다. */
   var _lookPart = window.UI && UI.lookPart;
@@ -23486,15 +23470,7 @@ img.v99-ph.v99-wait{filter:blur(3px) saturate(.9)}
     (document.head || document.documentElement).appendChild(st2);
   } catch (e) { }
 
-  /* 증명사진 상자에 머리 염색 레이어 위치를 잡아 준다 */
-  try {
-    var st = document.createElement('style');
-    st.textContent = '.v910-hv{position:absolute;left:4%;right:4%;top:-3%;height:56%;pointer-events:none;'+
-      'border-radius:46% 46% 40% 40%/52% 52% 34% 34%;filter:blur(1px);opacity:.62;mix-blend-mode:color}'+
-      '.id-photo .v910-hv,.pf-photo .v910-hv,.polaroid .ph .v910-hv,.v7-av .v910-hv{display:block}'+
-      'img[data-v910hair="1"]+.v910-hv{opacity:.5}img[data-v910hair="4"]+.v910-hv{opacity:.66}';
-    (document.head || document.documentElement).appendChild(st);
-  } catch (e) { }
+  /* (증명사진은 원본 사진 그대로 — 작은 아바타만 파츠로 그린다) */
 
   D.ready = true;
 })();

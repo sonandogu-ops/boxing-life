@@ -349,8 +349,7 @@ test('커스텀 저장: 고른 헤어·피부·눈매가 로비 SD와 좌상단 
         hairBg: tone(rig), miniHair: tone(mini),
         eyesOn: !!rig.querySelector('.l8'), miniEyes: !!mini.querySelector('.l8'),
         miniBase: mini ? mini.querySelector('.l0').style.backgroundImage : '',
-        photoSrc: photo ? (photo.querySelector('img') || {}).src || '' : '',
-        photoVeil: photo ? (photo.querySelector('.v910-hv') || {}).style?.background || '' : ''
+        photoSrc: photo ? (photo.querySelector('img') || {}).src || '' : ''
       };
     });
     assert.ok(r.miniHair && r.miniHair !== '|', '작은 아바타도 헤어 파츠');
@@ -358,13 +357,6 @@ test('커스텀 저장: 고른 헤어·피부·눈매가 로비 SD와 좌상단 
     assert.match(r.miniBase, /base-dk/, '구릿빛 피부(dk) 파츠');
     assert.equal(r.miniEyes, true, '작은 아바타도 눈매 반영');
     assert.equal(r.eyesOn, true, 'SD 눈 레이어');
-    // 증명사진(portraitHTML)에도 머리색 레이어가 붙는다 (파일이 아니라 CSS 레이어)
-    const veil = await p.evaluate(() => {
-      const h = portraitHTML({ face: 0, eyes: 0, nose: 1, hair: 4, skin: 2 });
-      return { hasVeil: /v910-hv/.test(h), gold: /217, 166, 58|#d9a63a/i.test(h) };
-    });
-    assert.equal(veil.hasVeil, true, '증명사진에 머리색 레이어');
-    assert.equal(veil.gold, true, '골드 색');
     // 머리색을 바꾸면 작은 아바타 파츠도 바뀐다
     const r2 = await p.evaluate(() => {
       S.look.hair = 2; ensureGear(); S.gear.hair = 'hair2'; save(); renderHome();
