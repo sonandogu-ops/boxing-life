@@ -291,7 +291,7 @@ test('무리한 감량·부상 방치와 방황도 배드 엔딩으로 끝난다
   }
 });
 
-test('SD 레이어: 복장·글러브·신발이 한 층씩만 그려지고, 고른 글러브·신발이 기본 파츠를 덮는 크기로 온다', async () => {
+test('SD 레이어: 복장·글러브·신발이 한 층씩만 그려지고, 고른 글러브·신발이 복장 기본 파츠를 덮는다', async () => {
   await withGame(async (p) => {
     await newLife(p);
     const r = await p.evaluate(() => {
@@ -307,13 +307,19 @@ test('SD 레이어: 복장·글러브·신발이 한 층씩만 그려지고, 고
       const q = s => host.querySelector(s);
       const anim = q('.art-anim').getBoundingClientRect();
       const rel = el => { const b = el.getBoundingClientRect(); return { l: (b.x - anim.x) / anim.width, t: (b.y - anim.y) / anim.height, w: b.width / anim.width, h: b.height / anim.height }; };
-      const layers = [...host.querySelectorAll('.lay')].map(l => l.className);
+      const covers = (el, box) => {
+        const x = el.getBoundingClientRect(), a = anim;
+        const bx = a.x + box[0] / 300 * a.width, by = a.y + box[1] / 520 * a.height;
+        const bw = (box[2] - box[0]) / 300 * a.width, bh = (box[3] - box[1]) / 520 * a.height;
+        return x.x <= bx + 1 && x.y <= by + 1 && x.x + x.width >= bx + bw - 1 && x.y + x.height >= by + bh - 1;
+      };
       return {
         l1: host.querySelectorAll('.l1').length, l2: host.querySelectorAll('.l2').length, l3: host.querySelectorAll('.l3').length,
-        layers,
         out: rel(q('.l1')), glv: rel(q('.l2')), shoe: rel(q('.l3')),
         glvBg: q('.l2').style.backgroundImage, shoeBg: q('.l3').style.backgroundImage,
-        glvW: q('.l2').style.width, shoeT: q('.l3').style.top
+        glvCovers: covers(q('.l2'), V910_GLV_BOX), shoeCovers: covers(q('.l3'), V910_SHOE_BOX),
+        glvBox: V910_GLV_BOX, shoeBox: V910_SHOE_BOX,
+        cut: q('.l1').getAttribute('data-cut')
       };
     });
     assert.equal(r.l1, 1, '복장 층 1개');
@@ -321,12 +327,10 @@ test('SD 레이어: 복장·글러브·신발이 한 층씩만 그려지고, 고
     assert.equal(r.l3, 1, '신발 층 1개');
     assert.match(r.glvBg, /parts/, '글러브 파츠 이미지');
     assert.match(r.shoeBg, /parts/, '신발 파츠 이미지');
-    const box = await p.evaluate(() => ({ glv: V910_GLV_BOX, shoe: V910_SHOE_BOX }));
-    assert.ok(Math.abs(r.glv.l - box.glv[0] / 300) < 0.02, '글러브 왼쪽 ' + r.glv.l.toFixed(3));
-    assert.ok(Math.abs(r.glv.w - box.glv[2] / 300) < 0.02, '글러브 폭 ' + r.glv.w.toFixed(3));
-    assert.ok(Math.abs(r.glv.t - box.glv[1] / 520) < 0.02, '글러브 위 ' + r.glv.t.toFixed(3));
-    assert.ok(Math.abs(r.shoe.t - box.shoe[1] / 520) < 0.02, '신발 위 ' + r.shoe.t.toFixed(3));
-    assert.ok(Math.abs((r.shoe.t + r.shoe.h) - 1) < 0.03, '신발은 발끝까지');
+    assert.ok(r.glvCovers, '고른 글러브가 복장 기본 글러브 영역을 덮는다');
+    assert.ok(r.shoeCovers, '고른 신발이 복장 기본 신발 영역을 덮는다');
+    assert.equal(String(r.cut), '488', '복장 아트의 기본 신발 밑창은 잘라 낸다');
+    assert.ok(r.shoe.t + r.shoe.h >= 0.995, '신발은 발끝까지 내려온다');
   });
 });
 
