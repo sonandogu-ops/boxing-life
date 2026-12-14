@@ -8041,6 +8041,13 @@ function ensureGear() {
   if (S.look && typeof S.look.hair === 'number' && !S.gear.hair) {
     S.gear.hair = 'hair' + clamp(S.look.hair | 0, 0, 4);
   }
+  /* v9.9: 생성 단계에서 고른 헤어가 기본값(hair0)에 덮여 로비 SD 캐릭터에 반영되지 않던 문제.
+     헤어 슬롯이 아직 기본값이고 외형이 다른 머리를 가리키며 그 머리를 산 적이 없으면 = 만들 때 고른 머리.
+     (상점에서 일부러 hair0으로 되돌린 경우엔 syncLookHair가 look.hair도 0으로 맞춰 두므로 건드리지 않는다) */
+  if (S.look && typeof S.look.hair === 'number') {
+    var lh0 = clamp(S.look.hair | 0, 0, 4), hid0 = 'hair' + lh0;
+    if (S.gear.hair === 'hair0' && lh0 > 0 && !S.gearOwned[hid0]) S.gear.hair = hid0;
+  }
   for (var k in d) {
     if (!d.hasOwnProperty(k)) continue;
     if (!S.gear[k] || !gearById(S.gear[k])) S.gear[k] = d[k];
@@ -8736,7 +8743,7 @@ function ensureState(st) {
   if (!st.look || typeof st.look !== 'object') st.look = defaultLook();
   var lk = defaultLook();
   for (var k in lk) if (typeof st.look[k] !== 'number') st.look[k] = lk[k];
-  st.look.hair = clamp(st.look.hair | 0, 0, 3);
+  st.look.hair = clamp(st.look.hair | 0, 0, 4);   /* v9.9: 헤어 5종(0~4) */
   st.look.skin = clamp(st.look.skin | 0, 0, 2);
   st.look.eyes = (st.look.eyes | 0) === 0 ? 0 : 1;
   if (!st.body || typeof st.body !== 'object') bodyInit(st);
@@ -9548,9 +9555,12 @@ function saveLook() {
   S.look = { face: t.look.face, eyes: t.look.eyes, nose: t.look.nose, hair: t.look.hair, skin: t.look.skin };
   S.body = { height: t.body.height, weight: t.body.weight, cls: wclassIndex(t.body.weight) };
   ensureGear();
+  /* v9.9: 외형에서 고른 헤어를 헤어 슬롯에도 그대로 입힌다.
+     (예전엔 '보유한 머리'만 반영해서, 만들 때 고른 머리는 저장 순간 기본 머리로 되돌아갔다) */
   var hi = clamp(S.look.hair | 0, 0, 4);
-  if (gearOwnedItem(gearById('hair' + hi))) S.gear.hair = 'hair' + hi;
-  S.look.hair = (gearById(S.gear.hair) || { idx: hi }).idx | 0;
+  S.gear.hair = 'hair' + hi;
+  S.gearOwned['hair' + hi] = 1;
+  S.look.hair = hi;
   save();
   G2.view = 'game';
   UI.pTab = UI.pTab || 'stat';
@@ -10378,7 +10388,7 @@ function ensureState(st) {
   if (!st.look || typeof st.look !== 'object') st.look = defaultLook();
   var lk = defaultLook();
   for (var k in lk) if (typeof st.look[k] !== 'number') st.look[k] = lk[k];
-  st.look.hair = clamp(st.look.hair | 0, 0, 3);
+  st.look.hair = clamp(st.look.hair | 0, 0, 4);   /* v9.9: 헤어 5종(0~4) */
   st.look.skin = clamp(st.look.skin | 0, 0, 2);
   st.look.eyes = (st.look.eyes | 0) === 0 ? 0 : 1;
   if (!st.body || typeof st.body !== 'object') {
@@ -15418,6 +15428,9 @@ function artOf2(o) {
       (fo[0] / 300 * 100).toFixed(3) + '%,' + (fo[1] / 520 * 100).toFixed(3) + '%)">' + pts + '</i>';
   }
   layers += '<span class="headg">' + head + '</span>';
+  /* v9.9: 턱 밑 파츠 경계 정리 — 머리(턱)와 목 사이에 생기는 1~2px 밝은 실선을
+     턱 그림자로 덮어 목과 자연스럽게 이어지게 한다. (래스터 파츠는 그대로 둔다) */
+  layers += '<i class="lay lch" style="inset:0">' + chinShadowSVG(tone) + '</i>';
 
   var cls = 'rig art w2' + (auraOn ? ' aura-on' : '') + (o.cls ? ' ' + o.cls : '');
   var style = '--aura:' + (st.aura || '#ffc963');
@@ -15426,6 +15439,27 @@ function artOf2(o) {
     '<div class="art-anim">' + layers + '</div>' +
     '<img class="art-img" data-wear="1" data-base="' + src + '" src="assets/v92/base-' + tone + '.webp" alt="' + esc(o.alt || '') + '" draggable="false" style="display:none">' +
     (o.shadow === false ? '' : '<span class="art-shadow"></span>') + '</div>';
+}
+
+/* 턱 밑 그림자: 톤별로 밝기만 다르게 — 경계 실선을 감추고 목에 부드러운 그늘을 준다 */
+var CHIN_TONE = { lt: '#8a4a24', md: '#7d3f1c', dk: '#5f2c12' };
+function chinShadowSVG(tone) {
+  var c = CHIN_TONE[tone] || CHIN_TONE.md;
+  return '<svg viewBox="0 0 300 520" preserveAspectRatio="none" aria-hidden="true">' +
+    '<defs>' +
+    '<radialGradient id="chinA" cx="50%" cy="50%" r="50%">' +
+    '<stop offset="0" stop-color="' + c + '" stop-opacity=".38"/>' +
+    '<stop offset=".55" stop-color="' + c + '" stop-opacity=".19"/>' +
+    '<stop offset="1" stop-color="' + c + '" stop-opacity="0"/>' +
+    '</radialGradient>' +
+    '<radialGradient id="chinB" cx="50%" cy="50%" r="50%">' +
+    '<stop offset="0" stop-color="' + c + '" stop-opacity=".22"/>' +
+    '<stop offset="1" stop-color="' + c + '" stop-opacity="0"/>' +
+    '</radialGradient>' +
+    '</defs>' +
+    '<ellipse cx="150" cy="227" rx="46" ry="10" fill="url(#chinA)"/>' +
+    '<ellipse cx="150" cy="219" rx="34" ry="8" fill="url(#chinB)"/>' +
+    '</svg>';
 }
 
 function bandSVG() {
@@ -21176,6 +21210,15 @@ img.v99-ph.v99-wait{filter:blur(3px) saturate(.9)}
   animation:v99shine 1.6s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.v7-mb.ready,.v7-mclear .cta,.v7-mclear .cta:after{animation:none}}
 .cine-next .cine-btn:focus-visible{outline:2px solid #ffd58a; outline-offset:2px}
+/* P0-12: 다음 대회 줄(D-90 배지) 위에 PC 키 힌트 [2] 배지가 겹치지 않도록 오른쪽 자리를 비운다 */
+.v7-nx{padding-right:26px}
+.v7-nx .k95.abs{top:5px; right:5px; height:14px; min-width:14px; font-size:8px}
+@media (min-width:1000px){.v7-nx{padding-right:30px}}
+/* P0-13: 턱 밑 파츠 경계 — 몸통 파츠(base-*) 윗변에 턱·입이 한 번 더 그려져 있어서
+   머리 파츠의 턱선 밑에 1~2px 밝은 실선이 남는다. 몸통 파츠의 맨 위(얼굴 부분)를 부드럽게 지워
+   머리 파츠의 턱선만 남기고, 그 위에 턱 그림자(.lch)를 얹어 목과 자연스럽게 잇는다. */
+.rig.art .art-anim .lay.l0{-webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,0) 0,rgba(0,0,0,0) 8%,rgba(0,0,0,.55) 15%,#000 24%);
+  mask-image:linear-gradient(to bottom,rgba(0,0,0,0) 0,rgba(0,0,0,0) 8%,rgba(0,0,0,.55) 15%,#000 24%)}
 </style>
 <script id="v99fix">
 /* ============================================================================
@@ -21295,6 +21338,38 @@ img.v99-ph.v99-wait{filter:blur(3px) saturate(.9)}
     } catch (e) { }
     return r;
   };
+
+  /* ---------------------------------------------------------------- P0-11
+     외형 커스텀 → 로비 2D SD 캐릭터 연동.
+     · 새 인생을 만들면서 고른 헤어가 세이브 직후 기본 머리(hair0)로 덮여 로비에 안 나오던 문제
+     · 외형 편집에서 저장한 머리·피부·복장이 로비에 바로 안 보이던 문제
+     세이브 형식(BOX96)은 그대로, look 과 gear.hair 만 맞춰 준다. */
+  function v99SyncLookHair() {
+    if (!S || !S.look) return;
+    ensureGear();
+    var hi = clamp(S.look.hair | 0, 0, 4), id = 'hair' + hi;
+    if (!S.gearOwned) S.gearOwned = {};
+    S.gear.hair = id;
+    S.gearOwned[id] = 1;
+    S.look.hair = hi;
+  }
+  V99F.syncLookHair = v99SyncLookHair;
+  if (window.UI && UI.pickGym) {
+    var _v99PickGym = UI.pickGym;
+    UI.pickGym = function () {
+      var r = _v99PickGym.apply(this, arguments);
+      try { v99SyncLookHair(); save(); } catch (e) { }
+      return r;
+    };
+  }
+  if (window.UI && UI.saveLook) {
+    var _v99SaveLook = UI.saveLook;
+    UI.saveLook = function () {
+      var r = _v99SaveLook.apply(this, arguments);
+      try { v99SyncLookHair(); save(); renderHome(); } catch (e) { }
+      return r;
+    };
+  }
 
   /* ---------------------------------------------------------------- P0-8
      숨은 관장님 과제(시즌 끝에 판정)의 보상과 페널티를 미션 노트에 드러낸다.
@@ -21432,7 +21507,7 @@ img.v99-ph.v99-wait{filter:blur(3px) saturate(.9)}
 /* 위치 · 재력 지도 (2D 일러스트): 세계 → 나라 → 지역(동네) */
 .mp-map{position:relative; margin:4px 0 12px; border-radius:16px; overflow:hidden; border:1px solid rgba(201,138,82,.35);
   box-shadow:0 6px 18px rgba(70,35,12,.18); background:#9fcac1}
-.mp-board{position:relative; height:min(62vh,470px); background:radial-gradient(130% 90% at 50% 0%,#bfe0d6,#8fbfb5 70%,#7fb2a8)}
+.mp-board{position:relative; height:min(62vh,470px); background:radial-gradient(130% 90% at 50% 0%,#f7ecd8,#ecd9b8 70%,#e0c8a2)}
 .mp-map[data-lv="region"] .mp-board{background:#f4e4c4}
 .mp-board svg{position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:manipulation}
 .mp-board [data-go]{cursor:pointer; -webkit-tap-highlight-color:transparent}
@@ -21578,7 +21653,7 @@ img.v99-ph.v99-wait{filter:blur(3px) saturate(.9)}
     var hot = {}; md.countries.forEach(function (c) { hot[c.name] = c; });
     var ids = {}; COUNTRIES.forEach(function (n) { if (W.pins[n]) ids[W.pins[n][2]] = n; });
     var s = svgOpen('450 -6 262 300');
-    s += '<defs><pattern id="mpw" width="14" height="8" patternUnits="userSpaceOnUse"><path d="M0 5q3.5-3 7 0t7 0" fill="none" stroke="#d6eee6" stroke-width=".55" opacity=".7"/></pattern></defs>';
+    s += '<defs><pattern id="mpw" width="14" height="8" patternUnits="userSpaceOnUse"><path d="M0 5q3.5-3 7 0t7 0" fill="none" stroke="#e2d3b2" stroke-width=".55" opacity=".8"/></pattern></defs>';
     s += '<rect x="300" y="-120" width="560" height="540" fill="url(#mpw)"/>';
     for (var lon = 60; lon <= 180; lon += 30) s += '<line x1="' + ((lon + 180) * 2) + '" y1="-120" x2="' + ((lon + 180) * 2) + '" y2="420" stroke="#c8e4dc" stroke-width=".45" stroke-dasharray="2 4"/>';
     s += '<g stroke="#a8875f" stroke-width=".4" stroke-linejoin="round">';
@@ -21604,12 +21679,14 @@ img.v99-ph.v99-wait{filter:blur(3px) saturate(.9)}
     return s + '</svg>';
   }
   var CITY_LB = { '서울': [0, -18], '인천': [-30, 6], '수원': [28, 10], '춘천': [22, -14], '강릉': [10, -16], '청주': [30, 2], '대전': [-30, 6], '전주': [-30, 0],
-    '광주': [34, 4], '목포': [-18, 26], '대구': [-2, -18], '포항': [12, -16], '울산': [16, 18], '부산': [-14, 22], '제주': [0, -14] };
+    '광주': [34, 4], '목포': [-18, 26], '대구': [-2, -18], '포항': [12, -16], '울산': [16, 18], '부산': [-14, 22], '제주': [0, -14],
+    /* v9.9 확장 지역 — 이름표가 겹치지 않게 방향을 나눠 둔다 */
+    '여수': [16, 12], '순천': [-2, -11], '나주': [13, -12], '무안': [-23, 10], '성남': [12, 9], '세종': [-21, 5] };
   function koreaSVG(md) {
     var K = window.MAP2D && MAP2D.korea; if (!K) return '';
     var byCity = {}; md.cities.forEach(function (c) { byCity[c.city] = c; });
     var s = svgOpen('-6 -34 ' + (K.w + 12) + ' ' + (K.h + 86));
-    s += '<defs><pattern id="mpk" width="14" height="8" patternUnits="userSpaceOnUse"><path d="M0 5q3.5-3 7 0t7 0" fill="none" stroke="#d6eee6" stroke-width=".6" opacity=".7"/></pattern></defs>';
+    s += '<defs><pattern id="mpk" width="14" height="8" patternUnits="userSpaceOnUse"><path d="M0 5q3.5-3 7 0t7 0" fill="none" stroke="#e2d3b2" stroke-width=".6" opacity=".8"/></pattern></defs>';
     s += '<rect x="-20" y="-20" width="' + (K.w + 40) + '" height="' + (K.h + 40) + '" fill="url(#mpk)"/>';
     s += '<path d="' + K.nk + '" fill="#e9e0cc" stroke="#b9a684" stroke-width=".5"/><path d="' + K.jp + '" fill="#e9e0cc" stroke="#b9a684" stroke-width=".5"/>';
     s += '<path d="' + K.kr + '" fill="#ffdca6" stroke="#b5622a" stroke-width="1.1" stroke-linejoin="round" transform="translate(1.4,2)" opacity=".35"/>';
@@ -21617,7 +21694,8 @@ img.v99-ph.v99-wait{filter:blur(3px) saturate(.9)}
     // 비어 있는 도시 점 먼저, 도전자가 있는 도시는 위에
     Object.keys(K.pins).forEach(function (n) {
       if (byCity[n]) return; var p = K.pins[n];
-      s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="1.8" fill="#c9a27a"/><text x="' + (p[0] + 3.5) + '" y="' + (p[1] + 2.4) + '" font-size="6.5" font-weight="700" fill="#a88866">' + escH(n) + '</text>';
+      var lb = CITY_LB[n] || [4, 2.4];
+      s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="1.8" fill="#c9a27a"/><text x="' + (p[0] + lb[0]) + '" y="' + (p[1] + lb[1]) + '" font-size="6.5" font-weight="700" fill="#a88866">' + escH(n) + '</text>';
     });
     md.cities.slice().sort(function (a, b) { return a.me - b.me; }).forEach(function (c) {
       var p = K.pins[c.city]; if (!p) return;
@@ -21630,62 +21708,181 @@ img.v99-ph.v99-wait{filter:blur(3px) saturate(.9)}
     });
     return s + '</svg>';
   }
-  /* 동네: 손그림풍 마을. 집 모양 = 주거 단계(0 부모님 집 · 1 원룸 · 2 빌라 · 3 아파트 · 4 고급 아파트 · 5 펜트하우스) */
-  var COAST = { '목포': 1, '부산': 1, '인천': 1, '울산': 1, '포항': 1, '강릉': 1, '제주': 1 };
-  var SLOTS = [[180, 236], [92, 170], [272, 166], [96, 300], [270, 300], [180, 136], [56, 236], [306, 234], [180, 346], [128, 92]];
-  function houseSVG(t, me) {
-    var wall = ['#f2d7ae', '#f4e3c6', '#e9c9a0', '#dfe6ee', '#e9edf3', '#fff4dc'][t] || '#f2d7ae';
-    var roof = ['#c96a3e', '#8d6e58', '#b0563a', '#6e86a8', '#40597e', '#c99a2e'][t] || '#c96a3e';
-    var w = [34, 30, 36, 30, 32, 34][t], h = [24, 34, 40, 58, 70, 80][t], s = '';
-    s += '<ellipse cx="0" cy="2" rx="' + (w * 0.7) + '" ry="5" fill="rgba(80,50,20,.18)"/>';
-    s += '<rect x="' + (-w / 2) + '" y="' + (-h) + '" width="' + w + '" height="' + h + '" rx="2" fill="' + wall + '" stroke="#7a5236" stroke-width="1.1"/>';
-    if (t <= 2) s += '<path d="M' + (-w / 2 - 4) + ' ' + (-h + 1) + 'L0 ' + (-h - 14) + 'L' + (w / 2 + 4) + ' ' + (-h + 1) + 'Z" fill="' + roof + '" stroke="#7a5236" stroke-width="1.1" stroke-linejoin="round"/>';
-    else s += '<rect x="' + (-w / 2 - 2) + '" y="' + (-h - 4) + '" width="' + (w + 4) + '" height="5" rx="1.5" fill="' + roof + '" stroke="#7a5236" stroke-width="1"/>';
-    var rows = Math.max(1, Math.floor((h - 10) / 12)), cols = t >= 3 ? 3 : 2;
-    for (var r = 0; r < rows; r++) for (var c = 0; c < cols; c++) {
-      var wx = -w / 2 + (c + 0.5) * (w / cols) - 3, wy = -h + 6 + r * 12;
-      if (t === 0 && r === 0 && c === 1) { s += '<rect x="' + (wx - 1) + '" y="' + (-12) + '" width="8" height="12" fill="#8a5a36"/>'; continue; }
-      s += '<rect x="' + wx.toFixed(1) + '" y="' + wy.toFixed(1) + '" width="6" height="6" rx="1" fill="' + ((r + c) % 3 ? '#9fc6dd' : '#ffe08a') + '" stroke="#7a5236" stroke-width=".6"/>';
+  /* =====================================================================
+     v9.9 — 동네·나라 지도: 손그림 수채화 일러스트 배경 + 건물 아이콘 핀
+     배경 그림은 지역 특색(해안/수도권)과 나라별 도시로 갈린다.
+     ===================================================================== */
+  var MPIMG = {
+    coast: 'assets/map/town-coast.webp',
+    city: 'assets/map/town-city.webp',
+    tokyo: 'assets/map/city-tokyo.webp',
+    ny: 'assets/map/city-ny.webp',
+    london: 'assets/map/city-london.webp',
+    mexico: 'assets/map/city-mexico.webp'
+  };
+  var HOUSE_IMG = { 0: 'assets/map/house-parents.webp', 1: 'assets/map/house-roof.webp' };
+  var HOUSE_IMG_HI = 'assets/map/house-villa.webp';
+  var GYM_IMG = 'assets/map/gym-hanyang.webp';
+
+  /* 지역 특색 — 도시마다 배경 그림 · 랜드마크 · 한 줄 소개 */
+  var REGION_THEME = {
+    '목포': { bg: 'coast', marks: ['유달산', '목포항', '북항 노을'], line: '바닷바람이 링까지 불어오는 항구 동네' },
+    '무안': { bg: 'coast', marks: ['삼향 들녘', '남악', '초당대'], line: '들녘과 바다 사이, 조용한 학교 동네' },
+    '여수': { bg: 'coast', marks: ['여수 밤바다', '돌산대교', '이순신광장'], line: '밤이 되면 바다가 켜지는 동네' },
+    '순천': { bg: 'coast', marks: ['순천만 갈대밭', '조례호수', '낙안읍성'], line: '갈대가 바람에 눕는 남쪽 동네' },
+    '나주': { bg: 'coast', marks: ['영산강', '나주평야', '빛가람'], line: '강과 들이 넓게 트인 동네' },
+    '광주': { bg: 'city', marks: ['무등산', '충장로', '송정역'], line: '무등산 자락, 밤늦게까지 불이 켜진 동네' },
+    '서울': { bg: 'city', marks: ['한강', '남산타워', '잠실'], line: '강 위로 다리가 걸린, 가장 큰 링이 있는 도시' },
+    '인천': { bg: 'city', marks: ['월미도', '송도', '차이나타운'], line: '바다와 항구, 그리고 오래된 골목' },
+    '수원': { bg: 'city', marks: ['수원화성', '행궁동', '광교'], line: '성곽을 따라 걷는 동네' },
+    '성남': { bg: 'city', marks: ['탄천', '판교', '모란시장'], line: '물길을 따라 빌딩이 솟은 동네' },
+    '세종': { bg: 'city', marks: ['호수공원', '정부청사', '조치원'], line: '새로 지은 거리와 넓은 호수' },
+    '춘천': { bg: 'coast', marks: ['소양강', '의암호', '명동 닭갈비'], line: '강과 호수가 마을을 감싼 동네' },
+    '강릉': { bg: 'coast', marks: ['경포바다', '안목항', '커피거리'], line: '파도 소리가 골목까지 오는 동네' },
+    '청주': { bg: 'city', marks: ['무심천', '성안길', '청남대'], line: '강을 끼고 도심이 이어진 동네' },
+    '대전': { bg: 'city', marks: ['갑천', '성심당', '한빛탑'], line: '기차가 모이는, 느긋한 도시' },
+    '전주': { bg: 'city', marks: ['객리단길', '한옥마을', '전동성당'], line: '한옥 지붕 아래 링이 있는 동네' },
+    '대구': { bg: 'city', marks: ['신천', '동성로', '팔공산'], line: '여름이 유난히 뜨거운 분지 동네' },
+    '포항': { bg: 'coast', marks: ['영일대', '구룡포', '형산강'], line: '새벽 바다에서 달리는 동네' },
+    '울산': { bg: 'coast', marks: ['태화강', '대왕암', '간절곶'], line: '강과 바다가 만나는 동네' },
+    '부산': { bg: 'coast', marks: ['광안리', '해운대', '자갈치'], line: '파도와 불빛, 가장 시끄러운 링' },
+    '제주': { bg: 'coast', marks: ['한라산', '협재바다', '성산일출봉'], line: '바람이 오래 머무는 섬 동네' }
+  };
+  var CITY_ORDER = ['목포', '무안', '여수', '순천', '나주', '광주', '서울', '인천', '수원', '성남', '세종',
+    '춘천', '강릉', '청주', '대전', '전주', '대구', '포항', '울산', '부산', '제주'];
+
+  /* 나라별 복싱 도시 — 세계 지도에서 나라를 누르면 그 도시 그림이 열린다 */
+  var FOREIGN = {
+    '일본': { city: '도쿄', bg: 'tokyo', venue: '코라쿠엔 홀', marks: ['도쿄타워', '스미다강', '벚꽃 거리'], line: '벚꽃과 강, 그리고 가장 오래된 복싱 성지' },
+    '미국': { city: '뉴욕', bg: 'ny', venue: '매디슨 스퀘어 가든', marks: ['브루클린 브리지', '이스트 리버', '센트럴파크'], line: '강 건너 마천루 아래, 세계 최대 흥행 링' },
+    '영국': { city: '런던', bg: 'london', venue: '웸블리 아레나', marks: ['템스강', '빅벤', '웸블리'], line: '안개와 붉은 버스, 복싱이 태어난 나라' },
+    '멕시코': { city: '멕시코시티', bg: 'mexico', venue: '아레나 멕시코', marks: ['소칼로', '캔들라리아', '개선문'], line: '해발 2,240m, 링 위의 열기가 가장 뜨거운 곳' }
+  };
+  var FOREIGN_PLAN = { '중국': '상하이 · 베이징', '필리핀': '마닐라', '태국': '방콕', '카자흐스탄': '알마티', '브라질': '상파울루' };
+
+  function themeOf(city) { return REGION_THEME[city] || { bg: 'coast', marks: [], line: '아직 알려지지 않은 동네' }; }
+
+  /* 긴 소개 문장을 카드 폭에 맞춰 두 줄로 */
+  function twoLines(txt, max) {
+    var t = String(txt || ''), out = [], cur = '';
+    for (var i = 0; i < t.length; i++) {
+      cur += t[i];
+      if (cur.length >= max && t[i] === ' ') { out.push(cur.trim()); cur = ''; if (out.length === 2) break; }
     }
-    if (t === 5) s += '<path d="M-7 ' + (-h - 6) + 'l3-7 4 5 4-5 3 7z" fill="#ffcf4a" stroke="#a5781a" stroke-width=".8"/>';
-    if (me) s += '<g class="bob"><path d="M0 ' + (-h - (t <= 2 ? 30 : 22)) + 'c-6 0-9 4-9 8 0 6 9 13 9 13s9-7 9-13c0-4-3-8-9-8z" fill="#d2482a" stroke="#fff" stroke-width="1.4"/><circle cx="0" cy="' + (-h - (t <= 2 ? 22 : 14)) + '" r="3" fill="#fff"/></g>';
+    if (out.length < 2 && cur.trim()) out.push(cur.trim());
+    if (out.length === 2 && (out.join(' ').length < t.length)) out[1] = out[1].replace(/[ ,·]+$/, '') + '…';
+    return out.slice(0, 2);
+  }
+
+  /* 배경 위 따뜻한 비네트 + 종이 질감 */
+  function mapLens() {
+    return '<defs>' +
+      '<radialGradient id="mpvg" cx="50%" cy="42%" r="72%">' +
+      '<stop offset="0" stop-color="#2a1608" stop-opacity="0"/>' +
+      '<stop offset=".62" stop-color="#2a1608" stop-opacity=".06"/>' +
+      '<stop offset="1" stop-color="#2a1608" stop-opacity=".34"/>' +
+      '</radialGradient>' +
+      '<linearGradient id="mpcard" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="#fffaf0" stop-opacity=".97"/>' +
+      '<stop offset="1" stop-color="#f8e9cf" stop-opacity=".95"/>' +
+      '</linearGradient>' +
+      '</defs>';
+  }
+  /* 지도 위 이름표 카드(아래쪽) — 도시 이름 · 한 줄 소개 · 랜드마크 칩 */
+  function placeCard(title, line, marks, extra) {
+    var y = 286, h = 82;
+    var s = '<g><rect x="10" y="' + y + '" width="340" height="' + h + '" rx="12" fill="url(#mpcard)" stroke="#d9a670" stroke-width="1"/>';
+    s += '<text x="26" y="' + (y + 24) + '" font-size="15" font-weight="900" fill="#4a2e1e" font-family="Jua,system-ui,sans-serif">' + escH(title) + '</text>';
+    if (extra) s += '<text x="326" y="' + (y + 24) + '" text-anchor="end" font-size="9" font-weight="800" fill="#b0763a">' + escH(extra) + '</text>';
+    var ls = twoLines(line, 24);
+    ls.forEach(function (t, i) { s += '<text x="26" y="' + (y + 41 + i * 12) + '" font-size="9.5" fill="#7a5a3c">' + escH(t) + '</text>'; });
+    var cx = 26;
+    marks.slice(0, 3).forEach(function (m) {
+      var w = tw(m, 8.5) + 13;
+      s += '<rect x="' + cx + '" y="' + (y + 60) + '" width="' + w + '" height="15" rx="7.5" fill="#f3dcb6" stroke="#dcb682" stroke-width=".8"/>';
+      s += '<text x="' + (cx + w / 2) + '" y="' + (y + 70.8) + '" text-anchor="middle" font-size="8.5" font-weight="700" fill="#8a5a36">' + escH(m) + '</text>';
+      cx += w + 5;
+    });
+    return s + '</g>';
+  }
+  function boardBase(img) {
+    var s = svgOpen('0 0 360 430', ' style="background:#0d141c"');
+    s += mapLens();
+    s += '<image href="' + img + '" x="0" y="0" width="360" height="430" preserveAspectRatio="xMidYMid slice"/>';
+    s += '<rect x="0" y="0" width="360" height="430" fill="url(#mpvg)"/>';
     return s;
   }
+  /* 체육관 랜드마크 핀 — 배경 그림 위에 붙이지 않고 작은 핀과 이름표만 */
+  function gymPin(x, y, label) {
+    var w = tw(label, 8.5) + 16;
+    return '<g transform="translate(' + x + ',' + y + ')">' +
+      '<circle cx="0" cy="0" r="13" fill="#2a1a10" opacity=".2"/>' +
+      '<circle cx="0" cy="-1" r="11" fill="#fff6ea" stroke="#b5622a" stroke-width="1.8"/>' +
+      '<text y="2.4" text-anchor="middle" font-size="10.5">🥊</text>' +
+      '<rect x="' + (-w / 2) + '" y="10" width="' + w + '" height="15" rx="7.5" fill="#5a2f16" stroke="#e8c48a" stroke-width=".9"/>' +
+      '<text y="20.8" text-anchor="middle" font-size="8.5" font-weight="800" fill="#ffe6bd">' + escH(label) + '</text></g>';
+  }
+  function houseImg(t) { return (t <= 1) ? HOUSE_IMG[t] : HOUSE_IMG_HI; }
+  function houseScale(t) { return t <= 1 ? 1 : (t <= 2 ? 1.02 : (t <= 3 ? 1.08 : 1.14)); }
+
+  /* 동네: 수채화 일러스트 위에 주거 단계별 집 아이콘 핀 */
+  var SLOTS = [[86, 150], [176, 134], [266, 150], [60, 216], [182, 198], [304, 214], [108, 258], [208, 262], [300, 266]];
   function regionSVG(md) {
     var c = md.cities.filter(function (x) { return x.city === MAP.region; })[0];
+    var th = themeOf(MAP.region);
     var people = c ? c.people.slice() : [];
     people.sort(function (a, b) { return (b.me - a.me) || (b.rival - a.rival) || (b.ovr - a.ovr); });
-    var coast = !!COAST[MAP.region];
-    var s = svgOpen('0 30 360 380');
-    // 땅 · 물 · 길
-    s += '<rect x="-40" y="0" width="440" height="460" fill="#f4e4c4"/>';
-    s += '<g fill="#e9d6ae" opacity=".7"><circle cx="40" cy="70" r="40"/><circle cx="330" cy="400" r="50"/><circle cx="300" cy="60" r="30"/></g>';
-    if (coast) s += '<path d="M-10 330Q60 300 90 350T150 420L-10 430Z" fill="#9fcac1" stroke="#6ea79c" stroke-width="1.5"/><g fill="none" stroke="#d9f0ea" stroke-width="1.2" opacity=".8"><path d="M10 370q8-5 16 0t16 0"/><path d="M40 395q8-5 16 0t16 0"/></g>' +
-      '<g transform="translate(36,356)"><path d="M-12 0h24l-4 6h-16z" fill="#fff6ea" stroke="#7a5236" stroke-width=".8"/><rect x="-2" y="-10" width="2" height="10" fill="#7a5236"/><path d="M0-10l8 6h-8z" fill="#d2482a"/></g>';
-    else s += '<path d="M-10 380Q120 340 200 380T380 360L380 392Q280 410 200 404T-10 412Z" fill="#9fcac1" stroke="#6ea79c" stroke-width="1.4"/>';
-    s += '<g stroke="#fff7e8" stroke-width="16" stroke-linecap="round" fill="none"><path d="M-10 206H370"/><path d="M180 40V420"/><path d="M40 112Q120 110 180 120"/><path d="M180 270Q260 276 330 268"/></g>';
-    s += '<g stroke="#e6cfa4" stroke-width="1" stroke-dasharray="5 6" fill="none"><path d="M-10 206H370"/><path d="M180 40V420"/></g>';
-    // 랜드마크: 체육관 · 학교 · 공원
-    s += '<g transform="translate(250,108)"><ellipse cx="0" cy="2" rx="30" ry="5" fill="rgba(80,50,20,.18)"/><rect x="-26" y="-30" width="52" height="30" rx="2" fill="#fbe3c4" stroke="#7a5236" stroke-width="1.1"/>' +
-      '<path d="M-30-29L0-44L30-29Z" fill="#d2482a" stroke="#7a5236" stroke-width="1.1" stroke-linejoin="round"/><rect x="-18" y="-24" width="36" height="9" rx="2" fill="#4a2e1e"/>' +
-      '<text y="-17.2" text-anchor="middle" font-size="7" font-weight="900" fill="#ffcf7a">체육관 🥊</text><rect x="-5" y="-11" width="10" height="11" fill="#8a5a36"/></g>';
-    s += '<g transform="translate(62,124)"><rect x="-22" y="-22" width="44" height="22" rx="2" fill="#f6efe2" stroke="#7a5236" stroke-width="1"/><rect x="-6" y="-32" width="12" height="11" fill="#f6efe2" stroke="#7a5236" stroke-width="1"/><circle cx="0" cy="-27" r="3" fill="#9fc6dd"/>' +
-      '<text y="10" text-anchor="middle" font-size="7" font-weight="800" fill="#9a6236">학교</text></g>';
-    s += '<g fill="#8cbf7a" stroke="#5e8f4e" stroke-width=".8"><circle cx="300" cy="370" r="9"/><circle cx="316" cy="360" r="7"/><circle cx="24" cy="282" r="8"/><circle cx="340" cy="140" r="7"/><circle cx="20" cy="60" r="7"/><circle cx="136" cy="248" r="5"/><circle cx="226" cy="190" r="5"/></g>';
-    // 사람들의 집
+    var s = boardBase(MPIMG[th.bg] || MPIMG.coast);
+    /* 체육관 핀 (지역 랜드마크) */
+    s += gymPin(322, 112, '체육관');
+    if (!people.length) {
+      s += '<g><rect x="96" y="196" width="168" height="34" rx="10" fill="rgba(255,248,234,.92)" stroke="#d9a670"/>' +
+        '<text x="180" y="217" text-anchor="middle" font-size="11" font-weight="800" fill="#7a5a3c">아직 이 동네 도전자가 없어요</text></g>';
+    }
     var lab = '';
     people.slice(0, SLOTS.length).forEach(function (r, i) {
-      var p = SLOTS[i], t = Math.max(0, Math.min(5, r.house | 0));
+      var p = SLOTS[i], t = Math.max(0, Math.min(5, r.house | 0)), sc = houseScale(t);
+      var w = 52 * sc, h = w * 0.8;
       s += '<g data-go="card:' + escH(r.name) + '" tabindex="0" role="button" aria-label="' + escH(r.name + ' 카드') + '" transform="translate(' + p[0] + ',' + p[1] + ')">' +
-        '<rect x="-24" y="-96" width="48" height="100" fill="transparent"/>' + houseSVG(t, r.me) + '</g>';
-      lab += pill(p[0], p[1] + 14, r.name + (r.me ? ' (나)' : ''), houseNm(t) + ' · ' + sWon(r.wealth),
-        { fs: r.me ? 10.5 : 9.2, go: 'card:' + r.name, aria: r.name + ' 카드', fill: r.me ? '#ffcf7a' : r.rival ? '#ffe2d2' : '#fff6ea', stroke: r.me ? '#c07a2a' : '#d9a670' });
+        '<rect x="-30" y="-52" width="60" height="64" fill="transparent"/>' +
+        '<ellipse cx="0" cy="2" rx="' + (w * 0.34).toFixed(1) + '" ry="4" fill="rgba(50,25,8,.22)"/>' +
+        '<image href="' + houseImg(t) + '" x="' + (-w / 2).toFixed(1) + '" y="' + (-h + 1).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '" preserveAspectRatio="xMidYMax meet"/>' +
+        (r.me ? '<g class="bob"><path d="M0 ' + (-h - 8) + 'c-5 0-8 3.6-8 7 0 5 8 11 8 11s8-6 8-11c0-3.4-3-7-8-7z" fill="#d2482a" stroke="#fff" stroke-width="1.2"/><circle cx="0" cy="' + (-h - 2) + '" r="2.4" fill="#fff"/></g>' : '') +
+        (t >= 5 ? '<path d="M-7 ' + (-h - 6) + 'l3-6 4 4 4-4 3 6z" fill="#ffcf4a" stroke="#a5781a" stroke-width=".7"/>' : '') +
+        '</g>';
+      lab += pill(p[0], p[1] + 15, r.name + (r.me ? ' (나)' : ''), houseNm(t) + ' · ' + sWon(r.wealth),
+        { fs: r.me ? 10 : 8.8, go: 'card:' + r.name, aria: r.name + ' 카드', fill: r.me ? '#ffcf7a' : r.rival ? '#ffe2d2' : '#fff6ea', stroke: r.me ? '#c07a2a' : '#d9a670' });
     });
     s += lab;
-    if (!people.length) s += '<text x="180" y="230" text-anchor="middle" font-size="13" font-weight="800" fill="#8a6142">아직 이 동네 도전자가 없어요</text>';
+    s += placeCard(MAP.region, th.line, th.marks, people.length ? people.length + '명' : '');
     return s + '</svg>';
   }
-  function boardSVG(md) { return MAP.lv === 'world' ? worldSVG(md) : MAP.lv === 'country' ? koreaSVG(md) : regionSVG(md); }
+
+  /* 나라: 대한민국은 손그림 지도, 그 밖의 나라는 도시 일러스트 + 대표 체육관 */
+  function foreignSVG(md) {
+    var f = FOREIGN[MAP.country];
+    var s;
+    if (f) {
+      s = boardBase(MPIMG[f.bg]);
+      s += gymPin(322, 112, f.venue);
+      s += '<g><rect x="96" y="196" width="168" height="30" rx="10" fill="rgba(255,248,234,.9)" stroke="#d9a670"/>' +
+        '<text x="180" y="215" text-anchor="middle" font-size="10" font-weight="800" fill="#7a5a3c">도전자 집계 준비 중 · 구경만 가능</text></g>';
+      s += placeCard(f.city, f.line, f.marks, MAP.country);
+    } else {
+      s = svgOpen('0 0 360 430', ' style="background:#0d141c"') + mapLens();
+      s += '<rect x="0" y="0" width="360" height="430" fill="#f6e7cb"/>';
+      s += '<g fill="#ecdcc0"><circle cx="52" cy="90" r="46"/><circle cx="308" cy="150" r="58"/><circle cx="150" cy="60" r="34"/></g>';
+      s += '<g fill="#8cbf7a" opacity=".55"><circle cx="70" cy="180" r="9"/><circle cx="300" cy="70" r="8"/><circle cx="250" cy="210" r="6"/></g>';
+      s += '<text x="180" y="176" text-anchor="middle" font-size="40" font-weight="900" fill="#e3cba4">🥊</text>';
+      s += placeCard(MAP.country, '이 나라 도전자는 다음 업데이트에 집계돼요', [FOREIGN_PLAN[MAP.country] || '준비 중'], '');
+    }
+    return s + '</svg>';
+  }
+  function boardSVG(md) {
+    if (MAP.lv === 'world') return worldSVG(md);
+    if (MAP.lv === 'country') return MAP.country === '대한민국' ? koreaSVG(md) : foreignSVG(md);
+    return regionSVG(md);
+  }
 
   function photo(r) {
     try {
@@ -21744,6 +21941,14 @@ img.v99-ph.v99-wait{filter:blur(3px) saturate(.9)}
       body = '<div class="mp-list">' + md.cities.map(function (c) {
         return '<button type="button" data-go="region:' + escH(c.city) + '" class="' + (c.me ? 'me' : '') + '"><em>' + c.rank + '</em><b>' + escH(c.city) + (c.me ? ' · 우리 동네' : '') + '</b><span>' + c.n + '명 · 최고 OVR ' + c.top + ' · 재산 합 ' + sWon(c.wealth) + '</span></button>';
       }).join('') + '</div>';
+      /* v9.9: 아직 도전자가 없는 동네도 구경할 수 있게 — 지역 특색(랜드마크)으로 안내 */
+      var rest = CITY_ORDER.filter(function (n) { return !md.cities.some(function (c) { return c.city === n; }); });
+      if (rest.length) {
+        body += '<p class="mp-note">다른 동네 구경 · 지역 특색</p><div class="mp-list">' + rest.map(function (n) {
+          var th = themeOf(n);
+          return '<button type="button" data-go="region:' + escH(n) + '" class="off"><em>·</em><b>' + escH(n) + '</b><span>' + escH((th.marks || []).join(' · ')) + ' · 도전자 없음</span></button>';
+        }).join('') + '</div>';
+      }
     } else if (t === 'card') {
       var who = MAP.card ? md.rows.filter(function (r) { return r.name === MAP.card; })[0] : md.me;
       title = who && who.me ? '나의 카드' : '도전자 카드';
@@ -21755,12 +21960,14 @@ img.v99-ph.v99-wait{filter:blur(3px) saturate(.9)}
     m = m || $('.mp-map'); if (!m) return;
     var md = model(), my = md.me, mc = md.myCity;
     m.setAttribute('data-lv', MAP.lv);
-    var hint = MAP.lv === 'world' ? '나라를 누르세요' : MAP.lv === 'country' ? '도시를 누르세요' : '집을 누르면 카드';
+    var hint = MAP.lv === 'world' ? '나라를 누르세요'
+      : MAP.lv === 'country' ? (MAP.country === '대한민국' ? '도시를 누르세요' : '도시 구경 · 뒤로 가면 세계')
+      : '집을 누르면 카드';
     var top = '<div class="mp-top"><button type="button" class="mp-back" data-go="back" aria-label="상위 지역으로"' + (MAP.lv === 'world' ? ' disabled' : '') + '>‹</button>' +
       '<div class="mp-crumb">' + crumb() + '</div><span class="mp-hint">' + hint + '</span></div>';
     var bot = '<div class="mp-bot"><button type="button" class="mp-search" data-go="sheet:search" aria-label="도전자·지역 검색">🔍</button>' +
       '<div class="mp-flow">' +
-      '<button type="button" data-go="sheet:crank"' + (MAP.sheet === 'crank' ? ' class="cur"' : '') + '><small>나라</small><b>' + escH(MAP.country) + ' 1위</b></button><i>›</i>' +
+      '<button type="button" data-go="sheet:crank"' + (MAP.sheet === 'crank' ? ' class="cur"' : '') + '><small>나라</small><b>' + escH(MAP.country) + (MAP.country === '대한민국' ? ' 1위' : ' · 구경') + '</b></button><i>›</i>' +
       '<button type="button" data-go="sheet:rrank"' + (MAP.sheet === 'rrank' ? ' class="cur"' : '') + '><small>지역</small><b>' + (mc ? escH(mc.city) + ' ' + mc.rank + '위' : '-') + '</b></button><i>›</i>' +
       '<button type="button" class="mine' + (MAP.sheet === 'card' && !MAP.card ? ' cur' : '') + '" data-go="sheet:card"><small>나의 카드</small><b>' + (my ? 'OVR ' + my.ovr : '-') + '</b></button>' +
       '</div></div>';
@@ -21785,7 +21992,7 @@ img.v99-ph.v99-wait{filter:blur(3px) saturate(.9)}
     else if (k === 'world') { MAP.lv = 'world'; MAP.sheet = null; }
     else if (k === 'back') { MAP.lv = MAP.lv === 'region' ? 'country' : 'world'; MAP.sheet = null; }
     else if (k === 'country') {
-      if (val !== '대한민국') { try { toast(val + ' · 아직 도전자 집계가 없어요 (다음 업데이트)'); } catch (e) { } return; }
+      /* v9.9: 다른 나라도 일러스트 도시 화면으로 들어간다(집계 전이면 구경 모드) */
       MAP.country = val; MAP.lv = 'country'; MAP.sheet = null;
     }
     else if (k === 'region') { MAP.region = val; MAP.lv = 'region'; MAP.sheet = null; }
