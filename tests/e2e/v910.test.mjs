@@ -291,10 +291,10 @@ test('무리한 감량·부상 방치와 방황도 배드 엔딩으로 끝난다
   }
 });
 
-test('SD 레이어: 복장·글러브·신발이 한 층씩만 그려지고, 고른 글러브·신발이 복장 기본 파츠를 덮는다', async () => {
+test('SD 레이어: 복장 아트의 내장 글러브·신발은 지워졌고, 고른 파츠만 그려진다(겹침 0)', async () => {
   await withGame(async (p) => {
     await newLife(p);
-    const r = await p.evaluate(() => {
+    const r = await p.evaluate(async () => {
       document.querySelectorAll('#dbg910').forEach(n => n.remove());
       const host = document.createElement('div');
       host.id = 'dbg910';
@@ -306,20 +306,66 @@ test('SD 레이어: 복장·글러브·신발이 한 층씩만 그려지고, 고
       document.body.appendChild(host);
       const q = s => host.querySelector(s);
       const anim = q('.art-anim').getBoundingClientRect();
-      const rel = el => { const b = el.getBoundingClientRect(); return { l: (b.x - anim.x) / anim.width, t: (b.y - anim.y) / anim.height, w: b.width / anim.width, h: b.height / anim.height }; };
-      const covers = (el, box) => {
-        const x = el.getBoundingClientRect(), a = anim;
-        const bx = a.x + box[0] / 300 * a.width, by = a.y + box[1] / 520 * a.height;
-        const bw = (box[2] - box[0]) / 300 * a.width, bh = (box[3] - box[1]) / 520 * a.height;
-        return x.x <= bx + 1 && x.y <= by + 1 && x.x + x.width >= bx + bw - 1 && x.y + x.height >= by + bh - 1;
+      const toCanvas = el => {
+        const b = el.getBoundingClientRect();
+        return { x: (b.x - anim.x) / anim.width * 300, y: (b.y - anim.y) / anim.height * 520,
+                 w: b.width / anim.width * 300, h: b.height / anim.height * 520 };
       };
+      const outKey = 'out-t3-md';
+      const robeArt = outKey.slice(4, 6);
+
+      /* 시트 셀 하나를 캔버스로 떠서 알파를 읽는다 */
+      const readCell = async (c) => {
+        const img = new Image();
+        img.src = V92.url(c[0]);
+        await img.decode();
+        const cv = document.createElement('canvas');
+        cv.width = c[3]; cv.height = c[4];
+        const cx = cv.getContext('2d');
+        cx.drawImage(img, c[1], c[2], c[3], c[4], 0, 0, c[3], c[4]);
+        return { d: cx.getImageData(0, 0, c[3], c[4]).data, w: c[3], h: c[4], ox: c[5], oy: c[6] };
+      };
+      const outCell = await readCell(V92.cells[outKey]);
+      const alphaAtOut = (x, y) => {
+        const ix = Math.round(x - outCell.ox), iy = Math.round(y - outCell.oy);
+        if (ix < 0 || iy < 0 || ix >= outCell.w || iy >= outCell.h) return -1;
+        return outCell.d[(iy * outCell.w + ix) * 4 + 3];
+      };
+      /* 복장 아트에 예전 글러브 그림이 그대로 남아 있는지 — 파츠 셀(원본에서 잘라 낸 그림)과
+         같은 색이면 "아직 지워지지 않았다"는 뜻이다. 같은 색 비율이 낮아야 한다. */
+      const probe = async (kind, art) => {
+        const c = V92.cells[kind + '-' + art];
+        const cell = await readCell(c);
+        const off = v92Off(kind, outKey);
+        let total = 0, same = 0;
+        for (let iy = 0; iy < cell.h; iy += 2) {
+          for (let ix = 0; ix < cell.w; ix += 2) {
+            const o = (iy * cell.w + ix) * 4;
+            if (cell.d[o + 3] < 230) continue;
+            const x = c[5] + off[0] + ix, y = c[6] + off[1] + iy;
+            const ox = Math.round(x - outCell.ox), oy = Math.round(y - outCell.oy);
+            if (ox < 0 || oy < 0 || ox >= outCell.w || oy >= outCell.h) continue;
+            const p2 = (oy * outCell.w + ox) * 4;
+            total++;
+            const dd = Math.abs(outCell.d[p2] - cell.d[o]) + Math.abs(outCell.d[p2 + 1] - cell.d[o + 1]) + Math.abs(outCell.d[p2 + 2] - cell.d[o + 2]);
+            if (dd < 18) same++;
+          }
+        }
+        return { total, same };
+      };
+      const glvProbe = await probe('glv', robeArt);
+      const shoeProbe = await probe('shoe', robeArt);
+
       return {
-        l1: host.querySelectorAll('.l1').length, l2: host.querySelectorAll('.l2').length, l3: host.querySelectorAll('.l3').length,
-        out: rel(q('.l1')), glv: rel(q('.l2')), shoe: rel(q('.l3')),
-        glvBg: q('.l2').style.backgroundImage, shoeBg: q('.l3').style.backgroundImage,
-        glvCovers: covers(q('.l2'), V910_GLV_BOX), shoeCovers: covers(q('.l3'), V910_SHOE_BOX),
-        glvBox: V910_GLV_BOX, shoeBox: V910_SHOE_BOX,
-        cut: q('.l1').getAttribute('data-cut')
+        l1: host.querySelectorAll('.l1').length,
+        l2: host.querySelectorAll('.l2').length,
+        l3: host.querySelectorAll('.l3').length,
+        glvBg: q('.l2').style.backgroundImage,
+        shoeBg: q('.l3').style.backgroundImage,
+        glvRect: toCanvas(q('.l2')),
+        shoeRect: toCanvas(q('.l3')),
+        outClip: (q('.l1').style.clipPath || '') + '|' + (q('.l1').getAttribute('data-cut') || ''),
+        glvProbe, shoeProbe, robeArt
       };
     });
     assert.equal(r.l1, 1, '복장 층 1개');
@@ -327,10 +373,15 @@ test('SD 레이어: 복장·글러브·신발이 한 층씩만 그려지고, 고
     assert.equal(r.l3, 1, '신발 층 1개');
     assert.match(r.glvBg, /parts/, '글러브 파츠 이미지');
     assert.match(r.shoeBg, /parts/, '신발 파츠 이미지');
-    assert.ok(r.glvCovers, '고른 글러브가 복장 기본 글러브 영역을 덮는다');
-    assert.ok(r.shoeCovers, '고른 신발이 복장 기본 신발 영역을 덮는다');
-    assert.equal(String(r.cut), '488', '복장 아트의 기본 신발 밑창은 잘라 낸다');
-    assert.ok(r.shoe.t + r.shoe.h >= 0.995, '신발은 발끝까지 내려온다');
+    assert.equal(r.outClip, '|', '복장 아트를 자르지 않는다(clip-path·data-cut 없음)');
+    assert.ok(r.glvProbe.total > 500, '글러브 표본');
+    assert.ok(r.glvProbe.same / r.glvProbe.total < 0.10, '복장 아트에 내장 글러브 그림이 남아 있지 않다');
+    assert.ok(r.shoeProbe.total > 300, '신발 표본');
+    assert.ok(r.shoeProbe.same / r.shoeProbe.total < 0.10, '복장 아트에 내장 신발 그림이 남아 있지 않다');
+    const gcx = r.glvRect.x + r.glvRect.w / 2, gcy = r.glvRect.y + r.glvRect.h / 2;
+    assert.ok(Math.abs(gcx - 150) < 40, '글러브는 두 주먹 자리에 그려진다');
+    assert.ok(Math.abs(gcy - 247) < 40, '글러브는 가슴 높이에 그려진다');
+    assert.ok(Math.abs(r.shoeRect.y + r.shoeRect.h - 520) < 14, '신발은 발끝(캔버스 바닥)까지 내려온다');
   });
 });
 
