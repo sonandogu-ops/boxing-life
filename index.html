@@ -15354,6 +15354,42 @@ function v92Layer(key, cls) {
     '"></i>';
 }
 
+/* v9.10 — 파츠를 지정한 사각형에 "맞춰서" 그린다.
+   복장(out-*) 아트에는 글러브·신발이 이미 그려져 있어서, 그 위에 다른 글러브·신발을
+   원래 크기로 얹으면 아래 기본 파츠가 가장자리로 비쳐 두 겹으로 보인다.
+   그래서 글러브·신발은 (1) 복장 아트의 기본 글러브·신발을 가리는 사각형에 맞춰 그리고
+   (2) 복장 아트에서 신발 아래쪽은 잘라 낸다 → 어떤 조합에서도 겹침 0. */
+var V910_GLV_BOX = [32, 164, 236, 144];      /* 두 주먹 영역 (300x520 캔버스) */
+var V910_SHOE_BOX = [38, 413, 232, 107];      /* 고른 신발을 그리는 영역 (복장 기본 신발을 덮는 크기) */
+function v92In(key, cls, box) {
+  var c = v92Cell(key);
+  if (!c) return '';
+  var sheet = c[0], x = c[1], y = c[2], w = c[3], h = c[4];
+  var sz = V92.sizes[sheet] || [w, h];
+  var sw = sz[0], sh = sz[1];
+  var bs = (100 * sw / w).toFixed(3) + '% ' + (100 * sh / h).toFixed(3) + '%';
+  var bx = (sw > w ? (100 * x / (sw - w)) : 0).toFixed(3) + '%';
+  var by = (sh > h ? (100 * y / (sh - h)) : 0).toFixed(3) + '%';
+  return '<i class="lay ' + (cls || '') + '" style="' +
+    'left:' + (100 * box[0] / V92.W).toFixed(3) + '%;top:' + (100 * box[1] / V92.H).toFixed(3) + '%;' +
+    'width:' + (100 * box[2] / V92.W).toFixed(3) + '%;height:' + (100 * box[3] / V92.H).toFixed(3) + '%;' +
+    'background-image:url(' + V92.url(sheet) + ');background-size:' + bs + ';background-position:' + bx + ' ' + by +
+    ';background-repeat:no-repeat"></i>';
+}
+
+/* 복장 아트에서 cutY 아래(기본 신발)를 잘라 낸다 — 기본 파츠가 비쳐 보이지 않게 */
+function v92Cut(key, cls, cutY) {
+  var c = v92Cell(key);
+  if (!c) return '';
+  var ox = c[5], oy = c[6], h = c[4];
+  var html = v92Layer(key, cls);
+  if (!html) return '';
+  /* inset 은 "요소 상자" 기준 %라서 캔버스 좌표를 요소 높이로 환산한다 */
+  var pct = Math.max(0, Math.min(100, 100 * (oy + h - cutY) / h)).toFixed(3) + '%';
+  return html.replace('<i class="lay ' + (cls || '') + '" style="',
+    '<i class="lay ' + (cls || '') + '" data-cut="' + cutY + '" style="clip-path:inset(0 0 ' + pct + ' 0);');
+}
+
 /* 얼굴 포인트는 캔버스 좌표 SVG (톤·해상도 영향 없음) */
 var FP_SVG = {
   face1: '<svg viewBox="0 0 300 520" preserveAspectRatio="none"><g transform="translate(163,172) rotate(-16)">' +
@@ -15409,9 +15445,11 @@ function artOf2(o) {
 
   var layers = '';
   layers += v92Layer('base-' + tone, 'l0');
-  layers += v92Layer('out-' + (W92_ART[robeId] || 't1') + '-' + tone, 'l1');
-  layers += v92Layer('glv-' + (W92_ART[gloveId] || 't1'), 'l2');
-  layers += v92Layer('shoe-' + (W92_ART[shoeId] || 't1'), 'l3');
+  var outKey = 'out-' + (W92_ART[robeId] || 't1') + '-' + tone;
+  /* 복장 아트의 기본 신발은 잘라 내고(아래), 그 자리를 내가 고른 신발이 채운다 */
+  layers += v92Layer(outKey, 'l1');
+  layers += v92In('glv-' + (W92_ART[gloveId] || 't1'), 'l2', V910_GLV_BOX);
+  layers += v92In('shoe-' + (W92_ART[shoeId] || 't1'), 'l3', V910_SHOE_BOX);
   var head = '';
   head += v92Layer(hairCell((hairId || 'hair0').replace('hair', '')) + '-' + tone, 'l4');
   if (styleId === 'style1') head += '<i class="lay l5" style="inset:0">' + bandSVG() + '</i>';
@@ -15447,6 +15485,16 @@ function artOf2(o) {
 
 /* 턱 밑 그림자: 톤별로 밝기만 다르게 — 경계 실선을 감추고 목에 부드러운 그늘을 준다 */
 var CHIN_TONE = { lt: '#8a4a24', md: '#7d3f1c', dk: '#5f2c12' };
+/* v9.10 — 발목 메꾸기: 복장을 신발 선에서 자른 자리와 고른 신발 사이의 틈을 피부톤으로 잇는다.
+   (복장 아트에 박혀 있던 기본 신발을 지우면 그 자리가 비기 때문에, 발목은 따로 그린다) */
+var SKIN_FILL = { lt: '#ffe1bb', md: '#fed2ac', dk: '#d9a375' };
+function anklePatchSVG(tone) {
+  var c = SKIN_FILL[tone] || SKIN_FILL.md;
+  return '<svg viewBox="0 0 300 520" preserveAspectRatio="none" aria-hidden="true">' +
+    '<g fill="' + c + '">' +
+    '<path d="M92 434h40v42h-40z"/><path d="M196 434h38v42h-38z"/>' +
+    '</g></svg>';
+}
 function chinShadowSVG(tone) {
   var c = CHIN_TONE[tone] || CHIN_TONE.md;
   return '<svg viewBox="0 0 300 520" preserveAspectRatio="none" aria-hidden="true">' +
@@ -19554,7 +19602,7 @@ UI.help = function () {
       birthRow = '<div class="v97bg-row"><span class="k">출생</span><span class="v">기록 없음 · 업데이트 전 인생</span><span class="x">—</span></div>';
     }
     var rows = birthRow +
-      '<div class="v97bg-row"><span class="k">월 지원금</span><span class="v">용돈 ' + wonTxt(b.support) + '</span><span class="x ' + econCls + '">' + (b.supportLv >= 3 ? '넉넉' : b.supportLv === 2 ? '보통' : '빠듯') + '</span>' +
+      '<div class="v97bg-row"><span class="k">월 지원금</span><span class="v">용돈 ' + wonTxt(b.support) + '</span><span class="x ' + econCls + '">' + (!b.support ? '자립' : b.supportLv >= 3 ? '넉넉' : b.supportLv === 2 ? '보통' : '빠듯') + '</span>' +
       '<span class="v97bg-bar"><i style="width:' + (b.supportLv * 33) + '%"></i></span></div>' +
       '<div class="v97bg-row"><span class="k">부모님</span><span class="v">' + esc(b.pr.p) + '</span><span class="x ' + econCls + '">' + econ + '</span></div>' +
       '<div class="v97bg-row"><span class="k">대회 허락</span><span class="v">' + esc(b.trustTxt) + '</span><span class="x ' + b.tone + '">' + esc(b.stance) + '</span></div>' +
@@ -22344,7 +22392,8 @@ img.v99-ph.v99-wait{filter:blur(3px) saturate(.9)}
 
   /* ---------- 값 표 ---------- */
   var TIERS = [
-    { t: 0, house: '반지하 · 노후 옥탑방', cash: 8000, allow: 12000, line: '월세 걱정이 집 안에 늘 있다' },
+    /* v9.10: 1~2분위는 용돈 0원 — 열세 살부터 알바로 회비·장비를 마련하는 자립 루트 */
+    { t: 0, house: '반지하 · 노후 옥탑방', cash: 8000, allow: 0, self: true, line: '월세 걱정이 집 안에 늘 있다 · 용돈은 없다' },
     { t: 1, house: '낡은 다세대 빌라 원룸', cash: 22000, allow: 24000, line: '좁아도 내 방은 있다' },
     { t: 2, house: '역세권 오피스텔', cash: 50000, allow: 38000, line: '평범한 동네, 평범한 살림' },
     { t: 3, house: '신축 브랜드 아파트', cash: 120000, allow: 60000, line: '학원도 차도 부족함이 없다' },
@@ -22458,8 +22507,21 @@ img.v99-ph.v99-wait{filter:blur(3px) saturate(.9)}
     st.birth = { c: b.c, cc: b.cc, city: b.city, t: b.t, dec: b.dec, tier: b.tier, p: b.p };
     var tr = TIERS[tierOf(b.dec)];
     var survey = (st.allowance || 0) - 38000;              /* 인트로 설문이 더하고 뺀 값 */
-    st.allowance = Math.max(5000, Math.round(tr.allow + survey));
+    /* v9.10 자립 루트 — 가구 소득 1~2분위이거나 집안이 빠듯하면 용돈은 0원.
+       대신 13세부터 알바가 열려 회비·장비를 스스로 번다(훈련 화면 맨 아래 '알바'). */
+    var poor = tierOf(b.dec) === 0;
+    var tight = st.home === '빠듯';
+    var self = !!(poor || tight);
+    st.allowance = self ? 0 : Math.max(5000, Math.round(tr.allow + survey));
     st.money = tr.cash + (st.home === '넉넉' ? 30000 : 0);
+    try {
+      st.flags = st.flags || {};
+      if (self) st.flags.v910Self = poor && tight ? '형편' : (poor ? '저소득' : '가정');
+      else delete st.flags.v910Self;
+      if (!st.v910) st.v910 = {};
+      st.v910.self = self;
+      st.v910.why = self ? (poor && tight ? '가구 소득 1~2분위 · 집안 형편' : (poor ? '가구 소득 1~2분위' : '부모님 형편')) : '';
+    } catch (e) { }
     try { st.pct = percentile(wealthOf(st)); st.prevPct = st.pct; } catch (e) { }
     try {
       ensureState(st);
@@ -22515,7 +22577,7 @@ img.v99-ph.v99-wait{filter:blur(3px) saturate(.9)}
       '</div>' +
       '<div class="bp-money">' +
       '<div><div class="k">초기 자금</div><div class="v">' + wonTxt(tr.cash) + '</div></div>' +
-      '<div><div class="k">월 용돈</div><div class="v">' + wonTxt(tr.allow) + '</div></div>' +
+      '<div><div class="k">월 용돈</div><div class="v">' + (tr.allow ? wonTxt(tr.allow) : '0원 · 자립') + '</div></div>' +
       '</div>' +
       '<div class="bp-odds">이 나라에서 태어날 확률 <b>' + pctTxt(b.p) + '</b> · 120개국 중 <b>' + (rank || '-') + '위</b></div>' +
       '</div>' +
@@ -22711,6 +22773,713 @@ img.v99-ph.v99-wait{filter:blur(3px) saturate(.9)}
   })(0);
 })();
 </script>
+<script id="v910js">
+/* ============================================================================
+   v9.10 — 자립(용돈 0원) · 나라별 실제 아르바이트 · 어둠의 유혹과 배드 엔딩 (v910)
+   ----------------------------------------------------------------------------
+   · 가구 소득 1~2분위 또는 집안 형편(빠듯)이면 월 용돈 0원으로 시작한다.
+     → 13세부터 아르바이트가 열리고, 그 돈으로 회비·장비를 마련하는 자립 서사.
+   · 아르바이트는 S.birth(출생국)에 맞춰 나라별 목록으로 바뀐다.
+     옛 BOX96 세이브(birth 없음)는 한국 목록으로 안전하게 동작한다.
+   · 어둠의 유혹(금지 약물·불법 내기판)과 무리한 감량·방황은 배드 엔딩으로 이어진다.
+   · 세이브 형식(BOX96)은 그대로 — 새 값은 S.flags.v910 / S.v910 에만 쌓는다.
+   ========================================================================== */
+(function () {
+  'use strict';
+  if (window.__v910) return;
+  window.__v910 = true;
+  var D = window.V910 = { ver: '9.10.0' };
+
+  function escH(t) {
+    return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function wonTxt(n) { return String(Math.round(n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '원'; }
+  function sfx(n) { try { SFX.play(n); } catch (e) { } }
+
+  /* ---------------------------------------------------------------- 1. 나라별 알바
+     pay = 게임 화폐(원) 환산 금액(그 나라의 실제 시급·일당 수준을 원화로 옮긴 값).
+     ap  = 쓰는 AP(1 = 짧은 일, 2 = 한 나절)
+     minAge = 그 일을 할 수 있는 최소 나이(법·현실 기준), lock = 못 하는 이유
+     근거: 2026년 한국 최저임금 시급 10,320원 / 일본 시급 1,100엔 안팎 /
+           미국 FLSA(14세 취업허가, 15세 미만 위험직 금지) / 영국 13세 주 12시간·work permit /
+           일본 18세 미만 22시 이후 금지 / 태국 15세 이상 파트타임 / 브라질 14세부터 견습(jovem aprendiz) /
+           인도 14~18세 비위험 노동 / 독일 13세부터 신문·전단 배달 등. */
+  var ROUTES = {
+    KOR: { n: '대한민국', note: '2026년 최저임금 시급 10,320원 · 만 13~14세는 취직인허증, 18세 미만 야간(22시~) 금지', cur: '원', jobs: [
+      { id: 'kr_flyer', em: '📄', n: '전단지 돌리기', d: '아파트 현관마다 전단지를 꽂는다 · 한 시간이면 끝', pay: 22000, ap: 1, fat: 8, mot: -2, minAge: 13 },
+      { id: 'kr_mart', em: '🛒', n: '마트 진열·백룸', d: '박스 뜯어 진열대를 채운다 · 무거운 것도 있다', pay: 40000, ap: 2, fat: 16, mot: -3, minAge: 13 },
+      { id: 'kr_conv', em: '🏪', n: '편의점 계산대', d: '유통기한 점검과 계산대 · 손님이 뜸하면 졸린다', pay: 42000, ap: 2, fat: 14, mot: -4, minAge: 13 },
+      { id: 'kr_dish', em: '🍚', n: '식당 설거지·홀 보조', d: '점심 피크 세 시간 · 물과 기름 사이', pay: 43000, ap: 2, fat: 20, mot: -5, minAge: 13 },
+      { id: 'kr_cafe', em: '☕', n: '카페 홀 서빙', d: '주말 오후, 컵을 씻고 주문을 받는다', pay: 44000, ap: 2, fat: 15, mot: -1, minAge: 15 },
+      { id: 'kr_chicken', em: '🛵', n: '치킨집 배달 보조', d: '자전거로 동네 한 바퀴 · 비 오면 두 배로 힘들다', pay: 46000, ap: 2, fat: 22, mot: -4, minAge: 15 },
+      { id: 'kr_logi', em: '📦', n: '물류센터 상하차', d: '새벽 다섯 시, 파렛트를 나른다', pay: 56000, ap: 2, fat: 26, mot: -6, minAge: 18, lock: '만 18세부터 · 무거운 짐' }
+    ] },
+    JPN: { n: '일본', note: '시급 1,100엔 안팎 · 18세 미만은 22시 이후 근무 금지', cur: '엔', jobs: [
+      { id: 'jp_paper', em: '📰', n: '신문 배달', d: '새벽 네 시, 자전거로 동네를 돈다', pay: 26000, ap: 1, fat: 14, mot: -2, minAge: 13 },
+      { id: 'jp_conv', em: '🏪', n: '콘비니 계산대', d: '도쿄 골목 콘비니 · 진열과 계산, 유통기한', pay: 46000, ap: 2, fat: 14, mot: -3, minAge: 15 },
+      { id: 'jp_fast', em: '🍔', n: '패스트푸드 크루', d: '점심 피크 · 감자튀김 냄새가 옷에 뱬다', pay: 44000, ap: 2, fat: 18, mot: -2, minAge: 15 },
+      { id: 'jp_ramen', em: '🍜', n: '라멘집 홀·설거지', d: '증기 가득한 주방, 주문을 소리 내어 외친다', pay: 48000, ap: 2, fat: 20, mot: -3, minAge: 15 },
+      { id: 'jp_dept', em: '🥡', n: '식품관 포장', d: '도시락과 반찬을 담고 봉투에 넣는다', pay: 45000, ap: 2, fat: 13, mot: 0, minAge: 15 },
+      { id: 'jp_izaka', em: '🍶', n: '이자카야 설거지', d: '자정까지 컵이 산처럼 쌓인다', pay: 55000, ap: 2, fat: 24, mot: -6, minAge: 18, lock: '만 18세부터 · 술을 파는 가게' }
+    ] },
+    USA: { n: '미국', note: '연방 최저임금 $7.25 · 14세부터 취업 허가증(work permit), 15세 미만 위험직 금지', cur: '달러', jobs: [
+      { id: 'us_lawn', em: '🌱', n: '잔디 깎기', d: '이웃집 마당을 맡아 민다 · 30달러', pay: 30000, ap: 1, fat: 18, mot: 2, minAge: 13 },
+      { id: 'us_baby', em: '🧸', n: '베이비시팅', d: '동네 아이 둘 · 저녁 세 시간', pay: 26000, ap: 1, fat: 4, mot: 3, minAge: 13 },
+      { id: 'us_dog', em: '🐕', n: '도그워킹·펫시팅', d: '목줄 두 개를 한손에 쥔다', pay: 24000, ap: 1, fat: 10, mot: 3, minAge: 13 },
+      { id: 'us_bagger', em: '🛍', n: '마트 배거·카트', d: '봉투를 싸고 카트를 되돌린다', pay: 44000, ap: 2, fat: 16, mot: -1, minAge: 14 },
+      { id: 'us_fast', em: '🍟', n: '패스트푸드 캐셔', d: '드라이브스루 헤드셋 · 주문이 끊이지 않는다', pay: 52000, ap: 2, fat: 18, mot: -3, minAge: 14 },
+      { id: 'us_life', em: '🏊', n: '리프가드', d: '여름 수영장 · 의자에 앉아 물을 본다', pay: 50000, ap: 2, fat: 6, mot: 4, minAge: 15, lock: '만 15세부터 · 수영 자격증' }
+    ] },
+    GBR: { n: '영국', note: '13세부터 주 12시간 · 카운슬 work permit 필요, 13~14세는 주방·주류 금지', cur: '파운드', jobs: [
+      { id: 'gb_paper', em: '📰', n: '페이퍼 라운드', d: '아침 일곱 시, 골목마다 신문을 꽂는다', pay: 24000, ap: 1, fat: 12, mot: 0, minAge: 13 },
+      { id: 'gb_car', em: '🚗', n: '손세차', d: '양동이와 스펀지로 이웃차를 닦는다', pay: 26000, ap: 1, fat: 16, mot: 0, minAge: 13 },
+      { id: 'gb_cafe', em: '☕', n: '카페 테이블 정리', d: '주방은 못 들어간다 · 홀에서 컵만', pay: 40000, ap: 2, fat: 14, mot: 1, minAge: 13 },
+      { id: 'gb_shop', em: '🏬', n: '숍 진열·계산', d: '상점 진열대와 계산대', pay: 40000, ap: 2, fat: 14, mot: 0, minAge: 13 },
+      { id: 'gb_super', em: '🛒', n: '슈퍼 트롤리·재고', d: '주차장 트롤리를 모은다', pay: 38000, ap: 2, fat: 18, mot: -2, minAge: 15 },
+      { id: 'gb_chip', em: '🍟', n: '피시앤칩스 홀', d: '튀김 냄새 · 금요일 저녁은 전쟁', pay: 46000, ap: 2, fat: 20, mot: -2, minAge: 16, lock: '만 16세부터 · 주방 화기' }
+    ] },
+    MEX: { n: '멕시코', note: '하루 일당 250~400페소 안팎 · 15세부터 합법 노동, 18세 미만 야간 제한', cur: '페소', jobs: [
+      { id: 'mx_shoe', em: '👞', n: '구두닦기(볼레로)', d: '광장 벤치 옆 · 손님을 기다린다', pay: 14000, ap: 1, fat: 6, mot: -1, minAge: 13 },
+      { id: 'mx_market', em: '🧺', n: '시장 짐 옮기기', d: '티앙기스에서 봉투를 날라 준다', pay: 16000, ap: 1, fat: 18, mot: -2, minAge: 13 },
+      { id: 'mx_car', em: '🚿', n: '세차(프라넬레로)', d: '거리에서 수건을 흔들어 차를 부른다', pay: 18000, ap: 1, fat: 16, mot: -1, minAge: 13 },
+      { id: 'mx_taco', em: '🌮', n: '타코리아 보조', d: '토르티야를 데우고 살사를 담는다', pay: 28000, ap: 2, fat: 18, mot: 1, minAge: 15 },
+      { id: 'mx_oxxo', em: '🏪', n: '편의점 계산대', d: 'OXXO 야간 계산대 · 음료와 과자', pay: 30000, ap: 2, fat: 15, mot: -2, minAge: 15 },
+      { id: 'mx_deliv', em: '🛵', n: '배달(레파르티도르)', d: '오토바이로 콜로니아를 달린다', pay: 32000, ap: 2, fat: 22, mot: -1, minAge: 16, lock: '만 16세부터 · 오토바이 면허' }
+    ] },
+    IND: { n: '인도', note: '14~18세는 비위험 노동만 · 하루 ₹300~500, 야간·위험 작업 금지', cur: '루피', jobs: [
+      { id: 'in_paper', em: '📰', n: '신문·우유 배달', d: '새벽 다섯 시, 자전거 바구니에 신문', pay: 8000, ap: 1, fat: 12, mot: 0, minAge: 13 },
+      { id: 'in_chai', em: '🫖', n: '차이 가게 보조', d: '작은 컵을 씻고 차를 따른다', pay: 9000, ap: 1, fat: 10, mot: 1, minAge: 13 },
+      { id: 'in_kirana', em: '🧾', n: '키라나 가게 심부름', d: '쌀·기름을 달아 주고 외상장을 적는다', pay: 11000, ap: 1, fat: 10, mot: 0, minAge: 13 },
+      { id: 'in_dish', em: '🍛', n: '식당 설거지', d: '다바 식당 · 저녁까지 이어진다', pay: 13000, ap: 2, fat: 20, mot: -2, minAge: 14 },
+      { id: 'in_tutor', em: '📚', n: '동네 과외', d: '아래층 아이 산수를 봐 준다', pay: 16000, ap: 1, fat: 3, mot: 4, minAge: 14 },
+      { id: 'in_deliv', em: '🛵', n: '배달 보조', d: '가게 오토바이 뒤에 앉아 짐을 나른다', pay: 17000, ap: 2, fat: 22, mot: -1, minAge: 16, lock: '만 16세부터 · 이륜차' }
+    ] },
+    SEA: { n: '동남아', note: '태국은 15세부터 파트타임 합법 · 방콕 시급 40~100바트, 야시장·배달이 흔하다', cur: '바트·페소·루피아', jobs: [
+      { id: 'sea_night', em: '🏮', n: '야시장 노점 보조', d: '꼬치를 굽고 접시를 나른다', pay: 14000, ap: 1, fat: 16, mot: 1, minAge: 13 },
+      { id: 'sea_warung', em: '🍛', n: '워룽 설거지', d: '동네 식당 · 점심이 지나면 조용하다', pay: 18000, ap: 2, fat: 18, mot: -1, minAge: 13 },
+      { id: 'sea_conv', em: '🏪', n: '편의점 계산대', d: '세븐일레븐 · 아이스크림 냉장고가 시원하다', pay: 20000, ap: 2, fat: 14, mot: 0, minAge: 15 },
+      { id: 'sea_cafe', em: '☕', n: '카페 바리스타 보조', d: '아이스 라떼 · 얼음이 하루에 두 통', pay: 22000, ap: 2, fat: 14, mot: 1, minAge: 15 },
+      { id: 'sea_hotel', em: '🛎', n: '호텔 벨보이', d: '짐을 들어 주고 팁을 받는다', pay: 22000, ap: 2, fat: 12, mot: 2, minAge: 15 },
+      { id: 'sea_ojol', em: '🛵', n: '오토바이 배달(오졸)', d: '앱을 켜면 콜이 온다 · 저녁 여섯 시부터', pay: 26000, ap: 2, fat: 24, mot: -1, minAge: 18, lock: '만 18세부터 · 오토바이 면허' }
+    ] },
+    BRA: { n: '브라질', note: '14세부터 견습(jovem aprendiz)만 허용 · 배달·주방은 18세부터', cur: '헤알', jobs: [
+      { id: 'br_car', em: '🚿', n: '세차', d: '거리에서 차를 닦는다 · 손님은 드물다', pay: 15000, ap: 1, fat: 16, mot: 0, minAge: 13 },
+      { id: 'br_market', em: '🧺', n: '시장 짐꾼', d: '페이라 시장에서 봉투를 나른다', pay: 16000, ap: 1, fat: 18, mot: 0, minAge: 13 },
+      { id: 'br_pack', em: '🛍', n: '슈퍼 포장(엠파코타도르)', d: '봉투를 싸고 카트를 민다', pay: 24000, ap: 2, fat: 16, mot: 1, minAge: 14 },
+      { id: 'br_shop', em: '🏪', n: '잡화점 계산대', d: '동네 잡화점 · 늦게까지 연다', pay: 24000, ap: 2, fat: 14, mot: 0, minAge: 14 },
+      { id: 'br_fast', em: '🍔', n: '패스트푸드 크루(견습)', d: '견습 계약 · 주방과 카운터를 배운다', pay: 26000, ap: 2, fat: 18, mot: 1, minAge: 14 },
+      { id: 'br_bike', em: '🚲', n: '자전거 배달', d: '언덕을 내려가며 주문을 나른다', pay: 22000, ap: 2, fat: 24, mot: -1, minAge: 16, lock: '만 16세부터 · 도로 배달' }
+    ] },
+    LATAM: { n: '라틴아메리카', note: '15세부터 합법 노동(국가별 차이) · 배달·시장 보조가 흔하다', cur: '페소·솔·레알', jobs: [
+      { id: 'la_car', em: '🚿', n: '세차', d: '거리에서 양동이를 든다', pay: 18000, ap: 1, fat: 16, mot: 0, minAge: 13 },
+      { id: 'la_market', em: '🧺', n: '시장 보조', d: '과일 상자와 봉투를 나른다', pay: 16000, ap: 1, fat: 18, mot: 0, minAge: 13 },
+      { id: 'la_super', em: '🛒', n: '슈퍼 진열', d: '진열대를 채우고 가격표를 붙인다', pay: 24000, ap: 2, fat: 16, mot: 0, minAge: 15 },
+      { id: 'la_cafe', em: '☕', n: '카페 홀', d: '아침 커피와 빵 · 테이블을 닦는다', pay: 26000, ap: 2, fat: 14, mot: 1, minAge: 15 },
+      { id: 'la_deliv', em: '🛵', n: '배달 보조', d: '오토바이 뒤에서 주소를 찾는다', pay: 28000, ap: 2, fat: 22, mot: -1, minAge: 16, lock: '만 16세부터 · 이륜차' }
+    ] },
+    EUR: { n: '유럽', note: '독일은 13세부터 신문·전단 배달 허용(부모 동의) · 15세부터 카페·마트', cur: '유로', jobs: [
+      { id: 'eu_paper', em: '📰', n: '신문·전단 배달', d: '오후에 골목을 돌며 전단을 넣는다', pay: 26000, ap: 1, fat: 12, mot: 0, minAge: 13 },
+      { id: 'eu_baby', em: '🧸', n: '베이비시팅', d: '이웃 아이를 보고 숙제를 봐 준다', pay: 24000, ap: 1, fat: 4, mot: 2, minAge: 13 },
+      { id: 'eu_wash', em: '🚗', n: '주말 세차', d: '이웃 차고에서 손세차', pay: 26000, ap: 1, fat: 16, mot: 0, minAge: 13 },
+      { id: 'eu_mart', em: '🛒', n: '마트 진열', d: '진열과 유통기한 점검', pay: 36000, ap: 2, fat: 16, mot: 0, minAge: 15 },
+      { id: 'eu_cafe', em: '☕', n: '카페 테이블 정리', d: '테라스 컵을 걷고 물을 채운다', pay: 38000, ap: 2, fat: 14, mot: 1, minAge: 15 },
+      { id: 'eu_fest', em: '🎪', n: '축제 스태프', d: '주말 축제 · 의자를 놓고 표를 찍는다', pay: 40000, ap: 2, fat: 18, mot: 2, minAge: 16, lock: '만 16세부터 · 행사 스태프' }
+    ] },
+    CIS: { n: '러시아·중앙아시아', note: '15세부터 경량 노동 허용 · 시장·배달·진열이 흔하다', cur: '루블·텡게', jobs: [
+      { id: 'cis_paper', em: '📰', n: '신문 배달', d: '아침에 우편함마다 신문을 넣는다', pay: 10000, ap: 1, fat: 12, mot: 0, minAge: 13 },
+      { id: 'cis_car', em: '🚿', n: '세차', d: '겨울에는 물이 얼어 손이 아프다', pay: 12000, ap: 1, fat: 16, mot: 0, minAge: 13 },
+      { id: 'cis_market', em: '🧺', n: '시장 짐 나르기', d: '바자르에서 봉투를 나른다', pay: 12000, ap: 1, fat: 18, mot: 0, minAge: 13 },
+      { id: 'cis_mart', em: '🛒', n: '마트 진열', d: '야간 진열 · 진공청소기 소리가 크다', pay: 20000, ap: 2, fat: 16, mot: 0, minAge: 15 },
+      { id: 'cis_deliv', em: '🛵', n: '배달 보조', d: '택시 기사 옆자리에서 짐을 나른다', pay: 22000, ap: 2, fat: 22, mot: -1, minAge: 16, lock: '만 16세부터 · 차량 이동' }
+    ] },
+    MENA: { n: '중동·북아프리카', note: '15세부터 경량 노동 · 시장·배달·카페가 흔하다', cur: '디나르·리얄', jobs: [
+      { id: 'me_tea', em: '🫖', n: '차이·커피 가게 보조', d: '작은 컵을 씻고 설탕을 넣는다', pay: 12000, ap: 1, fat: 10, mot: 1, minAge: 13 },
+      { id: 'me_market', em: '🧺', n: '시장 짐꾼', d: '수크에서 봉투를 나른다', pay: 12000, ap: 1, fat: 18, mot: 0, minAge: 13 },
+      { id: 'me_cafe', em: '☕', n: '카페 홀', d: '차와 담배 연기 · 테이블을 닦는다', pay: 20000, ap: 2, fat: 14, mot: 0, minAge: 15 },
+      { id: 'me_deliv', em: '🛵', n: '배달', d: '오토바이로 골목을 달린다', pay: 22000, ap: 2, fat: 22, mot: -1, minAge: 16, lock: '만 16세부터 · 이륜차' },
+      { id: 'me_hotel', em: '🛎', n: '호텔 벨보이', d: '짐을 들어 주고 팁을 받는다', pay: 24000, ap: 2, fat: 12, mot: 2, minAge: 16 }
+    ] },
+    AFR: { n: '아프리카', note: '15세부터 경량 노동 · 시장·세차·오토바이 택시 보조가 흔하다', cur: '현지 화폐', jobs: [
+      { id: 'af_cart', em: '🛒', n: '시장 카트 밀기', d: '짐을 실은 카트를 밀어 준다', pay: 9000, ap: 1, fat: 16, mot: 0, minAge: 13 },
+      { id: 'af_car', em: '🚿', n: '세차', d: '양동이와 걸레 · 길가에서 손님을 기다린다', pay: 9000, ap: 1, fat: 16, mot: 0, minAge: 13 },
+      { id: 'af_veg', em: '🍅', n: '채소 노점 보조', d: '토마토를 쌓고 저울을 본다', pay: 8000, ap: 1, fat: 10, mot: 1, minAge: 13 },
+      { id: 'af_shop', em: '🏪', n: '가게 심부름', d: '콜라 상자를 나르고 거스름돈을 센다', pay: 12000, ap: 2, fat: 16, mot: 0, minAge: 15 },
+      { id: 'af_boda', em: '🛵', n: '보더보더 보조', d: '오토바이 택시 뒤에 앉아 짐을 든다', pay: 15000, ap: 2, fat: 22, mot: -1, minAge: 16, lock: '만 16세부터 · 이륜차' }
+    ] },
+    CHN: { n: '중국', note: '16세부터 합법 노동 · 전단·배달·택배 분류가 흔하다', cur: '위안', jobs: [
+      { id: 'cn_flyer', em: '📄', n: '전단지·광고지', d: '지하철 입구에서 종이를 건넨다', pay: 14000, ap: 1, fat: 8, mot: -1, minAge: 13 },
+      { id: 'cn_conv', em: '🏪', n: '편의점 계산대', d: '새벽에도 불이 켜진 가게', pay: 22000, ap: 2, fat: 14, mot: -1, minAge: 16 },
+      { id: 'cn_rest', em: '🍜', n: '식당 홀', d: '점심 손님 · 그릇을 나른다', pay: 22000, ap: 2, fat: 18, mot: -1, minAge: 16 },
+      { id: 'cn_sort', em: '📦', n: '택배 분류', d: '상자를 나르고 바코드를 찍는다', pay: 24000, ap: 2, fat: 22, mot: -2, minAge: 16 },
+      { id: 'cn_rider', em: '🛵', n: '배달 라이더 보조', d: '오토바이 뒤에서 동네를 달린다', pay: 26000, ap: 2, fat: 24, mot: -1, minAge: 18, lock: '만 18세부터 · 이륜차' }
+    ] },
+    OCE: { n: '오세아니아', note: '호주·뉴질랜드는 15세부터 파트타임 · 신문 배달은 더 어려도 가능', cur: '달러', jobs: [
+      { id: 'oc_paper', em: '📰', n: '신문 배달', d: '아침에 자전거로 동네를 돈다', pay: 28000, ap: 1, fat: 12, mot: 0, minAge: 13 },
+      { id: 'oc_lawn', em: '🌱', n: '잔디·정원일', d: '이웃 마당을 맡아 민다', pay: 30000, ap: 1, fat: 18, mot: 2, minAge: 13 },
+      { id: 'oc_fast', em: '🍟', n: '패스트푸드 크루', d: '주말 피크 · 주문이 밀린다', pay: 42000, ap: 2, fat: 18, mot: 0, minAge: 15 },
+      { id: 'oc_mart', em: '🛒', n: '마트 진열·계산', d: '진열과 계산대', pay: 44000, ap: 2, fat: 16, mot: 0, minAge: 15 },
+      { id: 'oc_cafe', em: '☕', n: '카페 홀', d: '플랫화이트 · 테이블을 닦는다', pay: 46000, ap: 2, fat: 14, mot: 1, minAge: 15 }
+    ] },
+    GLOBAL: { n: '해외', note: '나라마다 법이 다르다 · 대체로 13~15세부터 가벼운 일이 열린다', cur: '현지 화폐', jobs: [
+      { id: 'gl_flyer', em: '📄', n: '전단지·광고지', d: '골목과 가게 앞에서 종이를 나눠 준다', pay: 14000, ap: 1, fat: 8, mot: -1, minAge: 13 },
+      { id: 'gl_shop', em: '🏪', n: '가게 심부름', d: '짐을 나르고 거스름돈을 센다', pay: 14000, ap: 1, fat: 10, mot: 0, minAge: 13 },
+      { id: 'gl_market', em: '🧺', n: '시장 짐 나르기', d: '봉투를 날라 준다', pay: 12000, ap: 1, fat: 18, mot: 0, minAge: 13 },
+      { id: 'gl_conv', em: '🏪', n: '편의점 계산대', d: '계산대와 진열', pay: 22000, ap: 2, fat: 14, mot: 0, minAge: 15 },
+      { id: 'gl_deliv', em: '🛵', n: '배달 보조', d: '오토바이 뒤에서 주소를 찾는다', pay: 24000, ap: 2, fat: 22, mot: -1, minAge: 16, lock: '만 16세부터 · 이륜차' }
+    ] }
+  };
+  D.routes = ROUTES;
+
+  /* ISO3 → 권역 */
+  var G = {
+    KOR: 'KOR', PRK: 'KOR', JPN: 'JPN', CHN: 'CHN', TWN: 'CHN',
+    USA: 'USA', CAN: 'USA', GBR: 'GBR', IRL: 'GBR',
+    MEX: 'MEX', GTM: 'LATAM', HND: 'LATAM', SLV: 'LATAM', NIC: 'LATAM', CRI: 'LATAM', PAN: 'LATAM',
+    DOM: 'LATAM', CUB: 'LATAM', HTI: 'LATAM', COL: 'LATAM', VEN: 'LATAM', ECU: 'LATAM', PER: 'LATAM',
+    BOL: 'LATAM', PRY: 'LATAM', URY: 'LATAM', CHL: 'LATAM', ARG: 'LATAM', BRA: 'BRA',
+    IND: 'IND', PAK: 'IND', BGD: 'IND', NPL: 'IND', LKA: 'IND',
+    THA: 'SEA', VNM: 'SEA', PHL: 'SEA', IDN: 'SEA', MYS: 'SEA', KHM: 'SEA', LAO: 'SEA', MMR: 'SEA', SGP: 'SEA',
+    DEU: 'EUR', FRA: 'EUR', ITA: 'EUR', ESP: 'EUR', NLD: 'EUR', BEL: 'EUR', SWE: 'EUR', CHE: 'EUR',
+    AUT: 'EUR', DNK: 'EUR', NOR: 'EUR', FIN: 'EUR', POL: 'EUR', CZE: 'EUR', GRC: 'EUR',
+    RUS: 'CIS', KAZ: 'CIS', UZB: 'CIS', KGZ: 'CIS', TJK: 'CIS', TKM: 'CIS', AZE: 'CIS',
+    EGY: 'MENA', SAU: 'MENA', ARE: 'MENA', IRN: 'MENA', IRQ: 'MENA', TUR: 'MENA', JOR: 'MENA',
+    LBN: 'MENA', TUN: 'MENA', DZA: 'MENA', LBY: 'MENA', OMN: 'MENA', KWT: 'MENA', ISR: 'MENA',
+    SYR: 'MENA', YEM: 'MENA', MRT: 'MENA',
+    NGA: 'AFR', KEN: 'AFR', ZAF: 'AFR', ETH: 'AFR', GHA: 'AFR', TZA: 'AFR', UGA: 'AFR', COD: 'AFR',
+    COG: 'AFR', CMR: 'AFR', CIV: 'AFR', MLI: 'AFR', NER: 'AFR', TCD: 'AFR', SDN: 'AFR', SSD: 'AFR',
+    SOM: 'AFR', AGO: 'AFR', MOZ: 'AFR', ZMB: 'AFR', ZWE: 'AFR', MWI: 'AFR', MDG: 'AFR', BFA: 'AFR',
+    BEN: 'AFR', BDI: 'AFR', RWA: 'AFR', SEN: 'AFR', GIN: 'AFR', SLE: 'AFR', LBR: 'AFR', TGO: 'AFR',
+    CAF: 'AFR', GAB: 'AFR', NAM: 'AFR', BWA: 'AFR',
+    AUS: 'OCE', NZL: 'OCE', PNG: 'OCE'
+  };
+  D.groupOf = function (cc) { return G[String(cc || '').toUpperCase()] || 'GLOBAL'; };
+
+  /* 지금 세이브의 알바 묶음 */
+  D.routeKey = function (st) {
+    st = st || (window.S || null);
+    /* 출생 기록이 없는 옛 BOX96 세이브는 한국 기준으로 안전하게 돈다 */
+    var cc = st && st.birth && st.birth.cc;
+    if (!cc) return 'KOR';
+    return D.groupOf(cc);
+  };
+  D.route = function (st) { return ROUTES[D.routeKey(st)] || ROUTES.GLOBAL; };
+  D.countryName = function (st) {
+    st = st || (window.S || null);
+    var b = st && st.birth;
+    return (b && b.c) || '대한민국';
+  };
+  D.allJobs = function (st) { return D.route(st).jobs; };
+  D.job = function (id, st) {
+    var js = D.allJobs(st);
+    for (var i = 0; i < js.length; i++) if (js[i].id === id) return js[i];
+    return null;
+  };
+  D.jobOpen = function (j, st) {
+    st = st || (window.S || null);
+    if (!j) return false;
+    return (st && (st.age || 13)) >= (j.minAge || 13);
+  };
+  D.jobLockText = function (j, st) {
+    var age = (st && (st.age || 13)) || 13;
+    if (!j) return '';
+    return j.lock || ('만 ' + j.minAge + '세부터 (지금 ' + age + '세)');
+  };
+
+  /* ---------------------------------------------------------------- 2. 알바 결과 처리 */
+  function tlPush(kind, title, sub) {
+    try {
+      if (!S) return;
+      if (!S.v97) S.v97 = {};
+      if (!Array.isArray(S.v97.tl)) S.v97.tl = [];
+      var last = S.v97.tl[S.v97.tl.length - 1];
+      if (last && last.k === kind && last.t === title) return;
+      S.v97.tl.push({ n: S.months || 0, a: S.age || 13, k: kind, t: title, s: sub || '' });
+      if (S.v97.tl.length > 160) S.v97.tl.shift();
+    } catch (e) { }
+  }
+  D.tlPush = tlPush;
+
+  function statOf() { return S; }
+
+  D.doJob = function (id) {
+    if (!S || S.ended) return;
+    var j = D.job(id);
+    if (!j) return;
+    if (!D.jobOpen(j)) { toast('아직 할 수 없어요 · ' + D.jobLockText(j), 'PART TIME'); sfx('tap'); return; }
+    var cost = j.ap || 2;
+    if (apLeft() < cost) { toast('AP가 모자라요 · ' + apLeft() + '칸 남음'); sfx('tap'); return; }
+    if (S.injury > 0) { toast('부상 ' + S.injury + '개월 · 재활이 먼저예요'); sfx('tap'); return; }
+    var first = !(S.v910 && S.v910.jobs && S.v910.jobs > 0);
+    S.money = (S.money || 0) + j.pay;
+    S.fatigue = clamp((S.fatigue || 0) + (j.fat || 0), 0, 100);
+    S.motiv = clamp(motivOf() + (j.mot || 0), 0, 100);
+    S.ap = clamp(apLeft() - cost, 0, 3);
+    if (!S.trainCount) S.trainCount = {};
+    S.trainCount.parttime = (S.trainCount.parttime || 0) + 1;
+    if (!S.v910) S.v910 = {};
+    S.v910.jobs = (S.v910.jobs || 0) + 1;
+    S.v910.earned = (S.v910.earned || 0) + j.pay;
+    if (!S.v910.firstJob) { S.v910.firstJob = S.months || 0; tlPush('job', '첫 알바 · ' + j.n, D.countryName() + ' · ' + wonTxt(j.pay) + '을 내 손으로'); }
+    if ((S.v910.earned || 0) >= 40000 && !S.v910.firstPay) {
+      S.v910.firstPay = 1;
+      tlPush('job', '회비를 내 손으로', '벌어서 낸 첫 회비 · ' + wonTxt(S.v910.earned));
+    }
+    if (S.plan) S.plan.push('job');
+    if (!S.lastActions) S.lastActions = [];
+    S.lastActions.push('job'); if (S.lastActions.length > 4) S.lastActions.shift();
+    save();
+    sfx('coin');
+    var r = D.route();
+    var html = '<div class="kicker-sm">PART TIME · ' + escH(r.n) + '</div>' +
+      '<div class="act-scene" style="background-image:linear-gradient(180deg,rgba(8,10,12,.12),rgba(8,10,12,.78)),url(assets/bg-river.jpg)">' +
+      '<div class="act-scene-t"><b>' + j.em + ' ' + escH(j.n) + '</b><span>' + escH(j.d) + '</span></div></div>' +
+      '<div class="act-verdict"><b style="color:#8ff0bd">+' + wonTxt(j.pay) + '</b><span>' + escH(j.d) + '</span></div>' +
+      '<div class="mreport-card">' +
+      '<div class="mreport-row"><span class="mrr-n">일당</span><span class="mrr-v up">+' + wonTxt(j.pay) + '</span></div>' +
+      '<div class="mreport-row"><span class="mrr-n">피로</span><span class="mrr-v down">+' + (j.fat || 0) + '</span></div>' +
+      '<div class="mreport-row"><span class="mrr-n">동기</span><span class="mrr-v ' + ((j.mot || 0) >= 0 ? 'up' : 'down') + '">' + ((j.mot || 0) > 0 ? '+' : '') + (j.mot || 0) + '</span></div>' +
+      '<div class="mreport-row"><span class="mrr-n">가진 돈</span><span class="mrr-v">' + wonTxt(S.money) + '</span></div>' +
+      '<div class="mreport-row"><span class="mrr-n">AP</span><span class="mrr-v">' + S.ap + ' / 3</span></div>' +
+      '</div>' +
+      (first && S.flags && S.flags.v910Self ? '<div class="note" style="margin:8px 2px 0;color:#ffe0a4">용돈 없이 시작한 첫 달. 이 돈으로 회비를 냈다.</div>' : '') +
+      '<button class="cta" style="margin-top:10px" onclick="UI.afterAction()">다음 · AP ' + S.ap + ' / 3' + icon('arrow') + '</button>';
+    showSheetDark(html);
+  };
+  UI.v910Job = function (id) { D.doJob(id); };
+
+  /* 알바 목록 HTML — 기존 훈련 시트 아래에 덧붙인다 */
+  D.jobsBody = function () {
+    if (!S) return '';
+    var r = D.route(), js = r.jobs, age = S.age || 13;
+    var open = js.filter(function (j) { return D.jobOpen(j); }).length;
+    var rows = js.map(function (j) {
+      var ok = D.jobOpen(j), dis = !ok || apLeft() < (j.ap || 2) || S.injury > 0;
+      return '<button class="pick-row ' + (dis ? 'off' : '') + '" onclick="UI.v910Job(\'' + j.id + '\')">' +
+        '<span class="pi">' + j.em + '</span>' +
+        '<span class="pt"><b>' + escH(j.n) + '<span class="apb">' + (j.ap || 2) + ' AP</span></b>' +
+        '<small>' + escH(j.d) + '</small></span>' +
+        '<span class="pd"><span class="odds-p">+' + wonTxt(j.pay) + '</span>' +
+        (ok ? '<span class="odds-b">피로 +' + (j.fat || 0) + '</span>' : '<span class="odds-b" style="color:#ff9b85">만 ' + j.minAge + '세</span>') +
+        '</span></button>';
+    }).join('');
+    return '<div class="pick-h" data-v910jobs="1">알바 · ' + escH(D.countryName()) + ' <span>' + escH(r.n) + ' · ' + open + '/' + js.length + '개 열림</span></div>' +
+      '<div class="note" data-v910note="1" style="margin:-2px 2px 7px">' + escH(r.note) + '</div>' + rows;
+  };
+
+  /* 훈련 화면(v8 씬)에 '알바' 탭을 더한다 — 나라별 목록은 이 탭에서 고른다 */
+  var JOB_GROUP = { id: 'job', nm: '알바', sub: '내 손으로 버는 돈', ac: '#ffd76a', wash: 'rgba(255,215,106,.12)', edge: 'rgba(255,215,106,.42)', ic: 'parttime' };
+  try {
+    if (window.V8_GROUPS && !V8_GROUPS.some(function (g) { return g.id === 'job'; })) V8_GROUPS.push(JOB_GROUP);
+  } catch (e) { }
+
+  D.jobCard = function (j) {
+    var ok = D.jobOpen(j), cost = j.ap || 2;
+    var dis = !ok || apLeft() < cost || S.injury > 0;
+    var meta = '<span class="v8-mt"><i class="ap">' + cost + ' AP</i>' +
+      '<i class="ok">+' + wonTxt(j.pay) + '</i>' +
+      '<i>피로 +' + (j.fat || 0) + '</i>' +
+      (ok ? '' : '<i style="color:#ff9b85">만 ' + j.minAge + '세부터</i>') + '</span>';
+    var body = '<span class="v8-nm">' + escH(j.n) + '</span>' +
+      '<span class="v8-ds">' + escH(ok ? j.d : D.jobLockText(j)) + '</span>';
+    var cls = 'v8-card' + (dis ? ' off' : '');
+    var style = ' style="--ac:' + JOB_GROUP.ac + ';--wash:' + JOB_GROUP.wash + ';--edge:' + JOB_GROUP.edge + '"';
+    return '<button class="' + cls + '"' + style + (dis ? ' disabled' : ' onclick="UI.v910Job(\'' + j.id + '\')"') + '>' +
+      '<span class="v8-med">' + j.em + '</span>' + body + meta + '</button>';
+  };
+
+  /* 알바 탭 화면 — 기존 훈련 씬과 같은 틀(히어로·탭·카드)을 그대로 쓴다 */
+  D.jobScene = function () {
+    var r = D.route(), js = r.jobs;
+    var open = js.filter(function (j) { return D.jobOpen(j); }).length;
+    var h = '<div class="v8-tr"><img class="v8-tr-bg" src="assets/bg-river.jpg" alt="">';
+    h += '<div class="v8-tr-hero"><img src="assets/bg-river.jpg" alt="">' +
+      '<div class="v8-trh"><div class="k">PART TIME · ' + escH(D.countryName()) + '</div>' +
+      '<div class="t">' + S.age + '세 · ' + (D.isSelf() ? '용돈 0원 자립' : '용돈 + 알바') + '</div>' +
+      '<div class="s">' + escH(r.n) + ' · ' + open + '/' + js.length + '개 열림 · 1칸(짧은 일) / 2칸(한 나절)</div></div>' +
+      '<button class="ap" onclick="UI.openAPInfo()"><b>' + apLeft() + '</b><i>/ 3 AP</i></button></div>';
+    h += '<div class="v8-tabs">';
+    V8_GROUPS.forEach(function (g) {
+      h += '<button class="v8-tab ' + (g.id === 'job' ? 'on' : '') + '" onclick="UI.v8TrainTab(\'' + g.id + '\')">' +
+        tIcon(g.ic) + g.nm + '</button>';
+    });
+    h += '</div>';
+    h += '<div class="note" style="margin:2px 14px 8px;color:#c9b697">' + escH(r.note) + '</div>';
+    h += '<div class="v8-grid">' + js.map(D.jobCard).join('') + '</div>';
+    h += '<div class="v8-tr-coach"><img src="assets/coach-npc.jpg" alt="">' +
+      '<div class="tc"><span>COACH · ' + escH((GYMS[S.gym] || {}).name || '체육관') + '</span><b>\u201c' +
+      escH(D.isSelf() ? '돈은 몸으로 벌어라. 그 돈으로 회비 내고, 글러브 사고. 그게 네 자리다.' : '알바는 훈련을 망치지 않는 선에서. 잠은 줄이지 마라.') + '\u201d</b></div></div>';
+    h += '<div class="v8-tr-note">이번 달 번 돈 <b>' + wonTxt((S.v910 && S.v910.earned) || 0) + '</b> · 한 달 알바는 AP 2칸을 써요</div>';
+    h += '</div>';
+    return h;
+  };
+
+  /* 다른 탭 아래에 붙는 짧은 안내 */
+  D.jobsTeaser = function () {
+    var r = D.route();
+    var open = r.jobs.filter(function (j) { return D.jobOpen(j); }).length;
+    return '<div class="v8-tr" style="margin-top:8px"><div class="v8-tr-note" style="margin:0 0 6px">' +
+      '<b>알바 · ' + escH(D.countryName()) + '</b> ' + escH(r.n) + ' · ' + open + '개 열림' +
+      ' — <a href="javascript:void(0)" onclick="UI.v8TrainTab(\'job\')" style="color:#ffd76a;text-decoration:underline">알바 탭 열기</a></div></div>';
+  };
+
+  var _trainBody = window.v7TrainBody;
+  if (typeof _trainBody === 'function') {
+    window.v7TrainBody = function () {
+      try {
+        if (window.V8 && V8.trainTab === 'job') return D.jobScene();
+      } catch (e) { }
+      var h = _trainBody.apply(this, arguments);
+      try { h += D.jobsTeaser(); } catch (e) { }
+      return h;
+    };
+  }
+
+  /* 옛 훈련 시트(레거시 경로)에도 알바 묶음을 끼워 넣는다 */
+  function injectJobs() {
+    var sheet = document.querySelector('.overlay .sheet, .overlay.dark5 .sheet');
+    if (!sheet || sheet.querySelector('[data-v910jobs]')) return;
+    var old = sheet.querySelector('[onclick="UI.doAction(\'parttime\')"]');
+    if (old && old.parentNode) old.parentNode.removeChild(old);   /* 옛 '편의점 야간 알바' 줄은 나라별 목록으로 옮긴다 */
+    var box = document.createElement('div');
+    box.setAttribute('data-v910jobs-box', '1');
+    box.innerHTML = D.jobsBody();
+    var close = sheet.querySelector('.btn.btn-soft:last-of-type');
+    if (close && close.parentNode === sheet) sheet.insertBefore(box, close);
+    else box && sheet.appendChild(box);
+  }
+  if (window.UI && UI.pickTraining) {
+    var _pick = UI.pickTraining;
+    UI.pickTraining = function () {
+      var r = _pick.apply(this, arguments);
+      try { injectJobs(); } catch (e) { }
+      return r;
+    };
+  }
+  D.injectJobs = injectJobs;
+
+  /* ---------------------------------------------------------------- 3. 자립 서사 */
+  D.isSelf = function (st) {
+    st = st || (window.S || null);
+    if (!st) return false;
+    if (st.flags && st.flags.v910Self) return true;
+    return !!(st.v910 && st.v910.self);
+  };
+  /* 첫 로비에서 코치가 한 번 격려한다 */
+  D.selfIntro = function () {
+    if (!S || S.ended || !D.isSelf()) return;
+    if (!S.flags) S.flags = {};
+    if (S.flags.v910SelfTold) return;
+    S.flags.v910SelfTold = 1;
+    save();
+    var coach = (GYMS[S.gym] || GYMS.daeseong);
+    var who = coach.coach || '관장님';
+    try {
+      if (typeof v7Talk === 'function') v7Talk('용돈이 없으면, 몸으로 벌면 된다. 열세 살부터 할 수 있는 일은 많아.', 4200);
+    } catch (e) { }
+    setTimeout(function () {
+      try { toast(who + ': 용돈 없이 시작했다 · 알바는 훈련 화면 맨 아래', 'SELF-RELIANT'); } catch (e) { }
+    }, 600);
+    tlPush('job', '자립 시작 · 용돈 0원', '열세 살, 내 손으로 회비를 벌기로 했다');
+  };
+
+  /* ---------------------------------------------------------------- 4. 어둠의 유혹 */
+  D.TEMPT = {
+    dope: {
+      id: 'dope', title: '뒷골목 브로커의 봉투',
+      who: '뒷골목 브로커',
+      text: '체육관 계단 아래에서 누가 어깨를 잡았다. 본 적 없는 얼굴이 작은 봉투를 내밀었다.\n\n"한 번만 쓰면 펀치가 확 올라가. 검사? 요즘 누가 해. 너 같은 애들 줄 서 있어."\n\n봉투 안에서 캡슐이 부딪히는 소리가 났다. 회비 봉투보다 가볍고, 대회 대진표보다 무거웠다.',
+      yes: '손을 뻗는다', no: '거절한다'
+    },
+    fix: {
+      id: 'fix', title: '불법 내기판 제안',
+      who: '검은 재킷',
+      text: '경기 뒤, 복도에서 검은 재킷이 명함 대신 현금을 걸었다.\n\n"다음 판, 3라운드에 내려가. 그건 내기판이야. 대신 이만큼."\n\n손에 쥔 돈은 한 달 회비의 여섯 배였다. 관장님이 복도 끝에서 뭐라고 말하는데, 소리가 멀었다.',
+      yes: '큰돈을 받는다', no: '뿌리친다'
+    }
+  };
+  D.temptHTML = function (k) {
+    var t = D.TEMPT[k]; if (!t) return '';
+    return '<div class="kicker-sm" style="color:#ff9b85">TEMPTATION · ' + escH(t.who) + '</div>' +
+      '<h3>' + escH(t.title) + '</h3>' +
+      '<div class="retire-scene" style="margin:8px 0"><img src="assets/intro-bully.jpg" alt=""><span>유혹</span></div>' +
+      '<div class="body" style="color:#e6edf3;font-size:14.5px;line-height:1.7">' + escH(t.text) + '</div>' +
+      '<button class="wopt" style="margin-top:10px;border-color:rgba(255,110,90,.45)" onclick="UI.v910TemptPick(\'' + k + '\',1)"><b>' + escH(t.yes) + '</b>' +
+      '<small>' + (k === 'dope' ? '당장 파워 +2 · 기술 +1 · 돈 +30,000 · 그러나 도핑 검사가 기다린다' : '돈 +150,000 · 그러나 승부조작은 곧 드러난다') + '</small></button>' +
+      '<button class="wopt" style="margin-top:8px" onclick="UI.v910TemptPick(\'' + k + '\',0)"><b>' + escH(t.no) + '</b>' +
+      '<small>' + (k === 'dope' ? '신뢰 +4 · 동기 +6 · 몸은 그대로, 사람이 남는다' : '신뢰 +3 · 동기 +5 · 대신 통장은 그대로') + '</small></button>';
+  };
+  D.showTempt = function (k) {
+    if (!S || S.ended) return false;
+    if (!D.TEMPT[k]) return false;
+    if (!S.flags) S.flags = {};
+    S.flags.v910TemptSeen = S.flags.v910TemptSeen || {};
+    S.flags.v910TemptSeen[k] = 1;
+    S.flags.v910Pend = '';
+    save();
+    showSheetDark(D.temptHTML(k));
+    sfx('heavy');
+    return true;
+  };
+  UI.v910Tempt = function (k) { D.showTempt(k); };
+
+  D.pickTempt = function (k, yes) {
+    if (!S || S.ended) return;
+    if (!S.v910) S.v910 = {};
+    var out = '';
+    if (k === 'dope') {
+      if (yes) {
+        S.stats.pow = clamp((S.stats.pow || 0) + 2, 1, 99);
+        S.stats.tec = clamp((S.stats.tec || 0) + 1, 1, 99);
+        S.money = (S.money || 0) + 30000;
+        S.v910.dope = { at: S.months || 0, caught: (S.months || 0) + 1 + Math.floor(Math.random() * 2) };
+        tlPush('bad', '금지 약물을 받았다', '한 번이면 된다고 했다 · 검사는 아직');
+        out = '캡슐을 삼켰다. 다음 날 아침, 미트를 치는데 손이 남의 손 같았다.\n\n관장님이 \"오늘 손이 이상하다\"고 했다. 웃어 넘겼다.';
+      } else {
+        addTrust(4); S.motiv = clamp(motivOf() + 6, 0, 100);
+        tlPush('job', '유혹을 거절했다', '봉투를 돌려주고 계단을 올라갔다');
+        out = '봉투를 돌려주고 계단을 올라갔다. 관장님이 미트를 들어 주셨다.\n\n그날 밤, 잠이 잘 왔다.';
+      }
+    } else if (k === 'fix') {
+      if (yes) {
+        S.money = (S.money || 0) + 150000;
+        S.v910.fix = { at: S.months || 0, caught: (S.months || 0) + 1 + Math.floor(Math.random() * 2) };
+        tlPush('bad', '불법 내기판에 손을 댔다', '3라운드에 내려가기로 했다');
+        out = '돈을 받았다. 다음 판, 3라운드 그 순간 다리에 힘이 풀렸다.\n\n관중석에서 누가 일어섰다. 관장님은 아무 말도 하지 않았다.';
+      } else {
+        addTrust(3); S.motiv = clamp(motivOf() + 5, 0, 100);
+        tlPush('job', '내기판을 뿌리쳤다', '명함도 받지 않았다');
+        out = '명함도 받지 않고 복도를 나왔다. 손이 조금 떨렸지만, 글러브를 쥐니 멈췄다.';
+      }
+    }
+    save();
+    showSheetDark('<div class="kicker-sm">CHOICE</div><h3>' + (yes ? '선택' : '거절') + '</h3>' +
+      '<div class="body" style="color:#e6edf3;font-size:14.5px;line-height:1.7">' + escH(out) + '</div>' +
+      '<button class="cta" style="margin-top:10px" onclick="UI.v910AfterTempt()">계속' + icon('arrow') + '</button>');
+    sfx(yes ? 'heavy' : 'card');
+  };
+  UI.v910TemptPick = function (k, yes) { D.pickTempt(k, !!yes); };
+  UI.v910AfterTempt = function () { closeSheet(); renderHome(); };
+
+  /* 이번 달 유혹이 올 수 있는지 — 조건이 맞으면 id를 돌려준다 */
+  D.rollTempt = function (forced) {
+    if (!S || S.ended) return '';
+    if (!S.flags) S.flags = {};
+    var seen = S.flags.v910TemptSeen || {};
+    var m = S.months || 0, age = S.age || 13;
+    if (forced) return forced;
+    if (m < 6) return '';
+    var poor = (S.money || 0) < 15000;
+    var abroad = !!S.birth && S.birth.cc !== 'KOR';
+    var mid = m >= 15 || age >= 16;
+    if (!poor && !abroad && !mid) return '';
+    var p = 0.10 + (poor ? 0.14 : 0) + (abroad ? 0.06 : 0) + (mid ? 0.06 : 0);
+    if (Math.random() > p) return '';
+    var canDope = !S.v910 || !S.v910.dope;
+    var canFix = !S.v910 || !S.v910.fix;
+    if (!canDope && !canFix) return '';
+    if (canDope && canFix) return Math.random() < 0.55 ? 'dope' : 'fix';
+    return canDope ? 'dope' : 'fix';
+  };
+
+  /* ---------------------------------------------------------------- 5. 배드 엔딩 */
+  D.BAD = {
+    doping: {
+      t: '영구 제명 · 링에서 추락', k: 'bad_doping', em: '💉',
+      lead: '도핑 테스트', name: '금지 약물 적발',
+      text: '대회 이틀 전, 검사관이 체육관에 들어왔다. 컵에 이름을 적고, 기다렸다.\n\n결과가 나온 날 아침, 체육관 문에 종이가 붙었다. 출전 정지가 아니라 영구 제명. 이름 옆에 그 단어가 남았다.\n\n관장님은 끝까지 내 편이었다. 그것이 더 아팠다.',
+      line: '시행착오 끝에 링에서 멀어졌다.'
+    },
+    fixing: {
+      t: '뒷골목 나락', k: 'bad_fixing', em: '🕳',
+      lead: '승부조작이 드러났다', name: '불법 내기판',
+      text: '경찰이 체육관으로 왔다. 이름과 날짜가 적힌 종이를 보여 줬다. 브로커의 연락처는 이미 비어 있었다.\n\n관장님은 내 글러브를 상자에 담아 건네주며 말했다. "여기까지만 하자."\n\n계단을 내려오는데, 형광등이 하나 깜빡였다.',
+      line: '시행착오 끝에 링에서 멀어졌다.'
+    },
+    injury: {
+      t: '부상 은퇴', k: 'bad_injury', em: '🩼',
+      lead: '몸이 먼저 그만두었다', name: '무리한 감량 · 부상 방치',
+      text: '무릎이 마지막 인사를 했다. 계단을 내려갈 때마다 소리가 났고, 어느 날은 계단 앞에 서서 오래 서 있었다.\n\n의사는 "이제 링은 안 된다"고 했다. 관장님은 아무 말 없이 미트를 내려놓았다.\n\n그날 저녁, 강변을 걸었다. 발이 아팠다.',
+      line: '시행착오 끝에 링에서 멀어졌다.'
+    },
+    vagrant: {
+      t: '길거리 방황', k: 'bad_vagrant', em: '🌃',
+      lead: '링에서 멀어진 시간', name: '방황',
+      text: '체육관에 안 간 지 몇 달. 처음엔 하루, 다음엔 일주일이었다.\n\n계단 아래를 지나다 문 앞에서 멈췄다. 안에서 미트 소리가 났다. 문을 열지 않고 돌아섰다.\n\n그 겨울, 나는 링 대신 골목을 걸었다.',
+      line: '시행착오 끝에 링에서 멀어졌다.'
+    }
+  };
+  D.showBadEnding = function (kind) {
+    if (!S) return;
+    var b = D.BAD[kind]; if (!b) return;
+    if (S.ended && S.ending === b.k) return;
+    S.ended = true;
+    S.ending = b.k;
+    S.life = S.life || {};
+    try { S.life.score = (typeof careerScore === 'function') ? careerScore() : 0; } catch (e) { S.life.score = 0; }
+    S.life.bad = kind;
+    tlPush('bad', '배드 엔딩 · ' + b.t, b.name);
+    try { archiveLife(b.k); } catch (e) { }
+    save();
+    closeSheet();
+    document.body.classList.add('night');
+    document.body.classList.remove('hub');
+    var html = '<div class="ending" style="position:fixed;inset:0;z-index:80;background:#05070b;overflow-y:auto">' +
+      '<div class="ending-in" style="padding:calc(22px + env(safe-area-inset-top)) 16px calc(30px + env(safe-area-inset-bottom))">' +
+      '<div class="kicker-sm" style="color:#ff9b85">BAD ENDING · ' + escH(b.lead) + '</div>' +
+      '<h1 class="display" style="font-size:34px;color:#fff;margin:4px 0 2px">' + escH(b.t) + '</h1>' +
+      '<div style="font-family:var(--voice);font-size:14px;color:#c9b697">' + (S.age || 13) + '세 · ' + (S.wins || 0) + '승 ' + (S.losses || 0) + '패 · 제' + (S.run || 1) + '대</div>' +
+      '<div class="retire-scene" style="margin-top:12px"><img src="assets/intro-bully.jpg" alt=""><span>' + escH(b.name) + '</span></div>' +
+      '<div class="pcard" style="background:#111417;margin-top:10px"><div class="pcard-h"><b>' + escH(b.name) + '</b><span>' + escH(b.em) + '</span></div>' +
+      '<div class="body" style="color:#e6edf3;font-size:14px;line-height:1.8">' + escH(b.text) + '</div></div>' +
+      '<div class="note" style="margin:12px 2px;color:#ffe0a4;font-size:13px">' + escH(b.line) + '<br>— 처음부터 다시 도전하기</div>' +
+      '<button class="cta" onclick="UI.v910Restart()">처음부터 다시 도전하기' + icon('arrow') + '</button>' +
+      '<div class="row" style="gap:6px;margin-top:8px">' +
+      '<button class="btn btn-soft" style="flex:1" onclick="UI.v910Hall()">명예의 전당</button>' +
+      '<button class="btn btn-soft" style="flex:1" onclick="UI.v910Title()">첫 화면으로</button></div>' +
+      '<div class="note" style="margin-top:10px;color:#7f8a95">이 생의 기록은 전당에 남았어요. 다음 선수는 이 기록 위에서 시작합니다. (도감·전당 기록 유지)</div>' +
+      '</div></div>';
+    try { if (!document.body.contains(APP)) document.body.appendChild(APP); } catch (e) { }
+    APP.innerHTML = html;
+    window.scrollTo(0, 0);
+    sfx('lose'); setTimeout(function () { try { SFX.play('heavy'); } catch (e) { } }, 500);
+  };
+  UI.v910Bad = function (kind) { D.showBadEnding(kind); };
+  UI.v910Restart = function () { try { closeSheet(); } catch (e) { } UI.newLife(); };
+  UI.v910Title = function () { try { closeSheet(); } catch (e) { } S = null; renderTitle(); };
+  UI.v910Hall = function () { try { renderHallScene(); } catch (e) { try { UI.toTitle(); } catch (e2) { } } };
+
+  /* 지연 적발 — 유혹을 받아들인 뒤 몇 달 */
+  D.checkCaught = function () {
+    if (!S || S.ended || !S.v910) return '';
+    var m = S.months || 0;
+    if (S.v910.dope && m >= S.v910.dope.caught) return 'doping';
+    if (S.v910.fix && m >= S.v910.fix.caught) return 'fixing';
+    return '';
+  };
+
+  /* 무리한 감량·부상 방치 / 방황 */
+  D.checkBody = function () {
+    if (!S || S.ended) return '';
+    if (!S.v910) S.v910 = {};
+    if ((S.fatigue || 0) >= 92) S.v910.low = (S.v910.low || 0) + 1; else S.v910.low = 0;
+    if (S.v910.low >= 2) return 'injury';
+    var acts = (S.lastActions || []);
+    var idleNow = acts.length === 0 || acts.every(function (a) { return a === 'rest'; });
+    if (idleNow) S.v910.idle = (S.v910.idle || 0) + 1; else S.v910.idle = 0;
+    if (S.v910.idle >= 4) return 'vagrant';
+    return '';
+  };
+
+  /* ---------------------------------------------------------------- 6. 달이 넘어갈 때 연결 */
+  var _endMonth = window.endMonth;
+  if (typeof _endMonth === 'function') {
+    window.endMonth = function () {
+      var r = _endMonth.apply(this, arguments);
+      try {
+        if (!S || S.ended) return r;
+        var bad = D.checkCaught() || D.checkBody();
+        if (bad) {
+          S.flags.v910PendBad = bad; save();
+          /* 결산 시트가 떠 있어도 잠깐 뒤에 결말 화면으로 넘어간다 */
+          setTimeout(function () { try { closeSheet(); D.showBadEnding(bad); } catch (e) { } }, 380);
+          return r;
+        }
+        var t = D.rollTempt();
+        if (t) { S.flags.v910Pend = t; save(); }
+      } catch (e) { if (window.console) console.warn('[v910 month]', e); }
+      return r;
+    };
+  }
+
+  /* 로비가 그려질 때: 자립 첫 인사 · 유혹 · 배드 엔딩 */
+  var _lobby = window.v7Lobby;
+  if (typeof _lobby === 'function') {
+    window.v7Lobby = function () {
+      var r = _lobby.apply(this, arguments);
+      try {
+        if (!S || S.ended) return r;
+        D.selfIntro();
+        setTimeout(function () {
+          try {
+            if (!S || S.ended) return;
+            if (OV && OV.innerHTML) { setTimeout(arguments.callee, 900); return; }
+            if (S.flags.v910PendBad) { var k = S.flags.v910PendBad; S.flags.v910PendBad = ''; save(); D.showBadEnding(k); return; }
+            if (S.flags.v910Pend) { D.showTempt(S.flags.v910Pend); }
+          } catch (e) { }
+        }, 700);
+      } catch (e) { }
+      return r;
+    };
+  }
+
+  /* ---------------------------------------------------------------- 7. 연표에 남기기 (유혹·배드 엔딩) */
+  D.force = function (what) {
+    /* 테스트·검증용: 지금 바로 유혹/배드 엔딩을 연다 */
+    if (what === 'dope' || what === 'fix') return D.showTempt(what);
+    if (D.BAD[what]) return D.showBadEnding(what);
+    return false;
+  };
+
+  /* ---------------------------------------------------------------- 8. 증명사진 머리색 연동
+     사진 에셋은 머리 모양 4종만 있어서 레드/골드 같은 색이 안 따라간다.
+     작은 아바타·증명사진 위에 머리카락 색만 얹어(믹스블렌드 color) 큰 캐릭터와 맞춘다. */
+  var HAIR_TINT = { 0: '', 1: '#d8dbe3', 2: '#8a3b27', 3: '#1d2434', 4: '#d9a63a' };
+  var _portrait = window.portraitHTML;
+  if (typeof _portrait === 'function') {
+    window.portraitHTML = function (look) {
+      var html = _portrait.apply(this, arguments);
+      try {
+        var hi = (look && look.hair != null) ? (look.hair | 0) : ((window.S && S.look ? S.look.hair : 0) | 0);
+        var col = HAIR_TINT[clamp(hi, 0, 4)];
+        if (!col) {
+          /* 흑발(0)은 사진 그대로 — 이전에 붙은 염색 레이어가 남지 않게 지운다 */
+          return html.replace(/<span class="v910-hv"[\s\S]*?<\/span>/, '');
+        }
+        var veil = '<span class="v910-hv" style="background:radial-gradient(58% 64% at 50% 26%,' + col +
+          ' 0%,' + col + ' 62%,transparent 100%);mix-blend-mode:color;opacity:.62"></span>';
+        return html.replace(/(<img\b[^>]*>)/, '$1' + veil)
+          .replace('<img ', '<img data-v910hair="' + hi + '" ');
+      } catch (e) { return html; }
+    };
+  }
+  /* 외형 편집의 헤어 화살표 — 보유 목록에 갇히면 헤어를 바꿔도 그대로라 '적용이 안 된' 것처럼 보였다.
+     헤어는 외형(5종)이므로 편집 화면에서는 다섯 종을 그대로 넘길 수 있게 한다. 저장하면 그 헤어가 장착된다. */
+  var _lookPart = window.UI && UI.lookPart;
+  if (typeof _lookPart === 'function') {
+    UI.lookPart = function (key, d) {
+      if (key === 'hair' && window.S) {
+        var t = null;
+        try { t = (typeof lookTarget === 'function') ? lookTarget() : null; } catch (e) { t = null; }
+        if (t && t.look) {
+          var n = 5;
+          t.look.hair = ((t.look.hair | 0) + (d > 0 ? 1 : n - 1)) % n;
+          try { if (G2.view === 'look') renderLook(); else renderCreate(); } catch (e) { }
+          try { SFX.play('tap'); } catch (e) { }
+          var hero = document.querySelector('.look-hero');
+          if (hero) { hero.classList.remove('flash-on'); void hero.offsetWidth; hero.classList.add('flash-on'); }
+          return;
+        }
+      }
+      return _lookPart.apply(this, arguments);
+    };
+  }
+
+  /* 증명사진 상자에 머리 염색 레이어 위치를 잡아 준다 */
+  try {
+    var st = document.createElement('style');
+    st.textContent = '.v910-hv{position:absolute;left:4%;right:4%;top:-3%;height:56%;pointer-events:none;'+
+      'border-radius:46% 46% 40% 40%/52% 52% 34% 34%;filter:blur(1px);opacity:.62;mix-blend-mode:color}'+
+      '.id-photo .v910-hv,.pf-photo .v910-hv,.polaroid .ph .v910-hv,.v7-av .v910-hv{display:block}'+
+      'img[data-v910hair="1"]+.v910-hv{opacity:.5}img[data-v910hair="4"]+.v910-hv{opacity:.66}';
+    (document.head || document.documentElement).appendChild(st);
+  } catch (e) { }
+
+  D.ready = true;
+})();
+</script>
+
 <!-- V993DE -->
 
 </body>
