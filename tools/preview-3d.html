@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>R3D 미리보기 (개발용)</title>
+<style>
+html,body{margin:0;height:100%;background:#2a1d18}
+#host{position:fixed;inset:0;background:radial-gradient(120% 90% at 50% 20%,var(--r3d-bg1,#f7d7a8),var(--r3d-bg2,#e99a6a))}
+#host.r3d-hasbg{background:var(--r3d-bgimg) center 30%/cover no-repeat,#1a1012}
+.r3d-cv{position:absolute;inset:0;display:block}
+.r3d-labels{position:absolute;inset:0;pointer-events:none;font:700 11px/1.2 system-ui,sans-serif}
+.r3d-lb{position:absolute;left:0;top:0;background:rgba(255,246,230,.92);color:#3a2a20;border-radius:9px;padding:3px 7px;text-align:center;white-space:nowrap;box-shadow:0 2px 6px rgba(60,30,10,.25)}
+.r3d-lb span{display:block;font-weight:600;font-size:10px;color:#8a5a36}
+.r3d-lb.me{background:#ffcf7a}
+#fps{position:fixed;left:6px;top:6px;color:#fff;font:12px monospace;z-index:9;text-shadow:0 1px 2px #000}
+</style></head><body><div id="host"></div><div id="fps"></div>
+<script>
+var S = { name: '나', look: { skin: 0, hair: 0, eyes: 0 }, gear: { glove: 'glove0', robe: 'robe0', shoe: 'shoe0', hair: 'hair0', face: 'face0', style: 'style0' }, v10: {} };
+var GEARS = {glove0:{col:'#d8412f'},glove1:{col:'#2f6fd0'},glove2:{col:'#eef2f8'},glove3:{col:'#2a2f38'},glove5:{col:'#d02a1e'},glove6:{col:'#22d6e6'},glove7:{col:'#3f4436'},
+ robe0:{col:'#8d94a0',acc:'#c7ccd4'},robe1:{col:'#1d2f52',acc:'#7fa0d0'},robe2:{col:'#f2ece0',acc:'#c9a13a'},robe3:{col:'#15171d',acc:'#e3bd6a'},robe4:{col:'#c79a2e',acc:'#fff3cf'},robe5:{col:'#eef2f8',acc:'#1d3a74'},robe6:{col:'#141823',acc:'#22d6e6'},robe7:{col:'#4a4f3c',acc:'#2a2d24'},robe8:{col:'#2a1013',acc:'#c9a13a'},
+ shoe0:{col:'#f4f1e8',acc:'#d8412f'},shoe1:{col:'#243a5e',acc:'#eaf0f7'},shoe2:{col:'#eaf0f7',acc:'#2f6fd0'},shoe3:{col:'#111418',acc:'#e2603c'},shoe6:{col:'#1a1d26',acc:'#22d6e6'},
+ style0:{},style1:{},style2:{aura:'#ffc963'},style3:{aura:'#ff7a3c'},style4:{aura:'#ffe08a'}};
+function gearById(id){ return GEARS[id] || null; }
+function currentGear(){ return S.gear; }
+var Q = new URLSearchParams(location.search);
+if (Q.get('gear')) { var gg = Q.get('gear').split(','); S.gear = { glove: gg[0], robe: gg[1], shoe: gg[2], hair: gg[3], face: gg[4], style: gg[5] }; }
+if (Q.get('skin')) S.look.skin = +Q.get('skin');
+if (Q.get('eyes')) S.look.eyes = +Q.get('eyes');
+</script>
+<script>window.R3D_BASE="../assets/3d/";</script><script src="../assets/3d/r3d.js"></script><script src="../assets/3d/r3d-vrm.js"></script><script src="../assets/3d/r3d-scenes.js"></script><script src="../assets/3d/r3d-ring.js"></script>
+<script>
+R3D.noAuto = true;
+(function(){
+  var sc = (Q.get('scene') || 'show').split(':');
+  var host = document.getElementById('host');
+  document.querySelector('script[src="../assets/3d/r3d.js"]');
+  R3D.boot = (function(b){ return b; })(R3D.boot);
+  window.__ready = false;
+  var base = '../assets/3d/';
+  // 미리보기는 tools/ 아래라 경로 보정
+  var oldG = R3D.gltf;
+  R3D.boot().then(function(ok){
+    if (!ok) { document.body.insertAdjacentHTML('beforeend','<p style="color:#fff">3D 꺼짐: '+R3D.reason+'</p>'); return; }
+    var key = sc.join(':');
+    return R3D.show(host, key, function(v){
+      if (sc[0]==='turn') return R3D.heroProto().then(function(proto){
+        // 턴어라운드: 앞 / 옆 / 뒤 (+ 3/4) — 2D 일러스트 배경 위에 놓이는 느낌을 보려고 크림 배경
+        var T3 = R3D.T(); R3D.light(v, 'char');
+        var me = R3D.myLook(); var yaws = [0, -Math.PI/4, -Math.PI/2, Math.PI];
+        var hs = yaws.map(function(y, i){ var H = R3D.Hero(proto, { look: me.look, gear: me.gear, pose: sc[1] || 'idle' }); H.root.rotation.y = y; H.root.position.x = (i - 1.5) * 0.78; v.scene.add(H.root); return H; });
+        v.camera.fov = 22; v.camera.position.set(0, 0.62, 7.6); v.camera.lookAt(0, 0.5, 0); v.camera.updateProjectionMatrix();
+        v.update = function (dt) { hs.forEach(function(H){ H.update(dt); }); v.camera.lookAt(0, 0.5, 0); };
+        window.__heroes = hs;
+      });
+      if (sc[0]==='face') return R3D.heroProto().then(function(proto){
+        R3D.light(v, 'char'); var me = R3D.myLook();
+        var H = R3D.Hero(proto, { look: me.look, gear: me.gear, pose: 'idle' }); v.scene.add(H.root);
+        H.root.rotation.y = +(sc[2] || 0);
+        v.camera.fov = 20; v.camera.position.set(0, 0.86, 2.4); v.camera.lookAt(0, 0.82, 0); v.camera.updateProjectionMatrix();
+        v.update = function (dt) { H.update(dt); if (sc[1]) H.expr(sc[1], 9); v.camera.lookAt(0, 0.82, 0); };
+        window.__heroes = [H];
+      });
+      if (sc[0]==='show') return R3D.buildShowcase(v, { pose: sc[1] || 'stance' });
+      if (sc[0]==='fig') return R3D.buildFigure(v, { pose: sc[1] || 'idle' });
+      if (sc[0]==='arena') return R3D.buildArena(v, sc[1]||'pro', { title: sc[2] }).then(function(){ v.intro = 0; var F=v.fight; if (sc[3]) { F.D = +sc[3]; } if (sc[4]) { F.act('me', sc[4], 99999); } if (sc[5]==='ko') F.ko('op'); if (sc[5]==='hit') { setTimeout(function(){ F.hit('op', true); }, 2300); } if (sc[5]==='down') { F.ko('op'); v.camS.slow = 0; } });
+        {city:'목포',n:3,rank:7,me:true,rival:true,dx:-20},{city:'부산',n:1,rank:6,dx:36},{city:'청주',n:1,rank:5,dx:36},{city:'인천',n:1,rank:3,dx:-44},{city:'대구',n:1,rank:1,dx:-10},{city:'광주',n:1,rank:2,dx:-40},{city:'수원',n:1,rank:4,dx:40}] }); });
+    });
+  }).then(function(v){ window.__ready = true; window.__v = v; setInterval(function(){ document.getElementById('fps').textContent = R3D.stats.fps + 'fps ' + R3D.q; }, 500); })
+    .catch(function(e){ document.body.insertAdjacentHTML('beforeend','<p style="color:#fff">에러: '+e+'</p>'); console.error(e); });
+})();
+</script></body></html>

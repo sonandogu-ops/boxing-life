@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- 링 위의 계절 · 복싱 인생 — build v9.7 (성장서사 분기 · 50명 인연 · 연표 · 위치 비교 · 톡방) -->
+<!-- 링 위의 계절 · 복싱 인생 — build v9.9 (P0 버그 11건 · 손그림 2D 지도 · 세계 출생 통계·소득 분위) -->
 <html lang="ko" data-wide>
 <head>
 <meta charset="utf-8">
@@ -5905,7 +5905,7 @@ function goalHint() {
   if (S.goal.id === 'rest') return '휴식을 넣어 컨디션을 35 아래로 낮춰 보세요.';
   if (S.goal.id === 'safe') return '무리하면 다쳐요. 피로를 관리하세요.';
   if (S.goal.k) return STAT_NAMES[S.goal.k] + ' 훈련을 넣어 ' + pct1(S.goal.startVal) + '에서 +2.5 올려 보세요.';
-  return '관장님 과제를 해내면 신뢰 +6과 용돈 30,000원.';
+  return '관장님 과제를 해내면 신뢰 +6과 용돈 8,000원 · 못 하면 신뢰 −2.';
 }
 function statRow(k) {
   var v = S.stats[k], g = grade(v);
@@ -6358,13 +6358,19 @@ function mapPos(w) {
 function rankRows() {
   var seed = (S.months * 37 + 13);
   var rows = [];
+  /* v9.9 P0-4: 이름은 9명 모두 다르게(내 이름 제외), 점수는 겹치지 않게 */
+  var pool = NAMES.filter(function (n) { return n !== S.name; });
   for (var i = 0; i < 9; i++) {
     var s = Math.abs(Math.sin(seed + i * 12.9898) * 43758.5453) % 1;
     var pt = Math.round(20 + s * 80 + S.seasonNo * 0.8);
-    rows.push({ name: NAMES[(i * 3 + 2) % NAMES.length], city: CITIES[(i * 5 + 1) % CITIES.length], w: 1 + Math.floor(s * 12), l: Math.floor(s * 6), pt: pt });
+    rows.push({ name: pool[(i * 7 + 2) % pool.length], city: CITIES[(i * 5 + 1) % CITIES.length], w: 1 + Math.floor(s * 12), l: Math.floor(s * 6), pt: pt });
   }
   var myAvg = (S.stats.pow + S.stats.spd + S.stats.sta + S.stats.tec + S.stats.def) / 5;
-  rows.push({ name: S.name, city: '목포', w: S.wins, l: S.losses, pt: Math.round(myAvg + S.titles * 12), me: true });
+  var mine = { name: S.name, city: '목포', w: S.wins, l: S.losses, pt: Math.round(myAvg + S.titles * 12), me: true };
+  rows.sort(function (a, b) { return b.pt - a.pt; });
+  var used = {}; used[mine.pt] = 1;
+  rows.forEach(function (r) { while (used[r.pt]) r.pt -= 1; used[r.pt] = 1; });
+  rows.push(mine);
   rows.sort(function (a, b) { return b.pt - a.pt; });
   return rows.slice(0, 10);
 }
@@ -7407,7 +7413,7 @@ function showSummary() {
   html += '<div class="card"><div class="between"><div class="lbl ' + (ok ? 'gold' : '') + '" style="margin:0">관장님 과제</div>' +
     '<span class="stamp ' + (ok ? 'ok' : '') + '">' + (ok ? '성공' : '다음에') + '</span></div>' +
     '<div class="h3" style="margin-top:5px">' + (r.goalRes ? esc(r.goalRes.text) : '—') + '</div>' +
-    '<div class="note" style="margin-top:4px">' + (ok ? '신뢰 +6 · 용돈 30,000원' : '신뢰가 조금 내려갔어요. 다음 시즌에 다시.') + '</div></div>';
+    '<div class="note" style="margin-top:4px">' + (ok ? '신뢰 +6 · 용돈 8,000원' : '과제 미달 · 신뢰 −2. 다음 시즌에 다시.') + '</div></div>';
 
   var hh = HOUSES[S.house] || HOUSES[0];
   html += '<div class="card"><div class="lbl">생활</div><div class="kv">' +
@@ -8035,6 +8041,13 @@ function ensureGear() {
   if (S.look && typeof S.look.hair === 'number' && !S.gear.hair) {
     S.gear.hair = 'hair' + clamp(S.look.hair | 0, 0, 4);
   }
+  /* v9.9: 생성 단계에서 고른 헤어가 기본값(hair0)에 덮여 로비 SD 캐릭터에 반영되지 않던 문제.
+     헤어 슬롯이 아직 기본값이고 외형이 다른 머리를 가리키며 그 머리를 산 적이 없으면 = 만들 때 고른 머리.
+     (상점에서 일부러 hair0으로 되돌린 경우엔 syncLookHair가 look.hair도 0으로 맞춰 두므로 건드리지 않는다) */
+  if (S.look && typeof S.look.hair === 'number') {
+    var lh0 = clamp(S.look.hair | 0, 0, 4), hid0 = 'hair' + lh0;
+    if (S.gear.hair === 'hair0' && lh0 > 0 && !S.gearOwned[hid0]) S.gear.hair = hid0;
+  }
   for (var k in d) {
     if (!d.hasOwnProperty(k)) continue;
     if (!S.gear[k] || !gearById(S.gear[k])) S.gear[k] = d[k];
@@ -8366,8 +8379,9 @@ function renderCinePanel() {
     '<div class="cine-in"><div class="between"><div class="cine-kick">' + p.kick + '</div><div class="cine-num">' + p.num + ' / 03</div></div>' +
     '<div class="cine-txt">' + p.lines.map(esc).join('<br>') + '<div class="dim" style="margin-top:10px">' + esc(p.sub) + '</div></div>' +
     '<div class="cine-dots">' + dots + '</div>' +
-    '<div class="cine-next"><span>화면을 눌러 계속</span><b onclick="UI.cineNext()">다음 ' + icon('arrow') + '</b></div></div>';
-  host.onclick = function () { UI.cineNext(); };
+    '<div class="cine-next"><span>화면을 눌러 계속</span><button type="button" class="cine-btn" aria-label="다음 장면" onclick="UI.cineNext()">다음 ' + icon('arrow') + '</button></div></div>';
+  /* v9.9 P0-11: 버튼을 누르면 화면 탭(host.onclick)까지 같이 불려 두 장이 넘어가던 것을 막는다 */
+  host.onclick = function (e) { if (e && e.target && e.target.closest && e.target.closest('.cine-btn')) return; UI.cineNext(); };
 }
 function renderCineFinal() {
   var host = document.getElementById('cine');
@@ -8729,7 +8743,7 @@ function ensureState(st) {
   if (!st.look || typeof st.look !== 'object') st.look = defaultLook();
   var lk = defaultLook();
   for (var k in lk) if (typeof st.look[k] !== 'number') st.look[k] = lk[k];
-  st.look.hair = clamp(st.look.hair | 0, 0, 3);
+  st.look.hair = clamp(st.look.hair | 0, 0, 4);   /* v9.9: 헤어 5종(0~4) */
   st.look.skin = clamp(st.look.skin | 0, 0, 2);
   st.look.eyes = (st.look.eyes | 0) === 0 ? 0 : 1;
   if (!st.body || typeof st.body !== 'object') bodyInit(st);
@@ -8922,7 +8936,7 @@ function newsItems() {
     });
   }
   if (motivOf() < 35) out.push({ tag: 'SLUMP', tone: 'bad', title: '슬럼프 — 동기부여 ' + motivOf(), body: slumpCause() });
-  if (S.goal) out.push({ tag: 'COACH', tone: 'flat', title: '관장님 과제 · ' + S.goal.text, body: '진행 ' + Math.round(goalProgress()) + '%. 해내면 신뢰 +6, 용돈 30,000원.' });
+  if (S.goal) out.push({ tag: 'COACH', tone: 'flat', title: '관장님 과제 · ' + S.goal.text, body: '진행 ' + Math.round(goalProgress()) + '%. 해내면 신뢰 +6, 용돈 8,000원 · 못 하면 신뢰 −2.' });
   var rv = null;
   try { rv = rivalState(); } catch (e) { rv = null; }
   if (rv && rv.meets > 0) {
@@ -9541,9 +9555,12 @@ function saveLook() {
   S.look = { face: t.look.face, eyes: t.look.eyes, nose: t.look.nose, hair: t.look.hair, skin: t.look.skin };
   S.body = { height: t.body.height, weight: t.body.weight, cls: wclassIndex(t.body.weight) };
   ensureGear();
+  /* v9.9: 외형에서 고른 헤어를 헤어 슬롯에도 그대로 입힌다.
+     (예전엔 '보유한 머리'만 반영해서, 만들 때 고른 머리는 저장 순간 기본 머리로 되돌아갔다) */
   var hi = clamp(S.look.hair | 0, 0, 4);
-  if (gearOwnedItem(gearById('hair' + hi))) S.gear.hair = 'hair' + hi;
-  S.look.hair = (gearById(S.gear.hair) || { idx: hi }).idx | 0;
+  S.gear.hair = 'hair' + hi;
+  S.gearOwned['hair' + hi] = 1;
+  S.look.hair = hi;
   save();
   G2.view = 'game';
   UI.pTab = UI.pTab || 'stat';
@@ -10371,7 +10388,7 @@ function ensureState(st) {
   if (!st.look || typeof st.look !== 'object') st.look = defaultLook();
   var lk = defaultLook();
   for (var k in lk) if (typeof st.look[k] !== 'number') st.look[k] = lk[k];
-  st.look.hair = clamp(st.look.hair | 0, 0, 3);
+  st.look.hair = clamp(st.look.hair | 0, 0, 4);   /* v9.9: 헤어 5종(0~4) */
   st.look.skin = clamp(st.look.skin | 0, 0, 2);
   st.look.eyes = (st.look.eyes | 0) === 0 ? 0 : 1;
   if (!st.body || typeof st.body !== 'object') {
@@ -11541,13 +11558,14 @@ function renderCreate() {
   document.body.classList.add('hub');
   if (!G2.create) return startCreate();
   var c = G2.create;
-  var total = 8;
+  var bstep = c.birth ? 1 : 0;            /* v9.9 출생 카드도 생성 흐름의 첫 칸이다 */
+  var total = 8 + bstep;
   var steps = '';
-  for (var i = 0; i < total; i++) steps += '<i class="' + (i <= c.step ? 'on' : '') + '"></i>';
+  for (var i = 0; i < total; i++) steps += '<i class="' + (i <= c.step + bstep ? 'on' : '') + '"></i>';
   var title = c.step === 0 ? '나에 대한 몇 가지' : c.step === 1 ? '증명사진 촬영' : c.step === 2 ? '타고난 특성' : (c.step === 7 ? '첫 체육관' : '나에 대한 몇 가지');
   var html = '<div class="hub-page" style="padding-top:calc(12px + env(safe-area-inset-top))">' +
     '<div class="hub-top"><button class="hub-tool" onclick="UI.backCreate()" aria-label="뒤로">' + icon('chevL') + '</button>' +
-    '<div class="hub-date" style="flex:1;text-align:center"><b>' + title + '</b><span>' + (c.step + 1) + ' / ' + total + '</span></div>' +
+    '<div class="hub-date" style="flex:1;text-align:center"><b>' + title + '</b><span>' + (c.step + 1 + bstep) + ' / ' + total + '</span></div>' +
     '<button class="hub-tool" data-nosfx="1" onclick="UI.sound(true)">' + icon(SFX.isMuted() ? 'mute' : 'sound') + '</button></div>' +
     '<div class="prog" style="margin:0 2px 12px">' + steps + '</div>';
 
@@ -15411,6 +15429,9 @@ function artOf2(o) {
       (fo[0] / 300 * 100).toFixed(3) + '%,' + (fo[1] / 520 * 100).toFixed(3) + '%)">' + pts + '</i>';
   }
   layers += '<span class="headg">' + head + '</span>';
+  /* v9.9: 턱 밑 파츠 경계 정리 — 머리(턱)와 목 사이에 생기는 1~2px 밝은 실선을
+     턱 그림자로 덮어 목과 자연스럽게 이어지게 한다. (래스터 파츠는 그대로 둔다) */
+  layers += '<i class="lay lch" style="inset:0">' + chinShadowSVG(tone) + '</i>';
 
   var cls = 'rig art w2' + (auraOn ? ' aura-on' : '') + (o.cls ? ' ' + o.cls : '');
   var style = '--aura:' + (st.aura || '#ffc963');
@@ -15419,6 +15440,27 @@ function artOf2(o) {
     '<div class="art-anim">' + layers + '</div>' +
     '<img class="art-img" data-wear="1" data-base="' + src + '" src="assets/v92/base-' + tone + '.webp" alt="' + esc(o.alt || '') + '" draggable="false" style="display:none">' +
     (o.shadow === false ? '' : '<span class="art-shadow"></span>') + '</div>';
+}
+
+/* 턱 밑 그림자: 톤별로 밝기만 다르게 — 경계 실선을 감추고 목에 부드러운 그늘을 준다 */
+var CHIN_TONE = { lt: '#8a4a24', md: '#7d3f1c', dk: '#5f2c12' };
+function chinShadowSVG(tone) {
+  var c = CHIN_TONE[tone] || CHIN_TONE.md;
+  return '<svg viewBox="0 0 300 520" preserveAspectRatio="none" aria-hidden="true">' +
+    '<defs>' +
+    '<radialGradient id="chinA" cx="50%" cy="50%" r="50%">' +
+    '<stop offset="0" stop-color="' + c + '" stop-opacity=".38"/>' +
+    '<stop offset=".55" stop-color="' + c + '" stop-opacity=".19"/>' +
+    '<stop offset="1" stop-color="' + c + '" stop-opacity="0"/>' +
+    '</radialGradient>' +
+    '<radialGradient id="chinB" cx="50%" cy="50%" r="50%">' +
+    '<stop offset="0" stop-color="' + c + '" stop-opacity=".22"/>' +
+    '<stop offset="1" stop-color="' + c + '" stop-opacity="0"/>' +
+    '</radialGradient>' +
+    '</defs>' +
+    '<ellipse cx="149" cy="226" rx="54" ry="11" fill="url(#chinA)"/>' +
+    '<ellipse cx="150" cy="218" rx="40" ry="8" fill="url(#chinB)"/>' +
+    '</svg>';
 }
 
 function bandSVG() {
@@ -19259,6 +19301,8 @@ UI.help = function () {
   window.__v97 = true;
 
   var V97 = window.V97 = { ver: '9.7.0' };
+  V97._shortWon = function (n) { return shortWon(n); };
+  V97.peerSet = function () { return peerSet(); };  /* v9.9 지도: 같은 또래 목록을 쓴다 */
   var STAT_KEYS_ = ['pow', 'spd', 'sta', 'tec', 'def'];
   var STAT_NM = { pow: '파워', spd: '스피드', sta: '스태미나', tec: '기술', def: '디펜스' };
 
@@ -19271,7 +19315,8 @@ UI.help = function () {
   function shortWon(n) {
     n = n || 0;
     if (Math.abs(n) >= 100000000) return (Math.round(n / 10000000) / 10) + '억';
-    if (Math.abs(n) >= 10000) return (Math.round(n / 10000) / 10) + '만';
+    /* v9.9 P0-6: 253,000 → '25.3만' (예전엔 10만 단위로 반올림해 '2.5만'이 됐다) */
+    if (Math.abs(n) >= 10000) return (Math.round(n / 1000) / 10 + '').replace(/\.0$/, '') + '만';
     return Math.round(n) + '';
   }
   function J(word, a, b) {
@@ -19494,7 +19539,18 @@ UI.help = function () {
     try { wealth = wealthOf(S); } catch (e) { wealth = S.money || 0; }
     var econ = b.pr.econ;
     var econCls = b.key === 'fast' ? 'warn' : (b.key === 'rich' || b.key === 'sports' ? 'ok' : '');
-    var rows = '' +
+    /* v9.9 출생 통계: 출생 국가·도시 · 시각 · 소득 분위 */
+    var bt = myBirth();
+    var birthRow = '';
+    if (bt) {
+      birthRow = '<div class="v97bg-row"><span class="k">출생</span><span class="v">' + esc(bt.c + ' · ' + bt.city) + '</span>' +
+        '<span class="x">' + esc((window.V99B && V99B.timeLabel ? V99B.timeLabel(bt.t) : bt.t) || '') + '</span></div>' +
+        '<div class="v97bg-row"><span class="k">가구 소득</span><span class="v">' + bt.dec + '분위 · 가족 주거 ' + bt.tier + '단계</span>' +
+        '<span class="x">T' + bt.tier + '</span></div>';
+    } else {
+      birthRow = '<div class="v97bg-row"><span class="k">출생</span><span class="v">기록 없음 · 업데이트 전 인생</span><span class="x">—</span></div>';
+    }
+    var rows = birthRow +
       '<div class="v97bg-row"><span class="k">월 지원금</span><span class="v">용돈 ' + wonTxt(b.support) + '</span><span class="x ' + econCls + '">' + (b.supportLv >= 3 ? '넉넉' : b.supportLv === 2 ? '보통' : '빠듯') + '</span>' +
       '<span class="v97bg-bar"><i style="width:' + (b.supportLv * 33) + '%"></i></span></div>' +
       '<div class="v97bg-row"><span class="k">부모님</span><span class="v">' + esc(b.pr.p) + '</span><span class="x ' + econCls + '">' + econ + '</span></div>' +
@@ -19576,7 +19632,7 @@ UI.help = function () {
     v.tl.push({ n: S.months || 0, a: S.age || 13, k: kind, t: title, s: sub || '' });
     if (v.tl.length > 160) v.tl.shift();
   }
-  function tlIcon(k) { return k === 'ch' ? '🏁' : k === 'pick' ? '🧭' : k === 'fight' ? '🥊' : k === 'love' ? '💗' : '·'; }
+  function tlIcon(k) { return k === 'ch' ? '🏁' : k === 'pick' ? '🧭' : k === 'fight' ? '🥊' : k === 'love' ? '💗' : k === 'birth' ? '👶' : '·'; }
   function v97Snapshot(force) {
     var v = V(); if (!v) return;
     var ch = 0;
@@ -19607,9 +19663,18 @@ UI.help = function () {
   }
   function tlBody(limit) {
     var v = V(); if (!v || !v.tl.length) return '<div class="v97tl-empty">아직 쌓인 시간이 없어요. 한 달이 지나면 여기에 한 줄씩 남아요.</div>';
+    tlSort(v);
     var list = limit ? v.tl.slice(-limit) : v.tl;
     var h = '<div class="v97tl">', cy = -1;
     list.forEach(function (e) {
+      /* v9.9 출생 통계: 연표 맨 앞 한 줄 — 0세, 출생 국가·도시 · 시각 · 소득 분위 */
+      if (e.k === 'birth') {
+        if (cy !== -2) { cy = -2; h += '<div class="v97tl-year">0세</div>'; }
+        h += '<div class="v97tl-i k-birth"><span class="v97tl-m">출생</span>' +
+          '<span class="v97tl-b"><span class="v97tl-t">' + esc(e.t) + '</span>' +
+          (e.s ? '<span class="v97tl-s">' + esc(e.s) + '</span>' : '') + '</span></div>';
+        return;
+      }
       var y = 13 + Math.floor((e.n || 0) / 12);
       if (y !== cy) { cy = y; h += '<div class="v97tl-year">' + y + '세</div>'; }
       h += '<div class="v97tl-i k-' + e.k + '">' +
@@ -19642,6 +19707,7 @@ UI.help = function () {
       var all = cards();
       Object.keys(all).forEach(function (id) {
         var c = cardById(id); if (!c) return;
+        if (!cardThisLife(all[id])) return; /* v9.9 P0-3: 이전 인생에서 얻은 카드는 이번 연표에 넣지 않는다 */
         var n = parseWhen(all[id] && all[id].when);
         add(n, 'life', c.t, '인생 카드 · ' + (c.d || ''));
       });
@@ -19665,16 +19731,59 @@ UI.help = function () {
     if (S.job) add(Math.max(0, (S.months || 0) - 20), 'life', '알바를 시작했다', '회비와 생활비를 내가 번다');
     if (S.permission) { var pn = parseWhen(S.flags && S.flags.permitWhen); add(pn == null ? null : pn, 'life', '부모님의 허락', '보호자 동의서에 도장을 받았다'); }
     var seen = {};
-    out.sort(function (a, b) { return a.n - b.n; });
+    v.tl.forEach(function (e) { seen[e.n + '|' + e.k + '|' + e.t] = 1; });
     out.forEach(function (e) {
       var key = e.n + '|' + e.k + '|' + e.t;
       if (seen[key]) return; seen[key] = 1;
       v.tl.push(e);
     });
+    tlSort(v);
     if (v.tl.length > 160) v.tl = v.tl.slice(-160);
+  }
+  /* v9.9 P0-3: 카드가 이번 인생 것인지 (run·이름 둘 다 맞아야 한다) */
+  function cardThisLife(rec) {
+    if (!rec || !S) return false;
+    if (typeof rec.run === 'number' && typeof S.run === 'number' && rec.run !== S.run) return false;
+    if (rec.name && S.name && rec.name !== S.name) return false;
+    return true;
+  }
+  /* 연표는 항상 시간순 (같은 달은 들어온 순서 유지) */
+  function tlSort(v) {
+    v.tl = v.tl.map(function (e, i) { return { e: e, i: i }; })
+      .sort(function (a, b) { return ((a.e.n || 0) - (b.e.n || 0)) || (a.i - b.i); })
+      .map(function (x) { return x.e; });
+  }
+  /* 세이브 마이그레이션 (한 번): 지난 인생 카드가 섞여 들어간 연표를 걷어내고 시간순으로 정렬 */
+  function tlMigrate() {
+    var v = V(); if (!v || v.tlFix === 1) return;
+    try {
+      var all = cards(), bad = {};
+      Object.keys(all).forEach(function (id) {
+        var c = cardById(id); if (!c || cardThisLife(all[id])) return;
+        bad[c.t + '|인생 카드 · ' + (c.d || '')] = 1;
+      });
+      v.tl = v.tl.filter(function (e) { return !(e.k === 'life' && bad[e.t + '|' + e.s]); });
+      v.tl = v.tl.filter(function (e) { return (e.n || 0) <= (S.months || 0); });
+      tlSort(v);
+    } catch (e) { }
+    v.tlFix = 1;
+  }
+  function talkMigrate() {
+    var v = V(); if (!v || v.talkFix === 1 || !Array.isArray(v.talk)) return;
+    var out = [];
+    v.talk.forEach(function (m) {
+      if (!m.me) {
+        for (var d = out.length - 1, c = 0; d >= 0 && c < 8; d--, c++) { if (!out[d].me && out[d].k === m.k && out[d].t === m.t) return; }
+      }
+      out.push(m);
+    });
+    v.talk = out;
+    v.talkFix = 1;
   }
   function v97Boot() {
     if (!S) return;
+    tlMigrate();
+    talkMigrate();
     var v = V(); if (!v || v.boot) return;
     v.boot = true;
     v97Backfill();
@@ -20010,6 +20119,19 @@ UI.help = function () {
   /* ==========================================================================
      7. 위치 · 랭킹 비교
      ========================================================================== */
+  var MY_CITY = '목포';   /* 지역 랭킹(rankRows)과 같은 내 지역 */
+  /* v9.9 출생 통계: 국내 출생이면 태어난 도시가 내 동네가 된다. 해외 출생이면 거점(목포)은 그대로
+     두고 출생지·국가는 지도 카드와 세계 지도에 따로 찍는다 — 한국 랭킹 목록은 건드리지 않는다. */
+  function myBirth() { try { return (S && S.birth) || null; } catch (e) { return null; } }
+  function myBirthCountry() { var b = myBirth(); return (b && b.c) || '대한민국'; }
+  function myCityNow() {
+    var b = myBirth();
+    if (b && b.c === '대한민국' && b.city) {
+      try { if (MAP2D.korea.pins[b.city]) return b.city; } catch (e) { }
+    }
+    return MY_CITY;
+  }
+  V97.myBirth = myBirth; V97.myBirthCountry = myBirthCountry; V97.myCityNow = myCityNow;
   function peerSet() {
     var t = S.months || 0;
     var rows = [];
@@ -20023,7 +20145,8 @@ UI.help = function () {
           w: clampN(Math.round((r.rec ? r.rec[0] : 6) + t / 12), 0, 99),
           l: clampN(Math.round((r.rec ? r.rec[1] : 1) + t / 40), 0, 40),
           wealth: 400000 + t * 52000,
-          house: 2, rival: true
+          house: 2, rival: true,
+          city: myCityNow(), img: r.img   /* v9.9 지도: 라이벌은 같은 시·도 대회에서 만나는 우리 지역 선수 */
         });
       });
     } catch (e) { }
@@ -20034,14 +20157,15 @@ UI.help = function () {
         name: e.n, tag: s > 0.72 ? '엘리트 주니어' : (s > 0.4 ? '지역 강자' : '동네 도전자'), sub: e.c + ' · 같은 체급',
         ovr: clampN(Math.round(24 + s * 40 + Math.min(t, 140) * 0.16), 18, 96),
         w: Math.round(2 + s * 14 + t / 14), l: Math.round(s * 5), wealth: Math.round(300000 + s * 2400000 + t * 30000),
-        house: s > 0.8 ? 4 : (s > 0.6 ? 3 : (s > 0.3 ? 2 : 1)), rival: false
+        house: s > 0.8 ? 4 : (s > 0.6 ? 3 : (s > 0.3 ? 2 : 1)), rival: false,
+        city: e.c, look: { skin: i % 3, hair: (i * 2 + 1) % 5, eyes: i % 2 }   /* v9.9 지도: 사는 도시 · 증명사진 */
       });
     });
     var me = {
       name: S.name, tag: (function () { try { return tierDef().id; } catch (e) { return ''; } })(), sub: '나 · ' + schoolLabel(),
       ovr: ovrOf(), w: S.wins || 0, l: S.losses || 0,
       wealth: (function () { try { return wealthOf(S); } catch (e) { return S.money || 0; } })(),
-      house: S.house || 0, me: true
+      house: S.house || 0, me: true, city: myCityNow(), birth: myBirth(), look: S.look
     };
     rows.push(me);
     return rows;
@@ -20100,6 +20224,11 @@ UI.help = function () {
   function v97TalkPush(kind, name, txt) {
     var v = V(); if (!v) return;
     var w = TALK_WHO[kind] || TALK_WHO.mt;
+    /* v9.9 P0-7: 같은 사람이 같은 말을 최근 8개 안에서 또 하면 넣지 않는다 (민수 메시지 중복) */
+    for (var d = v.talk.length - 1, c = 0; d >= 0 && c < 8; d--, c++) {
+      var o = v.talk[d];
+      if (!o.me && o.k === kind && o.t === txt) return;
+    }
     v.talk.push({ k: kind, w: name || w.n, t: txt, n: S.months || 0 });
     if (v.talk.length > 40) v.talk.shift();
     v.talkNew = (v.talkNew || 0) + 1;
@@ -20145,7 +20274,7 @@ UI.help = function () {
       '<div class="v97talk" id="v97talkbox">' +
       msgs.map(function (m) {
         var w = TALK_WHO[m.k] || TALK_WHO.mt;
-        if (m.me) return '<div class="v97tm me"><div class="bd"><div class="tx">' + esc(m.t) + '</div><div class="tm">' + mm(m.n) + '</div></div></div>';
+        if (m.me) return '<div class="v97tm me"><div class="bd">' + (m.c ? '<div class="who" style="text-align:right;opacity:.75">내 답장 · ' + esc(m.c) + '</div>' : '') + '<div class="tx">' + esc(m.t) + '</div><div class="tm">' + mm(m.n) + '</div></div></div>';
         return '<div class="v97tm ' + (w.cls || '') + '"><span class="av">' + w.em + '</span>' +
           '<div class="bd"><div class="who">' + esc(m.w) + ' · ' + mm(m.n) + '</div><div class="tx">' + esc(m.t) + '</div></div></div>';
       }).join('') + '</div>';
@@ -20167,8 +20296,9 @@ UI.help = function () {
      ========================================================================== */
   var STORE_DEF = [
     {
-      id: 'pack', em: '🎁', n: '스페셜 팩', tag: '무료 체험', once: 'life',
-      d: '능력치 전부 +0.8 · 동기 +5 · 인생당 1회', btn: '받기',
+      /* v9.9 작업 규칙: 능력치는 현금으로 팔지 않는다 → 게임 머니(인게임 원화)로만 산다 */
+      id: 'pack', em: '🎁', n: '스페셜 팩', tag: '게임 머니', once: 'life', price: 60000,
+      d: '능력치 전부 +0.8 · 동기 +5 · 인생당 1회 · 60,000원(게임 머니)', btn: '사기',
       do: function () { STAT_KEYS_.forEach(function (k) { S.stats[k] = clampN((S.stats[k] || 0) + 0.8, 1, 99); }); S.motiv = clampN((S.motiv || 65) + 5, 0, 100); return '스페셜 팩 · 능력치 +0.8, 동기 +5'; }
     },
     {
@@ -20196,7 +20326,7 @@ UI.help = function () {
           '<span class="tx"><b>' + esc(d.n) + ' <em>' + d.tag + '</em></b><span>' + esc(d.d) + '</span></span>' +
           '<button class="go" ' + (used ? 'disabled' : '') + ' onclick="UI.v97Store(\'' + d.id + '\')">' + (used ? '완료' : d.btn) + '</button></div>';
       }).join('') + '</div>' +
-      '<div class="v97-note">정식 출시 때 이 자리에 유료 상품이 들어가요. 지금은 <b>무료 체험</b>으로 동작해요.</div></div>';
+      '<div class="v97-note">모든 상품은 <b>게임 머니</b>로만 사요. 능력치를 현금으로 파는 상품은 없어요.</div></div>';
   }
 
   /* ==========================================================================
@@ -20676,7 +20806,7 @@ UI.help = function () {
     var r = TALK_REPLIES[i] || TALK_REPLIES[0];
     var reply = '';
     try { reply = r.eff() || ''; } catch (e) { }
-    v.talk.push({ me: true, t: reply, n: S.months || 0 });
+    v.talk.push({ me: true, t: reply, c: r.t + ' · ' + r.hint, n: S.months || 0 });
     var last = null;
     for (var k = v.talk.length - 2; k >= 0; k--) { if (!v.talk[k].me) { last = v.talk[k]; break; } }
     var back = pick([
@@ -20691,6 +20821,7 @@ UI.help = function () {
     save();
     SFX.play('tap');
     talkSheet();
+    toast('답장: ' + r.t + ' · ' + r.hint, 'TALK');
   };
   UI.v97Timeline = function () {
     if (!V7.stack || !V7.stack.length || V7.stack[V7.stack.length - 1].kind !== 'career') {
@@ -20711,13 +20842,15 @@ UI.help = function () {
     var def = null; STORE_DEF.forEach(function (d) { if (d.id === id) def = d; });
     if (!def) return;
     if (storeUsed(def)) { toast('이미 사용했어요'); return; }
+    if (def.price && (S.money || 0) < def.price) { toast('게임 머니가 모자라요 · ' + wonTxt(def.price)); return; }
     var v = V();
     var msg = '';
+    if (def.price) S.money -= def.price;
     try { msg = def.do() || ''; } catch (e) { }
     v.store[id] = (def.once === 'life') ? true : (S.seasonNo || 0);
     save();
     SFX.play(def.id === 'heal' ? 'level' : 'coin');
-    toast(msg, '무료 체험');
+    toast(msg, def.price ? '게임 머니 -' + wonTxt(def.price) : '무료');
     try { v7Refresh(); } catch (e) { }
     var sheet = document.querySelector('.overlay .sheet');
     if (sheet) {
@@ -20726,7 +20859,7 @@ UI.help = function () {
   };
 
   /* UI 참조 갱신 (마지막에 재정의된 함수들을 UI에 다시 연결) */
-  try { V7SCENES.career.sub = 'CAREER · 랭킹 · 위치 · 연표 · 전당 · 기록'; } catch (e) { }
+  try { V7SCENES.career.sub = 'CAREER · 랭킹·위치·연표·전당·기록'; } catch (e) { }
   UI.renderHome = renderHome;
   UI.v97Version = V97.ver;
 })();
@@ -21076,8 +21209,1506 @@ UI.help = function () {
   /* 진행 중에 오라 상태가 남지 않도록: 시합이 다시 그려지면 attach 가 새 무대에 붙는다 */
   V98.attach = attach;
   V98._debug = function () { return { parts: FX.parts.length, rings: FX.rings.length, loop: !!FX.raf, quality: V98.quality, cap: cap() }; };
+  /* v9.9: 2D 타격감 레이어(assets/v99/hitfx.js)가 같은 파티클 캔버스를 함께 쓴다 — 캔버스를 두 장 만들지 않는다 */
+  V98.api = { burst: burst, ring: ring, flash: flash, kick: kick, cap: cap, sizeCanvas: sizeCanvas, contact: contact, pal: PAL };
 })();
 </script>
 <!-- V98E -->
+<!-- V99HF: 2D 타격감 강화 (히트스톱·스쿼시·스미어·의성어·집중선) -->
+<script src="assets/v99/hitfx.js"></script>
+<!-- V99HFE -->
+<!-- V99EMO: 2D SD 캐릭터 표정 4종 (기본/미소/당황/진지) -->
+<script src="assets/v99/expressions.js"></script>
+<!-- V99EMOE -->
+<!-- V99FS -->
+<style id="v99fixcss">
+/* v9.9 P0 — 미션 보상 반짝임 · 인트로 버튼 · 이미지 로딩 중 흐린 미리보기 */
+.cine-next .cine-btn{display:inline-flex; align-items:center; gap:6px; padding:11px 18px; border-radius:999px; white-space:nowrap; flex:none;
+  background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.34); color:#fff; font:inherit; font-size:13px; font-weight:800;
+  letter-spacing:0; min-height:44px; cursor:pointer; touch-action:manipulation}
+/* P0-9: 이미지가 오기 전엔 검은 화면 대신 따뜻한 자리 + 이전 이미지를 흐리게 */
+.v8-rm-stage{background:linear-gradient(160deg,#3a2a1d,#1d1712 70%) center/cover no-repeat}
+.v8-rm-stage img{transition:opacity .18s ease}
+.v8-rm-stage img.v99-wait{opacity:0}
+img.v99-ph{background-size:cover; background-position:center}
+img.v99-ph.v99-wait{filter:blur(3px) saturate(.9)}
+/* P0-10: 받을 보상이 있으면 배지·받기 버튼이 반짝인다 */
+@keyframes v99glow{0%,100%{box-shadow:0 0 0 0 rgba(255,206,120,.0),0 6px 18px -10px #000}50%{box-shadow:0 0 0 3px rgba(255,206,120,.55),0 0 22px rgba(255,190,90,.7)}}
+@keyframes v99shine{0%{background-position:-160% 0}100%{background-position:260% 0}}
+.v7-mb.ready{animation:v99glow 1.2s ease-in-out infinite; border-color:rgba(255,214,140,.9)}
+.v7-mclear .cta{position:relative; overflow:hidden; animation:v99glow 1.2s ease-in-out infinite}
+.v7-mclear .cta:after{content:""; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%) no-repeat; background-size:60% 100%;
+  animation:v99shine 1.6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.v7-mb.ready,.v7-mclear .cta,.v7-mclear .cta:after{animation:none}}
+.cine-next .cine-btn:focus-visible{outline:2px solid #ffd58a; outline-offset:2px}
+/* P0-12: 다음 대회 줄(D-90 배지) 위에 PC 키 힌트 [2] 배지가 겹치지 않도록 오른쪽 자리를 비운다 */
+.v7-nx{padding-right:26px}
+.v7-nx .k95.abs{top:5px; right:5px; height:14px; min-width:14px; font-size:8px}
+@media (min-width:1000px){.v7-nx{padding-right:30px}}
+/* P0-13: 턱 밑 파츠 경계 — 몸통 파츠(base-*) 윗변에 턱·입이 한 번 더 그려져 있어서
+   머리 파츠의 턱선 밑에 1~2px 밝은 실선이 남는다. 몸통 파츠의 맨 위(얼굴 부분)를 부드럽게 지워
+   머리 파츠의 턱선만 남기고, 그 위에 턱 그림자(.lch)를 얹어 목과 자연스럽게 잇는다. */
+.rig.art .art-anim .lay.l0{-webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,0) 0,rgba(0,0,0,0) 8%,rgba(0,0,0,.55) 15%,#000 24%);
+  mask-image:linear-gradient(to bottom,rgba(0,0,0,0) 0,rgba(0,0,0,0) 8%,rgba(0,0,0,.55) 15%,#000 24%)}
+</style>
+<script id="v99fix">
+/* ============================================================================
+   v9.9 — P0 버그 수정 레이어 (2D)
+   기존 함수는 감싸기만 한다. 세이브 포맷(BOX96-·localStorage 10키)은 그대로.
+   ========================================================================== */
+(function () {
+  'use strict';
+  if (window.__v99fix) return;
+  window.__v99fix = true;
+  var V99F = window.V99F = { lockUntil: 0, toastAt: 0, lockMs: 280 };
+  function now() { return (window.performance && performance.now) ? performance.now() : Date.now(); }
+
+  /* ---------------------------------------------------------------- P0-1
+     화면(레이어)이 바뀐 직후 0.28초 동안은 사람이 누른 입력(isTrusted)을 막는다.
+     · 결과 카드를 누른 손가락/스페이스 연타가 다음 화면 버튼까지 눌러 버리는 클릭 관통 제거
+     · 스페이스·엔터 키 반복(누르고 있기)은 시합·미니훈련 밖에서는 무시
+     · 화면이 바뀌면 이전 화면에서 뜬 토스트("AP가 모자라요" 등)를 바로 지운다 */
+  function liveInput() {
+    return !!((window.V96 && V96.live) || (window.V93 && V93.mg && !V93.mg.done) || (window.V94JG && V94JG.live));
+  }
+  function hideToast() {
+    var t = document.getElementById('toastbox');
+    if (t && t.classList.contains('on') && now() - V99F.toastAt > 120) t.classList.remove('on');
+  }
+  V99F.layerChanged = function () {
+    if (liveInput()) return;
+    V99F.lockUntil = now() + V99F.lockMs;
+    hideToast();
+  };
+  var _toast = window.toast;
+  window.toast = function () {
+    V99F.toastAt = now();
+    return _toast.apply(this, arguments);
+  };
+  function isLayer(n) {
+    if (!n || n.nodeType !== 1) return false;
+    var c = n.className && typeof n.className === 'string' ? n.className : '';
+    return /(^|\s)(overlay|sheet|v7-scene|v7-act|v7-lobby|cine|arena|v93mg)(\s|$)/.test(c) || n.id === 'cine' || n.parentNode === document.getElementById('app') || n.parentNode === document.getElementById('overlay');
+  }
+  function observe() {
+    var mo = new MutationObserver(function (list) {
+      for (var i = 0; i < list.length; i++) {
+        var add = list[i].addedNodes;
+        for (var j = 0; j < add.length; j++) { if (isLayer(add[j])) { V99F.layerChanged(); return; } }
+      }
+    });
+    ['app', 'overlay'].forEach(function (id) { var el = document.getElementById(id); if (el) mo.observe(el, { childList: true }); });
+    mo.observe(document.body, { childList: true });
+  }
+  function block(e) {
+    if (!e.isTrusted || liveInput()) return;
+    if (now() < V99F.lockUntil) { e.preventDefault(); e.stopImmediatePropagation(); }
+  }
+  ['click', 'pointerdown', 'pointerup', 'touchend'].forEach(function (t) { window.addEventListener(t, block, true); });
+  window.addEventListener('keydown', function (e) {
+    if (!e.isTrusted || liveInput()) return;
+    var k = e.key || '', code = e.code || '';
+    var act = (code === 'Space' || k === ' ' || k === 'Spacebar' || k === 'Enter' || code === 'Enter' || code === 'NumpadEnter');
+    if (!act) return;
+    if (e.repeat || now() < V99F.lockUntil) { e.preventDefault(); e.stopImmediatePropagation(); }
+  }, true);
+
+  /* ---------------------------------------------------------------- P0-2
+     코치 말풍선: 미션 하나만 보고 같은 문장을 몇 달씩 반복하던 것을,
+     지금 AP·미션 진행·시즌(대회 D-day·계체)·부상·달 단위로 매번 다시 짠다. */
+  window.coachSay = function (MO) {
+    var nm = (window.S && S.name) ? josa(S.name, '아', '야') : '도윤아';
+    var ap = 0; try { ap = apLeft(); } catch (e) { }
+    var ms = null; try { ms = nextMilestone(); } catch (e) { }
+    var wt = null; try { wt = weightStatus(); } catch (e) { }
+    var mon = ''; try { mon = monthLabel(S.months); } catch (e) { }
+    var season = '';
+    if (ms) {
+      if (ms.d < 0) season = '부상부터 낫자. 재활도 훈련이다.';
+      else if (ms.k === '겨울') season = '겨울은 대회가 없어. 몸 만들 시간이다.';
+      else if (ms.d <= 30) season = ms.t + '까지 ' + dLabel(ms.d) + (wt && wt.over ? ' · 체중 ' + weightGap() + 'kg 더 빼야 해.' : ' · 계체는 OK.');
+      else season = ms.t + ' ' + dLabel(ms.d) + '.';
+    }
+    var prog = MO ? ' (' + MO.cur + '/' + MO.target + ')' : '';
+    if (ap <= 0) {
+      return { text: mon + ' 훈련은 다 끝났어! ' + (MO && MO.claimable ? '‘' + MO.def.title + '’ 보상부터 받고, ' : '') + '[다음 진행]으로 넘어가자. ' + season, point: 'next', go: (MO && MO.claimable) ? 'mission' : 'next' };
+    }
+    if (!MO) return { text: nm + ', 미션은 다 끝났어. ' + season + ' AP ' + ap + '칸 남았다.', point: 'train', go: 'train' };
+    if (MO.claimable) return { text: nm + ', ‘' + MO.def.title + '’ 해냈어! [코치 · 미션] 배지에서 보상 받자. 이번 달 AP ' + ap + '칸 남았어.', point: '', go: 'mission' };
+    return { text: nm + ', ' + mon + ' AP ' + ap + '칸 남았다. ‘' + MO.def.title + '’' + prog + ' 이어 가자. ' + season, point: 'train', go: 'train' };
+  };
+
+  /* ---------------------------------------------------------------- P0-5
+     성공 확률은 한 값만: 카드에 보여 준 값(같은 달·같은 AP)을 그대로 굴리고 결과 기록에도 쓴다.
+     행동 뒤엔 훈련 목록을 다시 그려 카드 숫자가 낡지 않게 한다. */
+  V99F.odds = {};
+  V99F.rolling = '';
+  function oddsKey() { return (S ? S.months : 0) + '|' + (function () { try { return apLeft(); } catch (e) { return 0; } })(); }
+  var _ao = window.actionOdds;
+  window.actionOdds = function (tid) {
+    var k = oddsKey(), snap = V99F.odds[tid];
+    if (V99F.rolling === tid && snap && snap.key === k) return { succ: snap.succ, big: snap.big };
+    var o = _ao.apply(this, arguments);
+    if (V99F.rolling !== tid) V99F.odds[tid] = { key: k, succ: o.succ, big: o.big };
+    return o;
+  };
+  function wrapRoll(fn) {
+    return function (tid) {
+      V99F.rolling = tid;
+      try { return fn.apply(this, arguments); } finally { V99F.rolling = ''; }
+    };
+  }
+  window.doAction = wrapRoll(window.doAction);
+  if (window.UI) UI.doAction = window.doAction;
+  var _closeAct = window.v7CloseAct;
+  window.v7CloseAct = function () {
+    var r = _closeAct.apply(this, arguments);
+    try {
+      var top = V7.stack[V7.stack.length - 1];
+      if (top && top.kind === 'train') v7Refresh();
+    } catch (e) { }
+    return r;
+  };
+
+  /* ---------------------------------------------------------------- P0-11
+     외형 커스텀 → 로비 2D SD 캐릭터 연동.
+     · 새 인생을 만들면서 고른 헤어가 세이브 직후 기본 머리(hair0)로 덮여 로비에 안 나오던 문제
+     · 외형 편집에서 저장한 머리·피부·복장이 로비에 바로 안 보이던 문제
+     세이브 형식(BOX96)은 그대로, look 과 gear.hair 만 맞춰 준다. */
+  function v99SyncLookHair() {
+    if (!S || !S.look) return;
+    ensureGear();
+    var hi = clamp(S.look.hair | 0, 0, 4), id = 'hair' + hi;
+    if (!S.gearOwned) S.gearOwned = {};
+    S.gear.hair = id;
+    S.gearOwned[id] = 1;
+    S.look.hair = hi;
+  }
+  V99F.syncLookHair = v99SyncLookHair;
+  if (window.UI && UI.pickGym) {
+    var _v99PickGym = UI.pickGym;
+    UI.pickGym = function () {
+      var r = _v99PickGym.apply(this, arguments);
+      try { v99SyncLookHair(); save(); } catch (e) { }
+      return r;
+    };
+  }
+  if (window.UI && UI.saveLook) {
+    var _v99SaveLook = UI.saveLook;
+    UI.saveLook = function () {
+      var r = _v99SaveLook.apply(this, arguments);
+      try { v99SyncLookHair(); save(); renderHome(); } catch (e) { }
+      return r;
+    };
+  }
+
+  /* ---------------------------------------------------------------- P0-8
+     숨은 관장님 과제(시즌 끝에 판정)의 보상과 페널티를 미션 노트에 드러낸다.
+     표기 금액은 실제 지급(checkGoal: 신뢰 +6 · 8,000원 / 미달 신뢰 −2)과 같게. */
+  var _mHTML = window.v7MissionHTML;
+  window.v7MissionHTML = function () {
+    var h = _mHTML.apply(this, arguments);
+    try {
+      if (!S || !S.goal) return h;
+      var pr = Math.round(goalProgress());
+      var gy = (GYMS[S.gym] || {}).coach || '관장님';
+      var card = '<div class="v99-goal" style="margin:10px 0 2px;padding:10px 12px;border-radius:14px;background:rgba(255,236,200,.08);border:1px solid rgba(232,196,119,.35)">' +
+        '<div style="font-size:10px;letter-spacing:.12em;color:#e8c477;font-weight:800">HIDDEN TASK · ' + esc(gy) + ' 과제 · 시즌 끝 판정</div>' +
+        '<div style="margin-top:3px;font-weight:800;color:#fff3dc">' + esc(S.goal.text) + '</div>' +
+        '<div style="margin-top:6px;height:5px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden"><i style="display:block;height:100%;width:' + pr + '%;background:#e8c477"></i></div>' +
+        '<div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;font-size:11px">' +
+        '<span style="color:#a8e6a0">달성 · 신뢰 +6 · 용돈 8,000원</span>' +
+        '<span style="color:#ff9d84;font-weight:800">과제 미달 −2 신뢰</span>' +
+        '<span style="color:#c9b9a0">진행 ' + pr + '%</span></div></div>';
+      var i = h.indexOf('<div class="v7-mlist">');
+      return i >= 0 ? h.slice(0, i) + card + h.slice(i) : h + card;
+    } catch (e) { return h; }
+  };
+
+  /* ---------------------------------------------------------------- P0-9
+     장비·방 3초 검은 화면 / 증명사진 머리·눈 바꿀 때 사진이 비는 문제
+     · 쓸 이미지를 미리 받아 디코드해 둔다 (방 6단계 중 지금·다음 단계, 지금 피부톤 얼굴 8장, 착장 아틀라스)
+     · 아직 안 온 이미지는 이전 이미지를 배경으로 흐리게 보여 주다가 도착하면 바꾼다 */
+  var cache = {};
+  V99F.preload = function (urls) {
+    urls.forEach(function (u) {
+      if (!u || cache[u]) return;
+      var im = new Image();
+      im.decoding = 'async';
+      im.src = u;
+      cache[u] = im;
+      if (im.decode) im.decode().catch(function () { });
+    });
+  };
+  V99F.ready = function (u) { var im = cache[u]; return !!(im && im.complete && im.naturalWidth); };
+  function faceUrls() {
+    var out = [];
+    try {
+      var tone = ['light', 'mid', 'dark'][clamp((S && S.look ? S.look.skin : 1) | 0, 0, 2)];
+      for (var h = 0; h < 4; h++) for (var e = 1; e <= 2; e++) out.push('assets/face-h' + h + '-' + tone + '-e' + e + '.jpg');
+    } catch (err) { }
+    return out;
+  }
+  function roomUrls() {
+    var t = (window.S && S.house) | 0;
+    return ['assets/room-t' + t + '.jpg', 'assets/room-t' + Math.min(5, t + 1) + '.jpg'];
+  }
+  V99F.warm = function () {
+    V99F.preload(['assets/v92/parts0.webp', 'assets/v92/parts1.webp', 'assets/v92/parts2.webp', 'assets/v92/icons.webp'].concat(roomUrls(), faceUrls()));
+  };
+  var lastPhoto = '';
+  function markWait(root) {
+    var list = (root || document).querySelectorAll('img.v99-ph, .v8-rm-stage img, .v8-rm-inner img');
+    for (var i = 0; i < list.length; i++) {
+      var im = list[i];
+      if (im.__v99) continue;
+      im.__v99 = 1;
+      if (im.complete && im.naturalWidth) { if (im.classList.contains('v99-ph')) lastPhoto = im.getAttribute('src'); continue; }
+      im.classList.add('v99-wait');
+      var host = im.closest('.v8-rm-stage');
+      if (host && V99F.lastRoom && V99F.lastRoom !== im.getAttribute('src')) host.style.backgroundImage = 'url(' + V99F.lastRoom + ')';
+      im.addEventListener('load', function () {
+        this.classList.remove('v99-wait');
+        if (this.classList.contains('v99-ph')) lastPhoto = this.getAttribute('src');
+        if (this.closest('.v8-rm-stage,.v8-rm-inner')) V99F.lastRoom = this.getAttribute('src');
+      });
+      im.addEventListener('error', function () { this.classList.remove('v99-wait'); });
+    }
+  }
+  var _ph = window.portraitHTML;
+  window.portraitHTML = function (look) {
+    var h = _ph.apply(this, arguments);
+    var src = (h.match(/src="([^"]+)"/) || [])[1] || '';
+    var bg = (lastPhoto && lastPhoto !== src) ? ' style="background-image:url(' + lastPhoto + ')"' : '';
+    return h.replace('<img ', '<img class="v99-ph"' + bg + ' ');
+  };
+  var pend9 = false;
+  var mo9 = new MutationObserver(function () {
+    if (pend9 || (window.V96 && V96.live)) return;   /* 시합 중엔 건드리지 않는다 */
+    pend9 = true;
+    requestAnimationFrame(function () { pend9 = false; markWait(document); });
+  });
+  function start9() {
+    mo9.observe(document.body, { childList: true, subtree: true });
+    var go = function () { try { V99F.warm(); } catch (e) { } };
+    if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 1500 }); else setTimeout(go, 900);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start9); else start9();
+  var _v7Open = window.v7Open;
+  window.v7Open = function (kind) {
+    try { if (kind === 'room' || kind === 'shop' || kind === 'look' || kind === 'player') V99F.warm(); } catch (e) { }
+    return _v7Open.apply(this, arguments);
+  };
+
+  /* ---------------------------------------------------------------- P0-10
+     미션 1/1 달성인데 작은 빨간 점만 뜨던 것 → 배지·받기 버튼 반짝임 + 한 번 토스트 */
+  function claimNotice() {
+    try {
+      if (!S || S.ended) return;
+      var MO = coachMission();
+      if (!MO || !MO.claimable) return;
+      if (!S.mission) S.mission = { claimed: [] };
+      if (!Array.isArray(S.mission.told)) S.mission.told = [];   /* 선택 필드: 이미 알린 미션 */
+      if (S.mission.told.indexOf(MO.def.id) >= 0) return;
+      S.mission.told.push(MO.def.id);
+      save();
+      setTimeout(function () { toast('‘' + MO.def.title + '’ 달성 · [코치 · 미션]에서 보상을 받아요', 'MISSION CLEAR'); }, 450);
+    } catch (e) { }
+  }
+  V99F.claimNotice = claimNotice;
+  ['renderHome', 'renderAdult'].forEach(function (fn) {
+    var o = window[fn];
+    if (typeof o !== 'function') return;
+    window[fn] = function () { var r = o.apply(this, arguments); claimNotice(); return r; };
+  });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', observe); else observe();
+})();
+</script>
+<!-- V99FE -->
+<!-- V99MAP -->
+<style id="v99mapcss">
+/* v9.9 2D 지도 · 집 화면 (3D 없음) */
+/* 집 화면은 390×844 세로를 꽉 채운다: 방 그림이 남는 높이를 모두 쓰고(cover), 금색 핀은 잘린 만큼 JS로 다시 놓는다 */
+.v7-scene-body > .page:has(> .v8-rm){min-height:100%; display:flex; flex-direction:column}
+.v7-scene-body .v8-rm{flex:1 1 auto; min-height:100%; box-sizing:border-box}
+.v7-scene-body .v8-rm-stage{flex:1 1 auto; min-height:240px}
+.v7-scene-body .v8-rm-stage > img{position:absolute; inset:0; width:100%; height:100%; aspect-ratio:auto; object-fit:cover; object-position:50% 60%}
+/* 커리어 등 장면 부제는 한 줄 — 넘치면 말줄임 */
+.v7-scene-t span{white-space:nowrap; overflow:hidden; text-overflow:ellipsis; letter-spacing:.1em}
+/* 위치 · 재력 지도 (2D 일러스트): 세계 → 나라 → 지역(동네) */
+.mp-map{position:relative; margin:4px 0 12px; border-radius:16px; overflow:hidden; border:1px solid rgba(201,138,82,.35);
+  box-shadow:0 6px 18px rgba(70,35,12,.18); background:#9fcac1}
+.mp-board{position:relative; height:min(62vh,470px); background:radial-gradient(130% 90% at 50% 0%,#f7ecd8,#ecd9b8 70%,#e0c8a2)}
+.mp-map[data-lv="region"] .mp-board{background:#f4e4c4}
+.mp-board svg{position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:manipulation}
+.mp-board [data-go]{cursor:pointer; -webkit-tap-highlight-color:transparent}
+.mp-board [data-go]:focus{outline:none}
+.mp-board [data-go]:focus-visible .pl{stroke:#2a6bd1; stroke-width:2.5}
+.mp-board .pulse{animation:mpPulse 1.8s ease-out infinite; transform-box:fill-box; transform-origin:center}
+@keyframes mpPulse{0%{transform:scale(.6); opacity:.9}100%{transform:scale(2.2); opacity:0}}
+.mp-board .bob{animation:mpBob 2.4s ease-in-out infinite}
+@keyframes mpBob{50%{transform:translateY(-3px)}}
+.mp-ui{position:absolute; inset:0; z-index:4; pointer-events:none; font-family:system-ui,sans-serif; color:#4a2e1e}
+.mp-ui button{pointer-events:auto; font:inherit; color:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent}
+.mp-top{position:absolute; left:8px; right:8px; top:8px; display:flex; gap:6px; align-items:center}
+.mp-back{width:40px; height:40px; border-radius:12px; border:1px solid #e0b07a; background:#fff1dc; font:900 22px/1 system-ui!important; box-shadow:0 2px 6px rgba(70,35,12,.15)}
+.mp-back:disabled{opacity:.35}
+.mp-crumb{display:flex; align-items:center; gap:2px; min-width:0; background:rgba(255,244,226,.94); border-radius:12px; padding:3px; box-shadow:0 2px 6px rgba(70,35,12,.12); overflow:hidden}
+.mp-crumb button{border:0; background:none; font-weight:800; font-size:12px; padding:8px 8px; border-radius:9px; white-space:nowrap; min-height:34px}
+.mp-crumb button.on{background:#f6cf98; color:#4a2e1e}
+.mp-crumb i{font-style:normal; color:#b08260; font-weight:900}
+.mp-back,.mp-search{display:grid; place-items:center; padding:0!important; line-height:1}
+.mp-hint{margin-left:auto; font-weight:800; font-size:10px; background:rgba(255,244,226,.9); border-radius:99px; padding:6px 9px; color:#7a5236; white-space:nowrap}
+.mp-bot{position:absolute; left:8px; right:8px; bottom:8px; display:flex; gap:8px; align-items:flex-end}
+.mp-search{width:52px; height:52px; flex:0 0 52px; border-radius:16px; border:1px solid #d29a63; background:#fff1dc; font-size:22px; box-shadow:0 3px 10px rgba(70,35,12,.22)}
+.mp-flow{margin-left:auto; display:flex; align-items:center; gap:2px; background:rgba(74,46,30,.9); border-radius:16px; padding:4px; box-shadow:0 3px 10px rgba(70,35,12,.25)}
+.mp-flow button{border:0; background:transparent; color:#fff1dc; border-radius:12px; padding:6px 8px; min-height:44px; text-align:left; display:flex; flex-direction:column; justify-content:center}
+.mp-flow button small{font-size:9px; font-weight:800; color:#f3c48c; letter-spacing:.02em}
+.mp-flow button b{font-size:12px; font-weight:900; white-space:nowrap}
+.mp-flow button.mine{background:#ffcf7a; color:#4a2e1e}
+.mp-flow button.mine small{color:#8a5a2c}
+.mp-flow i{font-style:normal; color:#c99a6a; font-weight:900}
+.mp-flow button.cur{outline:2px solid #ffcf7a; outline-offset:-2px}
+.mp-sheet{position:absolute; left:6px; right:6px; bottom:68px; max-height:calc(100% - 126px); overflow:auto; pointer-events:auto; background:#fff6ea; border-radius:18px;
+  border:1px solid #e0b07a; box-shadow:0 -6px 18px rgba(70,35,12,.25); padding:10px 12px 14px; animation:mpUp .18s ease-out}
+@keyframes mpUp{from{transform:translateY(24px); opacity:.4}}
+.mp-sh{display:flex; align-items:center; margin-bottom:8px}
+.mp-sh b{font-size:15px; font-weight:900}
+.mp-sh button{margin-left:auto; width:40px; height:40px; border-radius:12px; border:1px solid #e0b07a; background:#fff1dc; font-size:16px}
+.mp-list{display:flex; flex-direction:column; gap:6px}
+.mp-list button{display:flex; flex-direction:row; flex-wrap:wrap; align-items:center; column-gap:8px; gap:2px; text-align:left; border:1px solid #e3b98a; background:#fff6ea; border-radius:12px; padding:9px 10px; min-height:48px}
+.mp-list b{font-size:13px; font-weight:900}
+.mp-list span{font-size:11px; font-weight:700; color:#9a6236; flex-basis:100%}
+.mp-list .off{opacity:.55}
+.mp-list .me{background:#ffe2a8; border-color:#e0a64a}
+.mp-list button em{font-style:normal; font-weight:900; font-size:14px; width:22px; color:#b5762a}
+.mp-list button em + b + span{padding-left:30px}
+.mp-q{width:100%; box-sizing:border-box; font:700 15px system-ui,sans-serif; padding:11px 12px; border-radius:12px; border:1.5px solid #d29a63; background:#fff; color:#3a2a20; margin-bottom:8px}
+.mp-empty,.mp-note{font-size:12px; font-weight:700; color:#8a6142; margin:4px 2px 8px}
+.mp-card{display:flex; gap:10px; align-items:center; background:linear-gradient(135deg,#fff1dc,#f6d6aa); border:1px solid #e0b07a; border-radius:14px; padding:10px}
+.mp-card.me{background:linear-gradient(135deg,#ffe7b0,#f7c77e)}
+.mp-card.rival{background:linear-gradient(135deg,#ffe6da,#f6c2aa)}
+.mp-ph{width:64px; height:80px; flex:0 0 64px; border-radius:10px; overflow:hidden; background:#e9c9a0; border:2px solid #fff6ea}
+.mp-ph img{width:100%; height:100%; object-fit:cover; object-position:50% 22%; display:block}
+.mp-id{min-width:0; display:flex; flex-direction:column; gap:2px}
+.mp-id small{font-size:10px; font-weight:800; color:#9a6236}
+.mp-id b{font-size:18px; font-weight:900}
+.mp-id b em{font-style:normal; font-size:10px; background:#4a2e1e; color:#ffcf7a; border-radius:6px; padding:1px 5px; vertical-align:3px}
+.mp-id span{font-size:11px; font-weight:700; color:#7a5236}
+.mp-ovr{margin-left:auto; text-align:center; background:#4a2e1e; color:#ffcf7a; border-radius:12px; padding:6px 10px}
+.mp-ovr b{display:block; font-size:22px; font-weight:900; line-height:1}
+.mp-ovr span{font-size:9px; font-weight:800}
+.mp-stats{margin:8px 2px 2px; display:grid; gap:4px}
+.mp-stats div{display:grid; grid-template-columns:52px 1fr 26px; align-items:center; gap:6px; font-size:11px; font-weight:800}
+.mp-stats i{height:7px; border-radius:9px; background:#f0dcc0; overflow:hidden}
+.mp-stats i b{display:block; height:100%; background:linear-gradient(90deg,#e0a64a,#d2693c); border-radius:9px}
+.mp-stats em{font-style:normal; text-align:right}
+.mp-kv{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin-top:8px}
+.mp-kv div{background:#fff; border:1px solid #efd3b0; border-radius:10px; padding:6px 8px}
+.mp-kv span{display:block; font-size:10px; font-weight:800; color:#9a6236}
+.mp-kv b{font-size:13px; font-weight:900}
+.mp-kv b i{font-style:normal; font-size:10px; color:#9a6236}
+.mp-go{width:100%; margin-top:10px; min-height:46px; border-radius:12px; border:0; background:#4a2e1e; color:#ffcf7a!important; font-weight:900!important}
+/* 설정 */
+@media (prefers-reduced-motion: reduce){ .mp-board .pulse,.mp-board .bob{animation:none} }
+</style>
+<script src="assets/map2d.js"></script>
+<script id="v99map">
+/* =====================================================================
+   v9.9 — 위치 · 재력 지도 (순수 2D 일러스트)
+   손그림 구조: 위 = 지도(세계 → 대한민국 → 동네), 좌하단 = 돋보기 검색,
+   우하단 = 나라 랭크 → 지역 랭크 → 나의 카드.
+   데이터는 V97.peerSet()(동세대 9명) 그대로 쓰고 세이브에는 아무것도 쓰지 않는다.
+   ===================================================================== */
+(function () {
+  'use strict';
+  var V99M = window.V99M = {};
+  function $(s, r) { return (r || document).querySelector(s); }
+
+  /* ---------------- 위치 · 재력 지도: 세계 → 나라 → 지역(동네), 2D 일러스트 ----------------
+     화면 구조(손그림 기준): 위 = 지도, 좌하단 = 돋보기 검색, 우하단 = 나라(랭크) → 지역(랭크) → 나의 카드.
+     데이터는 V97.peerSet()(동세대 9명) 그대로, 세이브엔 아무것도 안 쓴다. 3D/2D 설정과 상관없이 같은 화면. */
+  function peerRows() {
+    try { return (window.V97 && V97.peerSet) ? V97.peerSet() : []; } catch (e) { return []; }
+  }
+  function sWon(n) { var sw = (window.V97 && V97._shortWon) || function (x) { return Math.round(x / 10000) + '만'; }; return sw(n || 0); }
+  var MAP = V99M.mapS = { lv: 'world', country: '대한민국', region: null, sheet: null, q: '', card: null };
+  /* v9.9 출생 통계: 내 출생지(나라·도시) — 세이브 S.birth 에서 읽는다 */
+  function birthInfo() { try { return (S && S.birth) || null; } catch (e) { return null; } }
+  function birthCountry() { var b = birthInfo(); return (b && b.c) || '대한민국'; }
+  V99M.birthInfo = birthInfo; V99M.birthCountry = birthCountry;
+  var COUNTRIES = ['대한민국', '일본', '중국', '필리핀', '태국', '카자흐스탄', '영국', '미국', '멕시코', '브라질'];
+  function escH(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function model() {
+    var rows = peerRows().map(function (r) { var o = {}; for (var k in r) o[k] = r[k]; o.country = '대한민국'; return o; });
+    function rankBy(list, key) { var s2 = list.slice().sort(function (a, b) { return (b[key] - a[key]) || (b.wealth - a.wealth); }); s2.forEach(function (r, i) { r['r_' + key] = i + 1; }); return s2; }
+    rankBy(rows, 'ovr'); rankBy(rows, 'wealth');
+    var byCity = {};
+    rows.forEach(function (r) { (byCity[r.city] = byCity[r.city] || []).push(r); });
+    var cities = Object.keys(byCity).map(function (c) {
+      var L = byCity[c].slice().sort(function (a, b) { return b.ovr - a.ovr; });
+      L.forEach(function (r, i) { r.r_city = i + 1; r.cityN = L.length; });
+      return { city: c, n: L.length, top: L[0].ovr, wealth: L.reduce(function (t, r) { return t + (r.wealth || 0); }, 0), people: L,
+        me: L.some(function (r) { return r.me; }), rival: L.some(function (r) { return r.rival; }) };
+    }).sort(function (a, b) { return (b.top - a.top) || (b.wealth - a.wealth); });
+    cities.forEach(function (c, i) { c.rank = i + 1; });
+    var me = rows.filter(function (r) { return r.me; })[0] || null;
+    var countries = COUNTRIES.map(function (n) { return { name: n, n: n === '대한민국' ? rows.length : 0 }; });
+    countries.forEach(function (c) { c.rank = c.n ? 1 : null; });
+    return { rows: rows, cities: cities, me: me, countries: countries, myCity: me ? cities.filter(function (c) { return c.city === me.city; })[0] : null };
+  }
+  function crumb() {
+    var h = '<button type="button" data-go="world" class="' + (MAP.lv === 'world' ? 'on' : '') + '">세계</button>';
+    if (MAP.lv !== 'world') h += '<i>›</i><button type="button" data-go="country:' + escH(MAP.country) + '" class="' + (MAP.lv === 'country' ? 'on' : '') + '">' + escH(MAP.country) + '</button>';
+    if (MAP.lv === 'region') h += '<i>›</i><button type="button" class="on" data-go="region:' + escH(MAP.region) + '">' + escH(MAP.region) + '</button>';
+    return h;
+  }
+  function houseNm(t) { try { return (HOUSES[t] || HOUSES[0]).name; } catch (e) { return 'T' + t; } }
+
+  /* --- SVG 조각 --- */
+  function tw(s, fs) { var w = 0; for (var i = 0; i < s.length; i++) w += s.charCodeAt(i) > 255 ? fs : fs * 0.58; return w; }
+  // 눌리는 이름표(알약). 손가락 자리를 넉넉히(투명 hit 사각형)
+  function pill(x, y, txt, sub, o) {
+    o = o || {};
+    var fs = o.fs || 11, w = Math.max(tw(txt, fs), sub ? tw(sub, fs * 0.8) : 0) + fs * 1.3, h = sub ? fs * 2.55 : fs * 1.75;
+    var fill = o.fill || '#fff6ea', ink = o.ink || '#3a2a20', st = o.stroke || '#d9a670';
+    var g = '<g' + (o.go ? ' data-go="' + escH(o.go) + '" tabindex="0" role="button" aria-label="' + escH(o.aria || txt) + '"' : '') + ' transform="translate(' + x.toFixed(1) + ',' + y.toFixed(1) + ')">';
+    if (o.go) g += '<rect x="' + (-w / 2 - fs * 0.6).toFixed(1) + '" y="' + (-h / 2 - fs * 0.7).toFixed(1) + '" width="' + (w + fs * 1.2).toFixed(1) + '" height="' + (h + fs * 1.4).toFixed(1) + '" fill="transparent"/>';
+    g += '<rect class="pl" x="' + (-w / 2).toFixed(1) + '" y="' + (-h / 2).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="' + (fs * 0.8).toFixed(1) + '" fill="' + fill + '" stroke="' + st + '" stroke-width="' + (fs * 0.1).toFixed(2) + '"/>';
+    g += '<text text-anchor="middle" font-weight="900" font-size="' + fs + '" fill="' + ink + '" y="' + (sub ? -fs * 0.12 : fs * 0.36).toFixed(1) + '">' + escH(txt) + '</text>';
+    if (sub) g += '<text text-anchor="middle" font-weight="700" font-size="' + (fs * 0.78).toFixed(1) + '" fill="' + (o.subInk || '#9a6236') + '" y="' + (fs * 0.92).toFixed(1) + '">' + escH(sub) + '</text>';
+    return g + '</g>';
+  }
+  function svgOpen(vb, extra) { return '<svg viewBox="' + vb + '" preserveAspectRatio="xMidYMid meet" font-family="system-ui,sans-serif" aria-hidden="false" role="group"' + (extra || '') + '>'; }
+  /* 세계: 아시아·태평양을 크게(대한민국이 한눈에), 먼 나라는 화면 가장자리 칩(▶ 미국)으로 */
+  var WORLD_LB = { '대한민국': [8, -30], '일본': [34, 18], '중국': [-14, -16], '필리핀': [24, 18], '태국': [-26, 16], '카자흐스탄': [6, 0] };
+  var WORLD_FAR = { '영국': [474, 96, '◀'], '미국': [688, 172, '▶'], '멕시코': [688, 198, '▶'], '브라질': [688, 224, '▶'] };
+  function worldSVG(md) {
+    var W = window.MAP2D && MAP2D.world; if (!W) return '';
+    var hot = {}; md.countries.forEach(function (c) { hot[c.name] = c; });
+    var ids = {}; COUNTRIES.forEach(function (n) { if (W.pins[n]) ids[W.pins[n][2]] = n; });
+    /* 출생국이 지도 목록(10개국) 밖이면 M49 숫자로 그 나라 땅을 직접 칠한다 (예: 인도 356) */
+    var bi0 = birthInfo(), bcNum = (bi0 && window.V99B && V99B.m49) ? (V99B.m49[bi0.cc] || '') : '';
+    var s = svgOpen('450 -6 262 300');
+    s += '<defs><pattern id="mpw" width="14" height="8" patternUnits="userSpaceOnUse"><path d="M0 5q3.5-3 7 0t7 0" fill="none" stroke="#e2d3b2" stroke-width=".55" opacity=".8"/></pattern></defs>';
+    s += '<rect x="300" y="-120" width="560" height="540" fill="url(#mpw)"/>';
+    for (var lon = 60; lon <= 180; lon += 30) s += '<line x1="' + ((lon + 180) * 2) + '" y1="-120" x2="' + ((lon + 180) * 2) + '" y2="420" stroke="#c8e4dc" stroke-width=".45" stroke-dasharray="2 4"/>';
+    var birthC = birthCountry();   /* v9.9: 출생국을 표시, 거점(대한민국)은 그대로 */
+    s += '<g stroke="#a8875f" stroke-width=".4" stroke-linejoin="round">';
+    W.paths.forEach(function (p) {
+      var n = ids[p[0]];
+      if (!n && bcNum && p[0] === bcNum) n = birthC;
+      var col = n === birthC ? '#ffb15e' : (n === '대한민국' ? '#f7c98a' : n ? '#f6d9a8' : '#efe2c4');
+      s += '<path d="' + p[1] + '" fill="' + col + '"' + (n === birthC ? ' stroke="#b5622a" stroke-width=".9"' : '') + '/>';
+    });
+    s += '</g>';
+    COUNTRIES.forEach(function (n) {
+      var p = W.pins[n]; if (!p) return;
+      var c = hot[n] || { n: 0 }, me = n === birthC, sub = c.n ? '도전자 ' + c.n + '명 · ' + c.rank + '위' : '준비 중';
+      var far = WORLD_FAR[n];
+      if (far) {
+        s += pill(far[0], far[1], far[2] === '◀' ? '◀ ' + n : n + ' ▶', sub, { fs: 8, go: 'country:' + n, fill: 'rgba(255,246,234,.9)', ink: '#8a6a52' });
+        return;
+      }
+      var d = WORLD_LB[n] || [0, 0], x = p[0] + d[0], y = p[1] + d[1];
+      s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + (me ? 2.2 : 1.6) + '" fill="' + (me ? '#d2482a' : '#b08260') + '"/>';
+      if (me) s += '<circle class="pulse" cx="' + p[0] + '" cy="' + p[1] + '" r="4" fill="none" stroke="#d2482a" stroke-width="1.1"/>';
+      if (d[0] || d[1]) s += '<line x1="' + p[0] + '" y1="' + p[1] + '" x2="' + x + '" y2="' + y + '" stroke="#8a6142" stroke-width=".5"/>';
+      s += pill(x, y, n, sub, { fs: me ? 11 : 8.4, go: 'country:' + n, fill: me ? '#ffcf7a' : c.n ? '#fff6ea' : 'rgba(255,246,234,.88)', stroke: me ? '#c07a2a' : '#d9a670', ink: c.n ? '#3a2a20' : '#8a6a52' });
+    });
+    /* 출생국이 이 지도에 없는 나라라면(인도·독일 등) 남쪽 바다에 작은 이름표로 따로 찍는다 */
+    if (birthC && COUNTRIES.indexOf(birthC) < 0) {
+      var bi = birthInfo();
+      s += pill(497, 250, '출생 ' + birthC, (bi && bi.city) || '',
+        { fs: 8.6, go: 'country:' + birthC, fill: '#fff0c8', stroke: '#c07a2a', ink: '#8a4a20', subInk: '#a8642a', aria: '내 출생지 ' + birthC });
+    }
+    return s + '</svg>';
+  }
+  var CITY_LB = { '서울': [0, -18], '인천': [-30, 6], '수원': [28, 10], '춘천': [22, -14], '강릉': [10, -16], '청주': [30, 2], '대전': [-30, 6], '전주': [-30, 0],
+    '광주': [34, 4], '목포': [-18, 26], '대구': [-2, -18], '포항': [12, -16], '울산': [16, 18], '부산': [-14, 22], '제주': [0, -14],
+    /* v9.9 확장 지역 — 이름표가 겹치지 않게 방향을 나눠 둔다 */
+    '여수': [16, 12], '순천': [-2, -11], '나주': [13, -12], '무안': [-23, 10], '성남': [12, 9], '세종': [-21, 5] };
+  function koreaSVG(md) {
+    var K = window.MAP2D && MAP2D.korea; if (!K) return '';
+    var byCity = {}; md.cities.forEach(function (c) { byCity[c.city] = c; });
+    var s = svgOpen('-6 -34 ' + (K.w + 12) + ' ' + (K.h + 86));
+    s += '<defs><pattern id="mpk" width="14" height="8" patternUnits="userSpaceOnUse"><path d="M0 5q3.5-3 7 0t7 0" fill="none" stroke="#e2d3b2" stroke-width=".6" opacity=".8"/></pattern></defs>';
+    s += '<rect x="-20" y="-20" width="' + (K.w + 40) + '" height="' + (K.h + 40) + '" fill="url(#mpk)"/>';
+    s += '<path d="' + K.nk + '" fill="#e9e0cc" stroke="#b9a684" stroke-width=".5"/><path d="' + K.jp + '" fill="#e9e0cc" stroke="#b9a684" stroke-width=".5"/>';
+    s += '<path d="' + K.kr + '" fill="#ffdca6" stroke="#b5622a" stroke-width="1.1" stroke-linejoin="round" transform="translate(1.4,2)" opacity=".35"/>';
+    s += '<path d="' + K.kr + '" fill="#ffe2b4" stroke="#b5622a" stroke-width="1" stroke-linejoin="round"/>';
+    // 비어 있는 도시 점 먼저, 도전자가 있는 도시는 위에
+    Object.keys(K.pins).forEach(function (n) {
+      if (byCity[n]) return; var p = K.pins[n];
+      var lb = CITY_LB[n] || [4, 2.4];
+      s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="1.8" fill="#c9a27a"/><text x="' + (p[0] + lb[0]) + '" y="' + (p[1] + lb[1]) + '" font-size="6.5" font-weight="700" fill="#a88866">' + escH(n) + '</text>';
+    });
+    md.cities.slice().sort(function (a, b) { return a.me - b.me; }).forEach(function (c) {
+      var p = K.pins[c.city]; if (!p) return;
+      var d = CITY_LB[c.city] || [0, -16], x = p[0] + d[0], y = p[1] + d[1];
+      s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + (c.me ? 3 : 2.4) + '" fill="' + (c.me ? '#d2482a' : '#8a5a36') + '"/>';
+      if (c.me) s += '<circle class="pulse" cx="' + p[0] + '" cy="' + p[1] + '" r="5" fill="none" stroke="#d2482a" stroke-width="1.3"/>';
+      s += '<line x1="' + p[0] + '" y1="' + p[1] + '" x2="' + x + '" y2="' + y + '" stroke="#8a6142" stroke-width=".55"/>';
+      s += pill(x, y, c.city + (c.me ? ' · 우리 동네' : ''), c.n + '명 · ' + c.rank + '위',
+        { fs: c.me ? 9.5 : 8.2, go: 'region:' + c.city, fill: c.me ? '#ffcf7a' : c.rival ? '#ffe2d2' : '#fff6ea', stroke: c.me ? '#c07a2a' : '#d9a670' });
+    });
+    return s + '</svg>';
+  }
+  /* =====================================================================
+     v9.9 — 동네·나라 지도: 손그림 수채화 일러스트 배경 + 건물 아이콘 핀
+     배경 그림은 지역 특색(해안/수도권)과 나라별 도시로 갈린다.
+     ===================================================================== */
+  var MPIMG = {
+    coast: 'assets/map/town-coast.webp',
+    city: 'assets/map/town-city.webp',
+    tokyo: 'assets/map/city-tokyo.webp',
+    ny: 'assets/map/city-ny.webp',
+    london: 'assets/map/city-london.webp',
+    mexico: 'assets/map/city-mexico.webp'
+  };
+  var HOUSE_IMG = { 0: 'assets/map/house-parents.webp', 1: 'assets/map/house-roof.webp' };
+  var HOUSE_IMG_HI = 'assets/map/house-villa.webp';
+  var GYM_IMG = 'assets/map/gym-hanyang.webp';
+
+  /* 지역 특색 — 도시마다 배경 그림 · 랜드마크 · 한 줄 소개 */
+  var REGION_THEME = {
+    '목포': { bg: 'coast', marks: ['유달산', '목포항', '북항 노을'], line: '바닷바람이 링까지 불어오는 항구 동네' },
+    '무안': { bg: 'coast', marks: ['삼향 들녘', '남악', '초당대'], line: '들녘과 바다 사이, 조용한 학교 동네' },
+    '여수': { bg: 'coast', marks: ['여수 밤바다', '돌산대교', '이순신광장'], line: '밤이 되면 바다가 켜지는 동네' },
+    '순천': { bg: 'coast', marks: ['순천만 갈대밭', '조례호수', '낙안읍성'], line: '갈대가 바람에 눕는 남쪽 동네' },
+    '나주': { bg: 'coast', marks: ['영산강', '나주평야', '빛가람'], line: '강과 들이 넓게 트인 동네' },
+    '광주': { bg: 'city', marks: ['무등산', '충장로', '송정역'], line: '무등산 자락, 밤늦게까지 불이 켜진 동네' },
+    '서울': { bg: 'city', marks: ['한강', '남산타워', '잠실'], line: '강 위로 다리가 걸린, 가장 큰 링이 있는 도시' },
+    '인천': { bg: 'city', marks: ['월미도', '송도', '차이나타운'], line: '바다와 항구, 그리고 오래된 골목' },
+    '수원': { bg: 'city', marks: ['수원화성', '행궁동', '광교'], line: '성곽을 따라 걷는 동네' },
+    '성남': { bg: 'city', marks: ['탄천', '판교', '모란시장'], line: '물길을 따라 빌딩이 솟은 동네' },
+    '세종': { bg: 'city', marks: ['호수공원', '정부청사', '조치원'], line: '새로 지은 거리와 넓은 호수' },
+    '춘천': { bg: 'coast', marks: ['소양강', '의암호', '명동 닭갈비'], line: '강과 호수가 마을을 감싼 동네' },
+    '강릉': { bg: 'coast', marks: ['경포바다', '안목항', '커피거리'], line: '파도 소리가 골목까지 오는 동네' },
+    '청주': { bg: 'city', marks: ['무심천', '성안길', '청남대'], line: '강을 끼고 도심이 이어진 동네' },
+    '대전': { bg: 'city', marks: ['갑천', '성심당', '한빛탑'], line: '기차가 모이는, 느긋한 도시' },
+    '전주': { bg: 'city', marks: ['객리단길', '한옥마을', '전동성당'], line: '한옥 지붕 아래 링이 있는 동네' },
+    '대구': { bg: 'city', marks: ['신천', '동성로', '팔공산'], line: '여름이 유난히 뜨거운 분지 동네' },
+    '포항': { bg: 'coast', marks: ['영일대', '구룡포', '형산강'], line: '새벽 바다에서 달리는 동네' },
+    '울산': { bg: 'coast', marks: ['태화강', '대왕암', '간절곶'], line: '강과 바다가 만나는 동네' },
+    '부산': { bg: 'coast', marks: ['광안리', '해운대', '자갈치'], line: '파도와 불빛, 가장 시끄러운 링' },
+    '제주': { bg: 'coast', marks: ['한라산', '협재바다', '성산일출봉'], line: '바람이 오래 머무는 섬 동네' }
+  };
+  var CITY_ORDER = ['목포', '무안', '여수', '순천', '나주', '광주', '서울', '인천', '수원', '성남', '세종',
+    '춘천', '강릉', '청주', '대전', '전주', '대구', '포항', '울산', '부산', '제주'];
+
+  /* 나라별 복싱 도시 — 세계 지도에서 나라를 누르면 그 도시 그림이 열린다 */
+  var FOREIGN = {
+    '일본': { city: '도쿄', bg: 'tokyo', venue: '코라쿠엔 홀', marks: ['도쿄타워', '스미다강', '벚꽃 거리'], line: '벚꽃과 강, 그리고 가장 오래된 복싱 성지' },
+    '미국': { city: '뉴욕', bg: 'ny', venue: '매디슨 스퀘어 가든', marks: ['브루클린 브리지', '이스트 리버', '센트럴파크'], line: '강 건너 마천루 아래, 세계 최대 흥행 링' },
+    '영국': { city: '런던', bg: 'london', venue: '웸블리 아레나', marks: ['템스강', '빅벤', '웸블리'], line: '안개와 붉은 버스, 복싱이 태어난 나라' },
+    '멕시코': { city: '멕시코시티', bg: 'mexico', venue: '아레나 멕시코', marks: ['소칼로', '캔들라리아', '개선문'], line: '해발 2,240m, 링 위의 열기가 가장 뜨거운 곳' }
+  };
+  var FOREIGN_PLAN = { '중국': '상하이 · 베이징', '필리핀': '마닐라', '태국': '방콕', '카자흐스탄': '알마티', '브라질': '상파울루' };
+
+  function themeOf(city) { return REGION_THEME[city] || { bg: 'coast', marks: [], line: '아직 알려지지 않은 동네' }; }
+
+  /* 긴 소개 문장을 카드 폭에 맞춰 두 줄로 */
+  function twoLines(txt, max) {
+    var t = String(txt || ''), out = [], cur = '';
+    for (var i = 0; i < t.length; i++) {
+      cur += t[i];
+      if (cur.length >= max && t[i] === ' ') { out.push(cur.trim()); cur = ''; if (out.length === 2) break; }
+    }
+    if (out.length < 2 && cur.trim()) out.push(cur.trim());
+    if (out.length === 2 && (out.join(' ').length < t.length)) out[1] = out[1].replace(/[ ,·]+$/, '') + '…';
+    return out.slice(0, 2);
+  }
+
+  /* 배경 위 따뜻한 비네트 + 종이 질감 */
+  function mapLens() {
+    return '<defs>' +
+      '<radialGradient id="mpvg" cx="50%" cy="42%" r="72%">' +
+      '<stop offset="0" stop-color="#2a1608" stop-opacity="0"/>' +
+      '<stop offset=".62" stop-color="#2a1608" stop-opacity=".06"/>' +
+      '<stop offset="1" stop-color="#2a1608" stop-opacity=".34"/>' +
+      '</radialGradient>' +
+      '<linearGradient id="mpcard" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="#fffaf0" stop-opacity=".97"/>' +
+      '<stop offset="1" stop-color="#f8e9cf" stop-opacity=".95"/>' +
+      '</linearGradient>' +
+      '</defs>';
+  }
+  /* 지도 위 이름표 카드(아래쪽) — 도시 이름 · 한 줄 소개 · 랜드마크 칩 */
+  function placeCard(title, line, marks, extra) {
+    var y = 286, h = 82;
+    var s = '<g><rect x="10" y="' + y + '" width="340" height="' + h + '" rx="12" fill="url(#mpcard)" stroke="#d9a670" stroke-width="1"/>';
+    s += '<text x="26" y="' + (y + 24) + '" font-size="15" font-weight="900" fill="#4a2e1e" font-family="Jua,system-ui,sans-serif">' + escH(title) + '</text>';
+    if (extra) s += '<text x="326" y="' + (y + 24) + '" text-anchor="end" font-size="9" font-weight="800" fill="#b0763a">' + escH(extra) + '</text>';
+    var ls = twoLines(line, 24);
+    ls.forEach(function (t, i) { s += '<text x="26" y="' + (y + 41 + i * 12) + '" font-size="9.5" fill="#7a5a3c">' + escH(t) + '</text>'; });
+    var cx = 26;
+    marks.slice(0, 3).forEach(function (m) {
+      var w = tw(m, 8.5) + 13;
+      s += '<rect x="' + cx + '" y="' + (y + 60) + '" width="' + w + '" height="15" rx="7.5" fill="#f3dcb6" stroke="#dcb682" stroke-width=".8"/>';
+      s += '<text x="' + (cx + w / 2) + '" y="' + (y + 70.8) + '" text-anchor="middle" font-size="8.5" font-weight="700" fill="#8a5a36">' + escH(m) + '</text>';
+      cx += w + 5;
+    });
+    return s + '</g>';
+  }
+  function boardBase(img) {
+    var s = svgOpen('0 0 360 430', ' style="background:#0d141c"');
+    s += mapLens();
+    s += '<image href="' + img + '" x="0" y="0" width="360" height="430" preserveAspectRatio="xMidYMid slice"/>';
+    s += '<rect x="0" y="0" width="360" height="430" fill="url(#mpvg)"/>';
+    return s;
+  }
+  /* 체육관 랜드마크 핀 — 배경 그림 위에 붙이지 않고 작은 핀과 이름표만 */
+  function gymPin(x, y, label) {
+    var w = tw(label, 8.5) + 16;
+    return '<g transform="translate(' + x + ',' + y + ')">' +
+      '<circle cx="0" cy="0" r="13" fill="#2a1a10" opacity=".2"/>' +
+      '<circle cx="0" cy="-1" r="11" fill="#fff6ea" stroke="#b5622a" stroke-width="1.8"/>' +
+      '<text y="2.4" text-anchor="middle" font-size="10.5">🥊</text>' +
+      '<rect x="' + (-w / 2) + '" y="10" width="' + w + '" height="15" rx="7.5" fill="#5a2f16" stroke="#e8c48a" stroke-width=".9"/>' +
+      '<text y="20.8" text-anchor="middle" font-size="8.5" font-weight="800" fill="#ffe6bd">' + escH(label) + '</text></g>';
+  }
+  function houseImg(t) { return (t <= 1) ? HOUSE_IMG[t] : HOUSE_IMG_HI; }
+  function houseScale(t) { return t <= 1 ? 1 : (t <= 2 ? 1.02 : (t <= 3 ? 1.08 : 1.14)); }
+
+  /* 동네: 수채화 일러스트 위에 주거 단계별 집 아이콘 핀 */
+  var SLOTS = [[86, 150], [176, 134], [266, 150], [60, 216], [182, 198], [304, 214], [108, 258], [208, 262], [300, 266]];
+  function regionSVG(md) {
+    var c = md.cities.filter(function (x) { return x.city === MAP.region; })[0];
+    var th = themeOf(MAP.region);
+    var people = c ? c.people.slice() : [];
+    people.sort(function (a, b) { return (b.me - a.me) || (b.rival - a.rival) || (b.ovr - a.ovr); });
+    var s = boardBase(MPIMG[th.bg] || MPIMG.coast);
+    /* 체육관 핀 (지역 랜드마크) */
+    s += gymPin(322, 112, '체육관');
+    if (!people.length) {
+      s += '<g><rect x="96" y="196" width="168" height="34" rx="10" fill="rgba(255,248,234,.92)" stroke="#d9a670"/>' +
+        '<text x="180" y="217" text-anchor="middle" font-size="11" font-weight="800" fill="#7a5a3c">아직 이 동네 도전자가 없어요</text></g>';
+    }
+    var lab = '';
+    people.slice(0, SLOTS.length).forEach(function (r, i) {
+      var p = SLOTS[i], t = Math.max(0, Math.min(5, r.house | 0)), sc = houseScale(t);
+      var w = 52 * sc, h = w * 0.8;
+      s += '<g data-go="card:' + escH(r.name) + '" tabindex="0" role="button" aria-label="' + escH(r.name + ' 카드') + '" transform="translate(' + p[0] + ',' + p[1] + ')">' +
+        '<rect x="-30" y="-52" width="60" height="64" fill="transparent"/>' +
+        '<ellipse cx="0" cy="2" rx="' + (w * 0.34).toFixed(1) + '" ry="4" fill="rgba(50,25,8,.22)"/>' +
+        '<image href="' + houseImg(t) + '" x="' + (-w / 2).toFixed(1) + '" y="' + (-h + 1).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '" preserveAspectRatio="xMidYMax meet"/>' +
+        (r.me ? '<g class="bob"><path d="M0 ' + (-h - 8) + 'c-5 0-8 3.6-8 7 0 5 8 11 8 11s8-6 8-11c0-3.4-3-7-8-7z" fill="#d2482a" stroke="#fff" stroke-width="1.2"/><circle cx="0" cy="' + (-h - 2) + '" r="2.4" fill="#fff"/></g>' : '') +
+        (t >= 5 ? '<path d="M-7 ' + (-h - 6) + 'l3-6 4 4 4-4 3 6z" fill="#ffcf4a" stroke="#a5781a" stroke-width=".7"/>' : '') +
+        '</g>';
+      lab += pill(p[0], p[1] + 15, r.name + (r.me ? ' (나)' : ''), houseNm(t) + ' · ' + sWon(r.wealth),
+        { fs: r.me ? 10 : 8.8, go: 'card:' + r.name, aria: r.name + ' 카드', fill: r.me ? '#ffcf7a' : r.rival ? '#ffe2d2' : '#fff6ea', stroke: r.me ? '#c07a2a' : '#d9a670' });
+    });
+    s += lab;
+    s += placeCard(MAP.region, th.line, th.marks, people.length ? people.length + '명' : '');
+    return s + '</svg>';
+  }
+
+  /* 나라: 대한민국은 손그림 지도, 그 밖의 나라는 도시 일러스트 + 대표 체육관 */
+  function foreignSVG(md) {
+    var f = FOREIGN[MAP.country];
+    var bi = (MAP.country === birthCountry()) ? birthInfo() : null;
+    var mine = bi ? '<g><rect x="72" y="236" width="216" height="26" rx="10" fill="rgba(255,240,200,.95)" stroke="#c07a2a" stroke-width="1"/>' +
+      '<text x="180" y="253" text-anchor="middle" font-size="10" font-weight="900" fill="#8a4a20">⚑ 내 출생지 · ' + escH(bi.city) + ' ' + escH((window.V99B && V99B.timeLabel ? V99B.timeLabel(bi.t) : bi.t) || '') + '</text></g>' : '';
+    var s;
+    if (f) {
+      s = boardBase(MPIMG[f.bg]);
+      s += gymPin(322, 112, f.venue);
+      s += '<g><rect x="96" y="196" width="168" height="30" rx="10" fill="rgba(255,248,234,.9)" stroke="#d9a670"/>' +
+        '<text x="180" y="215" text-anchor="middle" font-size="10" font-weight="800" fill="#7a5a3c">도전자 집계 준비 중 · 구경만 가능</text></g>';
+      s += placeCard(f.city, f.line, f.marks, MAP.country);
+      s += mine;
+    } else {
+      s = svgOpen('0 0 360 430', ' style="background:#0d141c"') + mapLens();
+      s += '<rect x="0" y="0" width="360" height="430" fill="#f6e7cb"/>';
+      s += '<g fill="#ecdcc0"><circle cx="52" cy="90" r="46"/><circle cx="308" cy="150" r="58"/><circle cx="150" cy="60" r="34"/></g>';
+      s += '<g fill="#8cbf7a" opacity=".55"><circle cx="70" cy="180" r="9"/><circle cx="300" cy="70" r="8"/><circle cx="250" cy="210" r="6"/></g>';
+      s += '<text x="180" y="176" text-anchor="middle" font-size="40" font-weight="900" fill="#e3cba4">🥊</text>';
+      s += placeCard(MAP.country, '이 나라 도전자는 다음 업데이트에 집계돼요', [FOREIGN_PLAN[MAP.country] || '준비 중'], '');
+      s += mine;
+    }
+    return s + '</svg>';
+  }
+  function boardSVG(md) {
+    if (MAP.lv === 'world') return worldSVG(md);
+    if (MAP.lv === 'country') return MAP.country === '대한민국' ? koreaSVG(md) : foreignSVG(md);
+    return regionSVG(md);
+  }
+
+  function photo(r) {
+    try {
+      if (r.img) return '<img src="' + escH(r.img) + '" alt="증명사진" draggable="false" decoding="async">';
+      return portraitHTML(r.look || null);
+    } catch (e) { return ''; }
+  }
+  function cardHTML(md, r) {
+    if (!r) return '<p class="mp-empty">카드를 찾지 못했어요.</p>';
+    var st = '';
+    if (r.me) {
+      var es = (typeof effStats === 'function' ? effStats() : S.stats) || S.stats;
+      st = '<div class="mp-stats">' + STAT_KEYS.map(function (k) {
+        var v2 = Math.round(es[k] || 0);
+        return '<div><span>' + STAT_NAMES[k] + '</span><i><b style="width:' + Math.max(4, Math.min(100, v2)) + '%"></b></i><em>' + v2 + '</em></div>';
+      }).join('') + '</div>';
+    }
+    var N = md.rows.length;
+    var birthKV = '';
+    if (r.me) {
+      var bi = birthInfo();
+      birthKV = '<div><span>출생</span><b>' + (bi
+        ? escH(bi.c + ' · ' + bi.city + ' · ' + bi.dec + '분위')
+        : '기록 없음') + '</b></div>';
+    }
+    return '<div class="mp-card' + (r.me ? ' me' : r.rival ? ' rival' : '') + '">' +
+      '<div class="mp-ph">' + photo(r) + '</div>' +
+      '<div class="mp-id"><small>' + escH(r.country) + ' · ' + escH(r.city) + (r.rival ? ' · 라이벌' : '') + '</small><b>' + escH(r.name) + (r.me ? ' <em>나</em>' : '') + '</b>' +
+      '<span>' + escH(r.tag || '') + ' · ' + r.w + '승 ' + r.l + '패</span></div>' +
+      '<div class="mp-ovr"><b>' + r.ovr + '</b><span>OVR</span></div></div>' + st +
+      '<div class="mp-kv">' +
+      birthKV +
+      '<div><span>재산</span><b>' + sWon(r.wealth) + '</b></div>' +
+      '<div><span>주거</span><b>' + escH(houseNm(r.house)) + '</b></div>' +
+      '<div><span>나라 OVR</span><b>' + r.r_ovr + '<i>/' + N + '</i></b></div>' +
+      '<div><span>나라 재력</span><b>' + r.r_wealth + '<i>/' + N + '</i></b></div>' +
+      '<div><span>지역(' + escH(r.city) + ')</span><b>' + r.r_city + '<i>/' + r.cityN + '</i></b></div>' +
+      '</div>' +
+      (MAP.lv === 'region' && MAP.region === r.city ? '' : '<button type="button" class="mp-go" data-go="region:' + escH(r.city) + '">' + escH(r.city) + ' 동네 보기 ›</button>');
+  }
+  function searchList(md, q) {
+    q = (q || '').trim(); var res = [];
+    if (!q) return md.rows.map(function (r) { return '<button type="button" data-go="card:' + escH(r.name) + '"><b>' + escH(r.name) + (r.me ? ' (나)' : '') + '</b><span>' + escH(r.city) + ' · OVR ' + r.ovr + '</span></button>'; }).join('');
+    md.rows.forEach(function (r) { if (r.name.indexOf(q) >= 0) res.push('<button type="button" data-go="card:' + escH(r.name) + '"><b>' + escH(r.name) + (r.me ? ' (나)' : '') + '</b><span>도전자 · ' + escH(r.city) + ' · OVR ' + r.ovr + '</span></button>'); });
+    md.cities.forEach(function (c) { if (c.city.indexOf(q) >= 0) res.push('<button type="button" data-go="region:' + escH(c.city) + '"><b>' + escH(c.city) + '</b><span>지역 · ' + c.n + '명 · ' + c.rank + '위</span></button>'); });
+    md.countries.forEach(function (c) { if (c.name.indexOf(q) >= 0) res.push('<button type="button" data-go="country:' + escH(c.name) + '"><b>' + escH(c.name) + '</b><span>나라 · ' + (c.n ? c.n + '명' : '준비 중') + '</span></button>'); });
+    return res.length ? res.join('') : '<p class="mp-empty">「' + escH(q) + '」 결과가 없어요.</p>';
+  }
+  function sheetHTML(md) {
+    var t = MAP.sheet; if (!t) return '';
+    var body = '', title = '';
+    if (t === 'search') {
+      title = '검색 · 도전자 · 지역';
+      body = '<input class="mp-q" type="search" enterkeyhint="search" placeholder="이름이나 지역 (예: 서도현, 부산)" value="' + escH(MAP.q || '') + '" aria-label="도전자·지역 검색">' +
+        '<div class="mp-list mp-res">' + searchList(md, MAP.q) + '</div>';
+    } else if (t === 'crank') {
+      title = '나라 랭크';
+      body = (md.me ? '<p class="mp-note">대한민국 동세대 ' + md.rows.length + '명 중 OVR <b>' + md.me.r_ovr + '위</b> · 재력 <b>' + md.me.r_wealth + '위</b></p>' : '') +
+        '<div class="mp-list">' + md.countries.map(function (c) {
+          return '<button type="button" data-go="country:' + escH(c.name) + '" class="' + (c.n ? '' : 'off') + '"><em>' + (c.rank || '-') + '</em><b>' + escH(c.name) + '</b><span>' + (c.n ? '도전자 ' + c.n + '명' : '도전자 집계 준비 중') + '</span></button>';
+        }).join('') + '</div>';
+    } else if (t === 'rrank') {
+      title = '지역 랭크 · ' + escH(MAP.country);
+      body = '<div class="mp-list">' + md.cities.map(function (c) {
+        return '<button type="button" data-go="region:' + escH(c.city) + '" class="' + (c.me ? 'me' : '') + '"><em>' + c.rank + '</em><b>' + escH(c.city) + (c.me ? ' · 우리 동네' : '') + '</b><span>' + c.n + '명 · 최고 OVR ' + c.top + ' · 재산 합 ' + sWon(c.wealth) + '</span></button>';
+      }).join('') + '</div>';
+      /* v9.9: 아직 도전자가 없는 동네도 구경할 수 있게 — 지역 특색(랜드마크)으로 안내 */
+      var rest = CITY_ORDER.filter(function (n) { return !md.cities.some(function (c) { return c.city === n; }); });
+      if (rest.length) {
+        body += '<p class="mp-note">다른 동네 구경 · 지역 특색</p><div class="mp-list">' + rest.map(function (n) {
+          var th = themeOf(n);
+          return '<button type="button" data-go="region:' + escH(n) + '" class="off"><em>·</em><b>' + escH(n) + '</b><span>' + escH((th.marks || []).join(' · ')) + ' · 도전자 없음</span></button>';
+        }).join('') + '</div>';
+      }
+    } else if (t === 'card') {
+      var who = MAP.card ? md.rows.filter(function (r) { return r.name === MAP.card; })[0] : md.me;
+      title = who && who.me ? '나의 카드' : '도전자 카드';
+      body = cardHTML(md, who);
+    }
+    return '<div class="mp-sheet" role="dialog" aria-label="' + title + '"><div class="mp-sh"><b>' + title + '</b><button type="button" data-go="close" aria-label="닫기">✕</button></div>' + body + '</div>';
+  }
+  function renderMap(m) {
+    m = m || $('.mp-map'); if (!m) return;
+    var md = model(), my = md.me, mc = md.myCity;
+    m.setAttribute('data-lv', MAP.lv);
+    var hint = MAP.lv === 'world' ? '나라를 누르세요'
+      : MAP.lv === 'country' ? (MAP.country === '대한민국' ? '도시를 누르세요' : '도시 구경 · 뒤로 가면 세계')
+      : '집을 누르면 카드';
+    var top = '<div class="mp-top"><button type="button" class="mp-back" data-go="back" aria-label="상위 지역으로"' + (MAP.lv === 'world' ? ' disabled' : '') + '>‹</button>' +
+      '<div class="mp-crumb">' + crumb() + '</div><span class="mp-hint">' + hint + '</span></div>';
+    var bot = '<div class="mp-bot"><button type="button" class="mp-search" data-go="sheet:search" aria-label="도전자·지역 검색">🔍</button>' +
+      '<div class="mp-flow">' +
+      '<button type="button" data-go="sheet:crank"' + (MAP.sheet === 'crank' ? ' class="cur"' : '') + '><small>나라</small><b>' + escH(MAP.country) + (MAP.country === '대한민국' ? ' 1위' : ' · 구경') + '</b></button><i>›</i>' +
+      '<button type="button" data-go="sheet:rrank"' + (MAP.sheet === 'rrank' ? ' class="cur"' : '') + '><small>지역</small><b>' + (mc ? escH(mc.city) + ' ' + mc.rank + '위' : '-') + '</b></button><i>›</i>' +
+      '<button type="button" class="mine' + (MAP.sheet === 'card' && !MAP.card ? ' cur' : '') + '" data-go="sheet:card"><small>나의 카드</small><b>' + (my ? 'OVR ' + my.ovr : '-') + '</b></button>' +
+      '</div></div>';
+    var bd = m.querySelector('.mp-board');
+    var bkey = MAP.lv + '|' + MAP.region + '|' + md.rows.map(function (r) { return r.name + r.house + r.city + r.wealth; }).join(',');
+    if (bd.getAttribute('data-k') !== bkey) { bd.innerHTML = boardSVG(md); bd.setAttribute('data-k', bkey); }
+    m.querySelector('.mp-ui').innerHTML = top + bot + sheetHTML(md);
+    var q = m.querySelector('.mp-q');
+    if (q) {
+      // 입력창은 다시 그리지 않고 결과 목록만 바꾼다(한글 조합이 끊기지 않게)
+      q.addEventListener('input', function () { MAP.q = q.value; var L = m.querySelector('.mp-res'); if (L) L.innerHTML = searchList(model(), MAP.q); });
+      if (MAP.focusQ) { MAP.focusQ = 0; setTimeout(function () { try { q.focus(); } catch (e) { } }, 30); }
+    }
+  }
+  function go(act) {
+    var a = act.split(':'), k = a[0], val = a.slice(1).join(':');
+    if (k === 'close') MAP.sheet = null;
+    else if (k === 'sheet') {
+      var same = MAP.sheet === val && !(val === 'card' && MAP.card);   // 남의 카드를 보다가 '나의 카드'를 누르면 닫지 말고 내 카드로
+      MAP.sheet = same ? null : val; if (val === 'card') MAP.card = null; if (val === 'search') MAP.focusQ = 1;
+    }
+    else if (k === 'world') { MAP.lv = 'world'; MAP.sheet = null; }
+    else if (k === 'back') { MAP.lv = MAP.lv === 'region' ? 'country' : 'world'; MAP.sheet = null; }
+    else if (k === 'country') {
+      /* v9.9: 다른 나라도 일러스트 도시 화면으로 들어간다(집계 전이면 구경 모드) */
+      MAP.country = val; MAP.lv = 'country'; MAP.sheet = null;
+    }
+    else if (k === 'region') { MAP.region = val; MAP.lv = 'region'; MAP.sheet = null; }
+    else if (k === 'card') { MAP.card = val; MAP.sheet = 'card'; }
+    try { SFX.play('tap'); } catch (e) { }
+    renderMap();
+  }
+  V99M.mapGo = go;
+  function ensureMap() {
+    var hero = $('.v97cmp-hero');
+    if (!hero) return null;
+    var box = hero.parentNode;
+    var m = box.querySelector('.mp-map');
+    if (!m) {
+      m = document.createElement('div'); m.className = 'mp-map';
+      m.innerHTML = '<div class="mp-board"></div><div class="mp-ui"></div>';
+      box.insertBefore(m, hero);
+      m.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-go]'); if (!b || !m.contains(b) || b.disabled) return;
+        e.stopPropagation(); e.preventDefault(); go(b.getAttribute('data-go'));
+      });
+      m.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && MAP.sheet) { MAP.sheet = null; renderMap(m); return; }
+        var g = e.target.closest && e.target.closest('svg [data-go]');
+        if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); go(g.getAttribute('data-go')); }
+      });
+      renderMap(m);
+    }
+    return m;
+  }
+  /* 집 화면: 방 그림이 cover 로 잘리면(세로로 꽉 채움) 그림 기준 % 로 찍힌 금색 핀을 잘린 그림 위 자리로 옮긴다 */
+  function fitRoomPins() {
+    document.querySelectorAll('.v7-scene-body .v8-rm-stage').forEach(function (st) {
+      var im = st.querySelector(':scope > img'); if (!im) return;
+      var W = st.clientWidth, H = st.clientHeight; if (!W || !H) return;
+      var ar = (im.naturalWidth && im.naturalHeight) ? im.naturalWidth / im.naturalHeight : 1.5;
+      var Wi = Math.max(W, H * ar), Hi = Math.max(H, W / ar), ox = (W - Wi) * 0.5, oy = (H - Hi) * 0.6;
+      if (!im.dataset.fitHook) { im.dataset.fitHook = 1; im.addEventListener('load', fitRoomPins); }
+      st.querySelectorAll('.v8-pin').forEach(function (pn) {
+        if (!pn.dataset.ox) { pn.dataset.ox = parseFloat(pn.style.left); pn.dataset.oy = parseFloat(pn.style.top); }
+        var x = ox + Wi * pn.dataset.ox / 100, y = oy + Hi * pn.dataset.oy / 100;
+        pn.style.left = (x / W * 100).toFixed(2) + '%'; pn.style.top = (y / H * 100).toFixed(2) + '%';
+        pn.style.display = (x < 12 || x > W - 12 || y < 12 || y > H - 12) ? 'none' : '';
+      });
+    });
+  }
+  (function watchMap() {
+    var pend2 = 0;
+    function run() { try { ensureMap(); } catch (e) { console.warn('[v99map] map', e); } try { fitRoomPins(); } catch (e) { } }
+    window.addEventListener('resize', function () { try { fitRoomPins(); } catch (e) { } });
+    new MutationObserver(function () {
+      if (pend2) return;
+      pend2 = requestAnimationFrame(function () { pend2 = 0; run(); });
+    }).observe(document.body, { childList: true, subtree: true });
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
+  })();
+
+})();
+</script>
+<!-- V99B -->
+<style id="v99bcss">
+/* ==========================================================================
+   v9.9 — 출생 통계 화면 (새 게임 첫 화면)
+   ========================================================================== */
+.bp-wrap{position:relative; max-width:560px; margin:0 auto; min-height:100dvh;
+  padding:calc(10px + env(safe-area-inset-top)) 13px calc(20px + env(safe-area-inset-bottom))}
+.bp-head{display:flex; align-items:center; gap:9px; margin:0 2px 12px}
+.bp-kick{flex:1; min-width:0}
+.bp-kick b{display:block; font-family:var(--latin); font-size:9.5px; letter-spacing:.22em; font-weight:900; color:#c3a674}
+.bp-kick span{display:block; font-size:9.5px; color:#7d8891; font-weight:800; margin-top:2px}
+.bp-card{position:relative; border-radius:20px; overflow:hidden; padding:17px 16px 15px;
+  background:radial-gradient(130% 92% at 50% -12%, rgba(255,214,130,.18), rgba(255,214,130,0) 62%),
+    linear-gradient(170deg,#141d2b,#080d15 80%);
+  border:1px solid rgba(255,214,130,.22);
+  box-shadow:0 26px 50px -34px #000, inset 0 1px 0 rgba(255,255,255,.07)}
+.bp-card:before{content:""; position:absolute; inset:0; pointer-events:none; opacity:.45;
+  background-image:repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 1px, transparent 1px 3px)}
+.bp-kicker{position:relative; font-size:8.5px; letter-spacing:.2em; font-weight:900; color:#8a7a5f}
+.bp-hero{position:relative; display:flex; align-items:center; gap:11px; margin-top:11px}
+.bp-code{flex:none; display:inline-grid; place-items:center; min-width:48px; height:48px; padding:0 9px;
+  border-radius:13px; font-family:var(--latin); font-size:17px; font-weight:900; letter-spacing:.08em;
+  color:#2f1d06; background:linear-gradient(180deg,#ffeec4,#e2b263);
+  border:1px solid rgba(255,255,255,.42); box-shadow:0 10px 22px -14px rgba(255,214,130,.95)}
+.bp-hero-t{min-width:0}
+.bp-country{position:relative; font-family:var(--display); font-size:27px; line-height:1.06; color:#fff;
+  letter-spacing:-.01em; text-shadow:0 4px 18px rgba(0,0,0,.6)}
+.bp-city{position:relative; font-size:13px; font-weight:900; color:#ffd08a; margin-top:4px}
+.bp-when{position:relative; font-size:10px; font-weight:800; color:#8a99ab; margin-top:6px}
+.bp-rule{position:relative; height:1px; margin:14px 0 12px;
+  background:linear-gradient(90deg, rgba(255,214,130,.5), rgba(255,214,130,0) 78%)}
+.bp-kv{position:relative; display:grid; gap:7px}
+.bp-row{display:grid; grid-template-columns:66px 1fr auto; align-items:center; gap:8px}
+.bp-row .k{font-size:9.5px; font-weight:800; color:#8a99ab}
+.bp-row .v{font-size:11.5px; font-weight:900; color:#eef4fa; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.bp-row .x{font-family:var(--num); font-size:10px; font-weight:800; color:#c3a674}
+.bp-dec{display:grid; grid-template-columns:repeat(10,1fr); gap:3px; margin:1px 0 2px}
+.bp-dec i{height:6px; border-radius:2px; background:rgba(255,255,255,.1)}
+.bp-dec i.on{background:linear-gradient(180deg,#ffe6ae,#e2b263)}
+.bp-dec i.on.hi{background:linear-gradient(180deg,#ffd0a8,#ff8f66)}
+.bp-money{position:relative; display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-top:13px}
+.bp-money>div{padding:8px 10px; border-radius:11px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.08)}
+.bp-money .k{font-size:8.5px; font-weight:800; color:#8a99ab; letter-spacing:.05em}
+.bp-money .v{font-family:var(--num); font-size:15px; font-weight:900; color:#ffe6ae; margin-top:2px}
+.bp-odds{position:relative; margin-top:12px; font-size:9.5px; font-weight:800; color:#8a99ab; line-height:1.5}
+.bp-odds b{color:#ffd08a; font-family:var(--num)}
+.bp-acts{display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-top:12px}
+.bp-acts button{height:44px; border-radius:13px; font-size:12px; font-weight:900; letter-spacing:-.01em;
+  display:flex; align-items:center; justify-content:center; gap:4px;
+  background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.14); color:#e7edf0}
+.bp-acts button:active{transform:scale(.98); background:rgba(255,255,255,.1)}
+.bp-acts button.main{border-color:rgba(255,214,130,.42); color:#ffe6ae; background:rgba(255,214,130,.1)}
+.bp-note{font-size:9.5px; line-height:1.6; color:#6f7a83; margin:11px 4px 0; text-align:center}
+.bp-note b{color:#9aa8b6}
+/* ---------- 나라 · 도시 고르기 ---------- */
+.bp-q{width:100%; margin:0 0 9px; padding:11px 12px; border-radius:11px; font-size:13px;
+  background:#0f1216; border:1px solid rgba(255,255,255,.12); color:#eef4fa}
+.bp-q::placeholder{color:#5f6a73}
+.bp-sec{font-size:9px; letter-spacing:.16em; font-weight:900; color:#c3a674; margin:6px 2px 7px}
+.bp-clist{display:grid; grid-template-columns:1fr 1fr; gap:6px}
+.bp-co{display:grid; grid-template-columns:22px 1fr auto; align-items:center; gap:6px; padding:9px 9px;
+  border-radius:11px; background:#111418; border:1px solid rgba(255,255,255,.08); color:#eef4fa; text-align:left}
+.bp-co:active{background:rgba(255,214,130,.1)}
+.bp-co em{font-style:normal; font-family:var(--num); font-size:8.5px; font-weight:900; letter-spacing:.04em;
+  color:#c3a674; text-align:center}
+.bp-co b{font-size:11.5px; font-weight:900; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.bp-co span{font-family:var(--num); font-size:9px; font-weight:800; color:#8a99ab}
+.bp-co.kr{border-color:rgba(255,214,130,.45); background:rgba(255,214,130,.08)}
+.bp-cities{display:flex; flex-wrap:wrap; gap:6px; margin:4px 0 2px}
+.bp-cities button{padding:9px 13px; border-radius:11px; font-size:12.5px; font-weight:900;
+  background:#111418; border:1px solid rgba(255,255,255,.1); color:#eef4fa}
+.bp-cities button:active{background:rgba(255,214,130,.12); border-color:rgba(255,214,130,.4)}
+.bp-pickhead{display:flex; align-items:center; gap:9px; margin:2px 2px 10px}
+.bp-pickhead .bp-code{min-width:44px; height:44px; font-size:15px; color:#2f1d06}
+.bp-pickhead b{display:block; font-family:var(--display); font-size:20px; color:#fff; line-height:1.15}
+.bp-pickhead span{display:block; font-size:9.5px; color:#8a99ab; font-weight:800; margin-top:2px}
+.bp-empty{padding:14px 2px; font-size:11px; color:#6f7a83}
+/* 연표 출생 줄 */
+.v97tl-i.k-birth:before{background:#ffd76a; box-shadow:0 0 8px rgba(255,215,106,.9)}
+.v97tl-i.k-birth .v97tl-t{color:#ffe0a4}
+@media (min-width:1000px){ .bp-wrap{max-width:620px} .bp-act2{max-width:520px; margin:9px auto 0} }
+</style>
+<script id="v99bjs">
+/* ============================================================================
+   v9.9 — 세계 출생 통계 · 가족 소득 분위 · 출생 시각  (v99b)
+   ----------------------------------------------------------------------------
+   · 새 게임 첫 화면에서 "지금 출생하기": 실제 세계 출생아 수 비율로 나라·도시를 뽑는다.
+   · 원자료: UN, World Population Prospects 2024 (2023년 추정), Our World in Data 가공 CSV.
+       아래 120개국 합 = 129,102,645명 = 2023년 세계 출생아 132,110,264명의 97.72%.
+       목록 밖 나라(2.28%)는 뽑지 않고, 목록 안에서 합이 1이 되도록 정규화한다(조건부 확률).
+   · 가구 소득 1~10분위와 출생 시각(HH:MM)은 균등 추첨.
+   · 소득 분위 → 가족 재력 티어(주거 0~5단계) → 초기 자금 · 월 용돈으로 이어진다.
+   · 뽑힌 값은 세이브(S.birth)에 남는다. 옛 BOX96 세이브는 birth=null 로 읽고 화면에서 '기록 없음'.
+   ========================================================================== */
+(function () {
+  'use strict';
+  if (window.__v99b) return;
+  window.__v99b = true;
+  var B = window.V99B = { ver: '9.9.0' };
+  var WORLD = 132110264;          /* 2023년 세계 출생아 (UN WPP 2024) */
+  var LISTED = 129102645;         /* 아래 120개국 합 = 세계의 97.72% */
+  B.world = WORLD; B.listed = LISTED; B.source = 'UN World Population Prospects 2024 · 2023년 출생아 수';
+
+  /* [ISO, 이름, 2023 출생아 수, 도시(도시|도시)] — 출생아 수 내림차순 */
+  var DATA = [
+    ['IND', '인도', 23219488, '델리|뭄바이|콜카타|첸나이|하이데라바드'],
+    ['CHN', '중국', 8899881, '베이징|상하이|광저우|청두'],
+    ['NGA', '나이지리아', 7509758, '라고스|아부자|카노|이바단'],
+    ['PAK', '파키스탄', 6882058, '카라치|라호르|이슬라마바드|페샤와르'],
+    ['IDN', '인도네시아', 4482359, '자카르타|수라바야|메단|반둥'],
+    ['COD', '콩고민주공화국', 4369683, '킨샤사|루붐바시|고마'],
+    ['ETH', '에티오피아', 4105685, '아디스아바바|디레다와|곤다르'],
+    ['USA', '미국', 3657476, '뉴욕|로스앤젤레스|시카고|휴스턴'],
+    ['BGD', '방글라데시', 3489953, '다카|치타공|실렛'],
+    ['BRA', '브라질', 2601670, '상파울루|리우데자네이루|살바도르'],
+    ['EGY', '이집트', 2405717, '카이로|알렉산드리아|기자'],
+    ['TZA', '탄자니아', 2346391, '다르에스살람|도도마|아루샤'],
+    ['MEX', '멕시코', 2037689, '멕시코시티|과달라하라|몬테레이'],
+    ['PHL', '필리핀', 1840477, '마닐라|세부|다바오'],
+    ['UGA', '우간다', 1712750, '캄팔라|진자|리라'],
+    ['SDN', '수단', 1682049, '하르툼|오름두르만|포트수단'],
+    ['KEN', '케냐', 1499998, '나이로비|몸바사|키수무'],
+    ['AFG', '아프가니스탄', 1469029, '카불|칸다하르|헤라트'],
+    ['VNM', '베트남', 1387961, '하노이|호찌민|다낭'],
+    ['YEM', '예멘', 1386914, '사나|아덴|타이즈'],
+    ['AGO', '앙골라', 1381370, '루안다|벵겔라|우암보'],
+    ['RUS', '러시아', 1297207, '모스크바|상트페테르부르크|노보시비르스크'],
+    ['MOZ', '모잠비크', 1260855, '마푸투|베이라|나мпу라'],
+    ['ZAF', '남아프리카공화국', 1186793, '요하네스버그|케이프타운|더반'],
+    ['IRN', '이란', 1173463, '테헤란|마슈하드|이스파한'],
+    ['IRQ', '이라크', 1159682, '바그다드|바스라|모술'],
+    ['NER', '니제르', 1095892, '니아메|진데르|마라디'],
+    ['TUR', '튀르키예', 1072014, '이스탄불|앙카라|이즈미르'],
+    ['MDG', '마다가스카르', 1001244, '안타나나리보|토아마시나|마하장가'],
+    ['CIV', '코트디부아르', 997001, '아비장|야무수크로|부아케'],
+    ['CMR', '카메룬', 957392, '야운데|두알라|가루아'],
+    ['MLI', '말리', 951445, '바마코|시카소|모프티'],
+    ['UZB', '우즈베키스탄', 943547, '타슈켄트|사마르칸트|나망간'],
+    ['DZA', '알제리', 905981, '알제|오랑|콘스탄틴'],
+    ['MMR', '미얀마', 903822, '양곤|만달레이|네피도'],
+    ['GHA', '가나', 888947, '아크라|쿠마시|타말레'],
+    ['TCD', '차드', 819054, '은자메나|문두|아베셰'],
+    ['SOM', '소말리아', 788763, '모가디슈|하르게이사|보사소'],
+    ['JPN', '일본', 749884, '도쿄|오사카|나고야|후쿠오카'],
+    ['BFA', '부르키나파소', 728612, '와가두구|보보디울라소|쿠두구'],
+    ['DEU', '독일', 719249, '베를린|함부르크|뮌헨'],
+    ['COL', '콜롬비아', 705009, '보고타|메데진|칼리'],
+    ['GBR', '영국', 688388, '런던|맨체스터|버밍엄'],
+    ['ZMB', '잠비아', 685565, '루사카|키트웨|은돌라'],
+    ['MWI', '말라위', 662289, '릴롱궤|블랜타이어|음주주'],
+    ['FRA', '프랑스', 638891, '파리|마르세유|리옹'],
+    ['THA', '태국', 591200, '방콕|치앙마이|콘깬'],
+    ['NPL', '네팔', 574297, '카트만두|포카라|비라트나가르'],
+    ['SAU', '사우디아라비아', 546038, '리야드|제다|메카'],
+    ['PER', '페루', 539623, '리마|아레키파|트루히요'],
+    ['SEN', '세네갈', 531890, '다카르|티에스|생루이'],
+    ['SYR', '시리아', 521601, '다마스쿠스|알레포|홈스'],
+    ['ARG', '아르헨티나', 503823, '부에노스아이레스|코르도바|로사리오'],
+    ['ZWE', '짐바브웨', 496917, '하라레|불라와요|무타레'],
+    ['GIN', '기니', 487595, '코나크리|캉칸|라베'],
+    ['BEN', '베냉', 478062, '코토누|포르토노보|파라쿠'],
+    ['BDI', '부룬디', 460882, '기테가|부줌부라|은고지'],
+    ['MYS', '말레이시아', 435989, '쿠알라룸푸르|조호르바루|조지타운'],
+    ['VEN', '베네수엘라', 426984, '카라카스|마라카이보|발렌시아'],
+    ['KAZ', '카자흐스탄', 409417, '알마티|아스타나|심켄트'],
+    ['RWA', '르완다', 395578, '키갈리|후예|무산제'],
+    ['ITA', '이탈리아', 384627, '로마|밀라노|나폴리'],
+    ['GTM', '과테말라', 377167, '과테말라시티|케살테낭고'],
+    ['KHM', '캄보디아', 361586, '프놈펜|시엠립|바탐방'],
+    ['CAN', '캐나다', 356745, '토론토|밴쿠버|몬트리올'],
+    ['PRK', '북한', 342038, '평양|함흥|청진'],
+    ['ESP', '스페인', 336821, '마드리드|바르셀로나|세비야'],
+    ['SSD', '남수단', 328308, '주바|와우|말라칼'],
+    ['LKA', '스리랑카', 324102, '콜롬보|캔디|갈레'],
+    ['POL', '폴란드', 317916, '바르샤바|크라쿠프|그단스크'],
+    ['AUS', '호주', 304340, '시드니|멜버른|브리즈번'],
+    ['TJK', '타지키스탄', 271420, '두샨베|후잔드'],
+    ['ECU', '에콰도르', 270300, '키토|과야킬|쿠엥카'],
+    ['TGO', '토고', 268455, '로메|소코데|카라'],
+    ['BOL', '볼리비아', 260151, '라파스|산타크루스|코차밤바'],
+    ['SLE', '시에라리온', 258903, '프리타운|보|케네마'],
+    ['HTI', '아이티', 258348, '포르토프랭스|카프아이시앵'],
+    ['PNG', '파푸아뉴기니', 255331, '포트모르즈비|라에'],
+    ['CAF', '중앙아프리카공화국', 238858, '방기|비아오'],
+    ['KOR', '대한민국', 236394, '목포|무안|광주|서울|인천|수원|성남|세종|춘천|강릉|청주|대전|전주|대구|포항|울산|부산|제주|여수|순천|나주'],
+    ['JOR', '요르단', 235776, '암만|이르비드|아카바'],
+    ['HND', '온두라스', 233793, '테구시갈파|산페드로술라'],
+    ['DOM', '도미니카공화국', 203183, '산토도밍고|산티아고'],
+    ['COG', '콩고공화국', 189365, '브라자빌|푸앵트누아르'],
+    ['CHL', '칠레', 176196, '산티아고|발파라이소|콘셉시온'],
+    ['MRT', '모리타니', 172885, '누악쇼트|누아디부'],
+    ['ISR', '이스라엘', 172312, '텔아비브|예루살렘|하이파'],
+    ['LBR', '라이베리아', 170065, '몬로비아|간타'],
+    ['NLD', '네덜란드', 167842, '암스테르담|로테르담|헤이그'],
+    ['TUN', '튀니지', 167729, '튀니스|스팍스|수스'],
+    ['LAO', '라오스', 163043, '비엔티안|루앙프라방'],
+    ['TKM', '투르크메니스탄', 160100, '아시가바트|투르크메나바트'],
+    ['KGZ', '키르기스스탄', 150759, '비슈케크|오시'],
+    ['PRY', '파라과이', 136778, '아순시온|시우다드델에스테'],
+    ['TWN', '대만', 132404, '타이베이|가오슝|타이중'],
+    ['NIC', '니카라과', 132214, '마나과|레온'],
+    ['AZE', '아제르바이잔', 125136, '바쿠|간자'],
+    ['LBY', '리비아', 124371, '트리폴리|벵가지'],
+    ['ARE', '아랍에미리트', 104015, '두바이|아부다비|샤르자'],
+    ['BEL', '벨기에', 101686, '브뤼셀|앤트워프'],
+    ['SLV', '엘살바도르', 99428, '산살바도르|산타아나'],
+    ['SWE', '스웨덴', 97915, '스톡홀름|예테보리'],
+    ['CUB', '쿠바', 95938, '아바나|산티아고데쿠바'],
+    ['LBN', '레바논', 93205, '베이루트|트리폴리'],
+    ['CZE', '체코', 91845, '프라하|브르노'],
+    ['OMN', '오만', 85065, '무스카트|살랄라'],
+    ['CHE', '스위스', 83702, '취리히|제네바|베른'],
+    ['AUT', '오스트리아', 77054, '빈|잘츠부르크'],
+    ['GRC', '그리스', 73661, '아테네|테살로니키'],
+    ['PAN', '파나마', 71469, '파나마시티|콜론'],
+    ['MNG', '몽골', 65019, '울란바토르|에르데네트'],
+    ['NZL', '뉴질랜드', 59236, '오클랜드|웰링턴'],
+    ['DNK', '덴마크', 57810, '코펜하겐|오르후스'],
+    ['IRL', '아일랜드', 53268, '더블린|코크'],
+    ['CRI', '코스타리카', 51969, '산호세|리몬'],
+    ['NOR', '노르웨이', 51545, '오슬로|베르겐'],
+    ['KWT', '쿠웨이트', 49342, '쿠웨이트시티|알아마디'],
+    ['SGP', '싱가포르', 47472, '싱가포르'],
+    ['FIN', '핀란드', 43556, '헬싱키|탐페레'],
+    ['URY', '우루과이', 33443, '몬테비데오|살토']
+  ];
+
+  /* ---------- 값 표 ---------- */
+  var TIERS = [
+    { t: 0, house: '반지하 · 노후 옥탑방', cash: 8000, allow: 12000, line: '월세 걱정이 집 안에 늘 있다' },
+    { t: 1, house: '낡은 다세대 빌라 원룸', cash: 22000, allow: 24000, line: '좁아도 내 방은 있다' },
+    { t: 2, house: '역세권 오피스텔', cash: 50000, allow: 38000, line: '평범한 동네, 평범한 살림' },
+    { t: 3, house: '신축 브랜드 아파트', cash: 120000, allow: 60000, line: '학원도 차도 부족함이 없다' },
+    { t: 4, house: '고급 아파트 · 홈짐', cash: 300000, allow: 95000, line: '집에 운동 기구가 있다' },
+    { t: 5, house: '고급 단독주택 · 홈짐', cash: 900000, allow: 180000, line: '마당과 홈짐, 상위 1%' }
+  ];
+  function tierOf(dec) { return dec <= 2 ? 0 : dec <= 4 ? 1 : dec <= 6 ? 2 : dec <= 8 ? 3 : dec === 9 ? 4 : 5; }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function timeLabel(t) {
+    var p = String(t || '').split(':'); if (p.length < 2) return '';
+    var h = parseInt(p[0], 10), m = parseInt(p[1], 10);
+    if (isNaN(h) || isNaN(m)) return '';
+    var ap = h < 12 ? '오전 ' : '오후 ';
+    var hh = h === 0 ? 12 : (h > 12 ? h - 12 : h);
+    return ap + hh + ':' + pad2(m);
+  }
+  function decRange(d) {
+    if (d <= 1) return '하위 0~10%';
+    if (d >= 10) return '하위 90~100% · 상위 1% 포함';
+    return '하위 ' + ((d - 1) * 10) + '~' + (d * 10) + '%';
+  }
+  function wonTxt(n) { return String(Math.round(n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '원'; }
+  /* ISO3 → ISO2 (화면에는 두 글자 코드 배지로 쓴다) / ISO3 → M49 숫자(지도에서 그 나라 땅을 칠할 때) */
+  var M49 = {
+    IND:'356', CHN:'156', NGA:'566', PAK:'586', IDN:'360', COD:'180', ETH:'231', USA:'840',
+    BGD:'050', BRA:'076', EGY:'818', TZA:'834', MEX:'484', PHL:'608', UGA:'800', SDN:'729',
+    KEN:'404', AFG:'004', VNM:'704', YEM:'887', AGO:'024', RUS:'643', MOZ:'508', ZAF:'710',
+    IRN:'364', IRQ:'368', NER:'562', TUR:'792', MDG:'450', CIV:'384', CMR:'120', MLI:'466',
+    UZB:'860', DZA:'012', MMR:'104', GHA:'288', TCD:'148', SOM:'706', JPN:'392', BFA:'854',
+    DEU:'276', COL:'170', GBR:'826', ZMB:'894', MWI:'454', FRA:'250', THA:'764', NPL:'524',
+    SAU:'682', PER:'604', SEN:'686', SYR:'760', ARG:'032', ZWE:'716', GIN:'324', BEN:'204',
+    BDI:'108', MYS:'458', VEN:'862', KAZ:'398', RWA:'646', ITA:'380', GTM:'320', KHM:'116',
+    CAN:'124', PRK:'408', ESP:'724', SSD:'728', LKA:'144', POL:'616', AUS:'036', TJK:'762',
+    ECU:'218', TGO:'768', BOL:'068', SLE:'694', HTI:'332', PNG:'598', CAF:'140', KOR:'410',
+    JOR:'400', HND:'340', DOM:'214', COG:'178', CHL:'152', MRT:'478', ISR:'376', LBR:'430',
+    NLD:'528', TUN:'788', LAO:'418', TKM:'795', KGZ:'417', PRY:'600', TWN:'158', NIC:'558',
+    AZE:'031', LBY:'434', ARE:'784', BEL:'056', SLV:'222', SWE:'752', CUB:'192', LBN:'422',
+    CZE:'203', OMN:'512', CHE:'756', AUT:'040', GRC:'300', PAN:'591', MNG:'496', NZL:'554',
+    DNK:'208', IRL:'372', CRI:'188', NOR:'578', KWT:'414', SGP:'702', FIN:'246', URY:'858'
+  };
+  B.m49 = M49;
+  var ISO2 = {
+    IND:'IN', CHN:'CN', NGA:'NG', PAK:'PK', IDN:'ID', COD:'CD', ETH:'ET', USA:'US', BGD:'BD',
+    BRA:'BR', EGY:'EG', TZA:'TZ', MEX:'MX', PHL:'PH', UGA:'UG', SDN:'SD', KEN:'KE', AFG:'AF',
+    VNM:'VN', YEM:'YE', AGO:'AO', RUS:'RU', MOZ:'MZ', ZAF:'ZA', IRN:'IR', IRQ:'IQ', NER:'NE',
+    TUR:'TR', MDG:'MG', CIV:'CI', CMR:'CM', MLI:'ML', UZB:'UZ', DZA:'DZ', MMR:'MM', GHA:'GH',
+    TCD:'TD', SOM:'SO', JPN:'JP', BFA:'BF', DEU:'DE', COL:'CO', GBR:'GB', ZMB:'ZM', MWI:'MW',
+    FRA:'FR', THA:'TH', NPL:'NP', SAU:'SA', PER:'PE', SEN:'SN', SYR:'SY', ARG:'AR', ZWE:'ZW',
+    GIN:'GN', BEN:'BJ', BDI:'BI', MYS:'MY', VEN:'VE', KAZ:'KZ', RWA:'RW', ITA:'IT', GTM:'GT',
+    KHM:'KH', CAN:'CA', PRK:'KP', ESP:'ES', SSD:'SS', LKA:'LK', POL:'PL', AUS:'AU', TJK:'TJ',
+    ECU:'EC', TGO:'TG', BOL:'BO', SLE:'SL', HTI:'HT', PNG:'PG', CAF:'CF', KOR:'KR', JOR:'JO',
+    HND:'HN', DOM:'DO', COG:'CG', CHL:'CL', MRT:'MR', ISR:'IL', LBR:'LR', NLD:'NL', TUN:'TN',
+    LAO:'LA', TKM:'TM', KGZ:'KG', PRY:'PY', TWN:'TW', NIC:'NI', AZE:'AZ', LBY:'LY', ARE:'AE',
+    BEL:'BE', SLV:'SV', SWE:'SE', CUB:'CU', LBN:'LB', CZE:'CZ', OMN:'OM', CHE:'CH', AUT:'AT',
+    GRC:'GR', PAN:'PA', MNG:'MN', NZL:'NZ', DNK:'DK', IRL:'IE', CRI:'CR', NOR:'NO', KWT:'KW',
+    SGP:'SG', FIN:'FI', URY:'UY'
+  };
+  /* 국기 이모지(🇰🇷)는 기기 폰트에 따라 두 글자 네모로 보여서, 어디서나 같은 두 글자 코드 배지를 쓴다 */
+  function codeOf(cc) { return ISO2[cc] || String(cc).slice(0, 2); }
+
+  /* ---------- 국가 목록 · 누적 확률 ---------- */
+  var CO = DATA.map(function (r) {
+    return { cc: r[0], n: r[1], w: r[2], cities: String(r[3]).split('|'), code: codeOf(r[0]) };
+  });
+  var TOTAL = 0, CUM = [];
+  CO.forEach(function (c) { TOTAL += c.w; CUM.push(TOTAL); });
+  B.countries = CO.map(function (c, i) {
+    return { cc: c.cc, n: c.n, w: c.w, p: c.w / TOTAL, rank: i + 1, code: c.code, cities: c.cities };
+  });
+  B.total = TOTAL;
+  B.tiers = TIERS;
+  B.tierOf = tierOf;
+  B.timeLabel = timeLabel;
+  B.decRange = decRange;
+  B.data = DATA;
+
+  function findCountry(v) {
+    if (!v) return null;
+    for (var i = 0; i < CO.length; i++) if (CO[i].cc === v || CO[i].n === v) return CO[i];
+    return null;
+  }
+  B.find = findCountry;
+
+  function mk(c, city, dec) {
+    var d = dec || (1 + Math.floor(Math.random() * 10));
+    d = Math.max(1, Math.min(10, d | 0));
+    return {
+      cc: c.cc, c: c.n, code: c.code, city: city || c.cities[0],
+      t: pad2(Math.floor(Math.random() * 24)) + ':' + pad2(Math.floor(Math.random() * 60)),
+      dec: d, tier: tierOf(d), p: c.w / TOTAL
+    };
+  }
+  /* 실제 통계 비율로 뽑기 */
+  B.roll = function () {
+    var r = Math.random() * TOTAL, i = 0;
+    while (i < CUM.length - 1 && r >= CUM[i]) i++;
+    var c = CO[i];
+    return mk(c, c.cities[Math.floor(Math.random() * c.cities.length)]);
+  };
+  /* 나라/도시 직접 고르기 — 소득 분위·출생 시각은 그대로 추첨 */
+  B.direct = function (cc, city, dec) {
+    var c = findCountry(cc); if (!c) return null;
+    var ci = (city && c.cities.indexOf(city) >= 0) ? city : c.cities[0];
+    return mk(c, ci, dec);
+  };
+
+  /* ---------- 세이브 ---------- */
+  function applyTo(st, b) {
+    if (!st) return;
+    if (!b) { if (st.birth === undefined) st.birth = null; return; }
+    st.birth = { c: b.c, cc: b.cc, city: b.city, t: b.t, dec: b.dec, tier: b.tier, p: b.p };
+    var tr = TIERS[tierOf(b.dec)];
+    var survey = (st.allowance || 0) - 38000;              /* 인트로 설문이 더하고 뺀 값 */
+    st.allowance = Math.max(5000, Math.round(tr.allow + survey));
+    st.money = tr.cash + (st.home === '넉넉' ? 30000 : 0);
+    try { st.pct = percentile(wealthOf(st)); st.prevPct = st.pct; } catch (e) { }
+    try {
+      ensureState(st);
+      var v = st.v97;
+      if (v && Array.isArray(v.tl) && !v.tl.some(function (e) { return e.k === 'birth'; })) {
+        v.tl.unshift({
+          n: 0, a: 0, k: 'birth',
+          t: '출생 · ' + b.c + ' ' + b.city,
+          s: timeLabel(b.t) + ' · 가구 소득 ' + b.dec + '분위 · 가족 주거 ' + tr.t + '단계(' + tr.house + ')'
+        });
+      }
+    } catch (e) { }
+  }
+  B.applyTo = applyTo;
+
+  /* ---------- 화면 ---------- */
+  function escH(t) {
+    return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function pctTxt(p) { return p < 0.01 ? (p * 100).toFixed(2) + '%' : (p * 100).toFixed(1) + '%'; }
+  B.pctTxt = pctTxt;
+
+  function renderBirth() {
+    document.body.classList.remove('night');
+    document.body.classList.add('hub');
+    var b = B.cur || (B.cur = B.roll());
+    var tr = TIERS[tierOf(b.dec)];
+    var rank = 0;
+    for (var j = 0; j < CO.length; j++) { if (CO[j].cc === b.cc) { rank = j + 1; break; } }
+    var dec = '';
+    for (var i = 1; i <= 10; i++) dec += '<i class="' + (i <= b.dec ? 'on' : '') + (i >= 9 ? ' hi' : '') + '"></i>';
+    var html = '<div class="bp-wrap">' +
+      '<div class="bp-head">' +
+      '<button class="hub-tool" onclick="UI.backBirth()" aria-label="뒤로">' + icon('chevL') + '</button>' +
+      '<div class="bp-kick"><b>BIRTH LOTTERY</b><span>세계 출생 통계로 뽑는 첫 운</span></div>' +
+      '<button class="hub-tool" data-nosfx="1" onclick="UI.sound(true)" aria-label="소리">' + icon(SFX.isMuted() ? 'mute' : 'sound') + '</button>' +
+      '</div>' +
+      '<div class="bp-card">' +
+      '<div class="bp-kicker">지금, 이 지구에 태어난다면</div>' +
+      '<div class="bp-hero"><span class="bp-code">' + escH(b.code || '') + '</span>' +
+      '<div class="bp-hero-t"><div class="bp-country">' + escH(b.c) + '</div>' +
+      '<div class="bp-city">' + escH(b.city) + '</div></div></div>' +
+      '<div class="bp-when">' + escH(timeLabel(b.t)) + ' 출생 · 가구 소득 ' + b.dec + '분위</div>' +
+      '<div class="bp-rule"></div>' +
+      '<div class="bp-kv">' +
+      '<div class="bp-row"><span class="k">출생 시각</span><span class="v">' + escH(timeLabel(b.t)) + '</span><span class="x">' + escH(b.t) + '</span></div>' +
+      '<div class="bp-row"><span class="k">가구 소득</span><span class="v">' + b.dec + '분위 · ' + escH(decRange(b.dec)) + '</span><span class="x">/10</span></div>' +
+      '<div class="bp-dec">' + dec + '</div>' +
+      '<div class="bp-row"><span class="k">가족 주거</span><span class="v">' + tr.t + '단계 · ' + escH(tr.house) + '</span><span class="x">T' + tr.t + '</span></div>' +
+      '<div class="bp-row"><span class="k">집안 형편</span><span class="v">' + escH(tr.line) + '</span><span class="x"></span></div>' +
+      '</div>' +
+      '<div class="bp-money">' +
+      '<div><div class="k">초기 자금</div><div class="v">' + wonTxt(tr.cash) + '</div></div>' +
+      '<div><div class="k">월 용돈</div><div class="v">' + wonTxt(tr.allow) + '</div></div>' +
+      '</div>' +
+      '<div class="bp-odds">이 나라에서 태어날 확률 <b>' + pctTxt(b.p) + '</b> · 120개국 중 <b>' + (rank || '-') + '위</b></div>' +
+      '</div>' +
+      '<div class="bp-acts">' +
+      '<button onclick="UI.birthRoll()">🎲 다시 굴리기</button>' +
+      '<button onclick="UI.birthPick()">🌍 나라·도시 고르기</button>' +
+      '</div>' +
+      '<div class="bp-act2">' +
+      '<button class="btn-go" style="margin-top:9px" onclick="UI.birthStart()">이 아이로 시작' + icon('arrow') + '</button>' +
+      '</div>' +
+      '<div class="bp-note">태어난 나라·도시가 지도에 찍혀요.<br>국내 출생이면 그 동네가 내 지역, 해외 출생이면 출생지가 세계 지도에 남아요.</div>' +
+      '<div class="bp-note" style="margin-top:6px;color:#55606a">' + escH(B.source) + ' · 목록 120개국이 세계 출생의 97.7%</div>' +
+      '</div>';
+    if (window.APP) APP.innerHTML = html; else document.getElementById('app').innerHTML = html;
+    window.scrollTo(0, 0);
+  }
+  B.renderBirth = renderBirth;
+
+  function countryListHTML(q) {
+    var s = q ? String(q).trim() : '';
+    var out = '', n = 0;
+    CO.forEach(function (c, i) {
+      if (s && c.n.indexOf(s) < 0) return;
+      n++;
+      out += '<button class="bp-co' + (c.cc === 'KOR' ? ' kr' : '') + '" onclick="UI.birthPickCountry(\'' + c.cc + '\')">' +
+        '<em>' + escH(c.code) + '</em><b>' + escH(c.n) + '</b><span>' + pctTxt(c.w / TOTAL) + '</span></button>';
+    });
+    return n ? out : '<div class="bp-empty">「' + escH(s) + '」에 맞는 나라가 없어요.</div>';
+  }
+
+  function renderPick() {
+    document.body.classList.remove('night');
+    document.body.classList.add('hub');
+    var sel = B.pickCC ? findCountry(B.pickCC) : null;
+    var html = '<div class="bp-wrap">' +
+      '<div class="bp-head">' +
+      '<button class="hub-tool" onclick="UI.birthPickBack()" aria-label="뒤로">' + icon('chevL') + '</button>' +
+      '<div class="bp-kick"><b>PICK A PLACE</b><span>나라 · 도시 직접 고르기</span></div>' +
+      '<span style="width:1px"></span>' +
+      '</div>';
+    if (sel) {
+      html += '<div class="bp-pickhead"><span class="bp-code">' + escH(sel.code) + '</span><div><b>' + escH(sel.n) + '</b>' +
+        '<span>출생 확률 ' + pctTxt(sel.w / TOTAL) + ' · 도시를 고르세요</span></div></div>' +
+        '<div class="bp-clist" style="grid-template-columns:1fr 1fr">' +
+        sel.cities.map(function (city) {
+          return '<button class="bp-co" style="grid-template-columns:1fr" onclick="UI.birthPickCity(\'' + sel.cc + '\',\'' + city + '\')"><b>' + escH(city) + '</b></button>';
+        }).join('') + '</div>' +
+        '<div class="bp-note">도시를 고르면 출생 시각과 가구 소득 분위는 그대로 새로 뽑혀요.</div>' +
+        '<div class="bp-act2"><button class="btn-go" style="margin-top:10px" onclick="UI.birthPickBack2()">나라 다시 고르기</button></div>';
+    } else {
+      html += '<input id="bpq" class="bp-q" type="search" enterkeyhint="search" autocomplete="off" placeholder="나라 검색 (예: 인도, 캐나다)" value="' + escH(B.q || '') + '" oninput="UI.birthPickQuery(this.value)">' +
+        '<div class="bp-sec">출생 확률 높은 순 · 120개국</div>' +
+        '<div class="bp-clist" id="bpcl">' + countryListHTML(B.q || '') + '</div>';
+    }
+    html += '</div>';
+    if (window.APP) APP.innerHTML = html; else document.getElementById('app').innerHTML = html;
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- UI 연결 ---------- */
+  var SFXok = function (name) { try { SFX.play(name); } catch (e) { } };
+  UI.birthRoll = function () { B.cur = B.roll(); renderBirth(); SFXok('card'); };
+  UI.birthPick = function () { B.q = ''; B.pickCC = null; renderPick(); SFXok('tap'); };
+  UI.birthPickQuery = function (v) {
+    B.q = v || '';
+    var box = document.getElementById('bpcl');
+    if (box) box.innerHTML = countryListHTML(B.q);
+  };
+  UI.birthPickCountry = function (cc) { B.pickCC = cc; renderPick(); SFXok('tap'); };
+  UI.birthPickBack2 = function () { B.pickCC = null; renderPick(); SFXok('tap'); };
+  UI.birthPickCity = function (cc, city) {
+    var b = B.direct(cc, city);
+    if (!b) return;
+    B.cur = b; B.pickCC = null; renderBirth(); SFXok('card');
+  };
+  UI.birthPickBack = function () { B.pickCC = null; B.q = ''; renderBirth(); SFXok('tap'); };
+  UI.birthStart = function () {
+    if (!G2.create) G2.create = { step: 0, ans: {}, traits: [], traitPts: 3 };
+    G2.create.birth = B.cur || B.roll();
+    G2.create.step = 0;
+    G2.view = 'create';
+    renderCreate();
+    SFXok('tap');
+  };
+  UI.birthDirect = function (cc, city, dec) {
+    var b = B.direct(cc || 'KOR', city || '목포', dec);
+    if (b) B.cur = b;
+    return B.cur;
+  };
+  UI.backBirth = function () {
+    B.cur = null; B.pickCC = null;
+    G2.view = 'title';
+    renderTitle();
+  };
+
+  /* ---------- 새 게임 첫 화면 = 출생 화면 ---------- */
+  var _startCreate = window.startCreate;
+  window.startCreate = function () {
+    try {
+      G2.create = {
+        step: 0, name: (S && S.name) || '김도윤', ans: {}, birth: null,
+        look: (S && S.look) || defaultLook(),
+        body: S ? { height: bodyOf().height, weight: bodyOf().weight, cls: wclassIndex(bodyOf().weight) }
+          : { height: 172, weight: 56, cls: 1 },
+        traits: [], traitPts: 3
+      };
+      G2.view = 'birth';
+      B.cur = B.roll();
+      renderBirth();
+      return;
+    } catch (e) {
+      try { console.warn('[v99b] birth screen', e); } catch (e2) { }
+    }
+    return _startCreate.apply(this, arguments);
+  };
+  /* 이름 화면에서 뒤로 → 출생 화면 */
+  var _backCreate = UI.backCreate;
+  UI.backCreate = function () {
+    try {
+      if (G2 && G2.create && G2.create.step === 0 && B.cur) { G2.view = 'birth'; renderBirth(); return; }
+    } catch (e) { }
+    return _backCreate.apply(this, arguments);
+  };
+
+  /* 새 인생 = newState 직후에 출생값을 얹는다 (유산 계승 계산 전) */
+  var _newState = window.newState;
+  window.newState = function () {
+    var st = _newState.apply(this, arguments);
+    try { applyTo(st, (G2.create && G2.create.birth) || B.cur || null); } catch (e) { }
+    return st;
+  };
+
+  /* 옛 세이브: birth 없음 → null 로 채운다(화면에서 '기록 없음') */
+  var _ensure = window.ensureState;
+  window.ensureState = function (st) {
+    st = _ensure.apply(this, arguments);
+    if (st && st.birth === undefined) st.birth = null;
+    return st;
+  };
+
+  /* 구 랭킹 화면(rankRows)의 내 도시도 출생/거점에 맞춘다 */
+  var _rankRows = window.rankRows;
+  if (typeof _rankRows === 'function') {
+    window.rankRows = function () {
+      var rows = _rankRows.apply(this, arguments);
+      try {
+        if (S && S.birth && S.birth.c === '대한민국') {
+          for (var i = 0; i < rows.length; i++) if (rows[i].me) rows[i].city = S.birth.city;
+        }
+      } catch (e) { }
+      return rows;
+    };
+  }
+})();
+</script>
+<!-- V99BE -->
+
+<!-- V99MAPE -->
+<!-- ============================================================================
+     3D (v10 하이브리드): 기능 플래그로만 켠다. 기본 OFF → 2D 실행에서는 three.js·glb 요청이 0.
+     켜는 법: index.html 의 ENABLE_3D 를 true 로 바꾸거나, 주소에 ?3d=1 을 붙인다(그 실행만).
+     ========================================================================== -->
+<script id="v99flags">
+  window.BOXING_FLAGS = window.BOXING_FLAGS || { ENABLE_3D: false };
+  try { if (/[?&]3d=1(?:&|$)/.test(location.search)) window.BOXING_FLAGS.ENABLE_3D = true; } catch (e) { }
+</script>
+<script id="v99load3d">
+/* 3D 코드·에셋은 플래그가 켜졌을 때만 순서대로 내려받는다 (2D 기본 실행은 이 블록에서 즉시 빠진다) */
+(function () {
+  if (window.__v99load3d) return;
+  window.__v99load3d = true;
+  var F = window.BOXING_FLAGS || {};
+  if (!F.ENABLE_3D) return;
+  var css = document.createElement('link');
+  css.rel = 'stylesheet'; css.href = 'assets/3d/r3d.css';
+  (document.head || document.documentElement).appendChild(css);
+  var files = [
+    'assets/3d/lib/three.min.js',
+    'assets/3d/r3d.js',
+    'assets/3d/r3d-vrm.js',
+    'assets/3d/r3d-scenes.js',
+    'assets/3d/r3d-ring.js',
+    'assets/3d/r3d-wire.js'
+  ];
+  (function next(i) {
+    if (i >= files.length) return;
+    var s = document.createElement('script');
+    s.src = files[i];
+    s.async = false;
+    s.onload = function () { next(i + 1); };
+    s.onerror = function () { try { console.warn('[3d] 로드 실패', files[i]); } catch (e) { } };
+    (document.body || document.documentElement).appendChild(s);
+  })(0);
+})();
+</script>
+<!-- V993DE -->
+
 </body>
 </html>

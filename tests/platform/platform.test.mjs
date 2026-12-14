@@ -78,24 +78,22 @@ test('가짜 네이티브: 보상형 광고는 테스트 ID 로만 요청하고,
   await g.close();
 });
 
-test('가짜 네이티브: 스페셜 팩은 가짜 결제 승인 후에만 지급, 취소하면 지급 없음', async () => {
+test('가짜 네이티브: 스페셜 팩은 게임 머니로만 산다 (현금 결제 시트 없음 · 돈 모자라면 지급 없음)', async () => {
   const g = await openGame({ root: www, init: FAKE_CAP });
   const p = g.page;
   await createCharacter(p);
   const pow0 = await p.evaluate(() => S.stats.pow);
-  await p.evaluate(() => { UI.v97Store('pack'); });
+  await p.evaluate(() => { S.money = 1000; UI.v97Store('pack'); });
   await p.waitForTimeout(200);
-  assert.match(await p.evaluate(() => document.body.innerText), /테스트 결제/);
-  await p.click('text=취소');
-  await p.waitForTimeout(200);
-  assert.equal(await p.evaluate(() => !!S.v97.store.pack), false);
+  assert.doesNotMatch(await p.evaluate(() => document.body.innerText), /결제/);
+  assert.equal(await p.evaluate(() => !!S.v97.store.pack), false, '돈이 모자라면 지급 없음');
   assert.equal(await p.evaluate(() => S.stats.pow), pow0);
-  await p.evaluate(() => { UI.v97Store('pack'); });
-  await p.waitForTimeout(200);
-  await p.click('text=가짜 결제 승인');
+  await p.evaluate(() => { S.money = 100000; UI.v97Store('pack'); });
   await p.waitForTimeout(300);
   assert.equal(await p.evaluate(() => !!S.v97.store.pack), true);
+  assert.equal(await p.evaluate(() => S.money), 40000, '게임 머니 60,000원 차감');
   assert.ok(Math.abs((await p.evaluate(() => S.stats.pow)) - Math.min(99, pow0 + 0.8)) < 1e-9);
+  assert.equal(await p.evaluate(() => 'FakeIAP' in window.Monetize), false, '현금 결제 경로 없음');
   assert.deepEqual(g.errors, []);
   await g.close();
 });
