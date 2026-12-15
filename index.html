@@ -23823,7 +23823,7 @@ body.v7[data-gym="steel"]{background-image:url(assets/gym-steel.jpg)}
   letter-spacing:.14em; font-weight:900; color:#c9f24d; opacity:.8}
 
 /* --- 첫 스파링 튜토리얼 카드 --- */
-.v914-tut{position:absolute; left:8px; right:8px; top:calc(3px + env(safe-area-inset-top)); z-index:30;
+.v914-tut{position:relative; left:0; right:0; margin:5px 8px 0; z-index:30;
   padding:5px 8px; border-radius:11px; background:rgba(10,16,24,.95);
   border:1px solid rgba(255,208,106,.42); box-shadow:0 6px 16px rgba(0,0,0,.45)}
 .v914-tut-h{display:flex; align-items:center; gap:6px; min-width:0}
@@ -24590,7 +24590,9 @@ body.v7[data-gym="steel"]{background-image:url(assets/gym-steel.jpg)}
       '<span class="hk"><i>J K L</i>펀치</span><span class="hk"><i>SPACE</i>가드</span>' +
       '<button class="v914-auto' + (S.flags.auto ? ' on' : '') + '" id="v914auto" onclick="V914.sparAuto()">AUTO ' + (S.flags.auto ? 'ON' : 'OFF') + '</button>' +
       '<button class="v914-quit" onclick="V914.tutQuit()">그만</button></div>';
-    arena.appendChild(d);
+    var hp = document.getElementById('hpwrap');
+    if (hp && hp.parentNode) hp.parentNode.insertBefore(d, hp.nextSibling);
+    else arena.appendChild(d);
   }
 
   /* 스파링 AUTO 옵션 — 튜토리얼·스파링 중 언제든 켜고 끈다 */
