@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- 링 위의 계절 · 복싱 인생 — build v9.10 (용돈 0원 자립 · 나라별 실제 알바 · 어둠의 유혹/배드 엔딩 · 레이어 겹침 수정) -->
+<!-- 링 위의 계절 · 복싱 인생 — build v9.14 (알바별 미니게임 · 감량 러닝 페이스 · 첫 스파링 튜토리얼/AUTO · 타격감 보강) -->
 <html lang="ko" data-wide>
 <head>
 <meta charset="utf-8">
@@ -23694,6 +23694,1210 @@ body.v7[data-gym="steel"]{background-image:url(assets/gym-steel.jpg)}
 })();
 </script>
 
+<!-- V914S -->
+<style id="v914css">
+/* ============================================================================
+   v9.14 — P1(재미·몰입) 화면: 알바 미니게임 · 러닝 미니게임 · 첫 스파링 튜토리얼
+   기존 v93mg(미니훈련) 시트와 같은 결로 맞춘다. 2D · 새 이미지 없음.
+   ========================================================================== */
+.v914mg{padding-bottom:calc(20px + env(safe-area-inset-bottom))!important}
+.v914mg-top{display:flex; align-items:center; gap:8px; margin-bottom:5px}
+.v914mg-k{font-size:8.5px; letter-spacing:.2em; font-weight:900; color:#ffd76a}
+.v914mg-quit{margin-left:auto; padding:4px 9px; border-radius:9px; font-size:9.5px; font-weight:800;
+  color:#cfe0ef; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.14)}
+.v914mg-quit:active{transform:scale(.96)}
+.v914mg-t{font-size:20px; font-weight:900; letter-spacing:-.03em; margin:0}
+.v914mg-s{font-size:10.5px; color:#93a3b6; line-height:1.45; margin-top:2px}
+.v914mg-stage{position:relative; height:148px; margin:10px 0 8px; border-radius:16px; overflow:hidden;
+  background:radial-gradient(120% 90% at 50% 0%, #1e2b3c 0%, #0c1219 72%); border:1px solid rgba(255,255,255,.08)}
+.v914mg-pips{display:flex; gap:5px; justify-content:center; margin:1px 0 5px; min-height:7px}
+.v914mg-pips i{width:7px; height:7px; border-radius:50%; background:rgba(255,255,255,.18)}
+.v914mg-pips i.p{background:#ffe08a; box-shadow:0 0 7px rgba(255,224,138,.85)}
+.v914mg-pips i.g{background:#a7f08a}
+.v914mg-pips i.m{background:#ff9b85}
+.v914mg-pop{position:absolute; left:50%; top:34%; transform:translate(-50%,-50%); font-size:22px;
+  font-weight:900; letter-spacing:.06em; opacity:0; pointer-events:none; z-index:6;
+  font-family:var(--display,inherit)}
+.v914mg-pop.on{animation:v914pop .62s ease-out}
+.v914mg-pop.perfect{color:#ffe08a; text-shadow:0 0 18px rgba(255,200,90,.8)}
+.v914mg-pop.good{color:#a7f08a}
+.v914mg-pop.miss{color:#ff9b85}
+@keyframes v914pop{0%{opacity:0; transform:translate(-50%,-50%) scale(.6)}
+  30%{opacity:1; transform:translate(-50%,-50%) scale(1.14)}
+  100%{opacity:0; transform:translate(-50%,-50%) scale(1)}}
+.v914mg-sum{min-height:15px; margin-top:5px; font-size:10.5px; color:#9aa8b8; text-align:center}
+.v914mg-sum b{color:#ffe08a}
+.v914-tap{width:100%; height:68px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
+  border-radius:18px; border:1px solid rgba(255,208,106,.5);
+  background:linear-gradient(180deg,#ffe4a3,#f2b53d); color:#241a06; font-size:16px; font-weight:900; line-height:1.15;
+  letter-spacing:-.01em; box-shadow:0 9px 20px rgba(240,170,50,.24)}
+.v914-tap small{display:block; font-size:9px; font-weight:800; color:rgba(26,18,6,.62); letter-spacing:0; line-height:1.3; margin-top:1px}
+.v914-tap:active{transform:scale(.985)}
+.v914-tap:disabled{filter:grayscale(.6); opacity:.6}
+.v914-two{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+.v914-two button{height:60px; border-radius:16px; font-size:15px; font-weight:900; color:#eef5fb;
+  background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.16)}
+.v914-two button:active{transform:scale(.98)}
+.v914-two button.l{border-color:rgba(140,200,255,.45); color:#cfe8ff}
+.v914-two button.r{border-color:rgba(255,190,140,.45); color:#ffe0c4}
+.v914-ans{display:grid; grid-template-columns:repeat(3,1fr); gap:7px}
+.v914-ans button{height:54px; border-radius:14px; font-size:14px; font-weight:900; color:#241a06;
+  background:linear-gradient(180deg,#f4f9ff,#cfdae6); border:1px solid rgba(255,255,255,.5)}
+.v914-ans button:active{transform:scale(.97)}
+
+/* --- 전단지·배달: 문 틈 --- */
+.v914-door{position:absolute; left:50%; top:7px; transform:translateX(-50%); width:96px; height:134px;
+  border-radius:10px; background:linear-gradient(180deg,#2b3442,#171d26);
+  border:1px solid rgba(255,255,255,.12); box-shadow:inset 0 0 26px rgba(0,0,0,.55)}
+.v914-slot{position:absolute; left:7px; right:7px; height:36px; border-radius:7px;
+  background:rgba(201,242,77,.10); border:1px solid rgba(201,242,77,.30); transition:top .12s ease}
+.v914-slot i{position:absolute; left:0; right:0; top:50%; height:16px; margin-top:-8px; border-radius:4px;
+  background:rgba(255,208,106,.42); border:1px solid rgba(255,224,138,.85)}
+.v914-scan{position:absolute; left:-10px; right:-10px; height:3px; border-radius:2px; background:#fff;
+  box-shadow:0 0 10px rgba(255,255,255,.85)}
+
+/* --- 계산대: 영수증 --- */
+.v914-rcpt{position:absolute; left:22px; right:22px; top:14px; padding:10px 12px; border-radius:12px;
+  background:linear-gradient(180deg,#f7fbff,#dbe6f1); color:#22303d; box-shadow:0 10px 22px rgba(0,0,0,.45)}
+.v914-rcpt .r{display:flex; justify-content:space-between; font-size:11.5px; font-weight:800; padding:2px 0}
+.v914-rcpt .r b{font-family:var(--num,monospace); font-size:13px}
+.v914-rcpt .r.big b{font-size:16px; color:#12457a}
+.v914-rcpt .h{font-size:8.5px; letter-spacing:.2em; font-weight:900; color:#7b8b99; padding-bottom:4px;
+  border-bottom:1px dashed rgba(30,50,70,.25); margin-bottom:5px}
+.v914-rcpt .q{font-size:10px; color:#5b6b79; margin-top:3px}
+
+/* --- 설거지: 접시 + 거품 --- */
+.v914-plate{position:absolute; left:50%; top:48%; transform:translate(-50%,-50%); width:158px; height:112px;
+  border-radius:50%; background:radial-gradient(circle at 34% 28%, #f4f8fc, #cdd8e2 58%, #8697a6);
+  box-shadow:0 10px 20px rgba(0,0,0,.5), inset 0 -4px 10px rgba(0,0,0,.18)}
+.v914-foam{position:absolute; inset:-2%}
+.v914-foam i{position:absolute; width:36px; height:36px; border-radius:50%;
+  background:radial-gradient(circle at 35% 30%, #fff, rgba(255,255,255,.32));
+  box-shadow:0 0 14px rgba(255,255,255,.45); transition:opacity .14s, transform .14s}
+.v914-foam i.gone{opacity:0; transform:scale(.35)}
+.v914-water{position:absolute; left:0; right:0; bottom:0; height:26px;
+  background:linear-gradient(180deg, rgba(90,170,220,.06), rgba(90,170,220,.24))}
+
+/* --- 분류: 박스 + 벨트 --- */
+.v914-box{position:absolute; left:50%; top:14px; transform:translateX(-50%); width:96px; height:86px;
+  border-radius:12px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+  background:linear-gradient(180deg,#3c4959,#222c38); border:1px solid rgba(255,255,255,.14);
+  box-shadow:0 10px 20px rgba(0,0,0,.45)}
+.v914-box .em{font-size:27px}
+.v914-box .lb{font-size:10px; font-weight:900; letter-spacing:.06em; color:#ffd76a}
+.v914-box.l{border-color:rgba(140,200,255,.5)}
+.v914-box.r{border-color:rgba(255,190,140,.5)}
+.v914-belt{position:absolute; left:0; right:0; bottom:16px; height:3px;
+  background:linear-gradient(90deg,rgba(255,255,255,.04),rgba(255,255,255,.22),rgba(255,255,255,.04))}
+.v914-belt i{position:absolute; top:-5px; width:2px; height:12px; background:rgba(255,255,255,.18)}
+.v914-bin{position:absolute; bottom:20px; font-size:9.5px; font-weight:900; letter-spacing:.1em}
+.v914-bin.l{left:14px; color:#a8d6ff}
+.v914-bin.r{right:14px; color:#ffc9a8}
+.v914-timerbar{position:absolute; left:0; top:0; height:3px; background:linear-gradient(90deg,#c9f24d,#ffe08a); width:100%}
+
+/* --- 러닝: 트랙 + 페이스 --- */
+.v914-run-head{display:flex; align-items:baseline; gap:8px; margin:6px 2px 0}
+.v914-run-head b{font-size:22px; font-weight:900; color:#c9f24d; letter-spacing:-.02em}
+.v914-run-head span{font-size:10px; color:#93a3b6; font-weight:800; letter-spacing:.06em}
+.v914-track{position:absolute; left:0; right:0; bottom:34px; height:64px;
+  background:linear-gradient(180deg,#16202b,#0b1118); border-top:1px solid rgba(255,255,255,.08)}
+.v914-track .ln{position:absolute; left:0; right:0; bottom:12px; height:2px; background:rgba(255,255,255,.12)}
+.v914-line{position:absolute; top:0; bottom:0; left:21%; width:3px; border-radius:2px;
+  background:linear-gradient(180deg,rgba(201,242,77,.15),#c9f24d,rgba(201,242,77,.15));
+  box-shadow:0 0 12px rgba(201,242,77,.6)}
+.v914-beat{position:absolute; top:8px; width:3px; height:44px; border-radius:2px; background:#eaf5ff;
+  box-shadow:0 0 10px rgba(200,235,255,.7)}
+.v914-beat.hit{background:#c9f24d}
+.v914-beat.miss{background:#ff9b85; opacity:.5}
+.v914-pace{position:absolute; left:16px; right:16px; top:14px; height:10px; border-radius:6px;
+  background:rgba(255,255,255,.10); overflow:hidden}
+.v914-pace .z{position:absolute; top:0; bottom:0; left:45%; width:30%; background:rgba(201,242,77,.18);
+  border-left:1px solid rgba(201,242,77,.65); border-right:1px solid rgba(201,242,77,.65); z-index:2}
+.v914-pace .v{position:absolute; top:0; bottom:0; left:0; width:50%; border-radius:6px;
+  background:linear-gradient(90deg,#8ecdf7,#c9f24d); transition:width .12s linear}
+.v914-run-tag{position:absolute; left:16px; top:32px; font-size:9px; letter-spacing:.16em; font-weight:900; color:#7f8f9f}
+.v914-runner{position:absolute; left:21%; bottom:40px; transform:translateX(-50%); width:22px; height:22px; z-index:3;
+  stroke:#eaf5ff; fill:none; stroke-width:2.1; stroke-linecap:round; stroke-linejoin:round;
+  filter:drop-shadow(0 3px 6px rgba(0,0,0,.7))}
+.v914-strike{position:absolute; left:21%; bottom:6px; transform:translateX(-50%); font-size:7.5px;
+  letter-spacing:.14em; font-weight:900; color:#c9f24d; opacity:.8}
+
+/* --- 첫 스파링 튜토리얼 카드 --- */
+.v914-tut{position:absolute; left:8px; right:8px; top:calc(3px + env(safe-area-inset-top)); z-index:30;
+  padding:5px 8px; border-radius:11px; background:rgba(10,16,24,.95);
+  border:1px solid rgba(255,208,106,.42); box-shadow:0 6px 16px rgba(0,0,0,.45)}
+.v914-tut-h{display:flex; align-items:center; gap:6px; min-width:0}
+.v914-tut-h b{font-size:10px; font-weight:900; color:#ffe08a; letter-spacing:.01em; white-space:nowrap}
+.v914-tut-h .hk{font-size:9px; color:#c2cfdb; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.v914-tut-h .hk i{font-style:normal; font-weight:900; color:#fff; margin-right:3px; padding:0 3px;
+  border-radius:3px; background:rgba(255,255,255,.13); font-size:8.5px}
+.v914-auto{margin-left:auto; flex:none; padding:3px 8px; border-radius:8px; font-size:8.5px; font-weight:900;
+  letter-spacing:.06em; color:#b9c7d4; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.16)}
+.v914-auto.on{color:#d9ff70; background:rgba(201,242,77,.16); border-color:rgba(201,242,77,.5)}
+.v914-quit{flex:none; padding:3px 7px; border-radius:8px; font-size:8.5px; font-weight:900; letter-spacing:.04em;
+  color:#c2cfdb; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.14)}
+
+/* --- 타격감 보강 --- */
+.v914-shock{position:absolute; width:18px; height:18px; margin:-9px 0 0 -9px; border-radius:50%;
+  border:2px solid rgba(255,240,210,.95); pointer-events:none; z-index:7;
+  animation:v914shock .42s ease-out forwards}
+.v914-shock.big{border-width:3px; border-color:rgba(255,224,138,.95); box-shadow:0 0 18px rgba(255,200,90,.6)}
+@keyframes v914shock{from{opacity:.95; transform:scale(.35)} to{opacity:0; transform:scale(3.4)}}
+.v914-vig{position:absolute; inset:0; pointer-events:none; z-index:5; opacity:0;
+  background:radial-gradient(circle at 64% 40%, rgba(255,255,255,.22) 0%, rgba(255,255,255,0) 55%)}
+.stage.v914-kick{animation:v914kick .16s ease-out}
+@keyframes v914kick{0%{transform:scale(1)} 35%{transform:scale(1.018) translate(-3px,2px)}
+  70%{transform:scale(.997) translate(2px,-1px)} 100%{transform:scale(1)}}
+.v914-guard{position:absolute; width:76px; height:76px; margin:-38px 0 0 -38px; border-radius:50%;
+  border:2px solid rgba(160,210,255,.9); pointer-events:none; z-index:7;
+  animation:v914shock .3s ease-out forwards}
+.v914-jobgrade{margin:2px 2px 8px; padding:6px 10px; border-radius:11px; font-size:10px; font-weight:800;
+  color:#d9ff70; background:rgba(201,242,77,.10); border:1px solid rgba(201,242,77,.35); text-align:center}
+.v914-jobgrade.miss{color:#ffb9a5; background:rgba(255,120,80,.10); border-color:rgba(255,140,95,.35)}
+.v914-jobgrade b{color:#fff}
+.v914-tutbtn{display:flex; align-items:center; gap:10px; width:100%; text-align:left; margin:8px 0 0;
+  padding:11px 13px; border-radius:16px; border:1px solid rgba(255,208,106,.45);
+  background:linear-gradient(100deg, rgba(255,208,106,.16), rgba(255,208,106,.05))}
+.v914-tutbtn .em{font-size:22px}
+.v914-tutbtn .t{min-width:0}
+.v914-tutbtn .t b{display:block; font-size:13px; font-weight:900; color:#ffe3a3}
+.v914-tutbtn .t span{display:block; font-size:10px; color:#c8bda8; margin-top:1px}
+.v914-tutbtn .go{margin-left:auto; font-size:11px; font-weight:900; color:#241a06; background:#ffd76a;
+  padding:6px 10px; border-radius:9px}
+.v914-tutbtn:active{transform:scale(.99)}
+@media (prefers-reduced-motion: reduce){
+  .v914-shock,.v914-guard{animation:none; opacity:0}
+  .stage.v914-kick{animation:none}
+  .v914mg-pop.on{animation:none; opacity:1}
+}
+</style>
+<script id="v914js">
+/* ============================================================================
+   v9.14 — P1(재미·몰입) 레이어
+   ① 알바별 미니게임 — 전단지(문 틈 타이밍) · 계산대(거스름돈) · 설거지(거품 닦기) ·
+      분류(좌/우 리듬). 성과(PERFECT/GOOD/MISS)에 따라 일당·피로·동기가 갈린다.
+   ② 감량 러닝 전용 미니게임 — 줄넘기 재사용 대신 리듬·페이스 유지.
+   ③ 첫 스파링 튜토리얼(3라운드 조작 맛보기) + 스파링 AUTO + 경기 후 코치 한마디 확장.
+   ④ 2D 타격감 보강 — 임팩트 파문 · 카메라 킥 · 큰 데미지 숫자 · 가드 손맛.
+   지키는 것: 메인 <script> 분할 없음 · BOX96 그대로 · 게임 머니만 · 2D(ENABLE_3D false).
+   기존 함수는 원본을 _o 로 잡고 apply 로 부른 뒤 위에 얹기만 한다.
+   ========================================================================== */
+(function () {
+  'use strict';
+  if (window.__v914) return;
+  window.__v914 = true;
+
+  var V = window.V914 = { ver: '9.14.0', job: null, run: null, jobPending: null,
+    fx: { heavy: 0, guard: 0, big: 0, block: 0 }, autoBefore: false };
+
+  function $(id) { return document.getElementById(id); }
+  function now() { return (window.performance && performance.now) ? performance.now() : Date.now(); }
+  function pickOne(a) { return a[Math.floor(Math.random() * a.length)]; }
+  function sfx(n) { try { SFX.play(n); } catch (e) { } }
+  function buzz(ms) { try { if (typeof window.buzz === 'function') window.buzz(ms); } catch (e) { } }
+  function saveNow() { try { if (typeof save === 'function') save(); } catch (e) { } }
+  function toastNow(msg, kind) { try { if (typeof toast === 'function') toast(msg, kind); } catch (e) { } }
+  function v914data() {
+    if (!window.S || !S) return null;
+    if (!S.v914 || typeof S.v914 !== 'object') S.v914 = {};
+    return S.v914;
+  }
+
+  /* ======================================================================
+     1. 알바 미니게임
+     ====================================================================== */
+  /* 알바 성격 → 미니게임 4종. id·이름·이모지에서 고른다. */
+  var KINDS = {
+    deliver: { tag: 'DELIVERY', sub: '문 틈이 초록 칸에 올 때 탭', n: 4, how: '문 틈에 꽂기' },
+    counter: { tag: 'COUNTER', sub: '거스름돈을 골라 주세요', n: 3, how: '거스름돈' },
+    scrub: { tag: 'KITCHEN', sub: '거품을 빠르게 닦아 내세요', n: 3, how: '닦기' },
+    sort: { tag: 'LOGISTICS', sub: '라벨을 보고 좌/우로 보내세요', n: 5, how: '분류' }
+  };
+  var KIND_RULES = [
+    ['deliver', /flyer|paper|전단|신문|우유/i],
+    ['sort', /배달|deliv|rider|ojol|boda|bike|자전거|보더|logi|sort|분류|상하차|짐|cart|카트|market|시장|lawn|잔디/i],
+    ['scrub', /dish|wash|설거지|세차|car|ramen|라멘|izaka|이자카야|kitchen|fast|패스트|버거|taco|타코|chai|차이|tea|chicken|치킨|구두|shoe/i],
+    ['counter', /conv|편의점|마트|mart|shop|숍|잡화|cafe|카페|포장|pack|bagger|배거|dept|식품관|kirana|키라나|oxxo|warung|워룽|노점|veg|채소|super|슈퍼|store|진열|baby|시팅|tutor|과외|hotel|벨보이|fest|축제/i]
+  ];
+  /* 알바 하나의 미니게임 종류 — 이름·id·이모지를 함께 본다 */
+  function jobKind(job) {
+    if (!job) return 'sort';
+    var t = String(job.id || '') + ' ' + String(job.n || '') + ' ' + String(job.em || '');
+    for (var i = 0; i < KIND_RULES.length; i++) if (KIND_RULES[i][1].test(t)) return KIND_RULES[i][0];
+    return 'sort';
+  }
+  V.jobKind = jobKind;
+
+  function pipsBox(grades, n) {
+    var h = '';
+    for (var i = 0; i < n; i++) {
+      var g = grades[i];
+      h += '<i class="' + (g === 'perfect' ? 'p' : (g === 'good' ? 'g' : (g === 'miss' ? 'm' : ''))) + '"></i>';
+    }
+    return h;
+  }
+  function gradeOf(grades) {
+    var n = grades.length || 1, p = 0, g = 0;
+    for (var i = 0; i < grades.length; i++) { if (grades[i] === 'perfect') p++; else if (grades[i] === 'good') g++; }
+    var need = Math.ceil(n * 0.6);
+    if (p >= need) return { grade: 'perfect', mul: 1.15, fat: -2, mot: 1, label: 'PERFECT' };
+    if (p + g >= need) return { grade: 'good', mul: 1.04, fat: 0, mot: 0, label: 'GOOD' };
+    return { grade: 'miss', mul: 0.88, fat: 3, mot: -1, label: '아쉬움' };
+  }
+  V.jobGrade = gradeOf;
+
+  /* ---- 시트 뼈대 ---- */
+  function closePrevJob() {
+    var prev = V.job;
+    V.job = null;
+    if (!prev || prev.done) return;
+    prev.done = true;
+    if (prev.raf) { try { cancelAnimationFrame(prev.raf); } catch (e) { } prev.raf = 0; }
+    clearTimers(prev);
+    if (prev.ctl && prev.ctl.cleanup) { try { prev.ctl.cleanup(); } catch (e) { } }
+  }
+  function openJobGame(job, onDone) {
+    closePrevJob();
+    var kind = jobKind(job), K = KINDS[kind] || KINDS.sort;
+    var st = { job: job, kind: kind, K: K, grades: [], done: false, raf: 0, timers: [], ctl: null, onDone: onDone };
+    V.job = st;
+    var html = '<div class="overlay dark5"><div class="sheet v914mg" id="v914sheet">' +
+      '<div class="v914mg-top"><span class="v914mg-k">PART TIME · ' + esc(K.tag) + '</span>' +
+      '<button class="v914mg-quit" onclick="V914.skipJob()">간편히 하기</button></div>' +
+      '<h3 class="v914mg-t">' + (job.em || '🧰') + ' ' + esc(job.n || '알바') + '</h3>' +
+      '<div class="v914mg-s">' + esc(K.sub) + ' · ' + K.n + '번 중 PERFECT ' + Math.ceil(K.n * 0.6) + '번이면 일당 보너스</div>' +
+      '<div class="v914mg-stage" id="v914stage"><div class="v914mg-pop" id="v914pop"></div></div>' +
+      '<div class="v914mg-pips" id="v914pips">' + pipsBox([], K.n) + '</div>' +
+      '<div id="v914ctl"></div>' +
+      '<div class="v914mg-sum" id="v914sum">일당 ' + won(job.pay || 0) + ' · 피로 +' + (job.fat || 0) + '</div>' +
+      '</div></div>';
+    OV.innerHTML = html;
+    OV.scrollTop = 0;
+    var stage = $('v914stage'), ctl = $('v914ctl');
+    var api = {
+      n: K.n,
+      push: function (grade) {
+        if (st.done) return;
+        st.grades.push(grade);
+        var pb = $('v914pips'); if (pb) pb.innerHTML = pipsBox(st.grades, K.n);
+        var pp = $('v914pop');
+        if (pp) {
+          pp.className = 'v914mg-pop ' + grade;
+          pp.textContent = grade === 'perfect' ? 'PERFECT' : (grade === 'good' ? 'GOOD' : 'MISS');
+          pp.classList.remove('on'); void pp.offsetWidth; pp.classList.add('on');
+        }
+        sfx(grade === 'miss' ? 'whoosh' : (grade === 'perfect' ? 'heavy' : 'punch'));
+        buzz(grade === 'perfect' ? 14 : (grade === 'miss' ? 4 : 8));
+        var sm = $('v914sum');
+        if (sm) sm.innerHTML = 'PERFECT ' + count(st.grades, 'perfect') + ' · GOOD ' + count(st.grades, 'good') + ' · MISS ' + count(st.grades, 'miss');
+        if (st.grades.length >= K.n) finishJob(st);
+      },
+      end: function () { if (st.grades.length < K.n) { while (st.grades.length < K.n) st.grades.push('miss'); } finishJob(st); },
+      left: function () { return K.n - st.grades.length; }
+    };
+    if (kind === 'deliver') api.ctl = mountDeliver(stage, ctl, api);
+    else if (kind === 'counter') api.ctl = mountCounter(stage, ctl, api);
+    else if (kind === 'scrub') api.ctl = mountScrub(stage, ctl, api);
+    else api.ctl = mountSort(stage, ctl, api);
+    st.ctl = api.ctl;
+    V.jobApi = api;
+  }
+  function count(a, g) { var n = 0; for (var i = 0; i < a.length; i++) if (a[i] === g) n++; return n; }
+
+  function timersPush(st, id) { st.timers.push(id); return id; }
+  function clearTimers(st) { for (var i = 0; i < st.timers.length; i++) { clearTimeout(st.timers[i]); clearInterval(st.timers[i]); } st.timers = []; }
+
+  /* ---- ① 문 틈에 꽂기 (전단지·신문·우유 배달) ---- */
+  function mountDeliver(stage, ctl, api) {
+    var door = document.createElement('div');
+    door.className = 'v914-door';
+    door.innerHTML = '<div class="v914-slot" id="v914slot"><i></i></div><div class="v914-scan" id="v914scan"></div>';
+    stage.appendChild(door);
+    var tapB = document.createElement('button');
+    tapB.className = 'v914-tap'; tapB.id = 'v914tap';
+    tapB.innerHTML = '문 틈에 꽂기<small>남은 ' + api.n + '번 · 초록 칸에서 탭</small>';
+    ctl.appendChild(tapB);
+
+    var s = { pos: 0.08, dir: 1, sp: 0.52, zone: 0.5, live: true, last: 0 };
+    function slotEl() { return $('v914slot'); }
+    function scanEl() { return $('v914scan'); }
+    function placeZone() {
+      var el0 = slotEl(); if (!el0) return;
+      el0.style.top = (Math.max(0, Math.min(1, s.zone)) * 100 - 12) + '%';
+    }
+    function place() { var sc = scanEl(); if (sc) sc.style.top = (s.pos * 100) + '%'; }
+    function loop(ts) {
+      if (!s.live || !V.job || V.job.done) return;
+      if (!s.last) s.last = ts;
+      var dt = Math.min(70, ts - s.last) / 1000; s.last = ts;
+      s.pos += s.dir * dt * s.sp;
+      if (s.pos >= 1) { s.pos = 1; s.dir = -1; }
+      if (s.pos <= 0) { s.pos = 0; s.dir = 1; }
+      place();
+      V.job.raf = requestAnimationFrame(loop);
+    }
+    function tap(e) {
+      if (e && e.preventDefault) e.preventDefault();
+      if (!s.live) return;
+      var d = Math.abs(s.pos - s.zone);
+      var g = d <= 0.058 ? 'perfect' : (d <= 0.115 ? 'good' : 'miss');
+      api.push(g);
+      if (api.left() <= 0) return;
+      s.zone = 0.16 + Math.random() * 0.68;
+      s.sp = Math.min(1.05, s.sp + 0.11);
+      placeZone();
+      var tb = $('v914tap');
+      if (tb) tb.innerHTML = '문 틈에 꽂기<small>남은 ' + api.left() + '번</small>';
+    }
+    tapB.addEventListener('click', tap);
+    placeZone(); place();
+    V.job.raf = requestAnimationFrame(loop);
+    return { tap: tap, key: function (k) { if (k === ' ' || k === 'Enter') tap(); }, cleanup: function () { s.live = false; } };
+  }
+
+  /* ---- ② 계산대: 거스름돈 ---- */
+  function mountCounter(stage, ctl, api) {
+    var rc = document.createElement('div'); rc.className = 'v914-rcpt'; rc.id = 'v914rcpt';
+    stage.appendChild(rc);
+    var ans = document.createElement('div'); ans.className = 'v914-ans'; ans.id = 'v914ans';
+    ctl.appendChild(ans);
+    var s = { round: 0, t0: 0, live: true, answer: 0, timer: 0 };
+
+    function money(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '원'; }
+    function nextRound() {
+      if (!s.live) return;
+      s.round++;
+      var price = (1 + Math.floor(Math.random() * 15)) * 500;
+      var given = price + (1 + Math.floor(Math.random() * 5)) * 1000;
+      var change = given - price;
+      var wrongs = [change + 500, change - 1000, change + 1000, Math.max(500, change - 500)];
+      var opts = [change];
+      for (var i = 0; i < wrongs.length && opts.length < 3; i++) if (wrongs[i] > 0 && wrongs[i] !== change && opts.indexOf(wrongs[i]) < 0) opts.push(wrongs[i]);
+      while (opts.length < 3) opts.push(change + opts.length * 500);
+      opts.sort(function () { return Math.random() - 0.5; });
+      s.answer = change; s.t0 = now();
+      rc.innerHTML = '<div class="h">RECEIPT · ' + (s.round) + '</div>' +
+        '<div class="r"><span>합계</span><b>' + money(price) + '</b></div>' +
+        '<div class="r big"><span>받은 돈</span><b>' + money(given) + '</b></div>' +
+        '<div class="q">거스름돈은 얼마일까요?</div>';
+      ans.innerHTML = opts.map(function (v, i) {
+        return '<button onclick="V914.answer(' + v + ')">' + money(v) + '</button>';
+      }).join('');
+      var lim = 4600;
+      clearTimeout(s.timer);
+      s.timer = timersPush(V.job, setTimeout(function () {
+        if (!s.live || !V.job || V.job.done) return;
+        api.push('miss');
+        if (api.left() > 0) nextRound();
+      }, lim));
+    }
+    function answer(v) {
+      if (!s.live || !V.job || V.job.done) return;
+      var dt = now() - s.t0;
+      var g = (v === s.answer) ? (dt <= 1700 ? 'perfect' : (dt <= 3300 ? 'good' : 'miss')) : 'miss';
+      clearTimeout(s.timer);
+      api.push(g);
+      if (api.left() > 0) nextRound();
+    }
+    V.answer = answer;
+    nextRound();
+    return { tap: function () { }, key: function (k) { }, cleanup: function () { s.live = false; clearTimeout(s.timer); } };
+  }
+
+  /* ---- ③ 설거지·세차: 거품 닦기 ---- */
+  function mountScrub(stage, ctl, api) {
+    var water = document.createElement('div'); water.className = 'v914-water'; stage.appendChild(water);
+    var plate = document.createElement('div'); plate.className = 'v914-plate'; plate.id = 'v914plate';
+    plate.innerHTML = '<div class="v914-foam" id="v914foam"></div>';
+    stage.appendChild(plate);
+    var tapB = document.createElement('button');
+    tapB.className = 'v914-tap'; tapB.id = 'v914tap';
+    tapB.innerHTML = '문지르기<small>거품을 다 닦아 내세요</small>';
+    ctl.appendChild(tapB);
+    var s = { round: 0, taps: 0, left: 6, t0: 0, live: true, blobs: [], timer: 0 };
+
+    function makeFoam() {
+      var f = $('v914foam'); if (!f) return;
+      var pos = [[19, 20], [53, 15], [33, 45], [64, 40], [45, 64], [20, 56], [70, 62]];
+      s.blobs = [];
+      var h = '';
+      for (var i = 0; i < 6; i++) {
+        var p = pos[i];
+        h += '<i style="left:' + p[0] + '%; top:' + p[1] + '%"></i>';
+        s.blobs.push(p);
+      }
+      f.innerHTML = h;
+    }
+    function nextRound() {
+      if (!s.live) return;
+      s.round++; s.taps = 0; s.left = 6; s.t0 = now();
+      makeFoam();
+      var tb = $('v914tap');
+      if (tb) tb.innerHTML = '문지르기<small>접시 ' + s.round + ' · 남은 거품 ' + s.left + '</small>';
+      clearTimeout(s.timer);
+      s.timer = timersPush(V.job, setTimeout(function () {
+        if (!s.live || !V.job || V.job.done) return;
+        api.push('miss');
+        if (api.left() > 0) nextRound();
+      }, 3400));
+    }
+    function tap(e) {
+      if (e && e.preventDefault) e.preventDefault();
+      if (!s.live || !V.job || V.job.done) return;
+      var f = $('v914foam'); if (!f) return;
+      var list = f.querySelectorAll('i');
+      for (var i = 0; i < list.length; i++) if (!list[i].classList.contains('gone')) { list[i].classList.add('gone'); break; }
+      s.taps++; s.left = Math.max(0, 6 - s.taps);
+      var tb = $('v914tap');
+      if (tb) tb.innerHTML = '문지르기<small>접시 ' + s.round + ' · 남은 거품 ' + s.left + '</small>';
+      sfx('tap');
+      if (s.left <= 0) {
+        var dt = now() - s.t0;
+        var g = dt <= 1900 ? 'perfect' : (dt <= 2900 ? 'good' : 'miss');
+        clearTimeout(s.timer);
+        api.push(g);
+        if (api.left() > 0) nextRound();
+      }
+    }
+    tapB.addEventListener('click', tap);
+    nextRound();
+    return { tap: tap, key: function (k) { if (k === ' ' || k === 'Enter') tap(); }, cleanup: function () { s.live = false; clearTimeout(s.timer); } };
+  }
+
+  /* ---- ④ 분류·리듬 (물류·배달·기타) ---- */
+  var SORT_LABELS = [
+    { em: '📦', lb: '무거움', side: 'r' }, { em: '🍎', lb: '가벼움', side: 'l' },
+    { em: '🧱', lb: '무거움', side: 'r' }, { em: '🥛', lb: '가벼움', side: 'l' },
+    { em: '🔩', lb: '무거움', side: 'r' }, { em: '🥯', lb: '가벼움', side: 'l' }
+  ];
+  function mountSort(stage, ctl, api) {
+    var belt = document.createElement('div'); belt.className = 'v914-belt';
+    belt.innerHTML = '<i style="left:18%"></i><i style="left:34%"></i><i style="left:50%"></i><i style="left:66%"></i><i style="left:82%"></i>';
+    stage.appendChild(belt);
+    var bl = document.createElement('div'); bl.className = 'v914-bin l'; bl.textContent = '← 가벼움'; stage.appendChild(bl);
+    var br = document.createElement('div'); br.className = 'v914-bin r'; br.textContent = '무거움 →'; stage.appendChild(br);
+    var box = document.createElement('div'); box.className = 'v914-box'; box.id = 'v914box'; stage.appendChild(box);
+    var two = document.createElement('div'); two.className = 'v914-two';
+    two.innerHTML = '<button class="l" onclick="V914.sortSide(\'l\')">← 왼쪽</button>' +
+      '<button class="r" onclick="V914.sortSide(\'r\')">오른쪽 →</button>';
+    ctl.appendChild(two);
+    var s = { round: 0, live: true, side: 'r', t0: 0, timer: 0, item: null };
+    function nextRound() {
+      if (!s.live) return;
+      s.round++;
+      s.item = pickOne(SORT_LABELS);
+      s.side = s.item.side; s.t0 = now();
+      var b = $('v914box');
+      if (b) { b.className = 'v914-box ' + s.side; b.innerHTML = '<span class="em">' + s.item.em + '</span><span class="lb">' + s.item.lb + '</span>'; }
+      clearTimeout(s.timer);
+      s.timer = timersPush(V.job, setTimeout(function () {
+        if (!s.live || !V.job || V.job.done) return;
+        api.push('miss');
+        if (api.left() > 0) nextRound();
+      }, 2100));
+    }
+    function side(side) {
+      if (!s.live || !V.job || V.job.done) return;
+      var dt = now() - s.t0;
+      var g = (side === s.side) ? (dt <= 900 ? 'perfect' : (dt <= 1500 ? 'good' : 'miss')) : 'miss';
+      clearTimeout(s.timer);
+      var b = $('v914box');
+      if (b && side === s.side) { b.style.transition = 'transform .16s'; b.style.transform = 'translateX(' + (side === 'l' ? '-46px' : '46px') + ')'; }
+      api.push(g);
+      if (api.left() > 0) nextRound();
+    }
+    V.sortSide = side;
+    nextRound();
+    return { tap: function () { }, key: function (k) { if (k === '1' || k === 'a' || k === 'ArrowLeft') side('l'); else if (k === '2' || k === 'd' || k === 'ArrowRight') side('r'); }, cleanup: function () { s.live = false; clearTimeout(s.timer); } };
+  }
+
+  /* ---- 결과 반영 ---- */
+  function finishJob(st) {
+    if (!st || st.done) return;
+    st.done = true;
+    if (st.raf) { cancelAnimationFrame(st.raf); st.raf = 0; }
+    clearTimers(st);
+    if (st.ctl && st.ctl.cleanup) { try { st.ctl.cleanup(); } catch (e) { } }
+    var res = gradeOf(st.grades);
+    res.perfect = count(st.grades, 'perfect');
+    res.good = count(st.grades, 'good');
+    res.miss = count(st.grades, 'miss');
+    res.n = st.K.n;
+    res.job = st.job;
+    var sm = $('v914sum');
+    if (sm) sm.innerHTML = '<b>' + res.label + '</b> · 일당 ×' + res.mul.toFixed(2) + (res.fat ? ' · 피로 ' + (res.fat > 0 ? '+' : '') + res.fat : '');
+    var tapb = $('v914tap');
+    if (tapb) { tapb.disabled = true; tapb.innerHTML = '결과 보기'; }
+    sfx(res.mul > 1.1 ? 'level' : 'card');
+    if (st.onDone) { var cb = st.onDone; st.onDone = null; setTimeout(function () { cb(res); }, 520); }
+    else setTimeout(function () { applyJobResult(st.job, res); }, 520);
+  }
+
+  /* 간편히 하기 — 미니게임 없이 평범한 하루 (AP·돈 그대로) */
+  V.skipJob = function () {
+    var st = V.job;
+    if (!st || st.done) return;
+    var res = { grade: 'skip', mul: 1, fat: 0, mot: 0, label: '간편 처리', perfect: 0, good: 0, miss: 0, n: st.K.n, job: st.job };
+    st.done = true;
+    if (st.raf) { cancelAnimationFrame(st.raf); st.raf = 0; }
+    clearTimers(st);
+    if (st.ctl && st.ctl.cleanup) { try { st.ctl.cleanup(); } catch (e) { } }
+    V.job = null;
+    closeSheet();
+    if (st.onDone) { var cb = st.onDone; st.onDone = null; cb(res); return; }
+    applyJobResult(st.job, res);
+  };
+
+  function applyJobResult(job, res) {
+    var D = window.V910;
+    if (!job || !D || !D.doJob) { closeSheet(); return; }
+    try {
+      if (!D.jobOpen(job) || apLeft() < (job.ap || 2) || (S && S.injury > 0)) { V.job = null; closeSheet(); return; }
+    } catch (e) { }
+    var pay = Math.max(1000, Math.round((job.pay || 0) * res.mul / 100) * 100);
+    var fat = Math.round((job.fat || 0) + res.fat);
+    var mot = (job.mot || 0) + res.mot;
+    V.jobPending = { id: job.id, pay: pay, fat: fat, mot: mot };
+    var _job = D.job;
+    D.job = function (id, st2) {
+      var jj = _job(id, st2);
+      if (!jj || id !== job.id || !V.jobPending) return jj;
+      var c = {}, k;
+      for (k in jj) c[k] = jj[k];
+      c.pay = V.jobPending.pay; c.fat = V.jobPending.fat; c.mot = V.jobPending.mot;
+      return c;
+    };
+    try { D.doJob(job.id); } catch (e) { } finally { D.job = _job; V.jobPending = null; V.job = null; }
+    var sheet = OV && OV.querySelector ? OV.querySelector('.sheet') : null;
+    if (sheet && res.grade !== 'skip') {
+      var d = document.createElement('div');
+      d.className = 'v914-jobgrade' + (res.grade === 'miss' ? ' miss' : '');
+      d.innerHTML = '<b>' + res.label + ' ' + res.perfect + '/' + res.n + '</b> · 일당 ×' + res.mul.toFixed(2) +
+        (res.fat ? ' · 피로 ' + (res.fat > 0 ? '+' : '') + res.fat : '');
+      var cta = sheet.querySelector('.cta');
+      if (cta && cta.parentNode === sheet) sheet.insertBefore(d, cta); else sheet.appendChild(d);
+    }
+  }
+
+  /* 알바 카드(나라별 목록) → 미니게임 → 결과 시트 */
+  if (window.UI && UI.v910Job) {
+    var _v910Job = UI.v910Job;
+    UI.v910Job = function (id) {
+      var D = window.V910;
+      var job = D && D.job ? D.job(id) : null;
+      if (!job || !S || S.ended) return _v910Job.apply(this, arguments);
+      if (!D.jobOpen(job) || apLeft() < (job.ap || 2) || S.injury > 0) return _v910Job.apply(this, arguments);
+      openJobGame(job, null);
+      return undefined;
+    };
+  }
+
+  /* 성인 '알바 2 AP' 버튼 — 단순 탭 대신 알바 미니게임 */
+  if (window.UI && UI.v93Work) {
+    var _v93Work = UI.v93Work;
+    UI.v93Work = function () {
+      if (!S || S.ended) return _v93Work.apply(this, arguments);
+      if (apLeft() < 2 || (S.monthly && S.monthly.worked === S.months) || (S.injury || 0) > 0) return _v93Work.apply(this, arguments);
+      var D = window.V910;
+      var js = D && D.route ? D.route().jobs : [];
+      var job = null;
+      for (var i = 0; i < js.length; i++) if (D.jobOpen(js[i]) && /conv|편의점|mart|마트/.test(js[i].id + js[i].n)) { job = js[i]; break; }
+      if (!job) for (var j = 0; j < js.length; j++) if (D.jobOpen(js[j])) { job = js[j]; break; }
+      if (!job) return _v93Work.apply(this, arguments);
+      openJobGame(job, function (res) {
+        var pay = Math.max(8000, Math.round(34000 * res.mul / 100) * 100);
+        var fat = 14 + res.fat;
+        S.monthly.worked = S.months;
+        S.ap = clamp(apLeft() - 2, 0, 3);
+        S.money += pay;
+        S.fatigue = clamp((S.fatigue || 0) + fat, 0, 100);
+        S.motiv = clamp(motivOf() - 3 + res.mot, 0, 100);
+        if (!S.trainCount) S.trainCount = {};
+        S.trainCount.parttime = (S.trainCount.parttime || 0) + 1;
+        saveNow();
+        sfx('coin');
+        toastNow('알바 · +' + won(pay) + ' · 피로 +' + fat, 'PART TIME ' + (res.label === '간편 처리' ? '' : res.label));
+        try { renderHome(); } catch (e) { }
+      });
+      return undefined;
+    };
+  }
+
+  /* ======================================================================
+     2. 감량 러닝 전용 미니게임 — 리듬 · 페이스 유지
+     ====================================================================== */
+  var RUN_CFG = {
+    cut: { title: '감량 러닝 · 페이스 유지', sub: '겹겹이 입고 뛴다 · 초록 선에 발을 맞추세요', tag: 'CUT RUN' },
+    road: { title: '새벽 러닝 · 페이스 유지', sub: '해 뜨기 전 강변 · 초록 선에 발을 맞추세요', tag: 'ROADWORK' }
+  };
+  function paceText(p) {
+    // 페이스 0 → 7'30" / 100 → 4'00"
+    var sec = 450 - (p / 100) * 210;
+    sec = Math.max(240, Math.min(450, sec));
+    var m = Math.floor(sec / 60), s = Math.round(sec % 60);
+    if (s === 60) { m++; s = 0; }
+    return m + "'" + (s < 10 ? '0' + s : s) + '"';
+  }
+  function openRunGame(tid, onDone) {
+    var C = RUN_CFG[tid] || RUN_CFG.cut;
+    var st = { tid: tid, C: C, grades: [], done: false, raf: 0, timers: [], beats: [], n: 12, pace: 50, km: 0, t0: 0, spawnT: 0, gap: 640, onDone: onDone };
+    V.run = st;
+    var html = '<div class="overlay dark5"><div class="sheet v914mg" id="v914sheet">' +
+      '<div class="v914mg-top"><span class="v914mg-k">' + C.tag + '</span>' +
+      '<button class="v914mg-quit" onclick="V914.skipRun()">간편히 하기</button></div>' +
+      '<h3 class="v914mg-t">🏃 ' + esc(C.title) + '</h3>' +
+      '<div class="v914mg-s">' + esc(C.sub) + ' · PERFECT 6번이면 보너스</div>' +
+      '<div class="v914mg-stage" id="v914stage">' +
+      '<div class="v914mg-pop" id="v914pop"></div>' +
+      '<div class="v914-pace"><span class="z"></span><span class="v" id="v914pacebar"></span></div>' +
+      '<div class="v914-run-tag" id="v914runpace">PACE ' + paceText(50) + ' /km · 0.0km</div>' +
+      '<div class="v914-track" id="v914track"><div class="ln"></div><div class="v914-line"></div>' +
+      '<svg class="v914-runner" viewBox="0 0 24 24"><circle cx="15" cy="4.2" r="2.2" fill="#eaf5ff" stroke="none"/>' +
+      '<path d="M14 7.4 11 13.4l3 2.6-1.4 5.6"/><path d="M11.4 9.2 6.6 10.8"/><path d="M12.6 11.6 18 9.4"/>' +
+      '<path d="M14 16 18.6 19"/></svg><span class="v914-strike">STRIKE</span></div>' +
+      '</div>' +
+      '<div class="v914mg-pips" id="v914pips">' + pipsBox([], 12) + '</div>' +
+      '<div id="v914ctl"><button class="v914-tap" id="v914tap">발 구르기<small>초록 선에 맞춰 탭 · 남은 12스텝</small></button></div>' +
+      '<div class="v914mg-sum" id="v914sum">페이스를 초록 칸에 붙여 두세요</div>' +
+      '</div></div>';
+    OV.innerHTML = html;
+    OV.scrollTop = 0;
+    var stage = $('v914stage'), track = $('v914track');
+    var s = { pos: 0, last: 0, spawnAt: 0, nextIn: 700 };
+    var LINE = 21, TRAVEL = 1500;   /* 오른쪽 100% → 21% 까지 1.5초 */
+
+    function push(grade) {
+      if (st.done) return;
+      st.grades.push(grade);
+      var pb = $('v914pips'); if (pb) pb.innerHTML = pipsBox(st.grades, st.n);
+      var pp = $('v914pop');
+      if (pp) {
+        pp.className = 'v914mg-pop ' + grade;
+        pp.textContent = grade === 'perfect' ? 'PERFECT' : (grade === 'good' ? 'GOOD' : 'MISS');
+        pp.classList.remove('on'); void pp.offsetWidth; pp.classList.add('on');
+      }
+      st.pace = Math.max(0, Math.min(100, st.pace + (grade === 'perfect' ? 7 : (grade === 'good' ? 3 : -7))));
+      st.km = Math.round((st.km + 0.1) * 10) / 10;
+      paintPace();
+      sfx(grade === 'miss' ? 'whoosh' : 'tap');
+      buzz(grade === 'perfect' ? 12 : 6);
+      if (st.grades.length >= st.n) {
+        /* 남은 스텝은 MISS 로 채운다 */
+        finishRun(st);
+      }
+    }
+    function paintPace() {
+      var b = $('v914pacebar'); if (b) b.style.width = Math.round(st.pace) + '%';
+      var t = $('v914runpace');
+      if (t) t.textContent = 'PACE ' + paceText(st.pace) + ' /km · ' + st.km.toFixed(1) + 'km';
+    }
+    function addBeat() {
+      if (!track || st.done) return;
+      var b = document.createElement('div');
+      b.className = 'v914-beat';
+      b.style.left = '100%';
+      track.appendChild(b);
+      st.beats.push({ el: b, born: now(), live: true });
+    }
+    function loop(ts) {
+      if (st.done) return;
+      if (!s.last) s.last = ts;
+      var dt = Math.min(80, ts - s.last); s.last = ts;
+      s.nextIn -= dt;
+      if (s.nextIn <= 0 && st.beats.length < 3) {
+        addBeat();
+        s.nextIn = 640;
+      }
+      for (var i = st.beats.length - 1; i >= 0; i--) {
+        var bt = st.beats[i];
+        if (!bt.live) { if (bt.el && bt.el.parentNode) bt.el.parentNode.removeChild(bt.el); st.beats.splice(i, 1); continue; }
+        var f = (now() - bt.born) / 1500;
+        var x = 100 - f * (100 - LINE);
+        bt.x = x;
+        if (bt.el) bt.el.style.left = x + '%';
+        if (x < -4) {
+          bt.live = false;
+          if (!bt.hit) push('miss');
+          if (bt.el && bt.el.parentNode) bt.el.parentNode.removeChild(bt.el);
+          st.beats.splice(i, 1);
+        }
+      }
+      st.pace = Math.max(0, st.pace - 0.55 * (dt / 1000));
+      paintPace();
+      if (st.grades.length >= st.n) return;
+      if ((ts - st.t0) > 17000) { finishRun(st); return; }
+      st.raf = requestAnimationFrame(loop);
+    }
+    function tap(e) {
+      if (e && e.preventDefault) e.preventDefault();
+      if (st.done) return;
+      var best = null, bd = 1e9;
+      for (var i = 0; i < st.beats.length; i++) {
+        var bt = st.beats[i];
+        if (!bt.live || bt.hit) continue;
+        var d = Math.abs((bt.x == null ? 100 : bt.x) - LINE);
+        if (d < bd) { bd = d; best = bt; }
+      }
+      if (!best) { push('miss'); return; }
+      best.hit = true; best.live = false;
+      if (best.el) { best.el.classList.add('hit'); }
+      var g = bd <= 4 ? 'perfect' : (bd <= 10 ? 'good' : 'miss');
+      setTimeout(function () { if (best.el && best.el.parentNode) { best.el.classList.add(g === 'miss' ? 'miss' : 'hit'); } }, 0);
+      push(g);
+      var tb = $('v914tap');
+      if (tb && !st.done) tb.innerHTML = '발 구르기<small>남은 ' + Math.max(0, st.n - st.grades.length) + '스텝</small>';
+    }
+    function finishRun(st2) {
+      if (st2.done) return;
+      st2.done = true;
+      if (st2.raf) { cancelAnimationFrame(st2.raf); st2.raf = 0; }
+      for (var i = 0; i < st2.timers.length; i++) clearTimeout(st2.timers[i]);
+      st2.timers = [];
+      while (st2.grades.length < st2.n) st2.grades.push('miss');
+      var p = count(st2.grades, 'perfect'), gd = count(st2.grades, 'good');
+      var mul = 1, label = '아쉬움', trust = 0;
+      if (p >= 6) { mul = 1.22; label = 'PERFECT'; trust = 2; }
+      else if (p + gd >= 8) { mul = 1.09; label = 'GOOD'; trust = 1; }
+      var res = { tid: st2.tid, mul: mul, trust: trust, label: label + ' ' + p + '/' + st2.n, perf: p, good: gd, miss: count(st2.grades, 'miss'), run: true, pace: paceText(st2.pace), km: st2.km };
+      var sm = $('v914sum');
+      if (sm) sm.innerHTML = '<b>' + label + '</b> · 보너스 ×' + mul.toFixed(2) + ' · 페이스 ' + paceText(st2.pace) + '/km · ' + st2.km.toFixed(1) + 'km' + (trust ? ' · 관장님 신뢰 +' + trust : '');
+      var tb = $('v914tap');
+      if (tb) { tb.disabled = true; tb.innerHTML = '결과 보기'; }
+      sfx(mul > 1.1 ? 'level' : 'card');
+      V.run = null;
+      var cb = st2.onDone; st2.onDone = null;
+      setTimeout(function () {
+        if (cb) { cb(res); return; }
+        V93.game = res;
+        closeSheet();
+        try { doAction(st2.tid); } catch (e) { }
+      }, 560);
+    }
+    V._runPush = push;
+    V._runFinish = finishRun;
+    var tb = $('v914tap');
+    if (tb) tb.addEventListener('click', tap);
+    st.t0 = now(); s.last = 0; s.nextIn = 320;
+    st.raf = requestAnimationFrame(loop);
+    paintPace();
+    return { tap: tap };
+  }
+  V.skipRun = function () {
+    var st = V.run;
+    if (!st || st.done) return;
+    st.done = true;
+    if (st.raf) { cancelAnimationFrame(st.raf); st.raf = 0; }
+    V.run = null;
+    closeSheet();
+    V93.game = null;
+    if (st.onDone) { var cb = st.onDone; st.onDone = null; cb({ tid: st.tid, mul: 1, trust: 0, label: '간편 처리', perf: 0, good: 0, miss: 0, run: true, skip: true }); return; }
+    try { doAction(st.tid); } catch (e) { }
+  };
+
+  /* 훈련 화면(v7Run) — 감량 러닝·로드워크는 러닝 미니게임으로 */
+  if (window.UI && UI.v7Run) {
+    var _v7Run = UI.v7Run;
+    UI.v7Run = function (tid) {
+      try {
+        if ((tid === 'cut' || tid === 'road') && S && !S.ended &&
+          typeof v93ShouldMini === 'function' && v93ShouldMini(tid)) {
+          openRunGame(tid, null);
+          return;
+        }
+      } catch (e) { }
+      return _v7Run.apply(this, arguments);
+    };
+  }
+
+  /* ======================================================================
+     3. 첫 스파링 튜토리얼 · 스파링 AUTO
+     ====================================================================== */
+  /* 훈련 결과 카드(.v7-act)나 시트가 떠 있으면 먼저 걷어낸다 */
+  function clearLayers() {
+    try { if (typeof v7CloseAct === 'function') v7CloseAct(); } catch (e) { }
+    try { if (typeof closeSheet === 'function') closeSheet(); } catch (e) { }
+  }
+  V.clearLayers = clearLayers;
+
+  V.tutSheet = function () {
+    if (!S || S.ended) return;
+    clearLayers();
+    var html = '<div class="overlay dark5"><div class="sheet">' +
+      '<div class="kicker-sm">SPARRING · 조작 배우기</div>' +
+      '<h3 class="display" style="font-size:24px;line-height:1.15;margin:6px 0 6px">첫 스파링</h3>' +
+      '<div class="bub" style="margin:6px 0">관장님이 헤드기어를 던졌다. "공이 울리면 시작이야. 가드부터."<br><br>' +
+      '3라운드, 40초씩. 이기는 경기가 아니야. 손과 발이 어디로 가는지 몸에 익히는 시간이지.</div>' +
+      '<div class="v914-rcpt" style="position:static;margin:8px 0 4px">' +
+      '<div class="h">HOW TO</div>' +
+      '<div class="r"><span>왼쪽 조이스틱 · A/D</span><b>붙기 · 빠지기</b></div>' +
+      '<div class="r"><span>J · K · L</span><b>잽 · 훅 · 어퍼</b></div>' +
+      '<div class="r"><span>SPACE</span><b>가드 (맞기 직전에)</b></div>' +
+      '</div>' +
+      '<button class="v914-tutbtn" onclick="V914.startTutorial(false)"><span class="em">🥊</span>' +
+      '<span class="t"><b>직접 해 보기</b><span>3라운드 · 관장님이 옆에서 알려줘요</span></span><span class="go">시작</span></button>' +
+      '<button class="v914-tutbtn" style="border-color:rgba(140,200,255,.4);background:linear-gradient(100deg,rgba(140,200,255,.14),rgba(140,200,255,.04))" ' +
+      'onclick="V914.startTutorial(true)"><span class="em">🤖</span>' +
+      '<span class="t"><b>AUTO로 보기</b><span>자동으로 싸우는 걸 먼저 보고 배워요</span></span><span class="go" style="background:#9fd0ff">AUTO</span></button>' +
+      '<button class="btn btn-soft" style="width:100%;margin-top:8px" onclick="UI.closeSheet()">다음에 할게요</button>' +
+      '</div></div>';
+    OV.innerHTML = html;
+    OV.scrollTop = 0;
+  };
+
+  V.startTutorial = function (auto) {
+    if (!S || S.ended) return;
+    if ((S.injury || 0) > 0) { toastNow('부상 ' + S.injury + '개월 · 재활이 먼저예요'); return; }
+    V.autoBefore = !!S.flags.auto;
+    var opp = makeOpponent(1, null);
+    opp.name = '연습 상대';
+    opp.rec = { w: 0, l: 0 };
+    ['pow', 'tec', 'spd', 'def', 'sta', 'mot'].forEach(function (k) {
+      if (typeof opp[k] === 'number') opp[k] = Math.max(8, Math.round(opp[k] * 0.7));
+    });
+    M = beginMatch(opp, 1);
+    M.tutorial = true; M.stage = 1; M.maxStage = 1; M.rival = null; M.headgear = true;
+    M.scout = { plan: '' };   /* 튜토리얼은 스카우팅 시트 없이 바로 링으로 */
+    G2.comp = { level: 1, stage: 1, maxStage: 1 };
+    G2.view = 'match';
+    S.flags.auto = !!auto;
+    saveNow();
+    clearLayers();
+    renderMatchStart();
+    setTimeout(function () { tutCard(); tutGuard(); }, 80);
+  };
+
+  /* 튜토리얼 중 이전 훈련 결과 레이어(.v7-act)가 남아 링을 가리는 경우를 막는다 */
+  function tutGuard() {
+    if (V.tutIv) { clearInterval(V.tutIv); V.tutIv = 0; }
+    var left = 40;
+    V.tutIv = setInterval(function () {
+      left--;
+      try {
+        if (!M || !M.tutorial || M.finished || left <= 0) { clearInterval(V.tutIv); V.tutIv = 0; return; }
+        if (document.querySelector('.v7-act')) { if (typeof v7CloseAct === 'function') v7CloseAct(); }
+        if (!document.getElementById('v914tut')) tutCard();
+      } catch (e) { clearInterval(V.tutIv); V.tutIv = 0; }
+    }, 300);
+  }
+
+  function tutCard() {
+    var arena = document.querySelector('.arena');
+    if (!arena || $('v914tut')) return;
+    var d = document.createElement('div');
+    d.id = 'v914tut';
+    d.className = 'v914-tut';
+    d.innerHTML = '<div class="v914-tut-h"><b>첫 스파링</b>' +
+      '<span class="hk"><i>J K L</i>펀치</span><span class="hk"><i>SPACE</i>가드</span>' +
+      '<button class="v914-auto' + (S.flags.auto ? ' on' : '') + '" id="v914auto" onclick="V914.sparAuto()">AUTO ' + (S.flags.auto ? 'ON' : 'OFF') + '</button>' +
+      '<button class="v914-quit" onclick="V914.tutQuit()">그만</button></div>';
+    arena.appendChild(d);
+  }
+
+  /* 스파링 AUTO 옵션 — 튜토리얼·스파링 중 언제든 켜고 끈다 */
+  V.sparAuto = function () {
+    if (!S) return;
+    S.flags.auto = !S.flags.auto;
+    saveNow();
+    var b = $('v914auto');
+    if (b) {
+      b.textContent = 'AUTO ' + (S.flags.auto ? 'ON' : 'OFF');
+      b.className = 'v914-auto' + (S.flags.auto ? ' on' : '');
+    }
+    if (!S.flags.auto) { try { if (window.V96 && V96.api) V96.api.release(); } catch (e) { } }
+    try { if (typeof updateHudV5 === 'function') updateHudV5(); } catch (e) { }
+    toastNow(S.flags.auto ? 'AUTO ON · 알아서 스파링해요' : 'AUTO OFF · 직접 조작');
+  };
+
+  /* 튜토리얼 그만하기 — 라운드를 다 채우지 않아도 리포트로 */
+  V.tutQuit = function () {
+    if (!M || !M.tutorial) return;
+    var m = M;
+    if (!m.result) m.result = (m.myHp >= m.oppHp) ? 'win' : 'loss';
+    if (!m.method || m.method === '') m.method = '중단';
+    m.finished = true;
+    V.tutReport();
+  };
+
+  /* 튜토리얼 종료 정리 (V96 루프·시계·예약된 라운드) */
+  function tutCleanup() {
+    try { if (window.V96 && V96.R) { V96.api.halt(); } } catch (e) { }
+    try { if (window.V96) { V96.live = false; V96.R = null; } } catch (e) { }
+    var ck = $('v96clock'); if (ck && ck.parentNode) ck.parentNode.removeChild(ck);
+    var wr = $('v96warn'); if (wr && wr.parentNode) wr.parentNode.removeChild(wr);
+    if (M && M.timer) { clearTimeout(M.timer); M.timer = null; }
+    if (M) { M.alive = false; M.finished = true; }
+  }
+
+  V.tutReport = function () {
+    if (V.tutIv) { clearInterval(V.tutIv); V.tutIv = 0; }
+    var tg = $('v914tut'); if (tg && tg.parentNode) tg.parentNode.removeChild(tg);
+    var m = M || {};
+    var st = m.stats || { thrown: 0, landed: 0, oppThrown: 0, oppLanded: 0, kd: 0 };
+    var acc = st.thrown ? Math.round(st.landed / st.thrown * 100) : 0;
+    var won = m.result === 'win';
+    var e = v914data();
+    if (e) e.tutSpar = 1;
+    S.sparCount = (S.sparCount || 0) + 1;
+    S.trust = clamp((S.trust || 0) + 4, 0, 100);
+    S.motiv = clamp(motivOf() + 6, 0, 100);
+    S.fatigue = clamp((S.fatigue || 0) + 8, 0, 100);
+    try { if (window.V910 && V910.tlPush) V910.tlPush('fight', '첫 스파링 · 연습 상대', '조작을 익혔다 · 3라운드'); } catch (err) { }
+    tutCleanup();
+    saveNow();
+    var line = coachLineV5(won);
+    var html = '<div class="arena"><div class="arena-inner" style="overflow-y:auto;padding:calc(14px + env(safe-area-inset-top)) 14px calc(22px + env(safe-area-inset-bottom))">' +
+      '<div class="arena-top" style="padding:0 0 4px"><div class="arena-comp">첫 스파링 · 연습 상대</div>' +
+      '<div class="arena-meta">3라운드 × 40초 · 이기는 경기가 아니에요</div></div>' +
+      '<div class="verdict ' + (won ? '' : 'loss') + '" style="flex-direction:column;align-items:stretch;gap:6px">' +
+      '<div class="between"><div><div class="caps" style="font-size:9px;color:#9db0c2">SPARRING</div>' +
+      '<div class="v" style="font-size:30px">' + (won ? '해냈다' : '버텼다') + '<span class="report-title-gap" style="font-size:14px;color:#c9b697">' + esc(m.method || '') + '</span></div></div>' +
+      '<div style="text-align:right"><div class="xs" style="color:#9db0c2">vs 연습 상대</div></div></div>' +
+      '<div class="row wrap" style="gap:6px">' +
+      '<span class="pill gold">정확도 ' + acc + '%</span>' +
+      '<span class="pill dark">맞힌 펀치 ' + st.landed + '</span>' +
+      '<span class="pill dark">맞은 펀치 ' + st.oppLanded + '</span>' +
+      '<span class="pill dark">최고 콤보 ×' + (m.bestCombo || 0) + '</span></div></div>' +
+      '<div class="ticket"><h4>코치 한마디 <span class="r">COACH</span></h4>' +
+      '<div class="quote" style="color:#eef4fa">"' + esc(line) + '"</div></div>' +
+      '<div class="ticket" style="border-color:rgba(255,201,99,.4)"><h4>배운 것 <span class="r">LEARNED</span></h4>' +
+      '<div class="kv" style="font-size:12px"><span>관장님 신뢰</span><span style="color:#c9f24d">+4</span>' +
+      '<span>동기</span><span style="color:#c9f24d">+6</span>' +
+      '<span>피로</span><span style="color:#ffb59a">+8</span>' +
+      '<span>스파링 기록</span><span>' + (S.sparCount || 1) + '회</span></div>' +
+      '<div class="xs" style="color:#9db0c2;margin-top:6px">공식 전적에는 잡히지 않아요. 이제 대회에서 써 먹으면 됩니다.</div></div>' +
+      '<button class="cta" onclick="V914.tutDone()">로비로' + icon('arrow') + '</button>' +
+      '</div></div>';
+    try {
+      document.body.classList.add('night');
+      APP.innerHTML = html;
+      window.scrollTo(0, 0);
+      sfx('win');
+    } catch (e2) { }
+  };
+
+  V.tutDone = function () {
+    try { S.flags.auto = V.autoBefore; } catch (e) { }
+    M = null;
+    G2.view = 'game';
+    document.body.classList.remove('night');
+    document.body.classList.remove('hub');
+    saveNow();
+    try { renderHome(); } catch (e) { }
+  };
+
+  /* 경기 정산 — 튜토리얼은 공식 전적으로 잡지 않는다 */
+  var _finishMatch = window.finishMatch;
+  window.finishMatch = function () {
+    if (M && M.tutorial) { V.tutReport(); return undefined; }
+    return _finishMatch.apply(this, arguments);
+  };
+
+  /* compName — 튜토리얼 무대 이름 */
+  var _compName = window.compName;
+  window.compName = function (lv) {
+    if (M && M.tutorial) return '첫 스파링 · 조작 배우기';
+    return _compName.apply(this, arguments);
+  };
+
+  /* 로비 — 첫 스파링으로 가는 버튼 (아직 안 했으면) */
+  var _lobby = window.v7Lobby;
+  window.v7Lobby = function () {
+    var r = _lobby.apply(this, arguments);
+    try { lobbyTut(); } catch (e) { }
+    return r;
+  };
+  function lobbyTut() {
+    if (!S || S.ended) return;
+    if (S.v914 && S.v914.tutSpar) return;
+    if ((S.months || 0) > 24) return;
+    var dock = document.querySelector('.v7-lobby .v7-dock');
+    if (!dock || dock.querySelector('.v914-tutbtn')) return;
+    var btns = dock.querySelector('.v7-btns');
+    var b = document.createElement('button');
+    b.className = 'v914-tutbtn';
+    b.setAttribute('onclick', 'V914.tutSheet()');
+    b.innerHTML = '<span class="em">🥊</span><span class="t"><b>첫 스파링 · 조작 배우기</b>' +
+      '<span>3라운드 · 이기는 경기가 아니에요</span></span><span class="go">해 보기</span>';
+    if (btns && btns.parentNode === dock) dock.insertBefore(b, btns);
+    else dock.appendChild(b);
+  }
+
+  /* ======================================================================
+     4. 경기 후 코치 한마디 — 승/패 · KO/판정 · 내용별
+     ====================================================================== */
+  var COACH_POOL = {
+    'tut': [
+      '라운드 세 개, 잘 버텼어. 이제 이 링이 네 자리야.',
+      '가드를 내리지 않았어. 그거 하나면 오늘은 충분해.',
+      '맞아도 눈을 감지 않았지. 그게 제일 어려운 거야.'
+    ],
+    'ko-win': [
+      '한 방이 있었어. 그 한 방이 경기를 끝냈지. 오늘은 그걸 기억해.',
+      '들어가는 각을 봤어. KO는 우연이 아니야.',
+      '주먹이 무거웠어. 상대가 그걸 제일 먼저 알았겠지.'
+    ],
+    'win': [
+      '판정까지 갔지만 유효타는 네 쪽이 많았어. 3라운드에 체력 남긴 것도 실력이야.',
+      '리듬을 읽었어. 퍼펙트가 그렇게 나오면 누구도 못 막아.',
+      '오늘 거리 감각이 좋았어. 상대가 손을 못 뻗었어.',
+      '한 라운드씩 가져왔어. 그게 판정이라는 거야.'
+    ],
+    'ko-loss': [
+      '맞은 걸 세어 봐. 오늘 배운 건 그 숫자보다 많아.',
+      '턱이 열렸어. 다음엔 그 순간에 가드를 붙여.',
+      '한 방에 끝났지만, 그 전에 신호는 있었어. 그걸 봐.'
+    ],
+    'loss': [
+      '마지막에 체력이 바닥났다. 스태미나 관리가 다음 숙제야.',
+      '많이 휘둘렀지 정확하진 않았다. 게이지를 조금 더 봐.',
+      '가드로 쉬는 타이밍을 놓쳤어. 한 번씩 숨을 골라.',
+      '점수는 찼는데 한 방이 없었어. 몸통을 더 두드려.'
+    ]
+  };
+  function coachSituation() {
+    var m = window.M || {};
+    if (m.tutorial) return 'tut';
+    var won = m.result === 'win';
+    var ko = m.method === 'KO' || m.method === 'TKO';
+    if (won) return ko ? 'ko-win' : 'win';
+    return ko ? 'ko-loss' : 'loss';
+  }
+  V.coachSituation = coachSituation;
+  V.coachPool = function (k) { return (COACH_POOL[k] || []).slice(); };
+  V.coachLine = function (won) {
+    var m = window.M || {};
+    var st = m.stats || {};
+    var k = coachSituation();
+    var pool = (COACH_POOL[k] || COACH_POOL.win).slice();
+    /* 경기 내용에 맞춘 한 줄을 덧붙인다 */
+    if (k !== 'tut') {
+      if ((st.oppLanded || 0) >= 30) pool.push('맞은 게 ' + st.oppLanded + '방이야. 손을 내리고 들어가는 버릇부터 고치자.');
+      if ((m.perfect || 0) >= 5) pool.push('퍼펙트 ' + m.perfect + '번. 오늘 손이 정확했어.');
+      if ((m.special || 0) > 0) pool.push('스페셜을 ' + m.special + '번 넣었지. 그 타이밍, 잊지 마.');
+      if ((st.kd || 0) > 0 && won) pool.push('다운을 하나 뺐어. 넘어뜨리는 맛을 알았네.');
+      if ((m.myHp || 100) <= 20 && won) pool.push('HP ' + Math.round(m.myHp) + '에서 버텨 냈어. 그게 진짜 실력이야.');
+      if ((st.thrown || 0) >= 40 && (st.landed || 0) / Math.max(1, st.thrown) < 0.35) pool.push('많이 던졌는데 안 맞았어. 손보다 발을 먼저 움직여.');
+    }
+    return pickOne(pool);
+  };
+  if (window.coachLineV5) {
+    var _coach = window.coachLineV5;
+    window.coachLineV5 = function (won) {
+      try { return V.coachLine(won); } catch (e) { return _coach.apply(this, arguments); }
+    };
+  }
+
+  /* ======================================================================
+     5. 2D 타격감 보강 — 임팩트 파문 · 카메라 킥 · 큰 데미지 · 가드 손맛
+     ====================================================================== */
+  function stageNow() { return document.getElementById('stage'); }
+  function shockFx(stage, xPct, yPct, big) {
+    if (!stage) return;
+    var d = document.createElement('div');
+    d.className = 'v914-shock' + (big ? ' big' : '');
+    d.style.left = (xPct == null ? 64 : xPct) + '%';
+    d.style.top = (yPct == null ? 60 : yPct) + '%';
+    stage.appendChild(d);
+    setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 380);
+  }
+  function kickFx(stage) {
+    if (!stage) return;
+    try {
+      stage.classList.remove('v914-kick');
+      void stage.offsetWidth;
+      stage.classList.add('v914-kick');
+      setTimeout(function () { stage.classList.remove('v914-kick'); }, 180);
+    } catch (e) { }
+  }
+  function guardFx(stage, side) {
+    if (!stage) return;
+    var x = side === 'me' ? 32 : 64;
+    var d = document.createElement('div');
+    d.className = 'v914-guard';
+    d.style.left = x + '%';
+    d.style.top = '52%';
+    stage.appendChild(d);
+    setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 340);
+  }
+
+  var _v8Hit = window.v8Hit;
+  window.v8Hit = function (st, xPct, yPct, kind, grade) {
+    var r = _v8Hit.apply(this, arguments);
+    try {
+      if (!st || st.id !== 'stage') return r;
+      var heavy = (kind === 'hook' || kind === 'upper') && grade !== 'guard';
+      if (kind === 'guard') {
+        V.fx.guard++;
+        guardFx(st, xPct < 50 ? 'me' : 'op');
+      } else if (heavy) {
+        V.fx.heavy++;
+        kickFx(st);
+        shockFx(st, xPct, yPct == null ? 60 : yPct + 4, grade === 'perfect' || kind === 'upper');
+      }
+    } catch (e) { }
+    return r;
+  };
+
+  var _pop = window.popText;
+  window.popText = function (host, text, cls, xPct, yPct) {
+    var t = String(text == null ? '' : text);
+    var c = cls;
+    try {
+      if (host && host.id === 'stage') {
+        var m = /^-(\d+)$/.exec(t);
+        /* 강타 데미지 숫자는 크게 (기존 sm → 기본 크기) */
+        if (m && +m[1] >= 12 && (c === 'sm' || c == null || c === '')) { c = ''; V.fx.big++; }
+        if (t === '막았다') { V.fx.block++; guardFx(host, 'me'); }
+        else if (t === '막혔다') { V.fx.block++; guardFx(host, 'op'); }
+      }
+    } catch (e) { }
+    return _pop.call(this, host, t, c, xPct, yPct);
+  };
+
+  /* ---- 키보드: 미니게임 중 탭/선택 ---- */
+  document.addEventListener('keydown', function (e) {
+    try {
+      var k = e.key || '';
+      if (V.job && V.job.ctl && !V.job.done) {
+        if (k === ' ' || k === 'Enter' || k === '1' || k === '2' || k === 'a' || k === 'd' || k === 'ArrowLeft' || k === 'ArrowRight') {
+          if (V.job.kind === 'counter' && (k === '1' || k === '2' || k === '3')) return;
+          V.job.ctl.key(k);
+          if (V.job.ctl.tap) e.preventDefault();
+        }
+      }
+      if (V.run && !V.run.done && (k === ' ' || k === 'Enter')) {
+        var b = document.getElementById('v914tap');
+        if (b) { b.click(); e.preventDefault(); }
+      }
+    } catch (err) { }
+  }, false);
+
+  /* 옛 세이브 호환 — v9.14 칸은 없으면 만든다 */
+  var _ensure = window.ensureState;
+  if (typeof _ensure === 'function') {
+    window.ensureState = function (st) {
+      var r = _ensure.apply(this, arguments);
+      try { if (st && typeof st === 'object' && (!st.v914 || typeof st.v914 !== 'object')) st.v914 = {}; } catch (e) { }
+      return r;
+    };
+  }
+
+  /* ---- 테스트·검증용 최소 API (화면을 실제로 누르지 않고 판정만 주입) ---- */
+  V.api = {
+    openJob: function (id) { if (window.UI && UI.v910Job) UI.v910Job(id); },
+    jobTap: function () { if (V.job && V.job.ctl && V.job.ctl.tap) V.job.ctl.tap(); },
+    answer: function (v) { if (V.answer) V.answer(v); },
+    sort: function (s) { if (V.sortSide) V.sortSide(s); },
+    jobSkip: function () { V.skipJob(); },
+    runTap: function () { var b = document.getElementById('v914tap'); if (b) b.click(); },
+    runSkip: function () { V.skipRun(); },
+    grade: function (grades) { return gradeOf(grades); },
+    jobResult: function () { return V.job ? V.job.grades.slice() : []; },
+    fx: function () { return { heavy: V.fx.heavy, guard: V.fx.guard, big: V.fx.big, block: V.fx.block }; }
+  };
+})();
+</script>
+<!-- V914E -->
 <!-- V993DE -->
 
 </body>
