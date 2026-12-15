@@ -173,13 +173,14 @@ test('나라·도시 직접 고르기: 검색으로 찾아 고르면 카드와 �
   assert.deepEqual(await p.evaluate(() => G2.view), 'game');
 });
 
-test('소득 분위가 가족 재력 티어(주거·초기 자금·월 용돈)로 이어진다 — 6분위는 기존 기본값 그대로', async () => {
+test('소득 분위가 가족 재력 티어(주거·초기 자금·월 용돈)로 이어진다 — 1~2분위는 용돈 0원, 6분위는 기존 기본값', async () => {
   const { page: p } = await game();
   const r = await p.evaluate(() => {
     const mk = dec => { const st = { allowance: 38000, home: '보통', money: 50000, house: 0 }; V99B.applyTo(st, V99B.direct('IND', '델리', dec)); return { money: st.money, allow: st.allowance, tier: st.birth.tier, dec: st.birth.dec }; };
     return { d1: mk(1), d5: mk(5), d6: mk(6), d7: mk(7), d10: mk(10), tiers: V99B.tiers.map(t => t.house) };
   });
-  assert.deepEqual(r.d1, { money: 8000, allow: 12000, tier: 0, dec: 1 });
+  /* v9.10: 1~2분위는 용돈 0원(자립 루트). 나머지 분위는 그대로. */
+  assert.deepEqual(r.d1, { money: 8000, allow: 0, tier: 0, dec: 1 });
   assert.deepEqual(r.d5, { money: 50000, allow: 38000, tier: 2, dec: 5 });
   assert.deepEqual(r.d6, { money: 50000, allow: 38000, tier: 2, dec: 6 }, '기존 기본값과 같다');
   assert.deepEqual(r.d7, { money: 120000, allow: 60000, tier: 3, dec: 7 });
