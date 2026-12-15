@@ -17958,6 +17958,13 @@ UI.help = function () {
   };
 
   var REACH = { jab: 24, hook: 18, upper: 13 };
+  /* v9.14fix — 두 캐릭터가 겹쳐 보이지 않는 거리
+     그림 몸통 폭이 화면의 약 24%라, 간격이 20 아래로 내려가면 두 몸통이 한 덩어리로 보인다.
+     · AUTO 는 잽 사거리 바로 밖(AUTO_GAP=26)에서 견제하고, 때릴 때만 안쪽(AUTO_IN=21)으로
+       한 번 파고들었다 빠진다. 예전 want 15 는 상대 진영까지 걸어 들어가 몸이 겹쳤다.
+     · 최소 간격(MIN_GAP)은 7 → 12 — 어퍼(13)가 닿는 한계까지만 붙는다.
+     · OP_GAP 은 상대 AI 가 붙는 거리(원래 14 그대로 — 사람이 직접 조작할 때의 손맛 유지). */
+  var AUTO_GAP = 26, AUTO_IN = 21, MIN_GAP = 12, OP_GAP = 14;
   var COST = { jab: 7, hook: 13, upper: 18 };
   var MULT = { jab: 0.82, hook: 1.24, upper: 1.55 };
   var T_UP = { jab: 0.11, hook: 0.18, upper: 0.24 };
@@ -18167,7 +18174,7 @@ UI.help = function () {
       w: 0, t: 0, dur: ROUND_SEC, half: half, warnTop: warnTop, over: false, hintKey: '',
       me: { x: 32, guard: false, gAt: -9, gReady: false, weaveT: 0, punch: null, cd: 0, stunT: 0, counterUntil: 0, streak: 0 },
       op: {
-        x: 68, cd: 0.9, want: 14, windup: null, guardT: 0, stunT: 0,
+        x: 68, cd: 0.9, want: OP_GAP, windup: null, guardT: 0, stunT: 0,
         streak: 0, danger: null, dangerAt: 6 + rnd() * 14, spd: opSpeed(), aggr: 0.42 + Math.min(0.32, (M.level || 1) * 0.045)
       },
       ev: []
@@ -18202,6 +18209,7 @@ UI.help = function () {
     V96.hint = '';
     V96.keys = {};
     V96.inp = { axis: 0, weave: false };
+    V96.autoDive = 0; V96.autoDiveCd = 0;
     paintPositions(true);
     paintHud();
     if (V96.raf) cancelAnimationFrame(V96.raf);
@@ -18456,6 +18464,8 @@ UI.help = function () {
     var r = rnd();
     if (r < op.aggr) {
       var cmd = opPickCmd();
+      /* 지금 거리에서 닿지 않는 펀치는 허공만 가른다 — 사거리 안 펀치로 바꾼다 */
+      if (D > REACH[cmd] - 1) cmd = 'jab';
       var lvl = M.level || 1;
       op.windup = { cmd: cmd, at: R.w + Math.max(0.24, 0.38 - lvl * 0.018), fin: false, danger: false };
       v8Move('fopp', cmd, 320);
@@ -18526,7 +18536,7 @@ UI.help = function () {
       M.hyper = clamp((M.hyper || 0) + 20, 0, 100);
       M.momentum = clamp((M.momentum || 0) + 16, 0, 100);
       me.counterUntil = R.w + 1.15;
-      me.x = Math.min(me.x + 2.5, 48, R.op.x - 7);
+      me.x = Math.min(me.x + 2.5, 48, R.op.x - MIN_GAP);
       me.gReady = false;
       me.guardStreak = 0;
       op.stunT = R.w + 0.55;
@@ -18823,10 +18833,11 @@ UI.help = function () {
       op.x = clamp(op.x, 54, 84);
     }
 
-    /* 겹침 방지 */
-    if (op.x - me.x < 7) {
-      if (op.x > 54.5) op.x = me.x + 7;
-      else me.x = op.x - 7;
+    /* 겹침 방지 — 그림 몸통 폭(약 24%)보다 안쪽이면 두 캐릭터가 한 덩어리로 보인다.
+       어퍼가 닿는 한계(MIN_GAP)까지만 붙게 한다 */
+    if (op.x - me.x < MIN_GAP) {
+      if (op.x > 54.5) op.x = Math.min(84, me.x + MIN_GAP);
+      else me.x = Math.max(14, op.x - MIN_GAP);
     }
 
     /* 상대 AI */
@@ -18863,12 +18874,22 @@ UI.help = function () {
       guardOn();
       R.ev.push({ at: R.w + 0.34, fn: function () { guardOff(); } });
     }
-    /* 이동 */
-    var want = 15;
+    /* 이동 — 기본은 잽 사거리 바로 밖(AUTO_GAP)에서 견제한다.
+       거기만 서 있으면 훅·어퍼가 닿지 않으니, 가끔 0.5초만 안쪽(AUTO_IN)으로 파고들어 강타를 섞고 빠진다. */
+    var dive = R.w < (V96.autoDive || 0);
+    if (!dive && R.w >= (V96.autoDiveCd || 0) && M.stamina > 45 && !op.windup &&
+      (!op.guardT || op.guardT < R.w)) {
+      V96.autoDive = R.w + 0.55;
+      V96.autoDiveCd = R.w + 1.2 + rnd() * 0.9;
+      dive = true;
+    }
+    var want = dive ? AUTO_IN : AUTO_GAP;
     var ax = 0;
-    if (op.windup || op.danger) ax = -1;
-    else if (D > want + 4) ax = 1;
-    else if (D < want - 4) ax = -0.6;
+    /* 상대가 치려 하면 자리를 지키고 가드·위빙으로 받는다(도망가면 공방이 안 된다).
+       너무 붙었을 때만 한 발 빠진다 */
+    if (op.windup || op.danger) ax = D < AUTO_IN ? -1 : 0;
+    else if (D > want + 0.5) ax = 1;
+    else if (D < want - 1) ax = -1;     /* 안쪽으로 밀리면 발을 뺀다(상대가 파고들 때 밀리지 않게) */
     if (op.stunT > R.w || (!op.guardT || op.guardT < R.w)) {
       if (D <= REACH.jab && !me.punch && me.cd <= R.w && M.stamina > 22) {
         var cmd = (D <= REACH.upper - 1 && M.stamina > 40) ? 'upper' : (D <= REACH.hook ? 'hook' : 'jab');
