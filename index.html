@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- 링 위의 계절 · 복싱 인생 — build v9.14 (알바별 미니게임 · 감량 러닝 페이스 · 첫 스파링 튜토리얼/AUTO · 타격감 보강) -->
+<!-- 링 위의 계절 · 복싱 인생 — build v9.15 (Sprint 2: 출생국·출생 시각 특성 · 1~2분위 극빈층 보호 이벤트 4종 · 헝그리 정신) -->
 <html lang="ko" data-wide>
 <head>
 <meta charset="utf-8">
@@ -17428,6 +17428,7 @@ UI.help = function () {
 };
 
 </script>
+<script src="assets/birth-traits.js"></script>
 <script id="v95js">
 /* ============================================================================
    v9.5 — PC 키보드 조작 (모바일 터치와 100% 공존) + PC 키 힌트
@@ -18345,7 +18346,8 @@ UI.help = function () {
     var up = T_UP[cmd], end = T_END[cmd];
     me.punch = { cmd: cmd, at: R.w + up, end: R.w + end, done: false, low: low, d0: R.op.x - R.me.x };
     me.cd = R.w + end - 0.02;
-    M.stamina = clamp(M.stamina - (low ? COST[cmd] * 0.45 : COST[cmd]), 0, 100);
+    /* v9.15: 출생 특성(필리핀 · 연타 소모 -2%)이 주먹 코스트에 배율로 걸린다 */
+    M.stamina = clamp(M.stamina - (low ? COST[cmd] * 0.45 : COST[cmd]) * (window.V915_STAM || 1), 0, 100);
     M.speed = Math.round((30 + effStats().spd * 0.42 + rnd() * 6) * 10) / 10;
     v8Move('fme', cmd, end * 1000);
     R.ev.push({ at: R.w + up, fn: resolvePlayer });
@@ -24921,6 +24923,709 @@ body.v7[data-gym="steel"]{background-image:url(assets/gym-steel.jpg)}
 })();
 </script>
 <!-- V914E -->
+<!-- V915S -->
+<style id="v915css">
+/* v9.15 Sprint 2 — 출생 특성 한 줄 (배경·가족 패널). 기존 규칙을 지우지 않고 덮기만 한다. */
+.v97bg-rows .v915-row .v{white-space:normal; line-height:1.35}
+.v97bg-rows .v915-row .x{color:#ffd873; font-weight:900; letter-spacing:.08em}
+.mp-kv > div[data-v915]{background:#fff6e3; border-color:#e0b070}
+.mp-kv > div[data-v915] > b{color:#8a4a20; font-size:11px; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+</style>
+<script id="v915js">
+/* ============================================================================
+   v9.15 (Sprint 2) — 출생 특성 · 1~2분위 극빈층 루트 보호 이벤트
+   ----------------------------------------------------------------------------
+   ① 새 게임 시작에 출생 특성 1회 가산 (S._birthTraitApplied / S.v915.applied 로 중복 방지)
+   ② 플레이 중 계속 도는 효율 — 훈련(doAction) · 상금(prizeFor) · 판정(decideMatch) ·
+      계체(weighPick) · 라운드 회복(endRound) · 연타 스태미나(COST 배율)
+   ③ 달이 넘어갈 때(endMonth) 보호 이벤트 검사 → 큐에 v915 항목 → nextQueue 가 이야기로 연다
+      · ① 관장님의 체육관 청소 장학생 · ② 톡방 긴급 구제 · ③ 지역 체육 꿈나무 장학금(자동)
+      · ④ 반지하 탈출 서사 보너스(이사 첫 업그레이드에서 헝그리 정신 해금)
+   ④ 배경·가족 패널과 2D 지도 나의 카드에 '출생 특성' 한 줄
+   지키는 것: 메인 <script> 분할 없음 · BOX96 그대로 · 게임 머니만 · 2D(ENABLE_3D false) ·
+   옛 세이브(birth === null)는 모든 판정이 false 이고 아무 효과도 없다.
+   ========================================================================== */
+(function () {
+  'use strict';
+  if (window.__v915) return;
+  window.__v915 = true;
+
+  var T = window.V99_TRAITS;
+  var V = window.V915 = { ver: '9.15.0' };
+  if (!T) { V.off = true; return; }          /* assets/birth-traits.js 를 못 읽으면 아무 일도 하지 않는다 */
+
+  var MIN_HEAL = 20000;                      /* 최소 치료/회복비 = 물리치료 1개월 */
+  var GRANT = 35000;                         /* 꿈나무 장학금 1회 지급액 */
+
+  function clampN(v, a, b) { return v < a ? a : (v > b ? b : v); }
+  function bth() { try { return (window.S && S && S.birth) || null; } catch (e) { return null; } }
+  function D() {
+    try {
+      if (!window.S || !S) return {};
+      if (!S.v915 || typeof S.v915 !== 'object') S.v915 = {};
+      return S.v915;
+    } catch (e) { return {}; }
+  }
+  function poor() { var b = bth(); return !!(b && (b.dec | 0) <= 2); }
+  function mods() { var b = bth(); return b ? T.mods(b) : T.zero(); }
+  function saveNow() { try { if (typeof save === 'function') save(); } catch (e) { } }
+  function toastNow(m, k) { try { if (typeof toast === 'function') toast(m, k); } catch (e) { } }
+  function sfx(n) { try { SFX.play(n); } catch (e) { } }
+  function tl(kind, t, s) { try { if (window.V910 && V910.tlPush) V910.tlPush(kind, t, s); } catch (e) { } }
+  function wonTxt(n) { return String(Math.round(n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '원'; }
+  function escH(t) {
+    return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  /* ======================================================================
+     0. 헝그리 정신 — 새 인생의 특성 고르기 목록에는 뜨지 않게, 해금될 때만 등록한다
+     ====================================================================== */
+  function hungryOn() { var v = D(); return !!v.hungry; }
+  function registerHungry() {
+    try {
+      if (!window.TRAITS || TRAITS.hungry) return;
+      TRAITS.hungry = {
+        id: 'hungry', name: '헝그리 정신', cost: 0, tone: 'gold',
+        good: '큰 경기 계체·압박감 페널티 -25%',
+        desc: '반지하에서 올라온 사람만 아는 조바심. 큰 무대에서 오히려 손이 차분해진다.'
+      };
+    } catch (e) { }
+  }
+  function dropHungry() {   /* 새 인생을 시작하면 다시 숨긴다(해금 전에는 고를 수 없다) */
+    try { if (window.TRAITS && TRAITS.hungry) delete TRAITS.hungry; } catch (e) { }
+  }
+
+  /* ======================================================================
+     1. 새 게임 시작 — 출생 특성 1회 가산
+     ====================================================================== */
+  var _newState = window.newState;
+  if (typeof _newState === 'function') {
+    window.newState = function () {
+      var st = _newState.apply(this, arguments);
+      try {
+        if (!st) return st;
+        if (!st.v915 || typeof st.v915 !== 'object') st.v915 = {};
+        if (st.birth === undefined) st.birth = null;
+        if (!st.story || typeof st.story !== 'object') st.story = {};
+        dropHungry();
+        if (st.birth && !st._birthTraitApplied) {
+          var r = T.initial(st);
+          st._birthTraitApplied = 1;                       /* 중복 가산 방지 */
+          st.v915.applied = 1;
+          st.v915.traitLine = T.describe(st.birth);
+          if (r && r.lines.length) st.v915.firstToast = r.lines.join(' · ');
+        }
+      } catch (e) { if (window.console) console.warn('[v915 newState]', e); }
+      return st;
+    };
+  }
+
+  /* 옛 세이브 — v9.15 칸은 없으면 만든다(멱등) */
+  var _ensure = window.ensureState;
+  if (typeof _ensure === 'function') {
+    window.ensureState = function (st) {
+      var r = _ensure.apply(this, arguments);
+      try {
+        if (r && typeof r === 'object') {
+          if (!r.v915 || typeof r.v915 !== 'object') r.v915 = {};
+          if (r.v915.hungry) registerHungry();
+        }
+      } catch (e) { }
+      return r;
+    };
+  }
+
+  /* 첫 로비에서 한 번만 알려 준다 */
+  var _lobby = window.v7Lobby;
+  if (typeof _lobby === 'function') {
+    window.v7Lobby = function () {
+      var r = _lobby.apply(this, arguments);
+      try {
+        var v = D();
+        if (v.firstToast) {
+          var msg = v.firstToast;
+          delete v.firstToast;
+          saveNow();
+          var short = T.short(bth());
+          /* 로비가 그려지는 그 순간에 알린다 — 뒤늦게 띄우면 다음 화면(시트·연출)의 토스트 규칙을 방해한다 */
+          if (!(window.OV && OV && OV.innerHTML)) toastNow('출생 특성 · ' + short + ' — ' + msg, '출생');
+        }
+      } catch (e) { }
+      return r;
+    };
+  }
+
+  /* ======================================================================
+     2. 플레이 중 효율 — 훈련
+     ====================================================================== */
+  var _doAction = window.doAction;
+  if (typeof _doAction === 'function') {
+    window.doAction = function (tid) {
+      var m = mods(), st0 = {}, f0 = 0, ap0 = 0, tc0 = 0, ok = false;
+      try {
+        if (window.S && S && S.stats) {
+          ['pow', 'spd', 'sta', 'tec', 'def'].forEach(function (k) { st0[k] = S.stats[k] || 0; });
+          f0 = S.fatigue || 0;
+          ap0 = (typeof apLeft === 'function') ? apLeft() : 0;
+          tc0 = (S.trainCount || {})[tid] || 0;
+          ok = true;
+        }
+      } catch (e) { }
+      var r = _doAction.apply(this, arguments);
+      try {
+        if (!ok || !window.S || !S) return r;
+        /* AP 부족·부상으로 아무 일도 없었으면 손대지 않는다 (doAction 은 결과값을 돌려주지 않는다) */
+        var ran = ((typeof apLeft === 'function' ? apLeft() : 0) < ap0) || (((S.trainCount || {})[tid] || 0) > tc0);
+        if (!ran) return r;
+        var rate = { sta: m.staEff, tec: m.tecEff };
+        ['sta', 'tec'].forEach(function (k) {
+          var eff = rate[k];
+          if (!eff) return;
+          var got = (S.stats[k] || 0) - st0[k];
+          if (got <= 0) return;
+          S.stats[k] = Math.min(99, (S.stats[k] || 0) + got * eff);
+        });
+        /* 야간형 — 스파링 집중 */
+        if (tid === 'spar' && m.sparFocus) {
+          ['pow', 'spd', 'sta', 'tec', 'def'].forEach(function (k) {
+            var got = (S.stats[k] || 0) - st0[k];
+            if (got <= 0) return;
+            S.stats[k] = Math.min(99, (S.stats[k] || 0) + got * m.sparFocus);
+          });
+        }
+        /* 새벽형 로드워크 -1 · 주간형 컨디션 하락 완화 */
+        var dF = (S.fatigue || 0) - f0;
+        if (dF > 0) {
+          var cut = 0;
+          if (tid === 'road' && m.roadFatigue) cut += Math.abs(m.roadFatigue);
+          if (m.condEase) cut += dF * m.condEase;
+          if (cut > 0.001) S.fatigue = clampN((S.fatigue || 0) - cut, 0, 100);
+        }
+      } catch (e) { if (window.console) console.warn('[v915 doAction]', e); }
+      return r;
+    };
+    if (window.UI) UI.doAction = window.doAction;
+  }
+
+  /* ======================================================================
+     3. 상금 · 판정 · 계체 · 라운드 회복 · 연타 스태미나
+     ====================================================================== */
+  var _prize = window.prizeFor;
+  if (typeof _prize === 'function') {
+    window.prizeFor = function (level, won) {
+      var p = _prize.apply(this, arguments);
+      try {
+        var bonus = mods().prize;
+        if (bonus && typeof p === 'number' && p > 0) p = Math.round(p * (1 + bonus));
+      } catch (e) { }
+      return p;
+    };
+  }
+
+  /* 아마 판정 — 헤드기어(아마추어) 경기에서 판정 한두 표가 뒤집힐 확률 */
+  var _decide = window.decideMatch;
+  if (typeof _decide === 'function') {
+    window.decideMatch = function () {
+      var r = _decide.apply(this, arguments);
+      try {
+        var m = mods();
+        if (!m.amaJudge || !window.M || !M || !M.headgear) return r;
+        if (M.result !== 'loss' || String(M.method || '').indexOf('판정') < 0) return r;
+        if (Math.random() >= m.amaJudge) return r;
+        /* 한 표 차이로 뒤집히는 장면 — 채점표도 같이 맞춰 둔다 */
+        var sums = M.judgeSum || [];
+        for (var i = 0; i < sums.length; i++) {
+          if (sums[i][0] < sums[i][1]) { sums[i][0] += 1; sums[i][1] -= 1; }
+          var wonJ = 0;
+          for (var j = 0; j < sums.length; j++) if (sums[j][0] > sums[j][1]) wonJ++;
+          if (wonJ >= 2) break;
+        }
+        var wonJ2 = 0;
+        for (var k = 0; k < sums.length; k++) if (sums[k][0] > sums[k][1]) wonJ2++;
+        if (wonJ2 >= 2) {
+          M.result = 'win';
+          M.method = wonJ2 === 3 ? '만장일치 판정' : '2-1 판정';
+          M.judge = sums.map(function (s2) { return s2[0] > s2[1] ? 1 : 0; });
+          tl('fight', '아마 판정 · 한 표 차이', '링사이드에서 셈이 갈렸다 · 판정 승');
+        }
+      } catch (e) { if (window.console) console.warn('[v915 decide]', e); }
+      return r;
+    };
+  }
+
+  /* 라운드 사이 스태미나 회복 — 남아시아 계열 +2% */
+  var _endRound = window.endRound;
+  if (typeof _endRound === 'function') {
+    window.endRound = function () {
+      var r = _endRound.apply(this, arguments);
+      try {
+        var m = mods();
+        if (m.staRegen && window.M && M && typeof M.stamina === 'number' && !M.finished) {
+          M.stamina = clampN(M.stamina + 6 * m.staRegen, 0, 100);
+        }
+      } catch (e) { }
+      return r;
+    };
+  }
+
+  /* 계체(사우나 감량) 스트레스 — 일본 -3% · 헝그리 정신 -25% */
+  function cutStress() {
+    var m = mods();
+    var s = m.cutStress || 0;
+    if (hungryOn()) s += 0.25;
+    return clampN(s, 0, 0.6);
+  }
+  V.cutStress = cutStress;
+  var _weigh = window.weighPick;
+  if (typeof _weigh === 'function') {
+    window.weighPick = function (kind) {
+      var f0 = 0, ok = false;
+      try { if (window.S && S) { f0 = S.fatigue || 0; ok = true; } } catch (e) { }
+      var r = _weigh.apply(this, arguments);
+      try {
+        if (ok && window.S && S && kind === 'sauna') {
+          var s = cutStress();
+          var dF = (S.fatigue || 0) - f0;
+          if (s > 0 && dF > 0) {
+            S.fatigue = clampN(f0 + dF * (1 - s), 0, 100);
+            saveNow();
+          }
+        }
+      } catch (e) { }
+      return r;
+    };
+    if (window.UI) UI.weighPick = window.weighPick;
+  }
+
+  /* 연타 스태미나 소모 — 필리핀 -2% (v9.6 시합의 주먹 코스트에 배율로 걸린다) */
+  function punchCostMul() {
+    var m = mods();
+    return m.comboCost ? clampN(1 - m.comboCost, 0.5, 1) : 1;
+  }
+  window.V915_STAM = 1;
+  var _begin = window.beginMatch;
+  if (typeof _begin === 'function') {
+    window.beginMatch = function (opp, level) {
+      try { window.V915_STAM = punchCostMul(); } catch (e) { window.V915_STAM = 1; }
+      return _begin.apply(this, arguments);
+    };
+  }
+
+  /* 헝그리 정신 — 큰 경기에서 판정창이 조금 넓다(압박감 완화) */
+  var _gauge = window.gaugeDur;
+  if (typeof _gauge === 'function') {
+    window.gaugeDur = function () {
+      var d = _gauge.apply(this, arguments);
+      try {
+        if (hungryOn() && window.M && M && (M.level || 1) >= 4) d *= 1.08;
+      } catch (e) { }
+      return d;
+    };
+  }
+
+  /* ======================================================================
+     4. 1~2분위 보호 이벤트 — 조건
+     ====================================================================== */
+  function condScholar() {
+    if (!poor()) return false;
+    var v = D();
+    if (v.scholar || v.scholarAsked) return false;          /* 중학생 시기 1회 한정 */
+    if ((S.age || 13) > 15) return false;
+    if ((S.money || 0) > 5000) return false;
+    if ((S.trust || 0) < 40) return false;
+    return true;
+  }
+  function condHelp() {
+    if (!poor()) return false;
+    var v = D();
+    if (v.helpAt != null && ((S.months || 0) - v.helpAt) < 12) return false;   /* 연 1회(12개월 쿨다운) */
+    var hurt = (S.injury || 0) > 0 || (S.fatigue || 0) >= 80;
+    return hurt && (S.money || 0) < MIN_HEAL;
+  }
+  /* 시·도 대회(1~2급) 석 달 안 출전 = 동메달 이상 근사, 또는 동세대 OVR 3위 이내 */
+  function podiumOk() {
+    try {
+      var f = S.fights || [], m0 = S.months || 0;
+      for (var i = f.length - 1; i >= 0; i--) {
+        var x = f[i];
+        if (!x) continue;
+        if (m0 - (x.m || 0) > 3) break;
+        if ((x.level || 9) <= 2) return true;
+      }
+    } catch (e) { }
+    try {
+      var rows = (window.V97 && V97.peerSet) ? V97.peerSet() : [];
+      var me = null;
+      for (var j = 0; j < rows.length; j++) if (rows[j].me) me = rows[j];
+      if (me) {
+        var sorted = rows.slice().sort(function (a, b) { return (b.ovr || 0) - (a.ovr || 0); });
+        if (sorted.indexOf(me) >= 0 && sorted.indexOf(me) < 3) return true;
+      }
+    } catch (e) { }
+    return false;
+  }
+  function condGrant() {
+    if (!poor()) return false;
+    var v = D();
+    if ((v.grants || 0) >= 4) return false;                                    /* 분기별 최대 4회 */
+    if (v.grantAt != null && ((S.months || 0) - v.grantAt) < 3) return false;
+    return podiumOk();
+  }
+  V.cond = { scholar: condScholar, help: condHelp, grant: condGrant };
+  V.podium = podiumOk;
+
+  /* ======================================================================
+     5. 이야기 카드 (기존 showStoryV5 모양 그대로 — 새 그림 없음)
+     ====================================================================== */
+  function gymImg() {
+    try { return gymScene(S.gym); } catch (e) { return 'assets/gym-interior.jpg'; }
+  }
+  function nodeScholar() {
+    var coach = '관장님';
+    try { coach = (GYMS[S.gym] || GYMS.daeseong).title || '관장님'; } catch (e) { }
+    return {
+      id: 'v915-scholar', who: coach, title: '체육관 청소 장학생', img: gymImg(),
+      text: function () {
+        return '훈련이 끝난 체육관. ' + coach + '이 걸레를 들고 나왔다.\n\n' +
+          '"회비, 이번 달도 밀렸지."\n\n' +
+          '대답을 기다리지 않고 말을 이었다. "아침에 문 열고, 밤에 청소하고, 불 끄는 것까지. 네가 그거 해 줄래? 그럼 회비는 내가 어떻게든 맞춰 볼게. 장비도 내가 손봐 줄 테니까."\n\n' +
+          '가진 돈은 ' + wonTxt(S.money) + '. 통장을 보지 않아도 안다.';
+      },
+      choices: [
+        {
+          label: '청소를 맡는다', note: '월 회비 면제 · 장비 무상 수선 · 훈련 뒤 피로 +5',
+          eff: function () {
+            var v = D();
+            v.scholar = { at: S.months || 0 };
+            v.scholarAsked = 1;
+            S.trust = clampN((S.trust || 0) + 3, 0, 100);
+            S.fatigue = clampN((S.fatigue || 0) - 8, 0, 100);
+            try {
+              if (typeof ensureGear === 'function') ensureGear();
+              if (!S.gearOwned) S.gearOwned = {};
+              S.gearOwned.glove1 = 1; S.gearOwned.shoe1 = 1;      /* 낡은 글러브·복싱화 1회 무상 수선 */
+              if (S.gear && S.gear.glove === 'glove0') S.gear.glove = 'glove1';
+              if (S.gear && S.gear.shoe === 'shoe0') S.gear.shoe = 'shoe1';
+            } catch (e) { }
+            try { S.log.push({ when: todayLabel(), text: '체육관 청소 장학생 · 월 회비 면제' }); } catch (e) { }
+            tl('grant', '체육관 청소 장학생', '월 회비 면제 · 낡은 글러브·복싱화 무상 수선');
+            return {
+              text: '다음 날 아침 6시, 체육관 문을 열었다.\n\n' +
+                '빗자루 소리가 링 안에서 크게 울렸다. 관장님은 아무 말 없이 그 옆에서 줄을 감았다.\n\n' +
+                '글러브 손등이 꿰매져 있었다. 복싱화 밑창도 새로 갈려 있었다.'
+            };
+          }
+        },
+        {
+          label: '지금은 아니다', note: '근성 +2 · 관장 신뢰 +4',
+          eff: function () {
+            var v = D();
+            v.scholarAsked = 1;
+            S.motiv = clampN((typeof motivOf === 'function' ? motivOf() : (S.motiv || 65)) + 2, 0, 100);
+            return {
+              text: '"제 돈으로 낼게요."\n\n' +
+                coach + '이 한참을 보다가 고개를 끄덕였다. "그래. 그 말이 듣고 싶었어."\n\n' +
+                '그날부터 회비 봉투에 적어 넣는 숫자가 달라졌다. 버티는 것도 훈련이었다.',
+              trust: 4
+            };
+          }
+        }
+      ]
+    };
+  }
+
+  function nodeHelp() {
+    var inj = (S.injury || 0) > 0;
+    return {
+      id: 'v915-help', who: '톡방', title: '급하다는 말 한 마디', img: 'assets/room-t0.jpg',
+      text: function () {
+        return '톡방에 메시지가 두 개 떴다.\n\n' +
+          '형: "야, 얼굴이 왜 그래. 다쳤어?"\n' +
+          '분식집 사장님: "이따 문 닫고 들러. 라면은 먹고 가."\n\n' +
+          (inj ? '몸이 성치 않다. 계단을 오르내릴 때마다 몸이 말을 듣지 않는다.' : '숨이 계속 차 있다. 오늘도 무리했다.') +
+          ' 통장에는 ' + wonTxt(S.money) + '.';
+      },
+      choices: [
+        {
+          label: '고맙게 받는다', note: (inj ? '부상 1단계 완화' : '피로 -25') + ' · +5,000원',
+          eff: function () {
+            var v = D();
+            v.helpAt = S.months || 0;
+            var healed = false;
+            if ((S.injury || 0) > 0) {
+              S.injury = Math.max(0, (S.injury || 0) - 1);
+              if (S.injury === 0) S.injuryInfo = null;
+              else if (S.injuryInfo) S.injuryInfo.months = S.injury;
+              healed = true;
+            } else {
+              S.fatigue = clampN((S.fatigue || 0) - 25, 0, 100);
+            }
+            S.money = (S.money || 0) + 5000;
+            tl('rest', '톡방 긴급 구제', (healed ? '부상 1단계 완화' : '피로 -25') + ' · +5,000원');
+            return {
+              text: '가게 불이 꺼질 때쯤 도착했다. 라면 위에 달걀 하나가 올라가 있었다.\n\n' +
+                '형이 봉투를 밀어 놨다. "갚지 마. 다음에 네가 이기면 그때 밥 사."\n\n' +
+                (healed ? '집에 오는 길, 다친 쪽 발을 덜었다. 아침보다 덜 아팠다.' : '한 시간 자고 일어나니 숨이 가라앉았다.')
+            };
+          }
+        },
+        {
+          label: '사양한다', note: '근성 +2 · 관장 신뢰 +3',
+          eff: function () {
+            var v = D();
+            v.helpAt = S.months || 0;
+            S.motiv = clampN((typeof motivOf === 'function' ? motivOf() : (S.motiv || 65)) + 2, 0, 100);
+            return {
+              text: '"괜찮아요. 다음에 진짜 배고플 때 부를게요."\n\n' +
+                '답장이 바로 왔다. "그 말 하려고 벌써부터 배고픈 척하는 거 다 안다."\n\n' +
+                '웃음이 났다. 그 웃음으로 하루가 버텨졌다.',
+              trust: 3
+            };
+          }
+        }
+      ]
+    };
+  }
+
+  function nodeHungry() {
+    return {
+      id: 'v915-hungry', who: '이사', title: '내 이름으로 된 방', img: 'assets/room-t2.jpg',
+      text: function () {
+        return '이삿짐이라고 부를 것이 상자 두 개뿐이었다.\n\n' +
+          '부모님 집 반지하에서 열세 살을 보냈고, 이번에 옮긴 방도 반지하거나 옥탑이다. 그래도 문고리는 내 손으로 잠근다.\n\n' +
+          '바닥까지 내려가 본 사람이 하나 안다. 거기서 올라가는 동안은 무섭지 않다는 것.';
+      },
+      choices: [
+        {
+          label: '열쇠를 쥔다', note: '패시브 · 헝그리 정신',
+          eff: function () {
+            var v = D();
+            v.hungry = 1;
+            v.hungryAt = S.months || 0;
+            registerHungry();
+            tl('home', '첫 계약 · 내 방', '주거 0단계 → ' + (S.house || 1) + '단계 · 헝그리 정신 해금');
+            return {
+              text: '열쇠를 손바닥에 쥐었다. 쇠가 차갑지 않았다.\n\n' +
+                '그날 밤, 내 방 창문을 열어 두고 잤다.\n\n' +
+                '새 특성 · 헝그리 정신 — 큰 경기 계체·압박감 페널티가 줄어든다.',
+              trait: 'hungry'
+            };
+          }
+        }
+      ]
+    };
+  }
+
+  function showProtect(id) {
+    try {
+      if (id === 'scholar') { D().scholarAsked = 1; showStoryV5(nodeScholar()); return; }
+      if (id === 'help') { showStoryV5(nodeHelp()); return; }
+      if (id === 'hungry') { showStoryV5(nodeHungry()); return; }
+    } catch (e) { if (window.console) console.warn('[v915 story]', e); }
+  }
+  V.show = showProtect;
+
+  /* ======================================================================
+     6. 달이 넘어갈 때 — 보호 이벤트 검사 (③은 자동 지급)
+     ====================================================================== */
+  function queueItem(id) {
+    try {
+      if (!window.G2 || !G2.queue) return false;
+      for (var i = 0; i < G2.queue.length; i++) {
+        if (G2.queue[i] && G2.queue[i].type === 'v915' && G2.queue[i].id === id) return false;
+      }
+      var item = { type: 'v915', id: id }, at = -1;
+      for (var j = 0; j < G2.queue.length; j++) if (G2.queue[j] && G2.queue[j].type === 'summary') { at = j; break; }
+      if (at >= 0) G2.queue.splice(at, 0, item); else G2.queue.push(item);
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function grantScholarship() {
+    var v = D();
+    S.money = (S.money || 0) + GRANT;
+    v.grants = (v.grants || 0) + 1;
+    v.grantAt = S.months || 0;
+    tl('grant', '지역 체육 꿈나무 장학금 +' + wonTxt(GRANT), '시·도 대회 성적 · 분기 지급 ' + v.grants + '/4');
+    try { S.log.push({ when: todayLabel(), text: '지역 체육 꿈나무 장학금 · ' + wonTxt(GRANT) }); } catch (e) { }
+    sfx('coin');
+    toastNow('지역 체육 꿈나무 장학금 · +' + wonTxt(GRANT), '장학금');
+    saveNow();
+    return true;
+  }
+  V.grant = grantScholarship;
+
+  function afterMonth() {
+    try {
+      if (!window.S || !S || S.ended) return;
+      if (!poor()) return;                       /* 1~2분위 루트 전용 */
+      if (condGrant()) grantScholarship();
+      if (condScholar()) { queueItem('scholar'); return; }
+      if (condHelp()) { queueItem('help'); return; }
+    } catch (e) { if (window.console) console.warn('[v915 month]', e); }
+  }
+  V.afterMonth = afterMonth;
+
+  var _endMonth = window.endMonth;
+  if (typeof _endMonth === 'function') {
+    window.endMonth = function () {
+      var m0 = 0, f0 = 0, ok = false;
+      try { if (window.S && S) { m0 = S.months || 0; f0 = S.fatigue || 0; ok = true; } } catch (e) { }
+      var r = _endMonth.apply(this, arguments);
+      try {
+        if (!ok || !window.S || !S || S.ended) return r;
+        if ((S.months || 0) === m0) return r;                  /* 확인 시트만 뜨고 달이 안 넘어갔으면 아무 일도 없다 */
+        /* 청소 장학생 — 회비 면제 + 청소 뒤 피로 +5 */
+        if (D().scholar && (S.age || 13) <= 15) {
+          var fee = 0;
+          try { fee = (GYMS[S.gym] || GYMS.daeseong).fee || 0; } catch (e) { fee = 0; }
+          if (fee) S.money = (S.money || 0) + fee;
+          S.fatigue = clampN((S.fatigue || 0) + 5, 0, 100);
+        }
+        afterMonth();
+      } catch (e) { if (window.console) console.warn('[v915 endMonth]', e); }
+      return r;
+    };
+  }
+
+  /* 큐에 실린 v915 항목을 이야기로 연다 */
+  var _nq = window.nextQueue;
+  if (typeof _nq === 'function') {
+    window.nextQueue = function () {
+      try {
+        if (window.G2 && G2.queue && G2.queue.length && G2.queue[0] && G2.queue[0].type === 'v915') {
+          var it = G2.queue.shift();
+          showProtect(it.id);
+          return;
+        }
+      } catch (e) { }
+      return _nq.apply(this, arguments);
+    };
+  }
+
+  /* ======================================================================
+     7. ④ 반지하 탈출 — 주거 0→1단계 첫 업그레이드
+     ====================================================================== */
+  var _moveIn = window.moveIn;
+  if (typeof _moveIn === 'function') {
+    window.moveIn = function (tier, kind) {
+      var was = 0;
+      try { was = (window.S && S) ? (S.house || 0) : 0; } catch (e) { }
+      var r = _moveIn.apply(this, arguments);
+      try {
+        if (!window.S || !S) return r;
+        var now = S.house || 0;
+        if (!poor() || was !== 0 || now < 1) return r;
+        var v = D();
+        if (v.houseBonus) return r;
+        v.houseBonus = 1;
+        v.houseBonusAt = S.months || 0;
+        saveNow();
+        setTimeout(function () { showProtect('hungry'); }, 340);
+      } catch (e) { if (window.console) console.warn('[v915 moveIn]', e); }
+      return r;
+    };
+    if (window.UI) UI.moveIn = window.moveIn;
+  }
+
+  /* ======================================================================
+     8. 화면 — 배경·가족 패널 & 2D 지도 나의 카드에 한 줄
+     ====================================================================== */
+  function traitRowHTML() {
+    var b = bth();
+    if (!b) return '<div class="v97bg-row v915-row"><span class="k">출생 특성</span><span class="v">기록 없음 · 업데이트 전 인생</span><span class="x">—</span></div>';
+    var r = T.resolve(b);
+    var tag = r ? (r.tier === 'A' ? 'A' : 'B') : '—';
+    var txt = T.describe(b, hungryOn() ? '헝그리 정신' : '');
+    return '<div class="v97bg-row v915-row"><span class="k">출생 특성</span><span class="v">' + escH(txt) + '</span><span class="x">' + tag + '</span></div>';
+  }
+  function injectRow(h) {
+    if (!h || typeof h !== 'string') return h;
+    if (h.indexOf('v915-row') >= 0) return h;
+    var row = traitRowHTML();
+    if (h.indexOf('<div class="v97bg-rows">') < 0) return h;
+    var i = h.indexOf('<span class="k">사는 곳</span>');
+    if (i >= 0) {
+      var j = h.indexOf('</div>', i);
+      if (j > i) return h.slice(0, j + 6) + row + h.slice(j + 6);
+    }
+    var k = h.indexOf('<div class="v97bg-rows">');
+    if (k >= 0) {
+      var cutAt = k + '<div class="v97bg-rows">'.length;
+      return h.slice(0, cutAt) + row + h.slice(cutAt);
+    }
+    return h;
+  }
+  var _playerBody = window.v9PlayerBody;
+  if (typeof _playerBody === 'function') {
+    window.v9PlayerBody = function () {
+      var h = _playerBody.apply(this, arguments);
+      try { h = injectRow(h); } catch (e) { if (window.console) console.warn('[v915 player]', e); }
+      return h;
+    };
+  }
+
+  /* 2D 지도 — 나의 카드(.mp-sheet .mp-kv)에 한 줄 덧붙인다(지도 코드는 건드리지 않는다) */
+  function injectCard(root) {
+    try {
+      var kv = (root || document).querySelector('.mp-sheet .mp-kv');
+      if (!kv || kv.getAttribute('data-v915') === '1') return;
+      var b = bth();
+      if (!b) return;
+      var r = T.resolve(b);
+      if (!r) return;
+      kv.setAttribute('data-v915', '1');
+      var d = document.createElement('div');
+      d.setAttribute('data-v915', '1');
+      d.innerHTML = '<span>출생 특성</span><b>' + escH(T.short(b)) + '</b>';
+      /* '출생' 바로 옆 칸에 넣는다 — 카드 첫 줄에서 같이 읽힌다 */
+      kv.insertBefore(d, kv.children[1] || null);
+    } catch (e) { }
+  }
+  V.injectCard = injectCard;
+  function watchCards() {
+    try {
+      var mo = new MutationObserver(function (list) {
+        for (var i = 0; i < list.length; i++) {
+          var add = list[i].addedNodes;
+          for (var j = 0; j < add.length; j++) {
+            var n = add[j];
+            if (!n || n.nodeType !== 1) continue;
+            var hit = (n.classList && n.classList.contains('mp-sheet')) ||
+              (n.querySelector && n.querySelector('.mp-sheet'));
+            if (!hit) continue;
+            setTimeout(function () { injectCard(document); }, 30);
+            setTimeout(function () { injectCard(document); }, 160);
+            return;
+          }
+        }
+      });
+      mo.observe(document.body, { childList: true, subtree: true });
+    } catch (e) { }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watchCards);
+  else watchCards();
+
+  /* ======================================================================
+     9. 테스트·검증용 최소 API (화면을 누르지 않고 판정만 주입)
+     ====================================================================== */
+  V.api = {
+    mods: function () { var m = mods(); return JSON.parse(JSON.stringify(m)); },
+    describe: function () { return T.describe(bth()); },
+    short: function () { return T.short(bth()); },
+    initial: function (st) { return T.initial(st); },
+    row: function () { return traitRowHTML(); },
+    hungry: hungryOn,
+    stamp: function (id) { showProtect(id); },
+    queue: function () { try { return (window.G2 && G2.queue ? G2.queue : []).map(function (x) { return x.type + ':' + (x.id || ''); }); } catch (e) { return []; } },
+    afterMonth: afterMonth,
+    punchCost: punchCostMul
+  };
+})();
+</script>
+<!-- V915E -->
 <!-- V993DE -->
 
 </body>
