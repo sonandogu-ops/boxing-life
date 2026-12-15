@@ -179,12 +179,14 @@ test('소득 분위가 가족 재력 티어(주거·초기 자금·월 용돈)�
     const mk = dec => { const st = { allowance: 38000, home: '보통', money: 50000, house: 0 }; V99B.applyTo(st, V99B.direct('IND', '델리', dec)); return { money: st.money, allow: st.allowance, tier: st.birth.tier, dec: st.birth.dec }; };
     return { d1: mk(1), d5: mk(5), d6: mk(6), d7: mk(7), d10: mk(10), tiers: V99B.tiers.map(t => t.house) };
   });
-  /* v9.10: 1~2분위는 용돈 0원(자립 루트). 나머지 분위는 그대로. */
+  /* v9.10: 1~2분위는 용돈 0원(자립 루트). 나머지 분위는 그대로.
+     v9.13 P0-8: 초기 자금 극단값만 완만하게 — 3~4분위 22,000 → 40,000 / 10분위 900,000 → 400,000.
+     (5~6분위 중간값은 그대로 둔다: 기존 기본값) */
   assert.deepEqual(r.d1, { money: 8000, allow: 0, tier: 0, dec: 1 });
   assert.deepEqual(r.d5, { money: 50000, allow: 38000, tier: 2, dec: 5 });
   assert.deepEqual(r.d6, { money: 50000, allow: 38000, tier: 2, dec: 6 }, '기존 기본값과 같다');
   assert.deepEqual(r.d7, { money: 120000, allow: 60000, tier: 3, dec: 7 });
-  assert.deepEqual(r.d10, { money: 900000, allow: 180000, tier: 5, dec: 10 });
+  assert.deepEqual(r.d10, { money: 400000, allow: 180000, tier: 5, dec: 10 });
   assert.equal(r.tiers.length, 6, '주거 0~5단계');
 });
 
