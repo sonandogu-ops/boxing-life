@@ -129,6 +129,10 @@ test('한국: 알바 탭에서 13세부터 일할 수 있고, 첫 알바로 돈�
     assert.match(tab.cards.join(' '), /전단지/);
     const before = await p.evaluate(() => ({ money: S.money, ap: S.ap }));
     await p.evaluate(() => UI.v910Job('kr_flyer'));
+    /* v9.14 — 알바를 고르면 그 알바 성격의 미니게임이 먼저 열린다. 여기서는 '간편히 하기'로 넘긴다(일당·피로 그대로) */
+    await p.waitForTimeout(300);
+    assert.equal(await p.evaluate(() => !!document.getElementById('v914sheet')), true, '알바 미니게임 판이 먼저 뜬다');
+    await p.evaluate(() => { const b = document.querySelector('.v914mg-quit'); if (b) b.click(); });
     await p.waitForTimeout(350);
     const after = await p.evaluate(() => ({
       money: S.money, ap: S.ap, jobs: S.v910.jobs, earned: S.v910.earned,
