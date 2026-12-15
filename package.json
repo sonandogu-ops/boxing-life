@@ -1,7 +1,7 @@
 {
   "name": "boxing-life",
   "productName": "링 위의 계절",
-  "version": "9.12.0",
+  "version": "9.13.0",
   "private": true,
   "description": "링 위의 계절 · 복싱 인생 — 웹(빌드 없음) + Capacitor(모바일) + Electron(PC)",
   "main": "electron/main.cjs",
