@@ -1,9 +1,11 @@
-// v9.16 P2 그림체 힐링 — 국가/재력별 가족·친구·휴식 장면 + 표정 4종 + 로비 외형 커스텀 버튼
-//   ① 1~2분위 / 8~10분위 가족 저녁 장면이 배경·가족 SD까지 바뀐다
-//   ② 동아시아 / 서구권 친구 만남 장면이 동네길 배경으로 바뀐다
-//   ③ 휴식은 침대·이불 장면이고 글러브를 끼지 않는다
-//   ④ 표정 4종(기본/미소/당황/진지)이 다르게 그려지고 대화 흉상에 연결된다
-//   ⑤ 로비에서 외형 커스텀 화면으로 바로 들어가는 버튼이 보이고 동작한다
+// v9.17 P2 초상화 대화창 — 가족·친구 장면을 전신 3인 SD 대신
+//   배경 일러스트 + 비주얼 노벨 대화창(흉상)으로 바꾼 것을 검사한다.
+//  ① 가족 저녁 / 친구 만남에 전신 SD 인물이 서지 않는다 (겹침·복싱 가드 자세 원천 제거)
+//  ② 1~2분위 / 8~10분위 식탁 배경과 화자(엄마·아빠)가 재력에 맞게 바뀐다
+//  ③ 동아시아 / 서구권 / 글로벌 친구 초상화가 권역에 맞게 뜬다
+//  ④ '나' 차례에는 플레이어 커스텀 외형(피부·헤어) 흉상이 뜬다
+//  ⑤ 대화를 끝까지 넘기면 결과 카드가 뜨고 대화창은 사라진다
+//  ⑥ 휴식·식사 장면과 표정 4종·외형 버튼은 그대로다
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { openGame, createCharacter, press } from './flow.mjs';
@@ -19,22 +21,29 @@ async function game() {
 test.after(async () => { if (G) await G.close(); });
 
 /** 배경·가족 조건을 바꾸고 실제 액션을 눌러 장면을 띄운 뒤, 화면에 그려진 값을 읽는다 */
-async function play(p, tid, patch) {
+async function play(p, tid, patch, opts = {}) {
   if (patch) await p.evaluate((patch) => { S.birth = Object.assign({}, S.birth, patch); }, patch);
-  await p.evaluate((tid) => {
+  await p.evaluate(({ tid, fast }) => {
     closeSheet();
     if (window.v7CloseAllScenes) v7CloseAllScenes();
     var sc = document.querySelectorAll('.v916-sc');
     for (var i = 0; i < sc.length; i++) if (sc[i].parentNode) sc[i].parentNode.removeChild(sc[i]);
     S.ap = 3; S.injury = 0;
+    S.flags.fast = !!fast;
     UI.doAction(tid);
-  }, tid);
+  }, { tid, fast: opts.fast !== false });
   await p.waitForTimeout(200);
+  return read(p);
+}
+
+async function read(p) {
   return p.evaluate(() => {
     var sc = document.querySelector('.v916-sc');
     if (!sc) return null;
     var rig = sc.querySelector('.p2-rig');
-    var bust = sc.querySelector('.p2-bust');
+    var dlg = sc.querySelector('.v917-dlg');
+    var pf = dlg ? dlg.querySelector('.v917-pf') : null;
+    var me = dlg ? dlg.querySelector('.v917-pf-me .p2-rig') : null;
     return {
       kind: sc.getAttribute('data-p2-scene'),
       tier: sc.getAttribute('data-p2-tier'),
@@ -43,57 +52,150 @@ async function play(p, tid, patch) {
       figs: sc.querySelectorAll('.v916-fig').length,
       gloves: sc.querySelectorAll('.v916-fig .lay.l2').length,
       expr: rig ? rig.getAttribute('data-p2-expr') : null,
-      bustExpr: bust ? bust.getAttribute('data-p2-expr') : null,
       sleeps: sc.querySelectorAll('.v916-sleep .p2-rig').length,
       duvet: sc.querySelectorAll('.v916-duvet').length,
       caption: (sc.querySelector('.v916-cap-t') || {}).textContent || '',
-      hasResult: !!sc.querySelector('.v7-res.on')
+      hasResult: !!sc.querySelector('.v7-res.on'),
+      dlg: dlg ? {
+        open: !dlg.classList.contains('off'),
+        lines: Number(sc.getAttribute('data-p2-lines') || 0),
+        line: Number(sc.getAttribute('data-p2-line') || 0),
+        name: (dlg.querySelector('.v917-name b') || {}).textContent || '',
+        text: (dlg.querySelector('.v917-text') || {}).textContent || '',
+        src: pf ? pf.getAttribute('data-p2-src') : null,
+        who: pf ? pf.getAttribute('data-who') : null,
+        img: pf && pf.querySelector('img') ? pf.querySelector('img').getAttribute('src') : null,
+        meTone: me ? me.getAttribute('data-p2-tone') : null,
+        meHair: me ? me.getAttribute('data-p2-hair') : null,
+        meGloves: dlg ? dlg.querySelectorAll('.lay.l2').length : -1,
+        isMe: !!dlg.querySelector('.v917-pf-me')
+      } : null
     };
   });
 }
 
-test('P2-1 가족 저녁: 1~2분위는 소박한 식탁, 8~10분위는 넉넉한 식탁 + 엄마·아빠 SD', async () => {
+/** 화면을 눌러 다음 대사로 (레이어 전체가 탭 영역) */
+async function tap(p, n = 1) {
+  for (let i = 0; i < n; i++) {
+    await p.locator('.v917-box').click({ position: { x: 210, y: 34 } });
+    await p.waitForTimeout(150);
+  }
+  return read(p);
+}
+
+test('P2-1 가족 저녁: 전신 SD가 서지 않고, 재력에 맞는 식탁 + 엄마·아빠 흉상 대화창이 뜬다', async () => {
   const { page: p } = await game();
 
-  const low = await play(p, 'family', { dec: 1 });
+  const low = await play(p, 'family', { dec: 1 }, { fast: false });
   assert.ok(low, '장면이 떠야 함');
   assert.equal(low.kind, 'family');
   assert.equal(low.tier, '0', '1분위 = 주거 0단계');
   assert.match(low.bg, /bg-dining-poor\.webp$/, '1~2분위는 소박한 식탁 배경');
-  assert.equal(low.figs, 3, '주인공 + 엄마 + 아빠');
-  assert.equal(low.gloves, 0, '글러브를 벗은 홈웨어 차림');
-  assert.equal(low.expr, 'smile', '가족 저녁은 미소 표정');
+  assert.equal(low.figs, 0, '전신 SD 3인 라인업이 없어야 함');
+  assert.equal(low.gloves, 0, '글러브 없음');
+  assert.ok(low.dlg && low.dlg.open, '대화창이 떠야 함');
+  assert.equal(low.dlg.lines, 6, '대화 6줄');
+  assert.equal(low.dlg.name, '엄마', '1~2분위 가족 대화는 엄마가 먼저');
+  assert.match(low.dlg.src, /assets\/p2\/npc-mom\.webp$/, '엄마 전용 흉상');
+  assert.ok(low.dlg.text.length > 5, '대사가 채워진다');
+  assert.equal(low.dlg.meGloves, 0, '흉상에도 글러브가 없다');
 
-  const high = await play(p, 'family', { dec: 10 });
+  const mid = await play(p, 'family', { dec: 5 }, { fast: false });
+  assert.match(mid.bg, /bg-dining\.webp$/, '3~7분위는 보통 집 식탁 배경');
+  assert.equal(mid.figs, 0);
+  assert.equal(mid.dlg.name, '아빠');
+
+  const high = await play(p, 'family', { dec: 10 }, { fast: false });
   assert.equal(high.tier, '5', '10분위 = 주거 5단계');
   assert.match(high.bg, /bg-dining-rich\.webp$/, '8~10분위는 넉넉한 식탁 배경');
-  assert.equal(high.figs, 3);
-
-  const mid = await play(p, 'family', { dec: 5 });
-  assert.match(mid.bg, /bg-dining\.webp$/, '3~7분위는 보통 집 식탁 배경');
+  assert.match(high.dlg.src, /npc-dad\.webp$/, '아빠 전용 흉상');
+  assert.equal(high.figs, 0);
   assert.deepEqual(G.errors, []);
 });
 
-test('P2-2 친구 만남: 출생국 권역에 따라 동네길 배경이 갈린다', async () => {
+test('P2-2 친구 만남: 출생 권역에 따라 동네길 배경과 친구 흉상이 갈린다', async () => {
   const { page: p } = await game();
-  const east = await play(p, 'friend', { cc: 'KOR', c: '대한민국', city: '목포', dec: 4 });
+  const east = await play(p, 'friend', { cc: 'KOR', c: '대한민국', city: '목포', dec: 4 }, { fast: false });
   assert.equal(east.region, 'east');
   assert.match(east.bg, /bg-street\.webp$/, '동아시아는 노을 동네길');
-  assert.equal(east.figs, 3, '주인공 + 친구 2명');
-  assert.equal(east.gloves, 0);
+  assert.equal(east.figs, 0, '전신 SD 3인 라인업이 없어야 함');
+  assert.match(east.dlg.src, /npc-friend-east\.webp$/, '동아시아 친구 흉상');
+  assert.equal(east.dlg.name, '친구');
 
-  const west = await play(p, 'friend', { cc: 'USA', c: '미국', city: '뉴욕', dec: 8 });
+  const west = await play(p, 'friend', { cc: 'USA', c: '미국', city: '뉴욕', dec: 8 }, { fast: false });
   assert.equal(west.region, 'west');
   assert.match(west.bg, /bg-street-west\.webp$/, '서구권은 서구 동네길');
-  assert.notEqual(west.expr, undefined);
+  assert.match(west.dlg.src, /npc-friend-west\.webp$/, '서구권 친구 흉상');
+  assert.equal(west.figs, 0);
 
-  const afr = await play(p, 'friend', { cc: 'NGA', c: '나이지리아', city: '라고스', dec: 2 });
+  const afr = await play(p, 'friend', { cc: 'NGA', c: '나이지리아', city: '라고스', dec: 2 }, { fast: false });
   assert.equal(afr.region, 'africa');
-  assert.match(afr.bg, /bg-street\.webp$/);
+  assert.match(afr.bg, /bg-street-warm\.webp$/, '아프리카·중남미·남아시아는 따뜻한 남쪽 동네길');
+  assert.match(afr.dlg.src, /npc-friend-warm\.webp$/, '글로벌 친구 흉상');
+  // 초상화 파일이 실제로 있는지 (404 → bad 에 쌓인다)
+  assert.deepEqual(G.bad.filter((u) => /npc-/.test(u)), [], '초상화 404 없음');
   assert.deepEqual(G.errors, []);
 });
 
-test('P2-3 휴식: 침대·이불 장면에서 글러브를 벗고 쉰다', async () => {
+test('P2-3 나 차례: 플레이어 커스텀 외형(피부·헤어)이 흉상에 그대로 나온다', async () => {
+  const { page: p } = await game();
+  const before = await p.evaluate(() => { var old = Object.assign({}, S.look); S.look = Object.assign({}, S.look, { skin: 2, hair: 3 }); return old; });
+  const first = await play(p, 'family', { cc: 'KOR', c: '대한민국', city: '목포', dec: 5 }, { fast: false });
+  assert.equal(first.dlg.name, '아빠', '보통 재력 가족 대화는 아빠가 먼저');
+  assert.match(first.dlg.src, /npc-dad\.webp$/);
+
+  // 아빠(1) → 나(2) …
+  const me = await tap(p, 1);
+  assert.equal(me.dlg.line, 1, '두 번째 줄');
+  assert.equal(me.dlg.name, '나', '두 번째 줄은 나');
+  assert.ok(me.dlg.isMe, '나 차례에는 커스텀 흉상');
+  assert.equal(me.dlg.src, 'me');
+  assert.equal(me.dlg.meTone, '2', '고른 피부(구릿빛)가 흉상에 반영된다');
+  assert.equal(me.dlg.meHair, '3', '고른 헤어(블루 블랙)가 흉상에 반영된다');
+  assert.equal(me.dlg.meGloves, 0, '흉상은 글러브를 끼지 않는다');
+  const head = await p.evaluate(() => {
+    var b = document.querySelector('.v917-pf-me');
+    return b ? { headg: !!b.querySelector('.headg'), expr: (b.querySelector('.p2-rig') || {}).getAttribute('data-p2-expr') } : null;
+  });
+  assert.ok(head && head.headg, '머리·얼굴 파츠가 그려진다');
+  assert.equal(head.expr, 'smile', '가족 장면 표정(미소)이 흉상에도 적용된다');
+  await p.evaluate((old) => { S.look = old; }, before);
+  assert.deepEqual(G.errors, []);
+});
+
+test('P2-4 대화를 끝까지 넘기면 결과 카드가 뜨고 대화창은 닫힌다', async () => {
+  const { page: p } = await game();
+  const first = await play(p, 'friend', { cc: 'KOR', c: '대한민국', city: '목포', dec: 4 }, { fast: false });
+  assert.ok(first.dlg.open, '처음엔 대화창');
+  assert.equal(first.hasResult, false, '아직 결과 카드 없음');
+  const last = await tap(p, 5);
+  assert.equal(last.dlg.line, 5, '마지막 줄까지 진행');
+  assert.equal(last.hasResult, false, '마지막 줄에서도 아직 결과 아님');
+  const done = await tap(p, 1);
+  assert.equal(done.hasResult, true, '한 번 더 누르면 결과 카드');
+  assert.equal(done.dlg.open, false, '결과가 뜨면 대화창은 닫힌다');
+  assert.equal(done.figs, 0);
+  assert.deepEqual(G.errors, []);
+});
+
+test('P2-5 건너뛰기 버튼은 대화를 접고 바로 결과를 띄운다', async () => {
+  const { page: p } = await game();
+  await play(p, 'family', { cc: 'KOR', c: '대한민국', city: '목포', dec: 10 }, { fast: false });
+  const ok = await p.evaluate(() => {
+    var b = document.querySelector('[data-p2-skip]');
+    if (!b) return false;
+    b.click();
+    return true;
+  });
+  assert.ok(ok, '건너뛰기 버튼이 있다');
+  await p.waitForTimeout(150);
+  const r = await read(p);
+  assert.equal(r.hasResult, true);
+  assert.equal(r.dlg.open, false);
+  assert.deepEqual(G.errors, []);
+});
+
+test('P2-6 휴식: 침대·이불 장면에서 글러브를 벗고 쉰다 (v9.16 그대로)', async () => {
   const { page: p } = await game();
   const r = await play(p, 'rest', { dec: 6 });
   assert.equal(r.kind, 'rest');
@@ -101,6 +203,7 @@ test('P2-3 휴식: 침대·이불 장면에서 글러브를 벗고 쉰다', asyn
   assert.equal(r.sleeps, 1, '이불 속 주인공 SD');
   assert.equal(r.duvet, 1, '이불');
   assert.equal(r.gloves, 0, '글러브 미착용');
+  assert.equal(r.dlg, null, '휴식은 대화창 없이 v9.16 그대로');
   const bare = await p.evaluate(() => {
     var sc = document.querySelector('.v916-sleep');
     var rig = sc && sc.querySelector('.p2-rig');
@@ -112,7 +215,7 @@ test('P2-3 휴식: 침대·이불 장면에서 글러브를 벗고 쉰다', asyn
   assert.deepEqual(G.errors, []);
 });
 
-test('P2-4 표정 4종이 서로 다르게 그려지고 대화 흉상에 연결된다', async () => {
+test('P2-7 표정 4종이 서로 다르게 그려지고 대화 흉상에 연결된다', async () => {
   const { page: p } = await game();
   const r = await p.evaluate(() => {
     var out = { names: P2.EXPR_NAME, svg: {}, len: {} };
@@ -133,12 +236,10 @@ test('P2-4 표정 4종이 서로 다르게 그려지고 대화 흉상에 연결�
   assert.notEqual(r.svg.smile, r.svg.awkward);
   assert.notEqual(r.svg.awkward, r.svg.serious);
   assert.notEqual(r.svg.smile, r.svg.serious);
-  // 입 모양이 서로 다르다 (미소=크게 벌린 입, 당황=물결, 진지=다문 한 줄)
   assert.match(r.svg.smile, /Q152 199/);
   assert.match(r.svg.awkward, /q4 -5 8 0/);
   assert.match(r.svg.serious, /Q152 178/);
 
-  // 흉상 연동: 표정을 바꾸면 흉상 rig의 data-p2-expr도 따라 바뀐다
   const bust = await p.evaluate(() => {
     var box = document.createElement('div');
     box.innerHTML = P2.bust({ expr: 'serious' });
@@ -157,14 +258,15 @@ test('P2-4 표정 4종이 서로 다르게 그려지고 대화 흉상에 연결�
   assert.deepEqual(G.errors, []);
 });
 
-test('P2-6 글러브를 뺀 장면: 손목 자리에 배경이 비치는 틈이 없다 (맨손 파츠)', async () => {
+test('P2-8 식사 장면(전신 1인): 글러브를 뺀 손목 자리에 배경이 비치는 틈이 없다', async () => {
   const { page: p } = await game();
-  /* 인물 뒤에 자홍색 판을 깔고, 손이 있던 자리(캔버스 72..228 x 208..291)만 잘라
+  /* 가족·친구는 대화창으로 바뀌었고, 전신 SD가 남은 장면은 식사(meal1)다.
+     인물 뒤에 자홍색 판을 깔고, 손이 있던 자리(캔버스 63..238 x 200..297)만 잘라
      자홍색이 남아 있는지 센다. 파츠를 끄면 같은 자리가 자홍색이 되므로 검사 자체가 유효한지도 함께 본다. */
   const prep = async (tid, patch) => {
     await play(p, tid, patch);
     await p.evaluate(() => {
-      var stage = document.querySelector('.v916-stage') || document.querySelector('.v916-bedscene');
+      var stage = document.querySelector('.v916-stage');
       if (stage && !stage.querySelector('.p2-hole-marker')) {
         var m = document.createElement('div');
         m.className = 'p2-hole-marker';
@@ -186,7 +288,6 @@ test('P2-6 글러브를 뺀 장면: 손목 자리에 배경이 비치는 틈이 
     }, on);
     await p.waitForTimeout(120);
   };
-  /* 손이 있던 자리(캔버스 63..238 x 200..297)를 잘라 자홍색 픽셀 수를 센다 */
   const magentaInHands = async () => {
     const boxes = await p.evaluate(() => [...document.querySelectorAll('.v916-fig')].map(f => {
       var r = f.getBoundingClientRect();
@@ -217,42 +318,33 @@ test('P2-6 글러브를 뺀 장면: 손목 자리에 배경이 비치는 틈이 
   };
 
   let order = null;
-  for (const [tid, patch, figs] of [
-    ['family', { dec: 1 }, 3],
-    ['family', { dec: 10 }, 3],
-    ['friend', { cc: 'USA', c: '미국', city: '뉴욕', dec: 8 }, 3],
-    ['rest', { dec: 6 }, 0]
-  ]) {
+  for (const [tid, patch] of [['meal1', { dec: 1 }], ['meal2', { dec: 10 }]]) {
     await prep(tid, patch);
     const n = await p.evaluate(() => document.querySelectorAll('.v916-fig .lay.l0h.p2-bare').length);
-    assert.equal(n, figs, tid + ': 맨손 파츠가 인물 수만큼 깔린다');
+    assert.equal(n, 1, tid + ': 맨손 파츠가 깔린다');
 
     await bare(true);
     const withFill = await magentaInHands();
-    if (figs) {
-      // 파츠를 끄면 같은 자리에 배경이 비친다 → 파츠가 실제로 그 틈을 덮고 있다는 증거
-      await bare(false);
-      const noFill = await magentaInHands();
-      assert.ok(noFill - withFill > 60,
-        tid + ' ' + JSON.stringify(patch) + ': 맨손 파츠가 틈을 덮지 못한다 (파츠 끔 ' + noFill + 'px / 켬 ' + withFill + 'px)');
-      await bare(true);
-      order = order || await p.evaluate(() => {
-        var anim = document.querySelector('.v916-fig .art-anim');
-        if (!anim) return null;
-        var kids = [...anim.children];
-        return {
-          bare: kids.findIndex(e => e.classList.contains('p2-bare')),
-          base: kids.findIndex(e => e.classList.contains('l0'))
-        };
-      });
-    }
+    await bare(false);
+    const noFill = await magentaInHands();
+    assert.ok(noFill - withFill > 20,
+      tid + ' ' + JSON.stringify(patch) + ': 맨손 파츠가 틈을 덮지 못한다 (파츠 끔 ' + noFill + 'px / 켬 ' + withFill + 'px)');
+    await bare(true);
+    order = order || await p.evaluate(() => {
+      var anim = document.querySelector('.v916-fig .art-anim');
+      if (!anim) return null;
+      var kids = [...anim.children];
+      return {
+        bare: kids.findIndex(e => e.classList.contains('p2-bare')),
+        base: kids.findIndex(e => e.classList.contains('l0'))
+      };
+    });
   }
-  // 맨손 파츠는 맨몸(base) 레이어보다 아래에 깔려야 주먹 아트가 살아남는다
   assert.ok(order && order.bare >= 0 && order.bare < order.base, '맨손 파츠가 base 보다 먼저(아래)에 온다');
   assert.deepEqual(G.errors, []);
 });
 
-test('P2-7 침대 휴식: 이불은 배경 이불 위에 얹히고 표정은 눈을 감는다', async () => {
+test('P2-9 침대 휴식: 이불은 배경 이불 위에 얹히고 표정은 눈을 감는다', async () => {
   const { page: p } = await game();
   await play(p, 'rest', { dec: 6 });
   const r = await p.evaluate(() => {
@@ -272,15 +364,13 @@ test('P2-7 침대 휴식: 이불은 배경 이불 위에 얹히고 표정은 눈
   assert.equal(r.hasPillowCss, false, '배경에 그려진 베개를 쓰므로 CSS 베개는 없다');
   assert.match(r.bgSize, /auto 130%/, '침대가 화면에 들어오게 배경을 잡는다');
   assert.equal(r.sleeps, 1);
-  // 이불은 화면 아래쪽(35% 안팎)에 깔린다
   assert.ok(r.duvetBox.y > 844 * 0.45 && r.duvetBox.y + r.duvetBox.h < 844, '이불이 아래쪽에 놓인다 ' + JSON.stringify(r.duvetBox));
-  // 눈을 감은 표정 — 눈꺼풀 곡선이 그려진다
   assert.match(r.sleepSvg, /Q107 168 123 154/, '왼쪽 눈꺼풀 곡선');
   assert.match(r.sleepSvg, /Q187 169 203 155/, '오른쪽 눈꺼풀 곡선');
   assert.deepEqual(G.errors, []);
 });
 
-test('P2-5 로비에서 외형 커스텀 버튼이 보이고 눌러서 들어간다', async () => {
+test('P2-10 로비에서 외형 커스텀 버튼이 보이고 눌러서 들어간다', async () => {
   const { page: p } = await game();
   await p.evaluate(() => {
     closeSheet();
