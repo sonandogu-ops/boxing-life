@@ -25742,7 +25742,7 @@ body.v7[data-gym="steel"]{background-image:url(assets/gym-steel.jpg)}
   'use strict';
   if (window.__v916) return;
   window.__v916 = true;
-  var P = window.P2 = { ver: '9.16.0', expr: 'default' };
+  var P = window.P2 = { ver: '9.17.0', expr: 'default' };
   var EXN = 0;
 
   var SKIN = ['#FDE0B8', '#FCD2AC', '#D8A378'];
@@ -26237,6 +26237,308 @@ body.v7[data-gym="steel"]{background-image:url(assets/gym-steel.jpg)}
 
 </script>
 <!-- V916E -->
+<!-- V917S -->
+<style id="v917css">
+/* ============================================================================
+   v9.17 — P2 가족·친구 장면: 전신 3인 SD(GUARD 자세) 대신
+   배경 일러스트를 꽉 채우고, 아래 비주얼 노벨 대화창에 화자 흉상(초상화)을 띄운다.
+   · 나 = 플레이어 커스텀 외형(피부·헤어·눈·옷·표정)을 그대로 쓴 흉상
+   · 엄마·아빠·친구 = 출생 권역에 맞는 전용 일상복 흉상(assets/p2/npc-*.webp)
+   · 침대 휴식 장면은 v9.16 그대로 둔다.
+   세이브 형식(BOX96)은 건드리지 않는다.
+   ========================================================================== */
+.v917-sc{background:#05080d}
+.v917-sc .v916-bg{filter:saturate(1.05) brightness(.99)}
+/* 배경 아래를 덜 어둡게 — 일러스트가 화면 끝까지 살아 있게 */
+.v917-sc .v916-veil{background:
+  linear-gradient(180deg, rgba(4,7,12,.82) 0%, rgba(4,7,12,.40) 10%, rgba(4,7,12,.10) 21%, rgba(4,7,12,0) 34%, rgba(4,7,12,.22) 68%, rgba(4,7,12,.60) 100%),
+  radial-gradient(122% 58% at 50% 28%, rgba(4,7,12,0) 48%, rgba(4,7,12,.38) 100%)}
+.v917-sc .v916-top .at-s{color:#fff6e6; text-shadow:0 2px 10px rgba(0,0,0,.95), 0 0 18px rgba(0,0,0,.7)}
+.v917-sc .v916-top .at-n{text-shadow:0 6px 22px rgba(0,0,0,.95), 0 2px 10px rgba(0,0,0,.7)}
+.v917-sc .v916-stage{position:relative; z-index:3}
+/* ---------------------------------------------------------------- 대화창 */
+.v917-dlg{position:absolute; left:0; right:0; bottom:0; z-index:8;
+  padding:0 10px calc(10px + env(safe-area-inset-bottom)); animation:v917up .3s ease both}
+.v917-dlg.off{display:none}
+@keyframes v917up{from{opacity:0; transform:translateY(12px)} to{opacity:1; transform:none}}
+.v917-box{position:relative; min-height:104px; padding:13px 13px 16px 124px; border-radius:20px;
+  background:linear-gradient(176deg, rgba(19,25,34,.93), rgba(8,12,18,.965));
+  border:1px solid rgba(240,214,160,.32); backdrop-filter:blur(8px);
+  box-shadow:0 20px 40px -26px rgba(0,0,0,.95), inset 0 1px 0 rgba(255,238,200,.10)}
+.v917-pf-slot{position:absolute; left:12px; bottom:12px; width:96px; height:96px}
+.v917-pf{position:relative; display:block; width:100%; height:100%; border-radius:24px; overflow:hidden;
+  background:radial-gradient(62% 62% at 50% 32%, #6d5a45, #241b13 82%);
+  border:2px solid rgba(246,226,180,.72);
+  box-shadow:0 10px 22px -14px rgba(0,0,0,.95), 0 0 0 4px rgba(246,226,180,.08);
+  animation:v917pf .34s cubic-bezier(.2,.9,.3,1) both}
+@keyframes v917pf{from{opacity:0; transform:scale(.9) translateY(4px)} to{opacity:1; transform:none}}
+.v917-pf img{display:block; width:100%; height:100%; object-fit:cover; object-position:50% 40%}
+/* 나 — 커스텀 외형 SD 흉상을 같은 프레임에 */
+.v917-pf-me{background:radial-gradient(62% 62% at 50% 30%, #8a6e4e, #3a2b1d 88%)}
+.v917-pf .p2-bust{display:block; width:100%; height:100%; border:0; border-radius:0; box-shadow:none; background:none}
+.v917-pf .p2-bust-in{left:-15%; top:-5%; width:130%; height:226%}
+/* 손(가드 자세)은 아래로 부드럽게 사라지게 — 흉상만 남긴다 */
+.v917-pf .p2-bust{-webkit-mask-image:linear-gradient(180deg,#000 52%,rgba(0,0,0,0) 88%);
+  mask-image:linear-gradient(180deg,#000 52%,rgba(0,0,0,0) 88%)}
+.v917-pf .p2-bust .art-shadow{display:none}
+/* 이름 · 표정 · 진행 */
+.v917-name{display:flex; align-items:baseline; gap:7px; min-height:19px}
+.v917-name b{font-family:var(--display); font-size:16px; line-height:1.15; color:#ffe0a8; letter-spacing:.02em;
+  text-shadow:0 2px 10px rgba(0,0,0,.6)}
+.v917-name b.in{animation:v917fl .26s ease both}
+.v917-name em{font-style:normal; font-size:9px; font-weight:900; letter-spacing:.03em; color:#a9bccf;
+  padding:2px 6px; border-radius:99px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.09)}
+.v917-name em:empty{display:none}
+.v917-idx{margin-left:auto; font-size:9px; font-weight:900; letter-spacing:.08em; color:#7f93a8}
+.v917-text{margin-top:6px; font-size:13px; line-height:1.62; font-weight:700; color:#eef4fb;
+  word-break:keep-all; text-shadow:0 1px 4px rgba(0,0,0,.55)}
+.v917-text.in{animation:v917fl .26s ease both}
+@keyframes v917fl{from{opacity:0; transform:translateY(3px)} to{opacity:1; transform:none}}
+.v917-next{position:absolute; right:13px; bottom:7px; font-size:9.5px; font-weight:900; letter-spacing:.03em;
+  color:#ffd9a0; animation:v917nv 1.2s ease-in-out infinite}
+@keyframes v917nv{0%,100%{opacity:.45; transform:translateY(0)} 50%{opacity:1; transform:translateY(2px)}}
+.v917-skip{position:absolute; right:12px; top:-32px; z-index:2; padding:6px 11px; border-radius:99px;
+  border:1px solid rgba(255,255,255,.24); background:rgba(9,13,19,.72); color:#e6eefa;
+  font-size:10px; font-weight:900; letter-spacing:.03em; backdrop-filter:blur(4px)}
+.v917-skip:active{transform:scale(.96)}
+.v917-sc .v7-act-hint{display:none}
+@media (max-height:700px){
+  .v917-box{min-height:96px; padding:12px 12px 14px 110px}
+  .v917-pf-slot{width:84px; height:84px}
+  .v917-text{font-size:12.5px; line-height:1.55}
+}
+</style>
+<script id="v917js">
+/* ============================================================================
+   v9.17 — P2 가족·친구: 배경 일러스트 + 비주얼 노벨 대화창(흉상)
+   v9.16 레이어의 p2Play 를 그대로 두고, family·friend 두 장면만 먼저 가로챈다.
+   (v9.16 은 window.v7PlayAction 을 감싸므로 여기서 한 겹 더 감싸면 이쪽이 먼저 돈다)
+   ========================================================================== */
+(function () {
+  'use strict';
+  if (window.__v917) return;
+  window.__v917 = true;
+  var P = window.P2;
+  if (!P) return;
+
+  var DLG_TID = { family: 1, friend: 1 };
+  var WHO = { mom: '엄마', dad: '아빠', me: '나', friend: '친구' };
+
+  /* ---------------------------------------------------------------- 초상화 */
+  function group(reg) { return reg === 'west' ? 'west' : (reg === 'east' ? 'east' : 'warm'); }
+  function npcSrc(role, reg) {
+    var g = group(reg);
+    if (role === 'friend') return 'assets/p2/npc-friend-' + g + '.webp';
+    return 'assets/p2/npc-' + role + (g === 'east' ? '' : '-' + g) + '.webp';
+  }
+  var PRE = {};
+  function preload(list) {
+    for (var i = 0; i < list.length; i++) {
+      if (PRE[list[i]]) continue;
+      PRE[list[i]] = 1;
+      var im = new Image(); im.src = list[i];
+    }
+  }
+
+  /* ---------------------------------------------------------------- 대사 */
+  var FAM_LOW = [
+    { who: 'mom', t: '국 한 그릇 더 줄까. 오늘 훈련은 어땠어.' },
+    { who: 'me', t: '괜찮았어. …엄마는 뭐 먹었어?' },
+    { who: 'mom', t: '나는 아까 먹었지. 자기 몫은 반으로 덜어 내며 웃는다.' },
+    { who: 'dad', t: '코치님이 뭐라고 하시던가.' },
+    { who: 'me', t: '자세만 잡아도 반은 간다고.' },
+    { who: 'dad', t: '그 말이 맞아. 서두르지 마라.' }
+  ];
+  var FAM_MID = [
+    { who: 'dad', t: '오늘은 일찍 들어왔네. 손 씻고 와라.' },
+    { who: 'me', t: '냄새 좋다. 반찬 뭐야?' },
+    { who: 'mom', t: '네가 좋아하는 거. 훈련 있다고 해서 넉넉히 했어.' },
+    { who: 'me', t: '…고마워.' },
+    { who: 'mom', t: '다 먹고 얘기해. 이야기는 밥 다 먹고.' },
+    { who: 'dad', t: '그래, 천천히 먹어라. 오늘은 안 급해.' }
+  ];
+  var FAM_HIGH = [
+    { who: 'dad', t: '회 좀 사 왔다. 오늘은 특별히.' },
+    { who: 'me', t: '왜? 무슨 날이야?' },
+    { who: 'dad', t: '무슨 날이든 아니든. 많이 먹어.' },
+    { who: 'mom', t: '시합 영상 다시 틀어 볼까? 그 장면, 정말 잘했더라.' },
+    { who: 'me', t: '그거 몇 번 봤어…' },
+    { who: 'mom', t: '몇 번이든 좋아. 네가 잘하는 걸 보는 게 좋으니까.' }
+  ];
+  var FRN_EAST = [
+    { who: 'friend', t: '야, 오늘 훈련 끝나고 뭐 해?' },
+    { who: 'me', t: '그냥 집에 갈까 해. 다리가 좀 뻐근해.' },
+    { who: 'friend', t: '편의점 앞 계단에서 한 시간만 앉아 있자.' },
+    { who: 'me', t: '한 시간만.' },
+    { who: 'friend', t: '너 프로 되면 나 링사이드 표는 주는 거지?' },
+    { who: 'me', t: '…그건 좀 생각해 볼게.' }
+  ];
+  var FRN_WEST = [
+    { who: 'friend', t: '훈련 끝나고 시간 있어? 별거 아니고, 그냥 걷자.' },
+    { who: 'me', t: '다리는 아픈데. …뭐, 조금만.' },
+    { who: 'friend', t: '해 질 때까지. 이 길 끝까지만.' },
+    { who: 'me', t: '말 안 해도 되는 거지?' },
+    { who: 'friend', t: '응. 그게 좋아서 걷는 거야.' },
+    { who: 'me', t: '…그럼 좀 더 걷자.' }
+  ];
+  var FRN_WARM = [
+    { who: 'friend', t: '해 지기 전에 저기까지 가 보자. 금방이야.' },
+    { who: 'me', t: '금방이라며. 지난번에도 그랬잖아.' },
+    { who: 'friend', t: '이번엔 진짜. 손에 든 거 나눠 먹으면서 가자.' },
+    { who: 'me', t: '…그럼 한 번만 더 믿어 줄게.' },
+    { who: 'friend', t: '이렇게 걷는 게 제일 좋아. 아무것도 안 해도 되니까.' },
+    { who: 'me', t: '그런 것도 있네.' }
+  ];
+  function scriptFor(kind, sp) {
+    if (kind === 'family') return sp.dec <= 2 ? FAM_LOW : (sp.dec <= 7 ? FAM_MID : FAM_HIGH);
+    var g = group(sp.region);
+    return g === 'west' ? FRN_WEST : (g === 'east' ? FRN_EAST : FRN_WARM);
+  }
+  /* 배경 일러스트가 대화창 위쪽에서 어떻게 보일지 — 장면별 크롭 */
+  var BG = {
+    family: { pos: '50% 40%', size: '' },
+    friend: { pos: '50% 64%', size: '' }
+  };
+  /* 권역 이름 — v9.16 은 동아시아/서구권만 알고 있어서, 아프리카·중남미·남아시아가
+     '동아시아·동남아'로 적히고 동네길도 동아시아 것이 나왔다. 초상화와 배경을 권역에 맞춘다. */
+  var REGION_NAME = { east: '동아시아·동남아', west: '서구권', africa: '아프리카', latam: '중남미', south: '남아시아·중동' };
+
+  /* ---------------------------------------------------------------- 장면 */
+  function play(res) {
+    v7CloseAct();
+    var kind = res.tid === 'family' ? 'family' : 'friend';
+    var sp = P.scene(kind);
+    if (kind === 'friend') {
+      var b0 = (window.S && S.birth) || {};
+      var g0 = group(sp.region);
+      if (g0 === 'warm') sp.bg = 'assets/p2/bg-street-warm.webp';
+      sp.sub = (b0.city ? b0.city : '동네') + ' · ' + (REGION_NAME[sp.region] || '노을길') + ' 노을길';
+    }
+    var expr = P.exprFor(kind, res);
+    P.expr = expr;
+    P.sceneNow = sp;
+    var lines = scriptFor(kind, sp);
+    var cast = [];
+    for (var i = 0; i < lines.length; i++) {
+      if (lines[i].who === 'me') continue;
+      var s = npcSrc(lines[i].who, sp.region);
+      if (cast.indexOf(s) < 0) cast.push(s);
+    }
+    preload(cast);
+
+    var bg = BG[kind];
+    var lay = document.createElement('div');
+    lay.className = 'v7-act v916-sc v917-sc';
+    lay.setAttribute('data-p2-scene', sp.kind);
+    lay.setAttribute('data-p2-tier', String(sp.tier));
+    lay.setAttribute('data-p2-region', sp.region);
+    lay.setAttribute('data-p2-bg', sp.bg);
+    lay.setAttribute('data-p2-dlg', '1');
+    lay.setAttribute('data-p2-lines', String(lines.length));
+    lay.setAttribute('data-p2-line', '0');
+    lay.innerHTML =
+      '<div class="v916-bg" style="background-image:url(' + sp.bg + ');background-position:' + bg.pos +
+      (bg.size ? ';background-size:' + bg.size : '') + '"></div>' +
+      '<div class="v916-veil"></div>' +
+      '<div class="v916-top"><div class="at-k">' + esc(seasonOf(S.months)) + ' · ' + S.age + '세 · ' + monthLabel(S.months) + '</div>' +
+      '<div class="at-n">' + esc(sp.title) + '</div><div class="at-s">' + esc(sp.sub) + '</div></div>' +
+      '<div class="v916-stage"></div>' +
+      '<div class="v917-dlg">' +
+      '<button type="button" class="v917-skip" data-p2-skip="1">건너뛰기</button>' +
+      '<div class="v917-box">' +
+      '<div class="v917-pf-slot"></div>' +
+      '<div class="v917-name"><b id="v917nm"></b><em id="v917ex"></em><span class="v917-idx" id="v917ix"></span></div>' +
+      '<div class="v917-text" id="v917tx"></div>' +
+      '<span class="v917-next" id="v917nx">▼</span>' +
+      '</div></div>' +
+      '<div class="v7-act-hint">화면을 누르면 다음 대사 · 끝나면 결과</div>' +
+      '<div class="v7-res" id="v7res"></div>';
+    document.body.appendChild(lay);
+
+    var idx = 0, who = null, done = false;
+    var nm = lay.querySelector('#v917nm');
+    var ex = lay.querySelector('#v917ex');
+    var tx = lay.querySelector('#v917tx');
+    var ix = lay.querySelector('#v917ix');
+    var nx = lay.querySelector('#v917nx');
+    var slot = lay.querySelector('.v917-pf-slot');
+    function restart(el) { if (!el) return; el.classList.remove('in'); void el.offsetWidth; el.classList.add('in'); }
+    function draw() {
+      var ln = lines[idx];
+      if (ln.who !== who) {
+        who = ln.who;
+        if (ln.who === 'me') {
+          slot.innerHTML = '<span class="v917-pf v917-pf-me" data-who="me" data-p2-src="me">' +
+            P.bust({ expr: P.expr }) + '</span>';
+        } else {
+          var src = npcSrc(ln.who, sp.region);
+          slot.innerHTML = '<span class="v917-pf" data-who="' + ln.who + '" data-p2-src="' + src + '">' +
+            '<img src="' + src + '" alt="' + (WHO[ln.who] || '') + '"></span>';
+        }
+      }
+      nm.textContent = WHO[ln.who] || '';
+      ex.textContent = ln.who === 'me' ? ('내 캐릭터 · ' + (P.EXPR_NAME[P.expr] || '기본')) : '일상복';
+      ix.textContent = (idx + 1) + ' / ' + lines.length;
+      tx.textContent = ln.t;
+      nx.textContent = idx === lines.length - 1 ? '결과 보기 ▼' : '▼';
+      restart(nm); restart(tx);
+    }
+    function finish() {
+      if (done) return;
+      done = true;
+      var dlg = lay.querySelector('.v917-dlg');
+      if (dlg) dlg.classList.add('off');
+      var hint = lay.querySelector('.v7-act-hint');
+      if (hint) hint.style.display = 'none';
+      var r = lay.querySelector('#v7res');
+      if (r) { r.innerHTML = v7ResHTML(res); r.classList.add('on'); }
+      lay.classList.add('settled');
+      SFX.play(res.grade === 'big' ? 'level' : 'card');
+    }
+    function next() {
+      if (done) return;
+      if (idx < lines.length - 1) {
+        idx++;
+        lay.setAttribute('data-p2-line', String(idx));
+        draw();
+        SFX.play('tap');
+      } else finish();
+    }
+    lay.querySelector('[data-p2-skip]').addEventListener('click', function (e) {
+      e.stopPropagation();
+      finish();
+    });
+    lay.addEventListener('pointerdown', function (e) {
+      if (done) return;
+      if (e.target && e.target.closest && e.target.closest('[data-p2-skip]')) return;
+      next();
+    });
+    if (S.flags && S.flags.fast) finish(); else draw();
+    P.dlgNow = { lines: lines, index: function () { return idx; }, next: next, skip: finish };
+    return lay;
+  }
+
+  /* ---------------------------------------------------------------- 연결 */
+  var _play = window.v7PlayAction;
+  window.v7PlayAction = function (res) {
+    try {
+      if (res && DLG_TID[res.tid]) return play(res);
+    } catch (e) { }
+    return _play.apply(this, arguments);
+  };
+  if (window.UI) UI.v7PlayAction = window.v7PlayAction;
+
+  /* 테스트·검증용 */
+  P.dlg = {
+    src: npcSrc,
+    group: group,
+    lines: function (kind) { var sp = P.scene(kind || 'family'); return scriptFor(kind || 'family', sp); },
+    now: function () { return P.dlgNow || null; }
+  };
+})();
+
+</script>
+<!-- V917E -->
 <!-- V993DE -->
 
 </body>
