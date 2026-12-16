@@ -26539,6 +26539,254 @@ body.v7[data-gym="steel"]{background-image:url(assets/gym-steel.jpg)}
 
 </script>
 <!-- V917E -->
+<!-- V918S -->
+<script id="v918js">
+/* ============================================================================
+   v9.18 — 남은 잔버그 4종
+   (1) 이전 인생 타임라인이 새 게임에 남는 버그 — 새 게임 때 타임라인·히스토리 완전 초기화,
+       레거시 카드(런 번호 없음)가 새 인생 연표로 새어 들어오지 않게 정리
+   (2) 사우나 확률 79/77 불일치 — 표시한 퍼센트(Math.round)와 실제 판정(rnd < c)을
+       같은 정수 퍼센트 값으로 통일
+   (3) "AP가 모자라요" 연타 토스트 — 같은 토스트 연타는 쿨다운으로 무시하고 표시 시간도 늘리지 않는다
+   (4) 시험 이벤트로 대회 취소 — 시험 이벤트는 이번 시즌에 대회가 실제로 잡힐 때만 나오고,
+       대회 건너뛰기 표시는 시즌을 넘어 세어 나가지 않게 한다
+   기존 함수는 감싸기만 한다. 세이브(BOX96)·2D·게임 머니 규칙은 그대로.
+   ========================================================================== */
+(function () {
+  'use strict';
+  if (window.__v918) return;
+  window.__v918 = true;
+  var V918 = window.V918 = { ver: '9.18.0' };
+  function now9() { return (window.performance && performance.now) ? performance.now() : Date.now(); }
+
+  /* ======================================================================
+     1) 새 게임 타임라인 잔존 버그
+     ====================================================================== */
+  function parseWhen9(s) {
+    var m = /(\d+)세\s*(\d+)월/.exec(String(s || ''));
+    if (!m) return null;
+    var age = parseInt(m[1], 10), mo = parseInt(m[2], 10);
+    if (!age || !mo) return null;
+    return Math.max(0, Math.min(420, (age - 13) * 12 + ((mo - 3 + 12) % 12)));
+  }
+  /* 카드 기록이 이번 인생 것인가 — 런 번호가 있으면 정확히 같아야 하고,
+     런 번호가 없는 옛 저장본은 1회차 인생에서만 이번 인생 카드로 인정한다. */
+  function cardBelongsThisLife(rec) {
+    if (!rec) return false;
+    var run = (S && S.run) || 1;
+    if (typeof rec.run === 'number' && rec.run > 0) return rec.run === run;
+    if (run > 1) return false;
+    var n = parseWhen9(rec.when);
+    return n != null && n <= (S.months || 0);
+  }
+  /* 세이브에 섞여 들어온 이전 인생 흔적을 걷어낸다 (멱등) */
+  function sanitizeTimeline() {
+    try {
+      if (!S || !S.v97 || !Array.isArray(S.v97.tl)) return false;
+      var v = S.v97, before = v.tl.length;
+      var all = cards(), bad = {};
+      Object.keys(all).forEach(function (id) {
+        var c = cardById(id); if (!c) return;
+        if (!cardBelongsThisLife(all[id])) bad[c.t + '|인생 카드 · ' + (c.d || '')] = 1;
+      });
+      var seen = {};
+      v.tl = v.tl.filter(function (e) {
+        if (!e || typeof e !== 'object') return false;
+        if (typeof e.r === 'number' && e.r !== ((S && S.run) || 1)) return false;
+        if (e.k === 'birth') {
+          if (S.birth && e.t !== ('출생 · ' + S.birth.c + ' ' + S.birth.city)) return false;
+        } else if ((e.n || 0) > (S.months || 0)) return false;   /* 이번 인생에 아직 오지 않은 달 */
+        if (e.k === 'life' && bad[e.t + '|' + e.s]) return false;
+        var key = (e.n || 0) + '|' + e.k + '|' + e.t + '|' + (e.s || '');
+        if (seen[key]) return false; seen[key] = 1;
+        return true;
+      });
+      if (v.tl.length !== before) { try { save(); } catch (e) { } return true; }
+      return false;
+    } catch (e) { return false; }
+  }
+  V918.sanitizeTimeline = sanitizeTimeline;
+
+  /* 새 인생 시작 — 타임라인·히스토리·화면 캐시를 이번 인생 것만 남기고 초기화 */
+  function resetForNewLife() {
+    try {
+      if (!S) return;
+      if (!S.v97 || typeof S.v97 !== 'object') S.v97 = {};
+      var v = S.v97;
+      if (!Array.isArray(v.tl)) v.tl = [];
+      v.tl = v.tl.filter(function (e) { return e && e.k === 'birth'; });   /* 이번 출생 줄만 남긴다 */
+      v.boot = false;
+      v.tlFix = 0;
+      v.lastCh = -1;
+      v.snap = {};
+      v.talk = [];
+      v.talkNew = 0;
+      v.talkSeenM = null;
+      v.pendEnc = '';
+      S.log = [];
+      S.history = [];
+      if (window.G2) { G2.queue = []; G2.newCards = []; G2.comp = null; G2.weigh = null; G2.seasonRes = null; G2.storyNode = null; }
+      try { if (window.V93) { V93.game = null; V93.mg = null; } } catch (e) { }
+      try { if (window.V99F && V99F.odds) V99F.odds = {}; } catch (e) { }
+      try { if (window.V94_BCACHE) { V94_BCACHE.key = ''; V94_BCACHE.out = null; } } catch (e) { }
+      try { if (window.V7) V7.careerTab = 'rank'; } catch (e) { }
+      try { if (window.V8) V8.trainTab = 'train'; } catch (e) { }
+      try { save(); } catch (e) { }
+    } catch (e) { }
+  }
+  V918.resetForNewLife = resetForNewLife;
+
+  if (window.UI && typeof UI.pickGym === 'function') {
+    var _pickGym = UI.pickGym;
+    UI.pickGym = function () {
+      var r = _pickGym.apply(this, arguments);
+      try { resetForNewLife(); } catch (e) { }
+      return r;
+    };
+  }
+
+  /* 연표·선수·로비를 그릴 때마다 한 번 더 거른다 (레거시 카드가 백필로 다시 들어오는 경우까지) */
+  ['v7CareerBody', 'v9PlayerBody'].forEach(function (name) {
+    var orig = window[name];
+    if (typeof orig !== 'function') return;
+    window[name] = function () {
+      var h = orig.apply(this, arguments);
+      if (sanitizeTimeline()) h = orig.apply(this, arguments);
+      return h;
+    };
+  });
+  if (typeof window.v7Lobby === 'function') {
+    var _lobby918 = window.v7Lobby;
+    window.v7Lobby = function () {
+      var r = _lobby918.apply(this, arguments);
+      try { sanitizeTimeline(); } catch (e) { }
+      return r;
+    };
+  }
+
+  /* ======================================================================
+     2) 사우나 확률 통일 — 보여 준 퍼센트 = 실제 판정 확률
+     ====================================================================== */
+  var _weighChance = window.weighCutChance;
+  if (typeof _weighChance === 'function') {
+    window.weighCutChance = function () {
+      var c = _weighChance.apply(this, arguments);
+      return Math.round(c * 100) / 100;    /* 정수 퍼센트 단위로 맞춰 표시와 판정이 같은 값 */
+    };
+  }
+  V918.weighCutPct = function () {
+    try { return Math.round(window.weighCutChance() * 100); } catch (e) { return 0; }
+  };
+
+  /* ======================================================================
+     3) "AP가 모자라요" 연타 토스트 — 쿨다운 + 표시 시간 연장 금지 + 단일 상자
+     ====================================================================== */
+  var _toast918 = window.toast;
+  var toastKey918 = '', toastAt918 = -1e9;
+  window.toast = function (msg, kind) {
+    try {
+      var key = String(kind == null ? '' : kind) + '|' + String(msg == null ? '' : msg);
+      var t = document.getElementById('toastbox');
+      var showing = !!(t && t.classList.contains('on'));
+      var n = now9();
+      if (key === toastKey918 && (showing || (n - toastAt918) < 500)) {
+        /* 연타: 다시 띄우지 않고, 숨김 시각도 미루지 않는다. 손을 멈추고 0.5초가 지나면 다시 뜽다 */
+        toastAt918 = n;
+        return;
+      }
+      toastKey918 = key; toastAt918 = n;
+      /* 혹시 쌓인 토스트 상자가 있으면 하나만 남긴다 */
+      var boxes = document.querySelectorAll('.toast');
+      for (var i = 0; i < boxes.length; i++) {
+        if (boxes[i].id !== 'toastbox' && boxes[i].parentNode) boxes[i].parentNode.removeChild(boxes[i]);
+      }
+    } catch (e) { }
+    return _toast918.apply(this, arguments);
+  };
+
+  /* ======================================================================
+     4) 시험 이벤트로 대회 취소 — 시즌 범위 안에서만
+     ====================================================================== */
+  /* buildSeasonQueue 가 계체·대회를 넣는 조건과 같은 조건 */
+  function compDueThisSeason() {
+    try {
+      if (!S) return false;
+      if (S.stage === 'adult') return false;
+      if (!S.permission) return false;
+      if ((S.injury || 0) > 0) return false;
+      if (((S.months || 0) % 3) !== 0) return false;     /* 시즌이 막 끝난 달에만 */
+      return seasonOf(S.months - 3) !== '겨울';
+    } catch (e) { return false; }
+  }
+  V918.compDueThisSeason = compDueThisSeason;
+  try {
+    (window.EVENTS || []).forEach(function (ev) {
+      if (!ev || (ev.id !== 'exam' && ev.id !== 'v97-exam')) return;
+      if (typeof ev.cond !== 'function' || ev.__v918cond) return;
+      var origCond = ev.cond;
+      ev.cond = function () {
+        if (!compDueThisSeason()) return false;
+        return !!origCond.apply(this, arguments);
+      };
+      ev.__v918cond = 1;
+    });
+  } catch (e) { }
+
+  function stampSkipSeason() {
+    try {
+      if (S && S.flags && S.flags.skipThisComp) S.flags.skipCompSeason = S.seasonNo;
+    } catch (e) { }
+  }
+  var _chooseV5 = window.chooseV5;
+  if (typeof _chooseV5 === 'function') {
+    window.chooseV5 = function () {
+      var r = _chooseV5.apply(this, arguments);
+      stampSkipSeason();
+      return r;
+    };
+    if (window.UI) UI.chooseV5 = window.chooseV5;
+  }
+  var _applyChoice = window.applyChoice;
+  if (typeof _applyChoice === 'function') {
+    window.applyChoice = function () {
+      var r = _applyChoice.apply(this, arguments);
+      stampSkipSeason();
+      return r;
+    };
+  }
+  if (window.UI && typeof UI.weighPick === 'function') {
+    var _weighPick918 = UI.weighPick;
+    UI.weighPick = window.weighPick = function () {
+      var r = _weighPick918.apply(this, arguments);
+      stampSkipSeason();
+      return r;
+    };
+  }
+  /* 새 시즌 큐를 짤 때는 지난 시즌의 건너뛰기 표시를 지운다 */
+  var _buildQueue918 = window.buildSeasonQueue;
+  if (typeof _buildQueue918 === 'function') {
+    window.buildSeasonQueue = function () {
+      try { if (S && S.flags) { S.flags.skipThisComp = false; delete S.flags.skipCompSeason; } } catch (e) { }
+      return _buildQueue918.apply(this, arguments);
+    };
+  }
+  var _startComp918 = window.startComp;
+  if (typeof _startComp918 === 'function') {
+    window.startComp = function () {
+      try {
+        if (S && S.flags && S.flags.skipThisComp) {
+          var scs = S.flags.skipCompSeason;
+          if (scs != null && scs !== S.seasonNo) S.flags.skipThisComp = false;   /* 다른 시즌 표시는 무시 */
+        }
+      } catch (e) { }
+      var r = _startComp918.apply(this, arguments);
+      try { if (S && S.flags) { S.flags.skipThisComp = false; delete S.flags.skipCompSeason; } } catch (e) { }
+      return r;
+    };
+  }
+})();
+</script>
+<!-- V918E -->
 <!-- V993DE -->
 
 </body>
