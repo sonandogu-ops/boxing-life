@@ -1,22 +1,30 @@
 /* ============================================================================
-   assets/v99/expressions.js — v9.9 · 2D SD 캐릭터 표정 4종 (2D)
+   assets/v99/expressions.js — v9.9 · 2D SD 캐릭터 표정 4종 (2D)  ·  v9.23 좌표 정렬
 
    SD 캐릭터는 손그림 PNG(파츠 분리 · 키·팔 길이 고정)라 얼굴 그림 자체는 바꾸지 않고,
    같은 그림체(검은 외곽선 · 셀 채색 · 따뜻한 색)의 만화 기호를 머리 위/옆에 얹어 표정을 만든다.
      normal  기본   — 아무 표시 없음
      smile   미소   — 볼 홍조 + 반짝이
      panic   당황   — 식은땀 + 살짝 흔들림
-     serious 진지   — 눈썹 그림자 + 좌우 집중선
+     serious 진지   — 좌우 집중선 (얼굴 위 눈썹선은 v9.23 에서 뺐다 — 실제 눈썹·입 위를 가로질러 이중 표정으로 보였음)
+
+   v9.23 수정
+   · 기호 좌표를 V92 파츠 머리 좌표(300×520. 얼굴: 입 134..162×183..198, 눈 왼 108,161 · 오른 176,153)에 맞췄다
+   · SVG 를 preserveAspectRatio="none" 으로 — 파츠 레이어처럼 리그 박스를 꽉 채워 늘어나므로
+     시합 박스처럼 300:520 이 아닌 칸에서도 머리와 어긋나지 않는다
+   · 머리 파츠는 HEAD_NORM 만큼 옮겨져 모든 헤어가 같은 얼굴 좌표에 정렬되므로, 기호 레이어는 .art-anim 에 바로
+     얹고 정렬된 얼굴 좌표(300×520)를 그대로 쓴다 (.headg 안에 넣으면 HEAD_NORM 이 한 번 더 붙어 어긋난다)
+   · .headg 가 없는 리그(상대 opp-a/rival-* 는 단일 그림)에는 붙이지 않는다
 
    쓰는 곳: window.V99EMO.set('smile') / V99EMO.auto() (게임 상태로 자동 선택)
    · 세이브·판정 로직은 건드리지 않는다. 표시 전용.
-   ========================================================================== */
+   ============================================================================ */
 (function () {
   'use strict';
   if (window.__v99emo) return;
   window.__v99emo = true;
 
-  var EMO = window.V99EMO = { ver: '9.9.0', mode: 'normal' };
+  var EMO = window.V99EMO = { ver: '9.23.0', mode: 'normal' };
   var RM = false;
   try { RM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { }
 
@@ -33,7 +41,7 @@
     '.rig.art.emo-panic .v99-emo .e-panic{opacity:1}' +
     '.rig.art.emo-panic .art-anim{animation:v99panic .5s ease-in-out 2}' +
     '@keyframes v99panic{0%,100%{transform:translate(0,0)} 25%{transform:translate(-1.2%,0) rotate(-1.2deg)} 75%{transform:translate(1.2%,0) rotate(1.2deg)}}' +
-    /* 진지: 눈썹 그림자 + 집중선 */
+    /* 진지: 좌우 집중선 */
     '.v99-emo .e-serious{opacity:0; transition:opacity .18s ease-out}' +
     '.rig.art.emo-serious .v99-emo .e-serious{opacity:1}' +
     '@media (prefers-reduced-motion: reduce){.rig.art.emo-panic .art-anim{animation:none}}' +
@@ -46,44 +54,49 @@
     (document.head || document.documentElement).appendChild(st);
   })();
 
-  /* 머리 위치는 리그 그림 기준(300×520) — 머리 중심은 대략 x 152, y 120 */
+  /* 파츠 리그 좌표계(300×520) — 리그 박스에 그대로 늘어나게(preserveAspectRatio none) */
   var SVG = '' +
-    '<svg viewBox="0 0 300 520" preserveAspectRatio="xMidYMax meet" aria-hidden="true">' +
+    '<svg viewBox="0 0 300 520" preserveAspectRatio="none" aria-hidden="true">' +
     '<g class="e-smile">' +
-    '<ellipse cx="122" cy="140" rx="13" ry="6.4" fill="#f2886f" opacity=".42"/>' +
-    '<ellipse cx="182" cy="140" rx="13" ry="6.4" fill="#f2886f" opacity=".42"/>' +
-    '<path d="M214 72l3.4 9.2 9.2 3.4-9.2 3.4-3.4 9.2-3.4-9.2-9.2-3.4 9.2-3.4z" fill="#ffe08a" stroke="#c98a2e" stroke-width="1.6" stroke-linejoin="round"/>' +
-    '<path d="M232 104l2.2 6 6 2.2-6 2.2-2.2 6-2.2-6-6-2.2 6-2.2z" fill="#fff3c6" stroke="#d7a94a" stroke-width="1.3"/>' +
+    '<ellipse cx="99" cy="168" rx="14" ry="7" fill="#f2886f" opacity=".42"/>' +
+    '<ellipse cx="203" cy="156" rx="12" ry="6.4" fill="#f2886f" opacity=".42"/>' +
+    '<path d="M226 60l3.4 9.2 9.2 3.4-9.2 3.4-3.4 9.2-3.4-9.2-9.2-3.4 9.2-3.4z" fill="#ffe08a" stroke="#c98a2e" stroke-width="1.6" stroke-linejoin="round"/>' +
+    '<path d="M244 94l2.2 6 6 2.2-6 2.2-2.2 6-2.2-6-6-2.2 6-2.2z" fill="#fff3c6" stroke="#d7a94a" stroke-width="1.3"/>' +
     '</g>' +
     '<g class="e-panic">' +
-    '<path d="M96 96c0 5.4-5.4 7.6-5.4 12.6a5.4 5.4 0 0 0 10.8 0C101.4 103.6 96 101.4 96 96Z" fill="#bfe6ff" stroke="#5b93b8" stroke-width="1.8"/>' +
-    '<path d="M210 84c0 4-3.8 5.6-3.8 9.2a3.8 3.8 0 0 0 7.6 0c0-3.6-3.8-5.2-3.8-9.2Z" fill="#d6f0ff" stroke="#5b93b8" stroke-width="1.5"/>' +
-    '<path d="M78 132q6 5 12 0" stroke="#5b93b8" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".8"/>' +
+    '<path d="M92 106c0 5.4-5.4 7.6-5.4 12.6a5.4 5.4 0 0 0 10.8 0C97.4 113.6 92 111.4 92 106Z" fill="#bfe6ff" stroke="#5b93b8" stroke-width="1.8"/>' +
+    '<path d="M212 94c0 4-3.8 5.6-3.8 9.2a3.8 3.8 0 0 0 7.6 0c0-3.6-3.8-5.2-3.8-9.2Z" fill="#d6f0ff" stroke="#5b93b8" stroke-width="1.5"/>' +
+    '<path d="M76 140q6 5 12 0" stroke="#5b93b8" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".8"/>' +
     '</g>' +
     '<g class="e-serious">' +
-    '<path d="M116 112h34" stroke="#3a2a20" stroke-width="4.6" stroke-linecap="round" opacity=".75"/>' +
-    '<path d="M154 112h34" stroke="#3a2a20" stroke-width="4.6" stroke-linecap="round" opacity=".75"/>' +
-    '<path d="M64 128l18 0M236 128l18 0M70 152l14 0M220 152l14 0" stroke="#5c4534" stroke-width="2.2" stroke-linecap="round" opacity=".45"/>' +
+    '<path d="M42 118l20 0M48 144l14 0M42 170l20 0M258 118l-20 0M252 144l-14 0M258 170l-20 0" stroke="#5c4534" stroke-width="2.4" stroke-linecap="round" opacity=".6"/>' +
     '</g>' +
     '</svg>';
 
+  /* .headg(파츠 머리)가 있는 리그에만 — 내 캐릭터(시합·훈련·로비·허브). 상대 단일 그림·프로필 사진은 제외 */
   function rigs() {
     var out = [];
-    ['fme', 'fopp', 'mrig'].forEach(function (id) {
+    ['fme', 'mrig'].forEach(function (id) {
       var h = document.getElementById(id);
       var r = h && h.querySelector('.rig.art');
-      if (r) out.push(r);
+      if (r && r.querySelector('.headg')) out.push(r);
     });
     var lobby = document.querySelector('.v7-hero .rig.art');
-    if (lobby && out.indexOf(lobby) < 0) out.push(lobby);
-    var player = document.querySelector('.show-art .rig.art, .v9p-photo .rig.art');
-    if (player && out.indexOf(player) < 0) out.push(player);
+    if (lobby && lobby.querySelector('.headg') && out.indexOf(lobby) < 0) out.push(lobby);
+    var player = document.querySelector('.show-art .rig.art');
+    if (player && player.querySelector('.headg') && out.indexOf(player) < 0) out.push(player);
     return out;
   }
-  function ensure(rig) {
+  function sync(rig) {
     if (!rig) return null;
     var d = rig.querySelector('.v99-emo');
-    if (!d) { d = document.createElement('div'); d.className = 'v99-emo'; d.innerHTML = SVG; rig.appendChild(d); }
+    if (!d) {
+      /* 파츠와 같은 .art-anim 안에 넣는다 — 몸이 움직이는 연출에서도 기호가 머리와 함께 간다.
+         좌표는 리그 공통(정렬된 얼굴) 좌표라 HEAD_NORM 이동을 따로 줄 필요가 없다: 헤어 파츠는 이미
+         HEAD_NORM 만큼 옮겨져 같은 얼굴 좌표에 정렬돼 있다. */
+      var host = rig.querySelector('.art-anim') || rig;
+      d = document.createElement('div'); d.className = 'v99-emo'; d.innerHTML = SVG; host.appendChild(d);
+    }
     rig.classList.add('v99-emo-on');
     return d;
   }
@@ -93,7 +106,7 @@
     var list = (opts && opts.only) ? [opts.only] : rigs();
     list.forEach(function (rig) {
       if (!rig) return;
-      ensure(rig);
+      sync(rig);
       rig.classList.remove('emo-normal', 'emo-smile', 'emo-panic', 'emo-serious');
       rig.classList.add('emo-' + m);
     });
@@ -140,7 +153,7 @@
         var list = rigs(); if (!list.length) return;
         var m = EMO.pick();
         if (m !== EMO.mode) EMO.mode = m;
-        list.forEach(function (r) { ensure(r); r.classList.remove('emo-normal', 'emo-smile', 'emo-panic', 'emo-serious'); r.classList.add('emo-' + EMO.mode); });
+        list.forEach(function (r) { sync(r); r.classList.remove('emo-normal', 'emo-smile', 'emo-panic', 'emo-serious'); r.classList.add('emo-' + EMO.mode); });
       } catch (e) { }
     });
   }

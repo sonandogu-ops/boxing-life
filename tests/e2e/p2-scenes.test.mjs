@@ -366,7 +366,7 @@ test('P2-9 침대 휴식: 이불은 배경 이불 위에 얹히고 표정은 눈
   assert.equal(r.sleeps, 1);
   assert.ok(r.duvetBox.y > 844 * 0.45 && r.duvetBox.y + r.duvetBox.h < 844, '이불이 아래쪽에 놓인다 ' + JSON.stringify(r.duvetBox));
   assert.match(r.sleepSvg, /Q107 168 123 154/, '왼쪽 눈꺼풀 곡선');
-  assert.match(r.sleepSvg, /Q187 169 203 155/, '오른쪽 눈꺼풀 곡선');
+  assert.match(r.sleepSvg, /Q177 164 194 148/, '오른쪽 눈꺼풀 곡선 (v9.23: 실제 오른눈 중심 176,153 에 맞춤)');
   assert.deepEqual(G.errors, []);
 });
 
