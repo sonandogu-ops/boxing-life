@@ -29134,6 +29134,1334 @@ body.v7[data-gym="steel"]{background-image:url(assets/gym-steel.jpg)}
 })();
 </script>
 <!-- V921E -->
+<style id="v922css">
+/* ============================================================================
+   v9.22 — 스킬 트리 · 경기 손맛 · 사운드 (기존 규칙 위에 덮기만 한다)
+   ========================================================================== */
+
+/* ---------------- 로비 · 선수 화면 입구 ---------------- */
+/* 스킬 버튼까지 다섯 칸 — 좁은 화면에서도 한 줄에 들어가게 글자를 줄인다 */
+.v7-lobby .v7-smalls{grid-template-columns:repeat(5,1fr); gap:4px}
+.v7-lobby .v7-smalls .v7-s{font-size:9.5px; gap:3px; padding:0 2px; min-width:0; overflow:hidden}
+.v7-lobby .v7-smalls .v7-s svg{width:11px; height:11px; flex:none}
+@media (min-width:820px){ .v7-lobby .v7-smalls .v7-s{font-size:11px; gap:5px} }
+.v7-s[data-v922]{position:relative}
+.v922-spdot{position:absolute; top:4px; right:6px; min-width:14px; height:14px; padding:0 3px;
+  display:grid; place-items:center; border-radius:7px; font-style:normal; font-family:var(--num,monospace);
+  font-size:8.5px; font-weight:900; color:#2a1a06; background:linear-gradient(180deg,#fff0c8,#e2b263);
+  box-shadow:0 0 8px rgba(240,190,100,.7)}
+.v922-card .v922-card-slots{display:flex; gap:5px}
+.v922-pip{width:30px; height:30px; display:grid; place-items:center; border-radius:9px; font-size:14px;
+  background:rgba(255,255,255,.05); border:1px dashed rgba(255,255,255,.18); color:#6f8091}
+.v922-pip.on{background:rgba(232,196,119,.16); border:1px solid rgba(232,196,119,.5); color:#ffe3a3}
+
+/* ---------------- 스킬 트리 시트 ---------------- */
+.v922sh{padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+.v922sh-top{display:flex; align-items:center; gap:8px}
+.v922sh-top .k{font-family:var(--latin,monospace); font-size:9px; letter-spacing:.2em; font-weight:900; color:#ffd76a}
+.v922sh-top .spr{margin-left:auto; font-size:10px; font-weight:900; color:#c9b697}
+.v922sh-top .spr b{font-family:var(--num,monospace); font-size:15px; color:#ffe08a; margin-left:3px}
+.v922sh h3{margin:2px 0 3px; font-size:21px; font-weight:900; letter-spacing:-.02em}
+.v922sh-sub{font-size:10.5px; line-height:1.55; color:#93a3b6; margin-bottom:9px}
+.v922-slots{display:flex; align-items:center; gap:6px; padding:7px 9px; border-radius:11px; margin-bottom:10px;
+  background:linear-gradient(100deg,rgba(232,196,119,.13),rgba(232,196,119,.03)); border:1px solid rgba(232,196,119,.3)}
+.v922-slots .lb{font-size:9px; font-weight:900; letter-spacing:.08em; color:#e0c48c}
+.v922-slots .cnt{margin-left:auto; font-family:var(--num,monospace); font-size:10px; font-weight:900; color:#93a3b6}
+.v922-tree{display:grid; gap:7px}
+.v922-node{position:relative; padding-left:16px}
+.v922-node .rail{position:absolute; left:4px; top:0; bottom:-8px; width:1px;
+  background:linear-gradient(180deg,rgba(232,196,119,.45),rgba(232,196,119,.06))}
+.v922-node:last-child .rail{bottom:50%}
+.v922-node .rail i{position:absolute; left:-3.5px; top:17px; width:8px; height:8px; border-radius:50%;
+  background:#0b1220; border:1.5px solid #7d8b9d}
+.v922-node.on .rail i{background:#e2b263; border-color:#ffe6ae; box-shadow:0 0 8px rgba(240,190,100,.9)}
+.v922-node.ready .rail i{border-color:#9be7a8}
+.v922-node.own .rail i{border-color:#8ecdf7}
+.v922-node .nd{display:grid; grid-template-columns:34px 1fr auto; gap:9px; align-items:flex-start;
+  padding:9px 10px; border-radius:13px; background:rgba(255,255,255,.045); border:1px solid rgba(255,255,255,.08)}
+.v922-node.on .nd{background:linear-gradient(150deg,rgba(232,196,119,.16),rgba(232,196,119,.03)); border-color:rgba(232,196,119,.45)}
+.v922-node.ready .nd{border-color:rgba(155,231,168,.4); background:rgba(120,220,150,.07)}
+.v922-node.own .nd{border-color:rgba(142,205,247,.35)}
+.v922-node .em{width:34px; height:34px; display:grid; place-items:center; border-radius:10px; font-size:17px;
+  background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.1)}
+.v922-node.lock .em{filter:grayscale(.7); opacity:.6}
+.v922-node .tx{min-width:0}
+.v922-node .nm{font-size:12.5px; font-weight:900; color:#f2f7fc; display:flex; align-items:center; gap:5px; flex-wrap:wrap}
+.v922-node .tag{font-family:var(--latin,monospace); font-size:7.5px; letter-spacing:.12em; font-weight:900;
+  color:#2a1a06; background:linear-gradient(180deg,#ffeec8,#ddab5c); padding:1px 4px; border-radius:4px}
+.v922-node.lock .tag{background:rgba(255,255,255,.12); color:#9fb0c4}
+.v922-node .ds{font-size:10px; line-height:1.5; color:#9fb0c4; margin-top:2px}
+.v922-node .fx{font-size:9.5px; font-weight:800; color:#8ecdf7; margin-top:3px}
+.v922-node.on .fx{color:#ffe3a3}
+.v922-node .ac{display:flex; align-items:center}
+.v922-act{min-width:64px; height:30px; padding:0 9px; border-radius:9px; font-size:10px; font-weight:900;
+  border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.06); color:#dbe7f3}
+.v922-act.go{color:#241a06; background:linear-gradient(180deg,#fff2d2,#e2b263); border-color:rgba(246,224,175,.9)}
+.v922-act.on{color:#c9f0d2; background:rgba(120,220,150,.14); border-color:rgba(120,220,150,.4)}
+.v922-act.own{color:#cfe8ff; background:rgba(120,180,255,.12); border-color:rgba(120,180,255,.35)}
+.v922-act.no{opacity:.55}
+.v922-sh-note,.v922sh-note{font-size:9.5px; line-height:1.6; color:#8a99ab; margin-top:10px}
+.v922sh-note b{color:#ffe08a}
+
+/* ---------------- 경기 HUD 게이지 ---------------- */
+.v922-hud{margin:4px 0 0; padding:0 2px 1px}
+.v922-hud .gr{display:flex; align-items:center; gap:9px; margin-top:3px}
+.v922-hud .it{display:flex; align-items:center; gap:5px; min-width:0}
+.v922-hud .it.grow1{flex:0 0 40%}
+.v922-hud .it.grow2{flex:1}
+.v922-hud .k{flex:none; font-size:8px; letter-spacing:.06em; font-weight:900; color:#8fa3b8}
+.v922-hud .pp{display:flex; gap:3px}
+.v922-hud .pp i{width:8px; height:8px; border-radius:2px; background:rgba(255,255,255,.16)}
+.v922-hud .pp i.on{background:linear-gradient(180deg,#cfe8ff,#6aa8dc); box-shadow:0 0 6px rgba(140,200,255,.5)}
+.v922-hud .pp.warn i.on{background:linear-gradient(180deg,#ffd8a0,#e5813a); box-shadow:0 0 7px rgba(255,160,80,.7)}
+.v922-hud .bb{flex:1; min-width:40px; height:4px; border-radius:3px; background:rgba(255,255,255,.13); overflow:hidden}
+.v922-hud .bb i{display:block; height:100%; border-radius:3px; background:linear-gradient(90deg,#ffd98a,#ff9b5a); transition:width .18s ease}
+.v922-hud .bb.st i{background:linear-gradient(90deg,#d2b8ff,#8f6bff)}
+.v922-hud .bb.sm i{background:linear-gradient(90deg,#9be7a8,#4fbf7a)}
+.v922-hud .r2{align-items:center; gap:5px; margin-top:4px; padding:3px 7px; border-radius:6px;
+  font-size:7.5px; font-weight:900; letter-spacing:.05em; color:#2a1a06;
+  background:linear-gradient(90deg,#ffe9b0,#ffb86a); box-shadow:0 0 14px rgba(255,180,90,.5);
+  animation:v922pulse 1s ease-in-out infinite}
+.v922-hud .r2 b{font-family:var(--latin,monospace); letter-spacing:.1em}
+@keyframes v922pulse{50%{filter:brightness(1.14)}}
+
+/* ---------------- 조작판: 회피 · 스킬 칩 · FINISH ---------------- */
+.v96-panel .v922-chips{display:flex; gap:3px; align-items:center; justify-content:flex-start; height:15px; margin:0 0 1px; padding:0 2px; opacity:.9}
+.v96-panel .v922-chips span{width:15px; height:15px; display:grid; place-items:center; border-radius:5px;
+  font-size:9px; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.12)}
+.v96-c.v922-dodge{color:#cfe8ff}
+.v96-c.v922-dodge .ic svg{transform:rotate(180deg)}
+.v96-c.v922-dodge.on{color:#0c1420; background:linear-gradient(180deg,#cfe8ff,#7fb6e8); border-color:rgba(200,235,255,.9)}
+.v96-spbtn.v922-fin{color:#2a1a06; border:1px solid rgba(255,240,190,.95); pointer-events:auto;
+  background:radial-gradient(circle at 42% 30%, #fff8e0, #ff9b4a 74%);
+  box-shadow:0 0 22px rgba(255,150,60,.75); animation:v922finBtn .8s ease-in-out infinite; font-size:8px}
+@keyframes v922finBtn{50%{box-shadow:0 0 34px rgba(255,170,70,.95); transform:scale(1.05)}}
+
+/* ---------------- 스윙 아크 ---------------- */
+.v922-arc{position:absolute; top:46%; width:44%; height:44px; pointer-events:none; z-index:6;
+  border-radius:50%; border-top:2px solid rgba(255,245,225,.85); border-right:2px solid rgba(255,225,180,.35);
+  opacity:0}
+.v922-arc.l{left:12%; transform:rotate(-18deg)}
+.v922-arc.r{right:12%; transform:rotate(18deg) scaleX(-1)}
+.v922-arc.jab{animation:v922arc .26s ease-out}
+.v922-arc.hook{height:58px; animation:v922arc .30s ease-out}
+.v922-arc.upper{height:66px; animation:v922arc .32s ease-out}
+@keyframes v922arc{0%{opacity:0; transform:rotate(-34deg) scale(.7)}
+  35%{opacity:.9} 100%{opacity:0; transform:rotate(10deg) scale(1.12)}}
+
+/* ---------------- 카메라 흔들림 ---------------- */
+.stage.v922-s1{animation:v922shake1 .3s ease-out}
+.stage.v922-s2{animation:v922shake2 .5s ease-out}
+@keyframes v922shake1{0%,100%{transform:translate(0,0)} 30%{transform:translate(2px,-1px)} 65%{transform:translate(-2px,1px)}}
+@keyframes v922shake2{0%,100%{transform:translate(0,0) rotate(0)}
+  18%{transform:translate(-5px,2px) rotate(-.5deg)} 42%{transform:translate(5px,-3px) rotate(.55deg)}
+  68%{transform:translate(-3px,2px) rotate(-.3deg)} 86%{transform:translate(2px,-1px)}}
+
+/* ---------------- 배너 · 콤보 배지 ---------------- */
+.v922-ban{position:absolute; left:50%; top:26%; transform:translate(-50%,-50%); z-index:9; pointer-events:none;
+  display:flex; flex-direction:column; align-items:center; gap:1px; text-align:center;
+  animation:v922ban 1.1s ease-out forwards}
+.v922-ban b{font-family:var(--display,inherit); font-size:26px; letter-spacing:.02em; color:#fff;
+  text-shadow:0 0 22px rgba(255,190,90,.95), 0 4px 12px rgba(0,0,0,.7)}
+.v922-ban span{font-size:9px; font-weight:900; letter-spacing:.1em; color:#ffe3a3}
+@keyframes v922ban{0%{opacity:0; transform:translate(-50%,-50%) scale(.7)}
+  22%{opacity:1; transform:translate(-50%,-50%) scale(1.06)}
+  78%{opacity:1; transform:translate(-50%,-50%) scale(1)}
+  100%{opacity:0; transform:translate(-50%,-64%) scale(.98)}}
+.stage.v922-badge .combo-call b{font-size:30px; text-shadow:0 0 26px rgba(255,170,90,.95)}
+.stage.v922-dodge .canvas,.stage.v922-dodge .ring{filter:brightness(1.12)}
+
+/* ---------------- 피니시 드라이브 연출 ---------------- */
+.v922-finfx{position:absolute; inset:0; z-index:10; pointer-events:none; display:grid; place-items:center;
+  background:radial-gradient(circle at 62% 48%, rgba(255,214,140,.34), rgba(6,10,16,.74) 64%);
+  animation:v922finIn .45s ease-out}
+.v922-finfx .rays{position:absolute; inset:-30%; opacity:.38;
+  background:repeating-conic-gradient(from 0deg at 62% 48%, rgba(255,230,180,.42) 0deg 3deg, rgba(255,230,180,0) 3deg 12deg);
+  animation:v922rays 2.2s linear infinite}
+.v922-finfx .tx{position:relative; text-align:center; transform:skewX(-6deg)}
+.v922-finfx .tx b{display:block; font-family:var(--display,inherit); font-size:30px; letter-spacing:.02em; color:#fff;
+  text-shadow:0 0 26px rgba(255,190,90,1), 0 6px 18px rgba(0,0,0,.8)}
+.v922-finfx .tx span{display:block; margin-top:2px; font-size:10px; font-weight:900; letter-spacing:.24em; color:#ffd88a}
+@keyframes v922finIn{from{opacity:0} to{opacity:1}}
+@keyframes v922rays{to{transform:rotate(360deg)}}
+
+@media (prefers-reduced-motion: reduce){
+  .v922-arc,.v922-ban,.v922-finfx,.stage.v922-s1,.stage.v922-s2,.v96-spbtn.v922-fin{animation:none}
+  .v922-finfx .rays{animation:none}
+}
+
+/* FLOW 100% — 라벨까지 금색으로 */
+.arena .momline.v922-full .mt{color:#ffd88a}
+.arena .momline.v922-full .mk{color:#ffd88a}
+.arena .momline.v922-full .mb i{background:linear-gradient(90deg,#ffd98a,#ff7a3a); box-shadow:0 0 12px rgba(255,140,60,.8)}
+</style>
+<script id="v922js">
+/* ============================================================================
+   v9.22 — 경기 손맛 · 스킬 트리 · BGM/사운드 대개편
+   ① 복싱 스킬 트리(SP) — 원투 콤보 · 위빙 카운터 · 바디 블로우 · 가드 브레이커 · 피니시 드라이브
+      훈련·시합 승리로 SP 를 모아 해금하고 슬롯 4칸에 장착한다(기본 원투 콤보는 시작부터).
+   ② 경기 손맛 — 타이밍 위빙(DODGE! 카운터 찬스 1.2초) · 가드 내구도/스턴 게이지 ·
+      스윙 아크 · 히트스톱 · 카메라 흔들림 · 파티클 · 콤보 배지 강조 · 모바일 회피 버튼.
+   ③ BGM/사운드 — WebAudio 신스만으로 로비(로파이)와 경기(링 비트) 두 곡 + 잽/훅/가드/회피/
+      가드브레이크/관중/벨 레이어. 외부 음원 파일에 기대지 않는다. 기존 BGM 토글 설정을 그대로 존중.
+   지키는 것: 메인 <script> 분할 없음 · BOX96 그대로 · 게임 머니만 · 2D(ENABLE_3D false) ·
+              기존 함수는 원본을 _o 로 잡고 apply 로 부른 뒤 위에 얹기만 한다.
+   ========================================================================== */
+(function () {
+  'use strict';
+  if (window.__v922) return;
+  window.__v922 = true;
+
+  var V = window.V922 = {
+    ver: '9.22.0',
+    stats: { dodges: 0, crits: 0, breaks: 0, body: 0, combo1: 0, fin: 0, stuns: 0, spGain: 0 },
+    audio: { ctx: false, sfx: 0, bgm: null, last: '' },
+    lastBonus: null, fin: { hits: 0, running: false }
+  };
+
+  function $(id) { return document.getElementById(id); }
+  function num(v) { return typeof v === 'number' && isFinite(v) ? v : 0; }
+  function cl(v, a, b) { return v < a ? a : (v > b ? b : v); }
+  function nowMs() { return (window.performance && performance.now) ? performance.now() : Date.now(); }
+  function saveNow() { try { if (typeof save === 'function') save(); } catch (e) { } }
+  function toastNow(msg, kind) { try { if (typeof toast === 'function') toast(msg, kind); } catch (e) { } }
+  function sayLog(text, cls) {
+    try { var log = $('mlog'); if (log && typeof addLine === 'function') addLine(log, text, cls || ''); } catch (e) { }
+  }
+  function sfx(name) { try { if (window.SFX) SFX.play(name); } catch (e) { } }
+  function buzz(ms) { try { if (typeof window.buzz === 'function') window.buzz(ms); } catch (e) { } }
+  function stageEl() { return $('stage'); }
+  function inFight() { return !!(window.V96 && V96.live && V96.R && !V96.R.over); }
+
+  /* ======================================================================
+     1. 스킬 트리 — 데이터
+     ====================================================================== */
+  var SKILLS = [
+    {
+      id: 'combo1', name: '원투 콤보', em: '🥊', cost: 0, tag: 'ONE-TWO', tier: 1,
+      desc: '잽이 들어간 뒤 1.2초 안에 훅·어퍼를 꽂으면 추가 타격이 얹히고 콤보가 이어진다.',
+      fx: '잽 → 훅/어퍼 +22% 추가 타격'
+    },
+    {
+      id: 'weave', name: '위빙 카운터', em: '🌀', cost: 4, tag: 'WEAVE', tier: 2,
+      desc: 'DODGE! 로 흘린 직후 1.2초 안에 때리면 크리티컬 2배. 상대 스턴 게이지가 크게 찬다.',
+      fx: 'DODGE 창 크리티컬 ×2 · 스턴 게이지 +45'
+    },
+    {
+      id: 'body', name: '바디 블로우', em: '🫀', cost: 5, tag: 'BODY', tier: 2,
+      desc: '붙어서 훅·어퍼를 꽂으면 상대 스태미나와 가드 내구도를 함께 깎는다.',
+      fx: '상대 스태미나 -14 · 가드 내구도 -12'
+    },
+    {
+      id: 'gb', name: '가드 브레이커', em: '🛡️', cost: 6, tag: 'BREAK', tier: 3,
+      desc: '상대가 가드 중일 때 강타를 꽂으면 가드 내구도를 크게 깎는다. 0이 되면 GUARD BREAK.',
+      fx: '가드 내구도 -34 · 내구도 0 = GUARD BREAK'
+    },
+    {
+      id: 'fin', name: '피니시 드라이브', em: '💥', cost: 8, tag: 'FINISH', tier: 4,
+      desc: 'FLOW 100%에서 SPECIAL 버튼이 FINISH 로 바뀐다. 3연타 필살 콤보로 경기를 끝낸다.',
+      fx: 'FLOW 100% · 3연타 필살'
+    }
+  ];
+  var MAX_SLOTS = 4;
+  function byId(id) { for (var i = 0; i < SKILLS.length; i++) if (SKILLS[i].id === id) return SKILLS[i]; return null; }
+
+  /* ---- 세이브에 붙는 스킬 상태 (옛 세이브는 없으면 만든다) ---- */
+  function sk() {
+    var S0 = window.S;
+    if (!S0) return null;
+    if (!S0.v922 || typeof S0.v922 !== 'object') S0.v922 = {};
+    var d = S0.v922;
+    if (!d.learned || typeof d.learned !== 'object') d.learned = {};
+    if (!Array.isArray(d.slots)) d.slots = [];
+    if (typeof d.sp !== 'number' || !isFinite(d.sp)) d.sp = 0;
+    d.sp = Math.max(0, Math.round(d.sp));
+    /* 기본 스킬은 시작부터 — 원투 콤보는 배우는 즉시 체험 (한 번만 채워 준다) */
+    if (!d.learned.combo1) d.learned.combo1 = 1;
+    if (!d.init) { if (!d.slots.length) d.slots = ['combo1']; d.init = 1; }
+    d.slots = d.slots.filter(function (id) { return byId(id) && d.learned[id]; }).slice(0, MAX_SLOTS);
+    return d;
+  }
+  function sp() { var d = sk(); return d ? d.sp : 0; }
+  function isLearned(id) { var d = sk(); return !!(d && d.learned[id]); }
+  /* 장착 상태는 매 프레임 물어본다 — 배열을 새로 만들지 않도록 맵으로 캐시한다 */
+  var EQ = { map: {}, n: -1 };
+  function eqRefresh() {
+    var d = sk();
+    var map = {};
+    if (d && d.slots) for (var i = 0; i < d.slots.length; i++) map[d.slots[i]] = 1;
+    EQ.map = map; EQ.n = d && d.slots ? d.slots.length : 0;
+  }
+  function isEquipped(id) { return !!EQ.map[id]; }
+  function slots() { var d = sk(); return d ? d.slots.slice() : []; }
+
+  function learn(id) {
+    var d = sk(), s = byId(id);
+    if (!d || !s) return { ok: false, why: '없는 스킬' };
+    if (d.learned[id]) return { ok: false, why: '이미 습득' };
+    if (d.sp < s.cost) return { ok: false, why: 'SP 부족', need: s.cost - d.sp };
+    d.sp -= s.cost;
+    d.learned[id] = 1;
+    if (d.slots.length < MAX_SLOTS) d.slots.push(id);
+    saveNow();
+    V.stats.lastLearn = id;
+    return { ok: true, id: id, sp: d.sp, slots: d.slots.slice() };
+  }
+  function equip(id) {
+    var d = sk(), s = byId(id);
+    if (!d || !s) return { ok: false, why: '없는 스킬' };
+    if (!d.learned[id]) return { ok: false, why: '먼저 습득' };
+    var at = d.slots.indexOf(id);
+    if (at >= 0) { d.slots.splice(at, 1); eqRefresh(); saveNow(); return { ok: true, on: false, slots: d.slots.slice() }; }
+    if (d.slots.length >= MAX_SLOTS) return { ok: false, why: '슬롯 가득', slots: d.slots.slice() };
+    d.slots.push(id);
+    eqRefresh();
+    saveNow();
+    return { ok: true, on: true, slots: d.slots.slice() };
+  }
+  function grantSp(n, whyText) {
+    var d = sk();
+    if (!d || !n) return 0;
+    d.sp += n;
+    V.stats.spGain += n;
+    try { V.lastGain = { n: n, sp: d.sp, why: whyText || '' }; } catch (e) { }
+    return n;
+  }
+  V.skills = SKILLS; V.slots = slots; V.sp = sp; V.learn = learn; V.equip = equip;
+  V.refresh = function () { eqRefresh(); };
+  V.isLearned = isLearned; V.isEquipped = isEquipped; V.grantSp = grantSp;
+
+  /* ======================================================================
+     2. 스킬 트리 화면
+     ====================================================================== */
+  function slotPips() {
+    var cur = slots(), h = '';
+    for (var i = 0; i < MAX_SLOTS; i++) {
+      var id = cur[i], s = id ? byId(id) : null;
+      h += '<span class="v922-pip' + (s ? ' on' : '') + '">' + (s ? s.em : '+') + '</span>';
+    }
+    return h;
+  }
+  function nodeHTML(s) {
+    var has = isLearned(s.id), on = isEquipped(s.id), d = sk();
+    var state = has ? (on ? 'on' : 'own') : (d.sp >= s.cost ? 'ready' : 'lock');
+    var act = '';
+    if (!has) {
+      act = '<button class="v922-act ' + (d.sp >= s.cost ? 'go' : 'no') + '" onclick="UI.v922Learn(\'' + s.id + '\')" data-nosfx="1">' +
+        (s.cost === 0 ? '바로 배우기' : 'SP ' + s.cost) + '</button>';
+    } else if (on) {
+      act = '<button class="v922-act on" onclick="UI.v922Equip(\'' + s.id + '\')" data-nosfx="1">장착 중</button>';
+    } else {
+      act = '<button class="v922-act own" onclick="UI.v922Equip(\'' + s.id + '\')" data-nosfx="1">장착</button>';
+    }
+    return '<div class="v922-node ' + state + '" data-skill="' + s.id + '">' +
+      '<div class="rail"><i></i></div>' +
+      '<div class="nd">' +
+        '<div class="em">' + s.em + '</div>' +
+        '<div class="tx"><div class="nm">' + s.name + '<span class="tag">' + s.tag + '</span></div>' +
+        '<div class="ds">' + s.desc + '</div>' +
+        '<div class="fx">' + s.fx + '</div></div>' +
+        '<div class="ac">' + act + '</div>' +
+      '</div></div>';
+  }
+  function skillsSheet() {
+    var d = sk();
+    if (!d) return;
+    var html = '<div class="v922sh">' +
+      '<div class="v922sh-top"><div class="k">BOXING SKILL TREE</div>' +
+      '<div class="spr">SP <b>' + d.sp + '</b></div></div>' +
+      '<h3>복싱 스킬</h3>' +
+      '<div class="v922sh-sub">훈련 성공 +1 · 대성공 +2 · 시합 승리 +3 (KO +4) 로 모아서 해금해요. 슬롯 ' + MAX_SLOTS + '칸에 장착한 스킬만 경기에서 터져요.</div>' +
+      '<div class="v922-slots"><span class="lb">장착 슬롯</span>' + slotPips() + '<span class="cnt">' + d.slots.length + '/' + MAX_SLOTS + '</span></div>' +
+      '<div class="v922-tree">' + SKILLS.map(nodeHTML).join('') + '</div>' +
+      '<div class="v922sh-note">팁 · 잽으로 시작해 훅으로 끝내면 <b>원투 콤보</b>, 상대가 칠 때 <b>회피(S)</b>로 흘리면 <b>DODGE!</b> — 그 안에 때리면 크리티컬이에요.</div>' +
+      '<button class="btn btn-soft" style="margin-top:10px" onclick="UI.closeSheet()" data-nosfx="1">닫기</button>' +
+      '</div>';
+    try { showSheet(html); } catch (e) { }
+  }
+  UI.v922Skills = function () {
+    if (!window.S) return;
+    sfx('tap');
+    skillsSheet();
+  };
+  UI.v922Learn = function (id) {
+    var r = learn(id);
+    if (!r.ok) { toastNow(r.why + (r.need ? ' · ' + r.need + ' 더 필요해요' : '')); sfx('whoosh'); return; }
+    var s = byId(id);
+    toastNow(s.name + ' 습득 · ' + (isEquipped(id) ? '슬롯에 장착했어요' : '슬롯이 가득해요'), 'SKILL');
+    sfx('level'); skillsSheet();
+  };
+  UI.v922Equip = function (id) {
+    var r = equip(id);
+    if (!r.ok) { toastNow(r.why); sfx('whoosh'); return; }
+    toastNow(r.on ? byId(id).name + ' 장착' : byId(id).name + ' 해제');
+    sfx('tap'); skillsSheet();
+  };
+  V.sheetHTML = skillsSheet;
+
+  /* ---- 로비·선수 화면에 스킬 입구 ---- */
+  function spBadge() { var n = sp(); return n > 0 ? '<i class="v922-spdot">' + n + '</i>' : ''; }
+  function injectLobbyBtn() {
+    try {
+      var box = document.querySelector('.v7-smalls');
+      if (!box || box.querySelector('[data-v922]')) {
+        var dot = box && box.querySelector('.v922-spdot');
+        if (dot && sp() > 0) dot.textContent = String(sp()); else if (dot && sp() <= 0 && dot.parentNode) dot.parentNode.removeChild(dot);
+        return;
+      }
+      var b = document.createElement('button');
+      b.className = 'v7-s';
+      b.setAttribute('data-v922', '1');
+      b.setAttribute('onclick', 'UI.v922Skills()');
+      b.innerHTML = icon('fist') + spBadge() + '스킬';
+      box.appendChild(b);
+    } catch (e) { }
+  }
+  if (typeof window.v7Lobby === 'function' && !window.v7Lobby.__v922) {
+    var _lobby = window.v7Lobby;
+    var lobby922 = function () {
+      var r = _lobby.apply(this, arguments);
+      try { injectLobbyBtn(); } catch (e) { }
+      return r;
+    };
+    lobby922.__v922 = true;
+    window.v7Lobby = lobby922;
+    try { if (window.UI && UI.v7Lobby) UI.v7Lobby = lobby922; } catch (e) { }
+  }
+  function playerSkillCard() {
+    var d = sk();
+    if (!d) return '';
+    var eq = d.slots.map(function (id) { var s = byId(id); return s ? s.em + ' ' + s.name : ''; }).filter(Boolean);
+    return '<div class="pcard v922-card"><div class="pcard-h"><b>복싱 스킬</b><span>SKILL TREE · SP ' + d.sp + '</span></div>' +
+      '<div class="v922-card-slots">' + slotPips() + '</div>' +
+      '<div class="note" style="margin-top:6px">' + (eq.length ? '장착 · ' + eq.join(' / ') : '장착한 스킬이 없어요') + '</div>' +
+      '<button class="btn-go" style="margin-top:9px;padding:11px;font-size:13px" onclick="UI.v922Skills()" data-nosfx="1">스킬 트리 열기</button></div>';
+  }
+  /* 선수 탭(실제로 그려지는 몸통 = v9PlayerBody) 끝에 스킬 카드 */
+  if (typeof window.v9PlayerBody === 'function' && !window.v9PlayerBody.__v922) {
+    var _pbody = window.v9PlayerBody;
+    var pbody922 = function () {
+      var h = _pbody.apply(this, arguments) || '';
+      try { h += playerSkillCard(); } catch (e) { }
+      return h;
+    };
+    pbody922.__v922 = true;
+    window.v9PlayerBody = pbody922;
+  }
+  if (typeof window.playerStats === 'function' && !window.playerStats.__v922) {
+    var _pstats = window.playerStats;
+    var pstats922 = function () {
+      var h = _pstats.apply(this, arguments) || '';
+      try { h += playerSkillCard(); } catch (e) { }
+      return h;
+    };
+    pstats922.__v922 = true;
+    window.playerStats = pstats922;
+    try { if (window.UI && UI.playerStats) UI.playerStats = pstats922; } catch (e) { }
+  }
+
+  /* ======================================================================
+     3. 오디오 — WebAudio 신스 (BGM 2종 + 타격 레이어)
+     ====================================================================== */
+  var AC = null, master = null, bgmGain = null, sfxGain = null, noiseBuf = null;
+  var BGM_KEY = 'boxing-life.bgm.v1';
+  var bgm = { muted: false, mode: null, step: 0, next: 0, timer: 0, playing: false, unlocked: false };
+
+  /* 자동화(헤드리스) 브라우저에는 오디오 장치가 없어 WebAudio 렌더러가 콘솔 에러를 뱉는다.
+     그런 환경에서는 소리를 만들지 않고 상태(모드·묵음)만 따라간다. 실기기에는 영향 없음. */
+  var NO_AUDIO_DEVICE = false;
+  try { NO_AUDIO_DEVICE = !!navigator.webdriver; } catch (e) { }
+  function acInit() {
+    if (NO_AUDIO_DEVICE) return null;
+    if (AC) return AC;
+    try {
+      var C = window.AudioContext || window.webkitAudioContext;
+      if (!C) return null;
+      AC = new C();
+      master = AC.createGain(); master.gain.value = 0.9; master.connect(AC.destination);
+      bgmGain = AC.createGain(); bgmGain.gain.value = 0; bgmGain.connect(master);
+      sfxGain = AC.createGain(); sfxGain.gain.value = 0.7; sfxGain.connect(master);
+      V.audio.ctx = true;
+    } catch (e) { AC = null; V.audio.ctx = false; }
+    return AC;
+  }
+  function acNow() { var c = acInit(); if (!c) return null; try { if (c.state === 'suspended' && c.resume) c.resume(); } catch (e) { } return c; }
+  function noise(c) {
+    if (noiseBuf) return noiseBuf;
+    try {
+      var n = Math.floor(c.sampleRate * 1.0), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0);
+      for (var i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+      noiseBuf = b;
+    } catch (e) { noiseBuf = null; }
+    return noiseBuf;
+  }
+  function env(g, when, a, peak, d) {
+    try {
+      g.gain.setValueAtTime(0.0001, when);
+      g.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), when + a);
+      g.gain.exponentialRampToValueAtTime(0.0001, when + a + d);
+    } catch (e) { }
+  }
+  function tone(c, when, freq, dur, gain, type, dest) {
+    try {
+      var o = c.createOscillator(), g = c.createGain();
+      o.type = type || 'sine';
+      o.frequency.setValueAtTime(freq, when);
+      env(g, when, 0.006, gain, dur);
+      o.connect(g); g.connect(dest || sfxGain);
+      o.start(when); o.stop(when + dur + 0.05);
+      return o;
+    } catch (e) { return null; }
+  }
+  function nz(c, when, dur, gain, type, freq, q, dest) {
+    var b = noise(c);
+    if (!b) return;
+    try {
+      var src = c.createBufferSource(), g = c.createGain(), f = c.createBiquadFilter();
+      src.buffer = b; src.loop = false;
+      f.type = type || 'bandpass'; f.frequency.value = freq || 1200; f.Q.value = q || 1;
+      env(g, when, 0.004, gain, dur);
+      src.connect(f); f.connect(g); g.connect(dest || sfxGain);
+      src.start(when); src.stop(when + dur + 0.05);
+    } catch (e) { }
+  }
+
+  /* ---- 타격 레이어 ---- */
+  function hitLayer(name) {
+    if (bgm.muted) return;                       /* 효과음 토글과 별개로, 묵음이면 아예 울리지 않는다 */
+    try { if (window.SFX && SFX.isMuted && SFX.isMuted()) return; } catch (e) { }
+    var c = acNow(); if (!c) return;
+    var t = c.currentTime + 0.001;
+    V.audio.sfx++; V.audio.last = name;
+    if (name === 'punch') {
+      nz(c, t, 0.05, 0.30, 'bandpass', 2200, 1.1);
+      tone(c, t, 190, 0.09, 0.22, 'triangle');
+    } else if (name === 'heavy') {
+      tone(c, t, 96, 0.22, 0.42, 'sine');
+      nz(c, t, 0.10, 0.26, 'bandpass', 700, 0.8);
+    } else if (name === 'whoosh') {
+      nz(c, t, 0.14, 0.14, 'highpass', 900, 0.7);
+    } else if (name === 'guard') {
+      tone(c, t, 150, 0.10, 0.24, 'square');
+      nz(c, t, 0.06, 0.16, 'bandpass', 480, 1.4);
+    } else if (name === 'guardbreak') {
+      nz(c, t, 0.22, 0.40, 'bandpass', 1500, 0.6);
+      tone(c, t, 240, 0.24, 0.30, 'sawtooth');
+      tone(c, t + 0.03, 120, 0.30, 0.24, 'square');
+    } else if (name === 'dodge') {
+      nz(c, t, 0.18, 0.16, 'highpass', 1600, 0.5);
+      var o = tone(c, t, 720, 0.16, 0.10, 'sine');
+      try { o.frequency.exponentialRampToValueAtTime(1420, t + 0.14); } catch (e) { }
+    } else if (name === 'crit') {
+      tone(c, t, 1320, 0.16, 0.16, 'triangle');
+      tone(c, t + 0.02, 880, 0.22, 0.14, 'sine');
+      nz(c, t, 0.12, 0.22, 'bandpass', 2600, 0.9);
+    } else if (name === 'finish') {
+      tone(c, t, 58, 0.7, 0.5, 'sine');
+      tone(c, t, 174, 0.5, 0.24, 'triangle');
+      nz(c, t, 0.6, 0.3, 'lowpass', 1600, 0.4);
+      for (var i = 0; i < 3; i++) tone(c, t + 0.08 * i, 660 + i * 240, 0.3, 0.12, 'square');
+    } else if (name === 'bell') {
+      tone(c, t, 880, 1.1, 0.18, 'sine');
+      tone(c, t, 1360, 0.9, 0.10, 'sine');
+      tone(c, t + 0.01, 2640, 0.5, 0.05, 'sine');
+    } else if (name === 'crowd') {
+      nz(c, t, 0.9, 0.20, 'lowpass', 900, 0.3);
+      nz(c, t + 0.1, 0.7, 0.12, 'bandpass', 1500, 0.4);
+    }
+  }
+  V.hitLayer = hitLayer;
+  try { var _play = SFX.play; SFX.play = function (name) { var r = _play.apply(this, arguments); try { onSfxEvent(name); } catch (e) { } return r; }; } catch (e) { }
+
+  /* ---- BGM (로비 로파이 · 경기 링 비트) ---- */
+  var PITCH = function (m) { return 440 * Math.pow(2, (m - 69) / 12); };
+  var PAT = {
+    lobby: { bpm: 74, bars: 4, chords: [[53, 57, 60, 64], [57, 60, 64, 67], [50, 53, 57, 60], [55, 59, 62, 65]], root: [41, 45, 38, 43] },
+    match: { bpm: 126, bars: 4, chords: [[45, 48, 52, 55], [45, 48, 52, 55], [50, 53, 57, 60], [43, 47, 50, 53]], root: [33, 33, 38, 31] }
+  };
+  function padStep(c, when, notes, dur, gain) {
+    for (var i = 0; i < notes.length; i++) {
+      var f = PITCH(notes[i]);
+      var o = tone(c, when, f, dur, gain, 'triangle', bgmGain);
+      if (o) { try { var g = c.createGain(); } catch (e) { } }
+    }
+  }
+  function playStep(c, mode, step, when) {
+    var P = PAT[mode]; if (!P) return;
+    var bar = Math.floor(step / 16) % P.bars, s = step % 16;
+    var chord = P.chords[bar], root = P.root[bar];
+    var stepDur = 60 / P.bpm / 4;
+    if (mode === 'lobby') {
+      if (s === 0 || s === 10) { tone(c, when, 96, 0.16, 0.32, 'sine', bgmGain); }
+      if (s === 4 || s === 12) nz(c, when, 0.05, 0.10, 'bandpass', 1800, 1.0, bgmGain);
+      if (s % 2 === 1) nz(c, when, 0.02, 0.05, 'highpass', 6500, 0.7, bgmGain);
+      if (s === 0 || s === 6 || s === 11) tone(c, when, PITCH(root), 0.34, 0.20, 'triangle', bgmGain);
+      if (s === 0) padStep(c, when, chord, 1.0, 0.055);
+      if (s === 8) padStep(c, when, chord.slice(1), 0.7, 0.038);
+      if (s === 3 || s === 7 || s === 13) {
+        var n = chord[(s + bar) % chord.length];
+        tone(c, when, PITCH(n + 12), 0.24, 0.045, 'sine', bgmGain);
+      }
+    } else {
+      if (s % 4 === 0) { tone(c, when, 110, 0.13, 0.46, 'sine', bgmGain); nz(c, when, 0.04, 0.12, 'lowpass', 300, 0.7, bgmGain); }
+      if (s === 4 || s === 12) { nz(c, when, 0.12, 0.22, 'bandpass', 1900, 0.9, bgmGain); tone(c, when, 190, 0.10, 0.18, 'triangle', bgmGain); }
+      if (s % 2 === 0) nz(c, when, 0.025, 0.055, 'highpass', 7200, 0.6, bgmGain);
+      if (s === 14) nz(c, when, 0.10, 0.06, 'highpass', 6500, 0.5, bgmGain);
+      if (s % 2 === 0) {
+        var bn = root + (s % 8 === 6 ? 7 : 0) + (s >= 8 ? 12 : 0) * 0;
+        var o = tone(c, when, PITCH(bn), stepDur * 1.6, 0.20, 'sawtooth', bgmGain);
+        if (o) { try { o.frequency.setValueAtTime(PITCH(bn), when); } catch (e) { } }
+      }
+      if (s === 0 || s === 8) padStep(c, when, chord, 0.42, 0.05);
+      if (s === 15 && bar % 2 === 1) { tone(c, when, PITCH(chord[0] + 24), 0.10, 0.05, 'square', bgmGain); }
+    }
+  }
+  function bgmTick() {
+    if (!bgm.playing) return;
+    var c = acInit(); if (!c) return;
+    var P = PAT[bgm.mode]; if (!P) return;
+    var stepDur = 60 / P.bpm / 4;
+    var now = c.currentTime;
+    if (!bgm.next || bgm.next < now) bgm.next = now + 0.08;
+    var keep = 0;
+    while (bgm.next < now + 0.30 && keep++ < 64) {
+      try { playStep(c, bgm.mode, bgm.step, bgm.next); } catch (e) { }
+      bgm.step = (bgm.step + 1) % (P.bars * 16);
+      bgm.next += stepDur;
+    }
+  }
+  function bgmStart(mode) {
+    bgm.mode = mode;
+    if (bgm.muted) return;
+    var c = acInit(); if (!c) return;
+    if (!bgm.unlocked) { V.audio.bgm = mode; return; }
+    if (bgm.playing && bgm.mode === mode) { V.audio.bgm = mode; return; }
+    bgm.playing = true;
+    bgm.step = 0; bgm.next = c.currentTime + 0.08;
+    try {
+      bgmGain.gain.cancelScheduledValues(c.currentTime);
+      bgmGain.gain.setValueAtTime(Math.max(0.0001, bgmGain.gain.value), c.currentTime);
+      bgmGain.gain.linearRampToValueAtTime(mode === 'match' ? 0.11 : 0.09, c.currentTime + 0.8);
+    } catch (e) { }
+    if (!bgm.timer) bgm.timer = setInterval(bgmTick, 60);
+    V.audio.bgm = mode;
+  }
+  function bgmStop(fade) {
+    bgm.playing = false;
+    if (bgm.timer) { clearInterval(bgm.timer); bgm.timer = 0; }
+    try { if (AC && bgmGain) bgmGain.gain.linearRampToValueAtTime(0.0001, AC.currentTime + (fade || 0.25)); } catch (e) { }
+    V.audio.bgm = null;
+  }
+  function bgmToggle() {
+    bgm.muted = !bgm.muted;
+    try { storageSet(BGM_KEY, bgm.muted ? '0' : '1'); } catch (e) { }
+    if (bgm.muted) bgmStop(0.12);
+    else if (bgm.mode) { bgm.unlocked = true; var m = bgm.mode; bgm.playing = false; bgmStart(m); }
+    return bgm.muted;
+  }
+  function bgmUnlock() {
+    if (bgm.unlocked) return;
+    bgm.unlocked = true;
+    var c = acInit();
+    if (!c) return;
+    try { var m = bgm.mode; if (m && !bgm.muted) { bgm.playing = false; bgmStart(m); } } catch (e) { }
+  }
+  bgm.muted = (function () { try { return storageGet(BGM_KEY) === '0'; } catch (e) { return false; } })();
+
+  /* 기존 BGM 객체(<audio> mp3)를 신스로 갈아 끼운다 — 설정 키·토글은 그대로 */
+  var _BGMold = window.BGM;
+  var BGMnew = {
+    lobby: function () { bgmStart('lobby'); },
+    match: function () { bgmStart('match'); },
+    stop: function () { bgmStop(0.3); },
+    pause: function () { bgmStop(0.2); },
+    resume: function () { if (bgm.mode && !bgm.muted) { bgm.playing = false; bgmStart(bgm.mode); } },
+    toggle: bgmToggle,
+    unlock: bgmUnlock,
+    isMuted: function () { return bgm.muted; },
+    current: function () { return bgm.playing ? bgm.mode : null; },
+    status: function () { return { want: bgm.mode, cur: bgm.playing ? bgm.mode : null, muted: bgm.muted, unlocked: bgm.unlocked, synth: true }; }
+  };
+  try { window.BGM = BGMnew; } catch (e) { }
+  try { if (_BGMold && _BGMold.stop) _BGMold.stop(); } catch (e) { }
+  ['pointerdown', 'touchstart', 'keydown'].forEach(function (ev) {
+    document.addEventListener(ev, function () { try { bgmUnlock(); } catch (e) { } }, { passive: true, capture: true });
+  });
+  document.addEventListener('visibilitychange', function () {
+    try { if (document.hidden) bgmStop(0.2); else if (bgm.mode && !bgm.muted) { bgm.playing = false; bgmStart(bgm.mode); } } catch (e) { }
+  });
+  V.bgm = { mode: function () { return bgm.mode; }, playing: function () { return bgm.playing; }, muted: function () { return bgm.muted; } };
+
+  /* ======================================================================
+     4. 손맛 — 스윙 아크 · 파티클 · 배지
+     ====================================================================== */
+  function fighterBox(onOpp) {
+    var st = stageEl(), f = $(onOpp ? 'fopp' : 'fme');
+    if (!st || !f) return null;
+    var sr = st.getBoundingClientRect(), fr = f.getBoundingClientRect();
+    if (!sr.width || !fr.width) return null;
+    var cv = st.querySelector('canvas.v98-fx');
+    var cr = cv ? cv.getBoundingClientRect() : sr;
+    return {
+      st: st, sr: sr, fr: fr,
+      x: ((onOpp ? fr.left + fr.width * 0.30 : fr.right - fr.width * 0.30) - cr.left),
+      y: (fr.top + fr.height * 0.34 - cr.top),
+      fx: (onOpp ? 1 : -1)
+    };
+  }
+  function burst(onOpp, kind, n, pal) {
+    try {
+      if (!window.V98 || !V98.api || !V98.api.burst) return;
+      var b = fighterBox(onOpp); if (!b) return;
+      V98.api.burst(b.x, b.y, { n: n, pal: pal || 'perfect', dir: b.fx, spread: 2.4, speed: 430, life: 0.45, grav: 340, size: 6, lines: 8 });
+      if (V98.api.ring) V98.api.ring(b.x, b.y, 6, kind === 'big' ? 70 : 48, 0.3, 'rgba(255,226,150,.95)', 5);
+      if (V98.api.flash) V98.api.flash(kind === 'big' ? 'gold' : '', kind === 'big' ? 0.22 : 0.12, 160);
+      if (V98.api.kick && kind === 'big') V98.api.kick();
+    } catch (e) { }
+  }
+  function swingArc(onOpp, cmd) {
+    try { if (window.V98 && V98.quality === 'off') return; } catch (e) { }
+    var st = stageEl(); if (!st) return;
+    try {
+      var d = document.createElement('i');
+      d.className = 'v922-arc ' + (cmd || 'jab') + (onOpp ? ' r' : ' l');
+      st.appendChild(d);
+      setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 320);
+    } catch (e) { }
+  }
+  function camShake(strong) {
+    var st = stageEl(); if (!st) return;
+    try {
+      st.classList.remove('v922-s1', 'v922-s2');
+      void st.offsetWidth;
+      st.classList.add(strong ? 'v922-s2' : 'v922-s1');
+      setTimeout(function () { if (st) st.classList.remove('v922-s1', 'v922-s2'); }, strong ? 520 : 320);
+    } catch (e) { }
+  }
+  function banner(main, sub, ms) {
+    var st = stageEl(); if (!st) return;
+    try {
+      var old = st.querySelector('.v922-ban'); if (old && old.parentNode) old.parentNode.removeChild(old);
+      /* 엔진의 콤보 배지(COUNTER! 등)와 겹치지 않게 함께 걷어낸다 */
+      Array.prototype.forEach.call(st.querySelectorAll('.combo-call'), function (n) { if (n.parentNode) n.parentNode.removeChild(n); });
+      var d = document.createElement('div');
+      d.className = 'v922-ban';
+      d.innerHTML = '<b>' + main + '</b>' + (sub ? '<span>' + sub + '</span>' : '');
+      st.appendChild(d);
+      setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, ms || 1100);
+    } catch (e) { }
+  }
+  V.banner = banner;
+
+  /* 효과음 이벤트 → 신스 레이어 + 스윙 아크 */
+  function onSfxEvent(name) {
+    try {
+      hitLayer(name);
+      if (!inFight()) return;
+      var R = V96.R;
+      if (name === 'whoosh' && R) {
+        if (R.me.punch) swingArc(true, R.me.punch.cmd);
+        else if (R.op.windup) swingArc(false, R.op.windup.cmd);
+      }
+      if (name === 'punch') { /* 잽·훅은 v99 스파크가 이미 그린다 — 여기선 굳이 더 뿌리지 않는다 */ }
+      if (name === 'heavy') { burst(true, 'big', 12, 'perfect'); }
+    } catch (e) { }
+  }
+
+  /* ======================================================================
+     5. 경기 상태 훅 — 가드 내구도 · 스턴 · DODGE · 스킬 피해
+     ====================================================================== */
+  function mv() {
+    if (!window.M) return null;
+    if (!M.v922 || typeof M.v922 !== 'object') M.v922 = { opStam: 100, opGdu: 100, opStun: 0, lastOppHp: M.oppHp, lastMyHp: M.myHp };
+    return M.v922;
+  }
+  function rv() {
+    var R = window.V96 && V96.R;
+    if (!R) return null;
+    if (!R.v922 || typeof R.v922 !== 'object') R.v922 = { lastJabAt: -9, dodgeUntil: -9, lastPunchAt: -9, myGuardPips: 3 };
+    return R.v922;
+  }
+  V._mv = mv; V._rv = rv;
+
+  function applyBonus(dmg, label, y) {
+    if (!(dmg > 0)) return 0;
+    M.oppHp = cl(M.oppHp - dmg, 0, 100);
+    M.roundMe = num(M.roundMe) + dmg;
+    var m = mv(); if (m) m.lastOppHp = M.oppHp;
+    var st = stageEl();
+    if (st) {
+      try { popText(st, label, '', 62, y == null ? 52 : y); } catch (e) { }
+      try { shakeEl(st, true); } catch (e) { }
+    }
+    try { V.lastBonus = { label: label, dmg: Math.round(dmg * 10) / 10 }; } catch (e) { }
+    return dmg;
+  }
+
+  function onHit(st, xPct, yPct, kind, grade) {
+    if (!st || st.id !== 'stage' || !inFight()) return;
+    var R = V96.R; if (!R) return;
+    var m = mv(), r = rv();
+    if (!m || !r) return;
+    var onOpp = xPct >= 50;
+    var isPunch = (kind === 'jab' || kind === 'hook' || kind === 'upper');
+
+    if (!onOpp) {
+      /* 내가 맞았다 — 콤보 창은 닫는다 */
+      r.lastJabAt = -9;
+      m.lastMyHp = M.myHp;
+      return;
+    }
+
+    var dmg = Math.max(0, num(m.lastOppHp) - M.oppHp);
+    m.lastOppHp = M.oppHp;
+    if (!isPunch) return;
+
+    var counter = (grade === 'perfect');
+    var guarded = R.op.guardT > R.w;
+    var dist = R.op.x - R.me.x;
+
+    /* 원투 콤보 — 잽 뒤 1.2초 */
+    if (isEquipped('combo1')) {
+      if (kind === 'jab' && !guarded) {
+        r.lastJabAt = R.w;
+      } else if ((kind === 'hook' || kind === 'upper') && r.lastJabAt > 0 && (R.w - r.lastJabAt) <= 1.2) {
+        var b1 = Math.max(1.2, dmg * 0.22);
+        applyBonus(b1, 'ONE-TWO -' + Math.round(b1), 56);
+        M.combo = num(M.combo) + 1;
+        if (M.combo > num(M.bestCombo)) M.bestCombo = M.combo;
+        r.lastJabAt = -9;
+        V.stats.combo1++;
+        sfx('punch');
+      }
+    }
+
+    /* 위빙 카운터 — DODGE 창 안의 크리티컬 */
+    if (counter && !guarded && isEquipped('weave') && r.dodgeUntil > R.w) {
+      var b2 = Math.max(2, dmg * 0.9);
+      applyBonus(b2, 'CRIT ×2 -' + Math.round(b2), 46);
+      m.opStun = cl(num(m.opStun) + 45, 0, 100);
+      V.stats.crits++;
+      hitLayer('crit');
+      burst(true, 'big', 20, 'perfect');
+      if (m.opStun >= 100) stagger();
+    }
+
+    /* 바디 블로우 */
+    if (isEquipped('body') && (kind === 'hook' || kind === 'upper') && dist <= 15.5) {
+      m.opStam = cl(num(m.opStam) - 14, 0, 100);
+      m.opGdu = cl(num(m.opGdu) - 12, 0, 100);
+      V.stats.body++;
+      if (stageEl()) { try { popText(stageEl(), 'BODY', 'sm', 60, 64); } catch (e) { } }
+    }
+
+    /* 가드 브레이커 — 가드 중 강타 */
+    if (guarded && (kind === 'hook' || kind === 'upper')) {
+      var cut = isEquipped('gb') ? 34 : 8;
+      m.opGdu = cl(num(m.opGdu) - cut, 0, 100);
+      if (isEquipped('gb') && m.opGdu <= 0) {
+        R.op.guardT = 0;
+        R.op.streak = 0;
+        R.op.stunT = Math.max(num(R.op.stunT), R.w + 1.0);
+        m.opGdu = 55;
+        M.momentum = cl(num(M.momentum) + 10, 0, 100);
+        V.stats.breaks++;
+        banner('GUARD BREAK!', '가드가 벌어졌다 — 지금');
+        camShake(true);
+        burst(true, 'big', 22, 'guard');
+        hitLayer('guardbreak');
+        sfx('crowd');
+        buzz(24);
+        sayLog('가드가 부서졌다. 상대 팔이 내려온다 — 지금!', 'hit');
+      }
+    }
+    if (guarded) hitLayer('guard');
+    m.lastOppHp = M.oppHp;
+  }
+
+  function stagger() {
+    var R = V96.R; if (!R) return;
+    var m = mv(); if (!m) return;
+    R.op.stunT = Math.max(num(R.op.stunT), R.w + 1.5);
+    R.op.guardT = 0;
+    R.op.windup = null;
+    m.opStun = 0;
+    V.stats.stuns++;
+    banner('STUN!', '상대 다리가 풀린다');
+    camShake(true);
+    burst(true, 'big', 24, 'perfect');
+    hitLayer('crit');
+    buzz(30);
+    sayLog('스턴! 상대가 중심을 잃었다.', 'hit');
+  }
+
+  /* ---- DODGE (타이밍 위빙) ---- */
+  var duckPrev = false;
+  function perfectDodge(R) {
+    var op = R.op, me = R.me, r = rv();
+    op.windup = null;
+    op.cd = R.w + 0.34;
+    me.weaveT = R.w + 0.42;
+    me.counterUntil = Math.max(num(me.counterUntil), R.w + 1.2);
+    r.dodgeUntil = R.w + 1.2;
+    M.momentum = cl(num(M.momentum) + 12, 0, 100);
+    M.hyper = cl(num(M.hyper) + 8, 0, 100);
+    V.stats.dodges++;
+    var w = $('v96warn'); if (w) w.classList.remove('on');
+    banner('DODGE!', '카운터 찬스 1.2초');
+    var st = stageEl();
+    if (st) {
+      try { st.classList.add('v922-dodge'); setTimeout(function () { if (st) st.classList.remove('v922-dodge'); }, 620); } catch (e) { }
+    }
+    hitLayer('dodge'); sfx('whoosh'); buzz(18);
+    sayLog('흘렸다 — DODGE! 지금 때리면 크리티컬이다.', 'hit');
+  }
+  function checkDodge() {
+    var R = V96.R; if (!R) { duckPrev = false; return; }
+    var duck = !!V96.duckOn;
+    if (duck && !duckPrev) {
+      var w = R.op.windup;
+      if (w && w.at - R.w > -0.02 && w.at - R.w <= 0.34) perfectDodge(R);
+    }
+    duckPrev = duck;
+  }
+
+  /* ---- HUD (가드 내구도 · 상대 가드 · 스턴 · FLOW) ---- */
+  function pips(n) {
+    var h = '';
+    for (var i = 0; i < 3; i++) h += '<i class="' + (i < n ? 'on' : '') + '"></i>';
+    return h;
+  }
+  function guardPipsCount() {
+    var gs = num(M && M.guardStreak);
+    return cl(3 - gs, 0, 3);
+  }
+  function finReady() {
+    if (!inFight()) return false;
+    if (!isEquipped('fin')) return false;
+    /* 화면의 FLOW 게이지(모멘텀)가 100 이거나, 필살 게이지(hyper)가 100 이면 발동 */
+    return num(M.momentum) >= 100 || num(M.hyper) >= 100;
+  }
+  function hudHTML() {
+    if (!window.M) return '';
+    var m = mv() || { opStam: 100, opGdu: 100, opStun: 0 };
+    var gp = guardPipsCount();
+    return '<div class="v922-hud" id="v922hud">' +
+      '<div class="gr">' +
+        '<div class="it grow1"><span class="k">가드</span><span class="pp ' + (gp <= 1 ? 'warn' : '') + '" id="v922gp">' + pips(gp) + '</span></div>' +
+        '<div class="it grow2"><span class="k">상대 가드</span><span class="bb"><i id="v922og" style="width:' + Math.round(m.opGdu) + '%"></i></span></div>' +
+      '</div>' +
+      '<div class="gr">' +
+        '<div class="it grow1"><span class="k">스턴</span><span class="bb st"><i id="v922os" style="width:' + Math.round(m.opStun) + '%"></i></span></div>' +
+        '<div class="it grow2"><span class="k">상대 스태미나</span><span class="bb sm"><i id="v922ot" style="width:' + Math.round(m.opStam) + '%"></i></span></div>' +
+      '</div>' +
+      '<div class="r2" id="v922fin" style="display:none"><b>FLOW 100%</b> FINISH 발동 가능 · SPECIAL 버튼을 눌러라</div>' +
+      '</div>';
+  }
+  var H = { hud: null, gp: null, og: null, os: null, ot: null, fin: null, mt: null, ml: null, sp: null, spReady: null, lastOg: -1, lastOs: -1, lastOt: -1, lastMt: '' };
+  function hudRefs() {
+    var hud = $('v922hud');
+    if (hud !== H.hud) {
+      H.hud = hud;
+      H.gp = $('v922gp'); H.og = $('v922og'); H.os = $('v922os'); H.ot = $('v922ot'); H.fin = $('v922fin');
+      H.lastOg = H.lastOs = H.lastOt = -1; H.lastMt = '';
+    }
+    return !!hud;
+  }
+  function hudSync() {
+    var m = mv(); if (!m) return;
+    if (!hudRefs()) return;
+    var gp = guardPipsCount();
+    var e = H.gp;
+    if (e) {
+      var cur = e.getAttribute('data-n');
+      if (cur === null || +cur !== gp) {
+        e.setAttribute('data-n', String(gp));
+        e.innerHTML = pips(gp);
+        e.className = 'pp' + (gp <= 1 ? ' warn' : '');
+      }
+    }
+    var og = H.og; if (og) { var w1 = Math.round(m.opGdu); if (w1 !== H.lastOg) { og.style.width = w1 + '%'; H.lastOg = w1; } }
+    var os = H.os; if (os) { var w2 = Math.round(m.opStun); if (w2 !== H.lastOs) { os.style.width = w2 + '%'; H.lastOs = w2; } }
+    var ot = H.ot; if (ot) { var w3 = Math.round(m.opStam); if (w3 !== H.lastOt) { ot.style.width = w3 + '%'; H.lastOt = w3; } }
+    var fin = H.fin; if (fin) fin.style.display = finReady() ? 'flex' : 'none';
+    /* FLOW 숫자는 HUD가 다시 그려질 때만 바뀌어서, 100%가 되면 라벨도 바로 맞춘다 */
+    var mt = H.mt || (H.mt = document.querySelector('.vs-hud .momline .mt'));
+    if (mt) {
+      var cur = (mt.textContent || '').replace(/\s*·\s*FINISH\s*$/, '');
+      var at = cur.indexOf('·');
+      var suf = at >= 0 ? cur.slice(at + 1).replace(/^\s+/, '') : '';
+      var want = String(Math.round(num(M.momentum))) + (suf ? ' · ' + suf : '') + (finReady() ? ' · FINISH' : '');
+      if (H.lastMt !== want) { mt.textContent = want; H.lastMt = want; }
+    }
+    var ml = H.ml || (H.ml = document.querySelector('.vs-hud .momline'));
+    if (ml) {
+      if (num(M.momentum) >= 100) ml.classList.add('v922-full'); else ml.classList.remove('v922-full');
+    }
+  }
+
+  /* ---- 모바일 회피 버튼 · 스킬 칩 · FINISH 버튼 ---- */
+  function holdWeave(ms) {
+    try {
+      V96.keys['s'] = true;
+      clearTimeout(V.dodgeT);
+      V.dodgeT = setTimeout(function () { V96.keys['s'] = false; }, ms || 240);
+    } catch (e) { }
+  }
+  function injectPanel() {
+    try {
+      var panel = document.querySelector('.v96-panel');
+      if (!panel) return;
+      eqRefresh();
+      /* 장착 스킬 칩 */
+      if (!panel.querySelector('.v922-chips')) {
+        var chips = document.createElement('div');
+        chips.className = 'v922-chips';
+        chips.innerHTML = slots().map(function (id) { var s = byId(id); return s ? '<span title="' + s.name + '">' + s.em + '</span>' : ''; }).join('');
+        var cap = panel.querySelector('.v96-cap');
+        if (cap && cap.parentNode === panel) panel.insertBefore(chips, cap.nextSibling);
+        else panel.insertBefore(chips, panel.firstChild);
+      }
+      var padR = panel.querySelector('.v96-pad-r');
+      var live = !!panel.id || !!document.getElementById('v96panel');
+      if (padR && live && !padR.querySelector('#v922dodge')) {
+        var b = document.createElement('button');
+        b.className = 'v96-c v922-dodge';
+        b.id = 'v922dodge';
+        b.innerHTML = '<span class="ic">' + icon('up') + '</span><b>회피</b><em>S</em>';
+        b.addEventListener('pointerdown', function (e) { e.preventDefault(); e.stopPropagation(); b.classList.add('on'); holdWeave(260); });
+        ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (t) {
+          b.addEventListener(t, function () { b.classList.remove('on'); V96.keys['s'] = false; });
+        });
+        var third = padR.children[2];
+        if (third) padR.replaceChild(b, third); else padR.appendChild(b);
+      }
+    } catch (e) { }
+  }
+  var moReady = false;
+  function watchPanel() {
+    if (moReady) return;
+    var act = $('mact');
+    if (!act) return;
+    moReady = true;
+    try { new MutationObserver(function () { try { injectPanel(); } catch (e) { } }).observe(act, { childList: true, subtree: true }); } catch (e) { }
+    injectPanel();
+  }
+
+  /* ---- 필살기 (피니시 드라이브 3연타) ---- */
+  function finisher() {
+    var R = V96.R;
+    if (!R || !V96.live || R.over) return false;
+    if (!isEquipped('fin')) return false;
+    if (num(M.momentum) < 100 && num(M.hyper) < 100) return false;
+    M.momentum = 0; M.hyper = 0;
+    M.special = num(M.special) + 1;
+    V.stats.fin++; V.fin.running = true; V.fin.hits = 0;
+    var st = stageEl();
+    R.op.stunT = Math.max(num(R.op.stunT), R.w + 1.9);
+    R.op.guardT = 0; R.op.windup = null;
+    /* 거리 확보 */
+    R.me.x = Math.min(R.me.x, R.op.x - 12);
+    V96.slow = Math.max(num(V96.slow), 0.8);
+    if (st) {
+      try {
+        var ov = document.createElement('div');
+        ov.className = 'v922-finfx';
+        ov.id = 'v922finfx';
+        ov.innerHTML = '<div class="rays"></div><div class="tx"><b>FINISH DRIVE</b><span>3연타 필살</span></div>';
+        st.appendChild(ov);
+        setTimeout(function () { if (ov.parentNode) ov.parentNode.removeChild(ov); }, 2200);
+      } catch (e) { }
+      camShake(true);
+    }
+    hitLayer('finish'); buzz(40);
+    sayLog('FLOW가 터졌다 — 피니시 드라이브!', 'hit');
+    var seq = [0.20, 0.62, 1.12];
+    for (var i = 0; i < 3; i++) {
+      (function (idx) {
+        R.ev.push({
+          at: R.w + seq[idx], fn: function () {
+            var R2 = V96.R; if (!R2 || R2.over) return;
+            var pow = 0;
+            try { pow = effStats().pow || 20; } catch (e) { }
+            if (idx < 2) {
+              var dmg = (6 + pow * 0.11) * (idx === 1 ? 1.25 : 1);
+              dmg *= 1 - ((M.opp.def || 20) / 420);
+              M.oppHp = cl(M.oppHp - dmg, 0, 100);
+              M.roundMe = num(M.roundMe) + dmg;
+              M.stats.landed++; M.stats.thrown++;
+              V.fin.hits++;
+              var st2 = stageEl();
+              if (st2) {
+                try { v8Hit(st2, 62, 60 + idx * 4, idx === 0 ? 'jab' : 'hook', 'perfect'); } catch (e) { }
+                try { popText(st2, '-' + Math.round(dmg), '', 62, 58); } catch (e) { }
+                try { v8Hitstop(st2, idx === 1 ? 120 : 90); } catch (e) { }
+              }
+              camShake(idx === 1);
+              burst(true, idx === 1 ? 'big' : 'hit', idx === 1 ? 24 : 14, 'perfect');
+              hitLayer(idx === 1 ? 'heavy' : 'crit');
+              var m = mv(); if (m) { m.opGdu = cl(num(m.opGdu) - 26, 0, 100); m.opStun = cl(num(m.opStun) + 20, 0, 100); }
+              if (M.oppHp <= 0) { finLast(); return; }
+            } else {
+              finLast();
+            }
+          }
+        });
+      })(i);
+    }
+    return true;
+  }
+  function finLast() {
+    /* 마지막 한 방은 기존 필살기(ko 처리 포함)로 마무리한다 */
+    R_pushFinal();
+  }
+  function R_pushFinal() {
+    var R = V96.R; if (!R) return;
+    var old = _special;
+    try {
+      M.hyper = 100;
+      R.me.x = Math.min(R.me.x, R.op.x - 12);
+      if (old) old.call(UI);
+    } catch (e) { }
+    V.fin.hits++;
+    V.fin.running = false;
+    M.momentum = 0;                      /* 필살기를 쓰면 FLOW 는 비워진다 */
+    var st = stageEl();
+    if (st) { try { v8Hitstop(st, 140); } catch (e) { } camShake(true); }
+    burst(true, 'big', 30, 'perfect');
+    hitLayer('finish');
+  }
+
+  /* ======================================================================
+     6. 매 프레임 — DODGE 판정 · 게이지 · 버튼 상태
+     ====================================================================== */
+  var tickHandle = 0, tickRaf = false, lastT = 0;
+  function loopTick() {
+    tickHandle = 0;
+    var live = inFight();
+    try {
+      if (live) frame();
+      else {
+        duckPrev = false;
+        var spb = $('v96sp');
+        if (spb && spb.classList.contains('v922-fin')) { spb.classList.remove('v922-fin'); spb.textContent = 'SPECIAL'; }
+      }
+    } catch (e) { }
+    schedule();
+  }
+  function schedule() {
+    if (tickHandle) return;
+    if (inFight()) { tickRaf = true; tickHandle = requestAnimationFrame(loopTick); }
+    else { tickRaf = false; tickHandle = setTimeout(loopTick, 240); }
+  }
+  var hudTick = 0;
+  function frame() {
+    var R = V96.R; if (!R) return;
+    var m = mv(), r = rv(); if (!m || !r) return;
+    var t = nowMs();
+    var dt = lastT ? Math.min(0.1, (t - lastT) / 1000) : 0.016;
+    lastT = t;
+
+    checkDodge();
+
+    /* 게이지 회복/감소 */
+    var opGuarding = R.op.guardT > R.w;
+    if (!opGuarding) m.opGdu = cl(num(m.opGdu) + 9 * dt, 0, 100);
+    m.opStam = cl(num(m.opStam) + 6 * dt, 0, 100);
+    m.opStun = cl(num(m.opStun) - 8 * dt, 0, 100);
+    if (num(m.opStam) < 30 && R.w > num(R.op.cd) - 0.02 && Math.random() < 0.6) {
+      R.op.cd = R.w + 0.42;            /* 숨이 차면 상대가 한 박자 쉰다 */
+    }
+
+    /* FINISH 버튼 — 요소는 패널이 그려질 때 한 번만 잡는다 */
+    var spb = H.sp;
+    if (!spb || !spb.parentNode) H.sp = spb = $('v96sp');
+    if (spb) {
+      var ready = finReady();
+      if (ready !== H.spReady) {
+        H.spReady = ready;
+        if (ready) { spb.classList.add('v922-fin'); spb.textContent = 'FINISH'; }
+        else { spb.classList.remove('v922-fin'); spb.textContent = 'SPECIAL'; }
+      }
+    }
+    if (hudTick++ % 5 === 0) hudSync();
+  }
+  schedule();
+
+  /* ======================================================================
+     7. 기존 함수 래핑
+     ====================================================================== */
+  /* HP/HUD — 게이지 줄을 얹는다 */
+  if (typeof window.hpBlockV5 === 'function' && !window.hpBlockV5.__v922) {
+    var _hp = window.hpBlockV5;
+    var hp922 = function () {
+      var h = _hp.apply(this, arguments) || '';
+      try { h = h.replace(/<\/div>\s*$/, '') + hudHTML() + '</div>'; } catch (e) { return h; }
+      return h;
+    };
+    hp922.__v922 = true;
+    window.hpBlockV5 = hp922;
+    try { if (window.UI && UI.hpBlockV5) UI.hpBlockV5 = hp922; } catch (e) { }
+  }
+  /* v8Hit — 피해량 델타로 스킬 보너스를 얹는다 */
+  if (typeof window.v8Hit === 'function' && !window.v8Hit.__v922) {
+    var _hit = window.v8Hit;
+    var hit922 = function (st, xPct, yPct, kind, grade) {
+      var r = _hit.apply(this, arguments);
+      try { onHit(st, xPct, yPct, kind, grade); } catch (e) { }
+      return r;
+    };
+    hit922.__v922 = true;
+    window.v8Hit = hit922;
+  }
+  /* fxCombo — GUARD BREAK / 콤보 배지 강조 */
+  if (typeof window.fxCombo === 'function' && !window.fxCombo.__v922) {
+    var _combo = window.fxCombo;
+    var combo922 = function (st, text, big) {
+      var r = _combo.apply(this, arguments);
+      try {
+        /* v922 배너(DODGE/GUARD BREAK/STUN)가 떠 있으면 엔진 콤보 글자는 비켜 준다 */
+        var st0 = st || stageEl();
+        if (st0 && st0.querySelector('.v922-ban')) {
+          Array.prototype.forEach.call(st0.querySelectorAll('.combo-call'), function (n) { if (n.parentNode) n.parentNode.removeChild(n); });
+        }
+        var t = String(text || '');
+        if (/GUARD BREAK/i.test(t)) { camShake(true); burst(true, 'big', 18, 'guard'); hitLayer('guardbreak'); }
+        else if (/\d+\s*HIT/i.test(t) || /COUNTER|DODGE/i.test(t)) {
+          var st2 = stageEl();
+          if (st2) {
+            st2.classList.add('v922-badge');
+            setTimeout(function () { if (st2) st2.classList.remove('v922-badge'); }, 700);
+          }
+          if (/COUNTER/i.test(t)) hitLayer('crit');
+        }
+      } catch (e) { }
+      return r;
+    };
+    combo922.__v922 = true;
+    window.fxCombo = combo922;
+  }
+  /* UI.v96Special — 피니시 드라이브가 준비되면 3연타로 */
+  var _special = null;
+  if (window.UI && typeof UI.v96Special === 'function' && !UI.v96Special.__v922) {
+    _special = UI.v96Special;
+    var sp922 = function () {
+      try { if (finisher()) return; } catch (e) { }
+      return _special.apply(this, arguments);
+    };
+    sp922.__v922 = true;
+    UI.v96Special = sp922;
+    try { window.v96Special = sp922; } catch (e) { }
+  } else if (window.UI) { _special = UI.v96Special; }
+
+  /* 시합 시작/종료 때 상태 초기화 */
+  if (typeof window.beginMatch === 'function' && !window.beginMatch.__v922) {
+    var _bm = window.beginMatch;
+    var bm922 = function () {
+      var r = _bm.apply(this, arguments);
+      try { M.v922 = { opStam: 100, opGdu: 100, opStun: 0, lastOppHp: 100, lastMyHp: 100 }; duckPrev = false; lastT = 0; } catch (e) { }
+      return r;
+    };
+    bm922.__v922 = true;
+    window.beginMatch = bm922;
+  }
+  if (typeof window.renderMatchStart === 'function' && !window.renderMatchStart.__v922) {
+    var _rms = window.renderMatchStart;
+    var rms922 = function () {
+      var r = _rms.apply(this, arguments);
+      try { moReady = false; eqRefresh(); H.hud = null; H.sp = null; H.spReady = null; watchPanel(); } catch (e) { }
+      return r;
+    };
+    rms922.__v922 = true;
+    window.renderMatchStart = rms922;
+  }
+
+  /* ======================================================================
+     8. SP 지급 — 훈련 · 시합
+     ====================================================================== */
+  if (typeof window.showActionResult === 'function' && !window.showActionResult.__v922) {
+    var _sar = window.showActionResult;
+    var sar922 = function (res) {
+      try { awardTrain(res); } catch (e) { }
+      return _sar.apply(this, arguments);
+    };
+    sar922.__v922 = true;
+    window.showActionResult = sar922;
+    try { if (window.UI && UI.showActionResult) UI.showActionResult = sar922; } catch (e) { }
+  }
+  function awardTrain(res) {
+    if (!res || res.__v922sp) return;
+    res.__v922sp = 1;
+    var t = (window.TRAININGS || {})[res.tid];
+    if (!t) return;
+    var real = t.eff && Object.keys(t.eff).length;
+    if (!real) return;
+    var n = res.grade === 'big' ? 2 : (res.grade === 'succ' ? 1 : 0);
+    if (!n) return;
+    grantSp(n, '훈련');
+    try { toastNow('스킬 포인트 +' + n + ' · 훈련', 'SP'); } catch (e) { }
+    sfx('coin');
+  }
+  if (typeof window.finishMatch === 'function' && !window.finishMatch.__v922) {
+    var _fm = window.finishMatch;
+    var fm922 = function () {
+      try { awardMatch(); } catch (e) { }
+      return _fm.apply(this, arguments);
+    };
+    fm922.__v922 = true;
+    window.finishMatch = fm922;
+    try { if (window.UI && UI.finishMatch) UI.finishMatch = fm922; } catch (e) { }
+  }
+  function awardMatch() {
+    if (!window.M || M.__v922sp) return;
+    M.__v922sp = 1;
+    var won = M.result === 'win';
+    var n = won ? (M.method === 'KO' ? 4 : 3) : 1;
+    grantSp(n, '시합');
+    try { toastNow('스킬 포인트 +' + n + ' · ' + (won ? '승리' : '패배지만 값진 경기'), 'SP'); } catch (e) { }
+    sfx('level');
+  }
+
+  /* ======================================================================
+     9. 옛 세이브 호환 · 검증용 API
+     ====================================================================== */
+  if (typeof window.ensureState === 'function' && !window.ensureState.__v922) {
+    var _ens = window.ensureState;
+    var ens922 = function (st) {
+      var r = _ens.apply(this, arguments);
+      try {
+        if (st && typeof st === 'object') {
+          if (!st.v922 || typeof st.v922 !== 'object') st.v922 = { sp: 0, learned: { combo1: 1 }, slots: ['combo1'] };
+          if (st === window.S) eqRefresh();
+        }
+      } catch (e) { }
+      return r;
+    };
+    ens922.__v922 = true;
+    window.ensureState = ens922;
+  }
+
+  try { eqRefresh(); } catch (e) { }
+
+  V.api = {
+    state: function () { var d = sk(); return d ? { sp: d.sp, learned: Object.keys(d.learned), slots: d.slots.slice(), max: MAX_SLOTS } : null; },
+    learn: learn, equip: equip, grant: grantSp,
+    skills: function () { return SKILLS.map(function (s) { return { id: s.id, name: s.name, cost: s.cost }; }); },
+    sheet: function () { UI.v922Skills(); return true; },
+    dodge: function () { var R = V96.R; if (!R) return false; perfectDodge(R); return true; },
+    finReady: function () { return finReady(); },
+    finisher: function () { return finisher(); },
+    hud: function () { return hudHTML(); },
+    mv: function () { return mv(); },
+    stats: function () { return JSON.parse(JSON.stringify(V.stats)); },
+    lastBonus: function () { return V.lastBonus; },
+    audio: function () { return { ctx: V.audio.ctx, sfx: V.audio.sfx, bgm: V.audio.bgm, mode: bgm.mode, playing: bgm.playing, muted: bgm.muted }; },
+    bgmToggle: function () { return bgmToggle(); },
+    slotCount: function () { return slots().length; }
+  };
+})();
+</script>
+<!-- V922E -->
 <!-- V993DE -->
 
 </body>
