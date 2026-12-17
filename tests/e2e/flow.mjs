@@ -7,10 +7,10 @@ const require = createRequire(import.meta.url);
 export const { chromium } = require('playwright');
 
 /** 정적 서버 + 브라우저 + 페이지. 콘솔 에러·페이지 에러·4xx 응답을 모은다. */
-export async function openGame({ root = '.', page = 'index.html', viewport = { width: 390, height: 844 }, deviceScaleFactor = 1, reducedMotion = 'no-preference', init } = {}) {
+export async function openGame({ root = '.', page = 'index.html', viewport = { width: 390, height: 844 }, deviceScaleFactor = 1, reducedMotion = 'no-preference', isMobile = false, hasTouch = false, init } = {}) {
   const server = await startStaticServer(root, 0);
   const browser = await chromium.launch();
-  const context = await browser.newContext({ viewport, deviceScaleFactor, reducedMotion });
+  const context = await browser.newContext({ viewport, deviceScaleFactor, reducedMotion, isMobile, hasTouch });
   if (init) await context.addInitScript(init);
   const p = await context.newPage();
   const errors = [];
@@ -82,7 +82,7 @@ export async function completeCreate(p) {
 
 const SKIP = /v9Bgm|sound|help|v7Menu|openAPInfo|openMoney|go\('|v7Talk|v93Chapters|v7Mission|openMatchDetail|v7CoachClose|v7CoachGo|pickTraining\(\)|replay|Gallery|Cards|Hall/;
 const PRI = [
-  /weighPick\('sauna'\)/, /v94ScoutSkip/,
+  /weighPick\('sauna'\)/, /weighDone/, /v94ScoutSkip/,
   /chooseV5\(0\)|pickAnswer\(0\)/,
   /cineNext|cineEnd|finishSummary|closeSheet|v93AfterMonth/,
   /advance/
