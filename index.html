@@ -28131,6 +28131,239 @@ body.v7[data-gym="steel"]{background-image:url(assets/gym-steel.jpg)}
 })();
 </script>
 <!-- V919E -->
+<!-- V920S -->
+<style id="v920css">
+/* v9.20 — 모바일(터치) 첫 스파링 안내 카드: 키보드 키 배지 숨김 */
+@media (hover: none), (pointer: coarse){
+  .v914-tut-h .hk i{display:none}
+}
+</style>
+<script id="v920js">
+/* ============================================================================
+   v9.20 — 뉴비(처음 켜는 유저) 온보딩·표기 구멍 7가지
+   (1) 모바일 첫 스파링 안내가 키보드 키(J·K·L / SPACE / A·D)만 알려 주던 것 →
+       터치 기기에서는 조이스틱·버튼 이름으로 안내 (HOW TO 시트 + 시합 중 카드)
+   (2) 체중 표기 오타 '계체 간당' → '계체 여유'
+   (3) 알바 헤더 '알바 · 대한민국 대한민국' 중복 (국가명 = 알바 권역명일 때) → 한 번만
+   (4) 톡방·인연의 조사 자리표시 '동기 민수은(는)' · '동기 민수이 다시…' → 올바른 조사
+   (5) 부모님 동의 전인데 대회 정보가 '출전 신청 · 완료'로 보이던 것 → '보호자 동의 필요'
+       (로비 다음 대회 카드도 '계체 OK' 대신 '보호자 동의 필요')
+   (6) 추천 훈련이 계체 한도를 넘고서야(+2kg) 감량을 추천해 +1kg 구간에 로드워크가 계속 나오던 것 →
+       한도를 넘으면(반올림 1kg부터) 식단 조절·감량 러닝을 먼저 추천
+   (7) 적자(가진 돈 마이너스)인데 코치가 알바를 언급하지 않던 것 → 코치가 알바 탭을 안내
+   기존 함수는 감싸기만 한다. 세이브(BOX96)·2D·게임 머니 규칙은 그대로.
+   ========================================================================== */
+(function () {
+  'use strict';
+  if (window.__v920) return;
+  window.__v920 = true;
+  var V920 = window.V920 = { ver: '9.20.0' };
+
+  function isTouchUI() {
+    try { return !!(window.matchMedia && (window.matchMedia('(pointer: coarse)').matches || window.matchMedia('(hover: none)').matches)); }
+    catch (e) { return false; }
+  }
+  V920.isTouchUI = isTouchUI;
+
+  /* ---------------------------------------------------------------- (1) 모바일 조작 안내 */
+  function touchifyHowTo(root) {
+    if (!root) return;
+    var rows = root.querySelectorAll('.v914-rcpt .r');
+    if (!rows.length) return;
+    var s0 = rows[0] && rows[0].querySelector('span'); if (s0) s0.textContent = '왼쪽 조이스틱';
+    var s1 = rows[1] && rows[1].querySelector('span'); if (s1) s1.textContent = '잽 · 훅 · 어퍼 버튼';
+    var s2 = rows[2] && rows[2].querySelector('span'); if (s2) s2.textContent = '가드 버튼';
+  }
+  function touchifyTutCard(el) {
+    if (!el) return;
+    var hk = el.querySelectorAll('.v914-tut-h .hk');
+    if (hk[0]) hk[0].textContent = '펀치 버튼';
+    if (hk[1]) hk[1].textContent = '가드 버튼';
+  }
+  if (window.V914 && typeof V914.tutSheet === 'function') {
+    var _tutSheet = V914.tutSheet;
+    V914.tutSheet = function () {
+      var r = _tutSheet.apply(this, arguments);
+      try { if (isTouchUI()) touchifyHowTo(document.querySelector('.overlay') || document); } catch (e) { }
+      return r;
+    };
+    if (typeof V914.startTutorial === 'function') {
+      var _startTut = V914.startTutorial;
+      V914.startTutorial = function () {
+        var r = _startTut.apply(this, arguments);
+        try {
+          if (isTouchUI()) {
+            var n = 0;
+            var iv = setInterval(function () {
+              n++;
+              var el = document.getElementById('v914tut');
+              if (el) {
+                if (!el.getAttribute('data-v920')) { touchifyTutCard(el); el.setAttribute('data-v920', '1'); }
+                clearInterval(iv);
+              } else if (n > 120) clearInterval(iv);
+            }, 100);
+          }
+        } catch (e) { }
+        return r;
+      };
+    }
+  }
+
+  /* ---------------------------------------------------------------- (2) '계체 간당' → '계체 여유' */
+  if (typeof window.weightStatus === 'function') {
+    var _wstat = window.weightStatus;
+    window.weightStatus = function () {
+      var r = _wstat.apply(this, arguments);
+      try {
+        if (r && typeof r.text === 'string' && r.text.indexOf('계체 간당') >= 0) r.text = r.text.replace('계체 간당', '계체 여유');
+      } catch (e) { }
+      return r;
+    };
+  }
+
+  /* ---------------------------------------------------------------- (3) 알바 헤더 국가명 중복 */
+  function escAttr(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function dedupeJobHead(html) {
+    if (typeof html !== 'string' || !window.V910 || typeof V910.countryName !== 'function' || typeof V910.route !== 'function') return html;
+    var cn = V910.countryName(), rn = V910.route().n;
+    if (!cn || !rn || cn !== rn) return html;
+    var c = escAttr(cn);
+    html = html.split(' <span>' + c + ' · ').join(' <span>');
+    html = html.split('</b> ' + c + ' · ').join('</b> · ');
+    html = html.split('<div class="s">' + c + ' · ').join('<div class="s">');
+    return html;
+  }
+  if (window.V910) {
+    ['jobsBody', 'jobScene', 'jobsTeaser'].forEach(function (k) {
+      var o = V910[k];
+      if (typeof o !== 'function' || o.__v920) return;
+      var w = function () {
+        var html = o.apply(this, arguments);
+        try { html = dedupeJobHead(html); } catch (e) { }
+        return html;
+      };
+      w.__v920 = true;
+      V910[k] = w;
+    });
+  }
+
+  /* ---------------------------------------------------------------- (4) 조사 자리표시 교정 */
+  var FIX_NAMES = ['동기 민수', '관장님', '서도현', '김보라', '윤서아', '민수'];
+  function reEsc(s) { return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+  var nameAlt = FIX_NAMES.map(reEsc).join('|');
+  var reRawI = new RegExp('(' + nameAlt + ')이 (다시 말을 꺼냅니다|다음에 다시 말을 꺼낼 거예요|한참)', 'g');
+  function josaFix(s) {
+    if (typeof s !== 'string' || !s) return s;
+    try {
+      if (typeof window.josa !== 'function') return s;
+      return s
+        .replace(/([가-힣]+)은\(는\)/g, function (m, n) { return window.josa(n, '은', '는'); })
+        .replace(/([가-힣]+)이\(가\)/g, function (m, n) { return window.josa(n, '이', '가'); })
+        .replace(/([가-힣]+)을\(를\)/g, function (m, n) { return window.josa(n, '을', '를'); })
+        .replace(reRawI, function (m, n, rest) { return window.josa(n, '이', '가') + ' ' + rest; });
+    } catch (e) { return s; }
+  }
+  V920.fixText = josaFix;
+  function fixNodeText(node) {
+    if (!node) return;
+    if (node.nodeType === 3) {
+      var t = node.nodeValue, n = josaFix(t);
+      if (n !== t) node.nodeValue = n;
+      return;
+    }
+    if (node.nodeType !== 1) return;
+    var tag = node.tagName;
+    if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'TEXTAREA' || tag === 'INPUT') return;
+    for (var c = node.firstChild; c; c = c.nextSibling) fixNodeText(c);
+  }
+  ['showSheet', 'showSheetDark'].forEach(function (fn) {
+    if (typeof window[fn] !== 'function' || window[fn].__v920) return;
+    var o = window[fn];
+    var w = function () {
+      var r = o.apply(this, arguments);
+      try { var ov = document.querySelector('.overlay'); if (ov) fixNodeText(ov); } catch (e) { }
+      return r;
+    };
+    w.__v920 = true;
+    window[fn] = w;
+  });
+
+  /* ---------------------------------------------------------------- (5) 보호자 동의 전 '출전 신청 완료' */
+  if (window.UI && typeof UI.openMatchDetail === 'function' && !UI.openMatchDetail.__v920) {
+    var _omd = UI.openMatchDetail;
+    var omd = function () {
+      var r = _omd.apply(this, arguments);
+      try {
+        if (window.S && S && !S.ended && !S.permission) {
+          var rows = document.querySelectorAll('.overlay .offer-kv');
+          for (var i = 0; i < rows.length; i++) {
+            var k = rows[i].querySelector('span'), v = rows[i].querySelector('b');
+            if (k && v && /출전 신청/.test(k.textContent || '')) { v.textContent = '보호자 동의 필요'; v.style.color = '#ffd08a'; }
+          }
+        }
+      } catch (e) { }
+      return r;
+    };
+    omd.__v920 = true;
+    UI.openMatchDetail = omd;
+  }
+  if (typeof window.v7Lobby === 'function' && !window.v7Lobby.__v920) {
+    var _lobby = window.v7Lobby;
+    var lobby = function () {
+      var r = _lobby.apply(this, arguments);
+      try {
+        if (window.S && S && !S.ended && !S.permission) {
+          var st = document.querySelector('.v7-lobby .v7-nx .nd i');
+          if (st) { st.textContent = '보호자 동의 필요'; st.className = 'warn'; }
+        }
+      } catch (e) { }
+      return r;
+    };
+    lobby.__v920 = true;
+    window.v7Lobby = lobby;
+  }
+
+  /* ---------------------------------------------------------------- (6) 계체 직전 추천 훈련 */
+  if (typeof window.recommendedTraining === 'function' && !window.recommendedTraining.__v920) {
+    var _rec = window.recommendedTraining;
+    var rec = function () {
+      try {
+        if (window.S && S && !S.ended && typeof hpOf === 'function' && typeof weightGap === 'function' && typeof TRAININGS !== 'undefined') {
+          if (hpOf() >= 50 && (S.fatigue || 0) <= 68) {
+            var gap = weightGap();
+            var last = S.flags && S.flags.lastAction;
+            if (gap > 0.4 && ['cut', 'diet', 'sauna'].indexOf(last) < 0) {
+              var cost = (TRAININGS.diet && TRAININGS.diet.cost) || 0;
+              if (gap > 1.6 || (S.money || 0) < cost) return 'cut';
+              return 'diet';
+            }
+          }
+        }
+      } catch (e) { }
+      return _rec.apply(this, arguments);
+    };
+    rec.__v920 = true;
+    window.recommendedTraining = rec;
+  }
+
+  /* ---------------------------------------------------------------- (7) 적자면 알바 안내 */
+  if (typeof window.coachSay === 'function' && !window.coachSay.__v920) {
+    var _cs = window.coachSay;
+    var cs = function (MO) {
+      var r = _cs.apply(this, arguments);
+      try {
+        if (r && window.S && S && (S.money || 0) < 0 && !/알바/.test(r.text || '')) {
+          r.text = (r.text || '') + ' 가진 돈이 ' + won(S.money) + '. [훈련 · 일상]의 알바 탭에서 일해 채워라.';
+        }
+      } catch (e) { }
+      return r;
+    };
+    cs.__v920 = true;
+    window.coachSay = cs;
+  }
+})();
+</script>
+<!-- V920E -->
 <!-- V993DE -->
 
 </body>
