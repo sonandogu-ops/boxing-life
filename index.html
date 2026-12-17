@@ -26787,6 +26787,1350 @@ body.v7[data-gym="steel"]{background-image:url(assets/gym-steel.jpg)}
 })();
 </script>
 <!-- V918E -->
+<!-- V919S -->
+<style id="v919css">
+/* v9.19 P3 — 선택에 따른 이야기: 루트 힌트 · 채팅 분기 · 곁의 사람들 · 선택의 여운
+   기존 규칙을 지우지 않고 더 구체적인 선택자로 덮기만 한다. */
+.v919-route{margin:0 0 8px;padding:10px 11px;border-radius:13px;
+  background:linear-gradient(160deg,rgba(232,196,119,.10),rgba(255,255,255,.025));
+  border:1px solid rgba(232,196,119,.22)}
+.v919-route-h{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0 0 6px}
+.v919-route-h b{font-size:10.5px;font-weight:900;color:#ffe6ae;letter-spacing:.02em}
+.v919-route-h span{font-size:7.5px;font-weight:900;letter-spacing:.14em;color:#c8a462}
+.v919-route-now{display:flex;align-items:center;gap:5px;font-size:11.5px;font-weight:900;color:#fff}
+.v919-route-now i{font-style:normal;font-size:7.5px;font-weight:900;letter-spacing:.06em;color:#2a1a06;
+  background:linear-gradient(180deg,#fff0c8,#e2b263);padding:1px 5px;border-radius:4px}
+.v919-route-how{font-size:10px;line-height:1.55;color:#c6d3e2;margin:4px 0 0}
+.v919-route-near{font-size:9.5px;line-height:1.5;color:#9fb0c4;margin:6px 0 0;
+  padding-top:6px;border-top:1px dashed rgba(255,255,255,.1)}
+.v919-route-near b{color:#ffe6ae;font-weight:900}
+.v919-route-near em{font-style:normal;color:#fff;font-weight:900}
+.v919-route-chips{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 0}
+.v919-route-chips span{font-size:8.5px;font-weight:800;color:#93a3b8;padding:2px 6px;border-radius:6px;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07)}
+.v919-route-chips span.on{color:#241a06;background:linear-gradient(180deg,#fff2d2,#e2b263);border-color:rgba(246,224,175,.9)}
+.v919-route-scenes{font-size:9px;color:#8a99ab;margin:6px 0 0}
+.v919-route-scenes b{color:#dbe7f3}
+
+/* 채팅 분기 */
+.v919-hint{display:flex;align-items:center;gap:5px;font-size:9px;color:#9fb0c4;margin:0 0 6px}
+.v919-hint b{color:#ffe6ae}
+.v919-rp{display:grid;gap:5px;margin-top:2px}
+.v919-rp button{padding:9px 10px;border-radius:11px;text-align:left;font-size:10.5px;font-weight:800;
+  color:#dbe7f3;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}
+.v919-rp button b{display:block;font-size:10.5px;font-weight:900;color:#fff}
+.v919-rp button i{display:block;font-style:normal;font-size:8.5px;font-weight:800;color:#c8a462;margin-top:2px}
+.v919-rp button:active{background:rgba(232,196,119,.16)}
+.v919-res{margin:2px 0 9px;padding:9px 10px;border-radius:11px;
+  background:linear-gradient(160deg,rgba(232,196,119,.14),rgba(255,255,255,.03));
+  border:1px solid rgba(232,196,119,.3)}
+.v919-res .k{font-size:7.5px;font-weight:900;letter-spacing:.14em;color:#c8a462;margin:0 0 3px}
+.v919-res .t{font-size:10.5px;line-height:1.55;color:#f2e7d0;white-space:pre-wrap}
+.v919-note{font-size:9px;line-height:1.5;color:#8a99ab;margin:6px 0 0}
+
+/* 곁의 사람들 */
+.v919-bonds{display:grid;gap:6px}
+.v919-bc{display:flex;gap:9px;align-items:center;padding:8px;border-radius:12px;
+  background:linear-gradient(150deg,rgba(255,255,255,.06),rgba(255,255,255,.02));
+  border:1px solid rgba(255,255,255,.1)}
+.v919-bc.lock{opacity:.55}
+.v919-bc .ph{flex:none;width:42px;height:42px;border-radius:11px;overflow:hidden;position:relative;
+  background:#1a2431;display:grid;place-items:center;font-size:15px;font-weight:900;color:#0c1420}
+.v919-bc .ph img{width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+.v919-bc .tx{min-width:0;flex:1}
+.v919-bc .tx b{display:flex;align-items:center;gap:4px;font-size:11px;font-weight:900;color:#fff}
+.v919-bc .tx b em{font-style:normal;font-size:7.5px;font-weight:900;letter-spacing:.04em;color:#2a1a06;
+  background:linear-gradient(180deg,#fff0c8,#e2b263);padding:1px 4px;border-radius:4px}
+.v919-bc .tx s{display:block;text-decoration:none;font-size:8.5px;color:#93a3b8;margin-top:2px;word-break:keep-all;overflow-wrap:anywhere}
+.v919-bc .bar{display:block;height:4px;border-radius:3px;background:rgba(255,255,255,.09);margin-top:5px;overflow:hidden}
+.v919-bc .bar i{display:block;height:100%;background:linear-gradient(90deg,#e2b263,#ffe6ae)}
+.v919-bc .go{flex:none;height:26px;padding:0 9px;border-radius:8px;font-size:9px;font-weight:900;
+  color:#2a1a06;background:linear-gradient(180deg,#fff2d2,#e2b263);border:1px solid rgba(246,224,175,.85)}
+.v919-bc .go:disabled{background:rgba(255,255,255,.07);color:#8a99ab;border-color:rgba(255,255,255,.12)}
+
+/* 인연 장면 (대화창) */
+.v919-scene{position:relative;border-radius:14px;overflow:hidden;margin:4px 0 8px;background:#10141a;
+  border:1px solid rgba(255,255,255,.1)}
+.v919-scene img{display:block;width:100%;height:170px;object-fit:cover;object-position:50% 18%}
+.v919-scene .veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,10,12,0) 30%,rgba(8,10,12,.88))}
+.v919-scene .who{position:absolute;left:11px;bottom:9px;right:11px;display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
+.v919-scene .who b{font-size:14px;font-weight:900;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+.v919-scene .who span{font-size:8.5px;color:#ffe6ae;font-weight:800}
+
+/* 선택의 여운 */
+.v919-after{margin:10px 0 2px;padding:10px 11px;border-radius:12px;
+  background:linear-gradient(160deg,rgba(232,196,119,.12),rgba(255,255,255,.02));
+  border:1px solid rgba(232,196,119,.26)}
+.v919-after .k{font-size:7.5px;font-weight:900;letter-spacing:.16em;color:#c8a462;margin:0 0 4px}
+.v919-after .t{font-size:11.5px;line-height:1.6;color:#f4ecdc;white-space:pre-wrap}
+
+@media (min-width:820px){
+  .v919-route{padding:12px 13px}
+  .v919-scene img{height:230px}
+}
+</style>
+<script id="v919js">
+/* ============================================================================
+   v9.19 — P3. 선택에 따른 이야기 (feat/v919-p3-story-branches)
+   ----------------------------------------------------------------------------
+   1) 복싱 톡방: 답장을 사람별로 갈라 놓고, 고른 답이
+      즉시 답장 → 다음 달 후속 대사 → 후속 장면(이벤트) → 이야기 루트 기울기로
+      이어지게 한다. (예전에는 어떤 메시지든 신뢰+2/동기+3 세 줄이 전부였다)
+   2) 선수 카드에 '스토리 루트'가 어떻게 정해지는지 힌트와 루트별 전용 장면 진행도.
+      5개 루트 × 전용 이벤트 2개.
+   3) 시험/대회 말고도 유혹·도발·진로·첫 승패 같은 기로에 '선택의 여운' 한 단락.
+   4) 김보라 · 윤서아 · 서도현 · 민수가 실제 장면과 대화로 등장.
+      학생 시기(13~18세)에는 우정·응원·일상 교류로만 오르고,
+      성인이 된 뒤에야 마음을 전할 수 있다.
+   규칙: BOX96 형식·체크섬·CODE_KEYS 그대로. 새 값은 S.v919 안에만 쌓는다.
+   ========================================================================== */
+(function () {
+  'use strict';
+  if (window.__v919) return;
+  window.__v919 = true;
+  var V919 = window.V919 = { ver: '9.19.0' };
+
+  /* ------------------------------------------------------------------ 0. 도우미 */
+  function won(n) { return String(Math.round(n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '원'; }
+  function mm(n) { return (((2 + (n || 0)) % 12) + 1) + '월'; }
+  function sfx(n) { try { SFX.play(n); } catch (e) { } }
+  function num(v) { return typeof v === 'number' && isFinite(v) ? v : 0; }
+  function tend() { return (S && S.v97 && S.v97.tend) || { study: 0, ring: 0, money: 0, show: 0, truth: 0 }; }
+  function tl(kind, title, sub) { try { if (window.V910 && V910.tlPush) V910.tlPush(kind, title, sub); } catch (e) { } }
+  function met() { if (!S) return []; if (!S.v97) S.v97 = {}; if (!Array.isArray(S.v97.met)) S.v97.met = []; return S.v97.met; }
+  function addMet(id) { var m = met(); if (m.indexOf(id) < 0) m.push(id); }
+
+  /* ------------------------------------------------------------------ 1. 세이브 칸 */
+  function boot(st) {
+    if (!st || typeof st !== 'object') return null;
+    if (!st.v919 || typeof st.v919 !== 'object') st.v919 = {};
+    var v = st.v919;
+    if (typeof v.ver !== 'number') v.ver = 1;
+    if (!v.chat || typeof v.chat !== 'object') v.chat = {};
+    if (!Array.isArray(v.later)) v.later = [];
+    if (typeof v.chatAt !== 'number') v.chatAt = -99;
+    if (typeof v.chatDone !== 'number') v.chatDone = -99;
+    if (!v.bond || typeof v.bond !== 'object') v.bond = {};
+    ['bora', 'seoa', 'mv', 'rv'].forEach(function (id) {
+      if (!v.bond[id] || typeof v.bond[id] !== 'object') v.bond[id] = { aff: 0, met: 0, at: -99, seen: 0 };
+      var b = v.bond[id];
+      if (typeof b.aff !== 'number') b.aff = 0;
+      if (typeof b.met !== 'number') b.met = 0;
+      if (typeof b.at !== 'number') b.at = -99;
+      if (typeof b.seen !== 'number') b.seen = 0;
+    });
+    if (!v.routeSeen || typeof v.routeSeen !== 'object') v.routeSeen = {};
+    if (typeof v.chatSeen !== 'number') v.chatSeen = 0;
+    return v;
+  }
+  function box() { if (!S) return null; return boot(S); }
+  V919.box = box;
+
+  var _ensure919 = window.ensureState;
+  if (typeof _ensure919 === 'function') {
+    window.ensureState = function (st) {
+      var r = _ensure919.apply(this, arguments);
+      try { boot(st || r); } catch (e) { }
+      return r;
+    };
+  }
+  try { if (window.S) boot(S); } catch (e) { }
+
+  /* 새 인생: 체육관을 고르는 순간(생성 마지막)이면 v919 칸도 새로 시작한다 */
+  try {
+    var _pickGym919 = window.UI && UI.pickGym;
+    if (typeof _pickGym919 === 'function') {
+      UI.pickGym = function () {
+        var r = _pickGym919.apply(this, arguments);
+        try { if (S) { S.v919 = null; boot(S); } } catch (e) { }   /* 새 인생: v919 칸도 새로 */
+        return r;
+      };
+    }
+  } catch (e) { }
+
+  /* ------------------------------------------------------------------ 2. 이야기 루트
+     v9.7 routeOf()와 같은 식. 그 함수는 v97 클로저 안에 있어 밖에서 부를 수 없으므로
+     같은 계산을 여기 한 번 더 둔다 (시험에서 화면 표시 루트와 이 값이 같은지 검사한다). */
+  var ROUTE_NOW = {
+    allin: { id: 'allin', em: '🥊', n: '링에 모든 것을 건 길', nick: '링의 사람',
+      how: '훈련·스파링·대회를 먼저 고르는 답이 이 길을 만듭니다. 이기고 또 나가는 답도 여기에 쌓입니다.' },
+    study: { id: 'study', em: '📚', n: '교복과 글러브를 함께', nick: '교복 입은 도전자',
+      how: '시험·출석·공부를 택하는 답이 이 길을 만듭니다. 링보다 책상이 먼저인 날이 쌓입니다.' },
+    survive: { id: 'survive', em: '🌙', n: '링 밖에서도 버티는 삶', nick: '새벽 두 시의 도전자',
+      how: '알바·회비·생활을 챙기는 답이 이 길을 만듭니다. 벌어서 버티는 날이 쌓입니다.' },
+    show: { id: 'show', em: '🎤', n: '링 위의 쇼맨', nick: '링의 배우',
+      how: '농담·인터뷰·사람들 앞에 서는 답이 이 길을 만듭니다. 웃고 말하는 쪽을 고르면 여기로 기웁니다.' },
+    quiet: { id: 'quiet', em: '🌾', n: '조용히 쌓는 사람', nick: '조용한 성실',
+      how: '어느 쪽도 크게 밀지 않고 매일 조용히 쌓는 답이 이 길을 만듭니다. 큰 선택이 없어도 여기 남습니다.' }
+  };
+  var AXES = [['study', '학업'], ['ring', '링'], ['money', '생활'], ['show', '쇼맨십'], ['truth', '정직']];
+  var AX2ROUTE = { ring: 'allin', study: 'study', money: 'survive', show: 'show' };
+
+  function routeScores() {
+    var t = tend();
+    var techs = (S && S.techs && S.techs.length) || 0;
+    return {
+      allin: num(t.ring) * 1.0 + num(S && S.wins) * 0.6 + techs * 0.5,
+      study: num(t.study) * 1.15,
+      survive: num(t.money) * 1.05 + (S && S.job ? 4 : 0) + (S && S.independent ? 2 : 0),
+      show: num(t.show) * 1.1 + (num(S && S.fans) >= 60 ? 4 : 0) + (hasTraitSafe('showman') ? 4 : 0)
+    };
+  }
+  function hasTraitSafe(id) { try { return !!hasTrait(id); } catch (e) { return false; } }
+  function routeNow() {
+    if (!S) return 'quiet';
+    var sc = routeScores(), best = 'quiet', bv = 3.2;
+    ['allin', 'study', 'survive', 'show'].forEach(function (k) { if (sc[k] > bv) { bv = sc[k]; best = k; } });
+    return best;
+  }
+  V919.routeNow = routeNow;
+  V919.routeScores = routeScores;
+  V919.routeMeta = function () { return ROUTE_NOW[routeNow()]; };
+
+  /* 성향 한 칸 — 채팅 답장도 스토리 선택처럼 루트를 기울인다 */
+  function axis(k, n) {
+    if (!k || !S) return;
+    var t = tend();
+    if (t[k] === undefined) return;
+    t[k] = num(t[k]) + (n || 1);
+  }
+
+  /* 루트별 전용 장면 진행도 */
+  var ROUTE_EVENTS = {
+    allin: ['v919-rt-allin-1', 'v919-rt-allin-2'],
+    study: ['v919-rt-study-1', 'v919-rt-study-2'],
+    survive: ['v919-rt-survive-1', 'v919-rt-survive-2'],
+    show: ['v919-rt-show-1', 'v919-rt-show-2'],
+    quiet: ['v919-rt-quiet-1', 'v919-rt-quiet-2']
+  };
+  V919.routeEvents = function () { return JSON.parse(JSON.stringify(ROUTE_EVENTS)); };
+  function routeSceneCount(rid) {
+    var list = ROUTE_EVENTS[rid] || [], n = 0;
+    list.forEach(function (id) { if (S && S.ev && S.ev[id]) n++; });
+    return n;
+  }
+
+  function routeHintHTML() {
+    if (!S) return '';
+    var rid = routeNow(), m = ROUTE_NOW[rid];
+    var sc = routeScores(), t = tend();
+    /* 가장 가까운 다른 길 */
+    var near = null;
+    ['allin', 'study', 'survive', 'show'].forEach(function (k) {
+      if (k === rid) return;
+      var gap = 3.2 - sc[k];
+      if (!near || gap < near.gap) near = { id: k, gap: gap };
+    });
+    var nearTxt;
+    if (!near) nearTxt = '';
+    else if (near.gap <= 0) nearTxt = '이미 넘어선 값이에요 · 한 번만 더 고르면 그쪽으로 기웁니다';
+    else nearTxt = '답을 <em>' + Math.ceil(near.gap) + '번</em> 더 그쪽으로 고르면 기웁니다';
+    var chips = AXES.map(function (a) {
+      var on = AX2ROUTE[a[0]] === rid;
+      return '<span class="' + (on ? 'on' : '') + '">' + a[1] + ' ' + num(t[a[0]]) + '</span>';
+    }).join('');
+    var seen = routeSceneCount(rid), total = (ROUTE_EVENTS[rid] || []).length;
+    return '<div class="v919-route" data-v919-route="' + rid + '">' +
+      '<div class="v919-route-h"><b>이 길은 이렇게 정해져요</b><span>ROUTE HINT</span></div>' +
+      '<div class="v919-route-now">' + m.em + ' ' + esc(m.n) + ' <i>지금 이 길</i></div>' +
+      '<div class="v919-route-how">' + esc(m.how) + '</div>' +
+      (near ? '<div class="v919-route-near"><b>가장 가까운 다른 길</b> ' + ROUTE_NOW[near.id].em + ' ' +
+        esc(ROUTE_NOW[near.id].n) + ' · ' + nearTxt + '</div>' : '') +
+      '<div class="v919-route-chips">' + chips + '</div>' +
+      '<div class="v919-route-scenes"><b>이 길의 전용 장면</b> ' + seen + ' / ' + total +
+      (seen >= total ? ' · 다 봤어요' : ' · 다음 장면은 이 길에 남아 있을 때 열립니다') + '</div>' +
+      '</div>';
+  }
+  V919.routeHintHTML = routeHintHTML;
+
+  /* ------------------------------------------------------------------ 3. 복싱 톡방 — 사람별 답장 분기 */
+  var SEND = {
+    co: { k: 'co', n: '관장님', tag: '태도와 꾸준함을 본다' },
+    rv: { k: 'rv', n: '서도현', tag: '도발과 승부로 말한다' },
+    mt: { k: 'mt', n: '동기 민수', tag: '같이 땀 흘리는 쪽' },
+    lv: { k: 'lv', n: '연인', tag: '오늘 하루를 묻는다' }
+  };
+  V919.SEND = SEND;
+
+  /* 답장 갈래
+     axis  : 이야기 루트를 기울이는 성향 (null이면 조용한 쪽에 남는다)
+     eff   : 숫자 변화
+     say   : 내가 보내는 말
+     back  : 즉시 답장 (사람·갈래마다 다르다)
+     later : 다음 달에 다시 오는 후속 대사
+     meet  : 곁의 사람 관계 변화 (mt/rv) */
+  var BRANCH = {
+    co: [
+      { id: 'honest', label: '솔직하게 말한다 · 몸이 힘들다고', hint: '신뢰 +3 · 정직 · 다음 달 재활 장면',
+        axis: 'truth', say: '솔직히 요즘 몸이 안 따라줍니다. 무서운 것도 있고요.',
+        back: '관장님이 한참 답이 없다가 사진 한 장을 보냈다. 재활 루틴 표였다.\n\n"내일은 미트 안 한다. 대신 앉아서 얘기하자."',
+        later: '내일 아침, 체육관 문이 반쯤 열려 있었다. 관장님이 의자 두 개를 나란히 놓고 기다리고 있었다.',
+        eff: function () { addTrust(3); S.motiv = clamp(num(S.motiv) + 2, 0, 100); } },
+      { id: 'brave', label: '괜찮다고 한다 · 버틸 수 있다', hint: '신뢰 +1 · 링 · 다음 달 스파링 장면',
+        axis: 'ring', say: '괜찮습니다. 내일 아침 나갈게요.',
+        back: '"그래. 그 얼굴이면 아직은 버티겠구나."\n\n답장은 짧았는데, 읽음 표시가 한참 안 떴다.',
+        later: '관장님이 대진표 대신 스파링 상대 이름을 보냈다. "네가 괜찮다며."',
+        eff: function () { addTrust(1); S.fatigue = clamp(num(S.fatigue) + 3, 0, 100); } },
+      { id: 'joke', label: '농담으로 넘긴다 · 웃으면서', hint: '동기 +3 · 쇼맨십 · 다음 달 단체 장면',
+        axis: 'show', say: '선생님 미트가 무거워서 그렇지 제 몸은 멀쩡합니다ㅋㅋ',
+        back: '"이 자식이."\n\n그 뒤로 관장님은 단체 채팅방에 내 농담을 그대로 옮겨 놨다. 민수가 세 번 웃었다.',
+        later: '단체 채팅방에 회식 공지가 떴다. 맨 아래에 "네 농담 값"이라고 적혀 있었다.',
+        eff: function () { S.motiv = clamp(num(S.motiv) + 3, 0, 100); } }
+    ],
+    rv: [
+      { id: 'fight', label: '맞받아친다 · 다음에 링에서', hint: '링 · 라이벌 존중 +1 · 재대결 장면',
+        axis: 'ring', say: '그 말, 다음에 링에서 다시 해.',
+        back: 'ㅋㅋ 좋아. 다음 대회 접수처에서 봐.\n\n그런데 답장이 생각보다 빨랐다. 이미 기다리고 있었던 것처럼.',
+        later: '서도현이 대진표 사진을 보냈다. 내 이름 옆에 자기 이름이 있었다.',
+        meet: { id: 'rv', aff: 3 },
+        eff: function () { S.motiv = clamp(num(S.motiv) + 4, 0, 100); } },
+      { id: 'cool', label: '웃어넘긴다 · 인정한다고', hint: '쇼맨십 · 라이벌 존중 +2',
+        axis: 'show', say: '고마워. 덕분에 3라운드 버텼어.',
+        back: '…너 이상한 놈이네.\n\n그런 말 하는 놈은 처음 봤어. 다음엔 안 봐준다는 말, 그대로 할 거야.',
+        later: '서도현이 내 경기 영상을 하나 보냈다. 아무 말도 없이 12초짜리 클립만.',
+        meet: { id: 'rv', aff: 5 },
+        eff: function () { S.fans = num(S.fans) + 2; } },
+      { id: 'mute', label: '답하지 않는다 · 읽고 넘긴다', hint: '조용한 쪽 · 라이벌 존중 +0 · 다음 달 대면',
+        axis: null, say: '…',
+        back: '(답장을 보내지 않았다. 읽음 표시만 남았다.)',
+        later: '다음 날 체육관 앞에 서도현이 서 있었다. "읽었으면서 답을 안 하네. 그게 더 세게 오는데."',
+        eff: function () { } }
+    ],
+    mt: [
+      { id: 'train', label: '같이 하자고 한다 · 내일 아침', hint: '링 · 민수 +5 · 합동 훈련 장면',
+        axis: 'ring', say: '내일 6시, 같이 줄넘기 하자.',
+        back: '오케이. 늦으면 내가 세 바퀴 더 뛴다ㅋㅋ\n\n알람 다섯 개 맞춰 놨어.',
+        later: '새벽 여섯 시, 민수가 벌써 줄을 돌리고 있었다. "너 늦으면 혼자 뛰려고 했어."',
+        meet: { id: 'mv', aff: 5 },
+        eff: function () { addStat('sta', 0.6); } },
+      { id: 'rest', label: '오늘은 쉰다 · 솔직하게', hint: '정직 · 동기 +2 · 회복 장면',
+        axis: 'truth', say: '오늘은 진짜 쉬어야겠어. 몸이 말을 안 들어.',
+        back: '그래 그게 맞아. 나도 어제 팔이 안 올라와서 두 라운드에서 손 들었잖아.\n\n쉬는 것도 훈련이래, 진짜로.',
+        later: '민수가 김밥 두 줄을 들고 왔다. "쉬라면서 왜 밥은 안 챙겨."',
+        meet: { id: 'mv', aff: 4 },
+        eff: function () { S.fatigue = clamp(num(S.fatigue) - 6, 0, 100); } },
+      { id: 'joke', label: '농담으로 받는다 · 웃으면서', hint: '쇼맨십 · 민수 +3',
+        axis: 'show', say: '내 팔이 두 개면 좋겠는데 하나뿐이라서ㅋㅋ',
+        back: 'ㅋㅋㅋ 그럼 내 팔 빌려줄까? 대신 밥 사.\n\n이 얘기 단톡에 올렸어. 반응 좋다.',
+        later: '민수가 내 농담을 단톡에 올렸고, 관장님이 거기에 "밥은 내가 산다"고 답했다.',
+        meet: { id: 'mv', aff: 3 },
+        eff: function () { S.motiv = clamp(num(S.motiv) + 2, 0, 100); } }
+    ],
+    lv: [
+      { id: 'talk', label: '오늘 있었던 일을 다 말한다', hint: '정직 · 마음 +6 · 다음 달 긴 대화',
+        axis: 'truth', say: '오늘 스파링에서 계속 같은 자리를 맞았어. 그게 계속 생각나.',
+        back: '그 자리, 다음엔 어깨를 먼저 올려 봐.\n\n…아니, 내가 아는 척했네. 그냥 다 말해 줘서 고마워.',
+        later: '늦은 밤까지 메시지가 이어졌다. 마지막엔 "내일은 그 자리 안 맞으면 좋겠다." 한 줄이 남았다.',
+        eff: function () { if (S.love) S.love.aff = clamp(num(S.love.aff) + 6, 0, 100); S.motiv = clamp(num(S.motiv) + 3, 0, 100); } },
+      { id: 'ring', label: '경기 이야기만 한다', hint: '링 · 마음 +3',
+        axis: 'ring', say: '오늘 3라운드 영상 봤어? 두 번째 훅 각도.',
+        back: '봤어. 세 번 돌려 봤는데, 네가 오른발을 먼저 돌리더라.\n\n그거 누가 가르쳐 준 거야?',
+        later: '파트너가 내 경기 노트를 정리해서 보냈다. 손으로 쓴 글씨가 삐뚤빼뚤했다.',
+        eff: function () { if (S.love) S.love.aff = clamp(num(S.love.aff) + 3, 0, 100); } },
+      { id: 'joke', label: '장난스럽게 답한다', hint: '쇼맨십 · 마음 +4',
+        axis: 'show', say: '오늘 관장님이 내 미트 두 번 놓쳤어. 그거 내 승리로 쳐도 되나.',
+        back: 'ㅋㅋㅋ 그건 이겨도 되는 건가.\n\n근데 그 얘기 하면서 웃는 너, 오늘 좀 괜찮아 보였어.',
+        later: '파트너가 그 농담을 어디선가 또 꺼내서 나를 웃게 했다. 그게 하루를 버티게 했다.',
+        eff: function () { if (S.love) S.love.aff = clamp(num(S.love.aff) + 4, 0, 100); S.motiv = clamp(num(S.motiv) + 2, 0, 100); } }
+    ]
+  };
+  V919.BRANCH = BRANCH;
+
+  function talkArr() {
+    if (!S) return [];
+    if (!S.v97) S.v97 = {};
+    if (!Array.isArray(S.v97.talk)) S.v97.talk = [];
+    return S.v97.talk;
+  }
+  function lastIncoming() {
+    var a = talkArr();
+    for (var i = a.length - 1; i >= 0; i--) if (a[i] && !a[i].me) return a[i];
+    return null;
+  }
+  function lastMeAfter() {
+    var a = talkArr(), li = -1;
+    for (var i = a.length - 1; i >= 0; i--) if (a[i] && !a[i].me) { li = i; break; }
+    if (li < 0) return false;
+    for (var k = a.length - 1; k > li; k--) if (a[k] && a[k].me) return true;
+    return false;
+  }
+  function pending() {
+    var last = lastIncoming();
+    if (!last) return null;
+    if (lastMeAfter()) return null;
+    var v = box(); if (!v) return null;
+    if (v.chatDone === num(S.months)) return null;   /* 이번 달엔 이미 답했다 */
+    return last;
+  }
+  V919.pending = function () { var p = pending(); return p ? { k: p.k, who: p.w, t: p.t } : null; };
+
+  function optsFor(k) { return BRANCH[k] || BRANCH.co; }
+  V919.options = function () {
+    var p = pending(); if (!p) return [];
+    return optsFor(p.k).map(function (b) { return { id: b.id, label: b.label, hint: b.hint }; });
+  };
+
+  function pushTalk(kind, who, txt, me) {
+    var a = talkArr();
+    a.push(me ? { me: true, t: txt.txt, c: txt.c, n: num(S && S.months) } : { k: kind, w: who, t: txt, n: num(S && S.months) });
+    if (a.length > 60) a.shift();
+    if (!me) if (S.v97) S.v97.talkNew = num(S.v97.talkNew) + 1;
+  }
+
+  function talkSheet919() {
+    if (!S) return;
+    var v = box(); if (!v) return;
+    var a = talkArr(), msgs = a.slice(-16);
+    var p = pending();
+    var last = lastIncoming();
+    var html = '<div class="kicker-sm">BOXING TALK · 복싱 톡방</div><h3>관장님 · 동기 · 라이벌</h3>';
+    if (V919.lastRes) {
+      html += '<div class="v919-res" data-v919-res="1"><div class="k">이 답으로 갈라졌어요</div>' +
+        '<div class="t">' + esc(V919.lastRes) + '</div></div>';
+    }
+    html += '<div class="v97talk" id="v919talkbox">' + (msgs.length ? msgs.map(function (m) {
+      if (m.me) return '<div class="v97tm me"><div class="bd">' + (m.c ? '<div class="who" style="text-align:right;opacity:.75">내 답장 · ' + esc(m.c) + '</div>' : '') +
+        '<div class="tx">' + esc(m.t) + '</div><div class="tm">' + mm(m.n) + '</div></div></div>';
+      var cls = m.k === 'co' ? 'co' : m.k === 'rv' ? 'rv' : m.k === 'lv' ? 'lv' : '';
+      var em = m.k === 'co' ? '관' : m.k === 'rv' ? '서' : m.k === 'lv' ? '♥' : '민';
+      return '<div class="v97tm ' + cls + '"><span class="av">' + em + '</span>' +
+        '<div class="bd"><div class="who">' + esc(m.w || '체육관') + ' · ' + mm(m.n) + '</div><div class="tx">' + esc(m.t) + '</div></div></div>';
+    }).join('') : '<div class="v919-note">아직 새 소식이 없어요. 한 달이 지나면 체육관 사람들이 말을 걸어요.</div>') + '</div>';
+
+    if (p) {
+      var s = SEND[p.k] || SEND.co;
+      html += '<div class="v97-h" style="margin-top:10px"><b>답장 고르기</b><span>REPLY</span><i>' + esc(s.n) + '</i></div>' +
+        '<div class="v919-hint">' + esc(s.n) + '은(는) <b>' + esc(s.tag) + '</b> · 고른 답에 따라 다음 달 장면이 달라져요</div>' +
+        '<div class="v919-rp">' + optsFor(p.k).map(function (b, i) {
+          return '<button onclick="UI.v919Reply(' + i + ')" data-v919-opt="' + b.id + '"><b>' + esc(b.label) + '</b><i>' + esc(b.hint) + '</i></button>';
+        }).join('') + '</div>';
+    } else if (last) {
+      html += '<div class="v919-note">이번 달 답장은 여기까지예요. ' +
+        (v.chat[last.k] ? esc(SEND[last.k].n) + '이 다음에 다시 말을 꺼낼 거예요.' : '다음 소식을 기다리는 중이에요.') + '</div>';
+    }
+    html += '<div class="v919-note">이야기 루트 · ' + ROUTE_NOW[routeNow()].em + ' ' + esc(ROUTE_NOW[routeNow()].n) + '</div>' +
+      '<button class="cta" style="margin-top:10px" onclick="UI.closeSheet()">닫기</button>';
+    showSheetDark(html);
+    if (S.v97) { S.v97.talkNew = 0; S.v97.talkSeenM = num(S.months); }
+    save();
+    try { sfx('tap'); } catch (e) { }
+    setTimeout(function () { var b = document.getElementById('v919talkbox'); if (b) { var ov = b.closest('.sheet'); if (ov) ov.scrollTop = ov.scrollHeight; } }, 60);
+  }
+
+  UI.v919Talk = function () { V919.lastRes = ''; talkSheet919(); };
+  if (typeof UI.v97Talk === 'function') {
+    var _v97Talk = UI.v97Talk;
+    UI.v97Talk = function () { try { V919.lastRes = ''; talkSheet919(); return; } catch (e) { return _v97Talk.apply(this, arguments); } };
+  }
+
+  UI.v919Reply = function (i) {
+    if (!S) return;
+    var v = box(); if (!v) return;
+    var p = pending(); if (!p) { talkSheet919(); return; }
+    var list = optsFor(p.k), b = list[i] || list[0];
+    var s = SEND[p.k] || SEND.co;
+    /* 1) 내 답장 */
+    pushTalk(p.k, s.n, { txt: b.say, c: b.label + ' · ' + b.hint }, true);
+    /* 2) 숫자·성향·관계 */
+    var routeBefore = routeNow();
+    try { b.eff(); } catch (e) { }
+    if (b.axis) axis(b.axis, 1);
+    if (b.meet) {
+      var mb = v.bond[b.meet.id];
+      if (mb) { mb.aff = clamp(mb.aff + b.meet.aff, 0, 100); mb.met = 1; mb.seen = num(S.months); }
+      if (b.meet.id === 'rv') addMet('rv');
+      if (b.meet.id === 'mv') addMet('mv');
+    }
+    v.chat[p.k] = b.id;
+    v.chatAt = num(S.months);
+    v.chatDone = num(S.months);
+    /* 3) 즉시 답장 (갈래마다 다른 대사) */
+    pushTalk(p.k, s.n, b.back);
+    /* 4) 다음 달 후속 대사 예약 */
+    if (b.later) {
+      v.later = v.later.filter(function (x) { return x.k !== p.k; });
+      v.later.push({ k: p.k, at: num(S.months) + 1, t: b.later });
+    }
+    tl('pick', '톡방 답장 · ' + s.n, b.label);
+    var routeAfter = routeNow();
+    /* 5) 결과 안내 */
+    var parts = [];
+    parts.push(s.n + '에게 ' + b.label.split(' · ')[0] + ' → ' + (b.back.split('\n')[0] || '').replace(/^"|"$/g, '').slice(0, 46));
+    if (b.axis) parts.push(AXES.filter(function (a) { return a[0] === b.axis; }).map(function (a) { return a[1] + ' +1'; })[0]);
+    if (b.meet) parts.push((b.meet.id === 'rv' ? '서도현' : '민수') + '와의 사이 +' + b.meet.aff);
+    if (routeAfter !== routeBefore) parts.push('이야기 루트가 ‘' + ROUTE_NOW[routeAfter].n + '’ 쪽으로 기울었어요');
+    else parts.push('이야기 루트는 ‘' + ROUTE_NOW[routeAfter].n + '’ 그대로예요');
+    parts.push('다음 달, ' + s.n + '이 다시 말을 꺼냅니다');
+    V919.lastRes = parts.join('\n');
+    save();
+    sfx('card');
+    toast('답장을 보냈어요 · ' + s.n, 'TALK');
+    talkSheet919();
+  };
+
+  /* 다음 달 후속 대사 — 한 달이 지나면 예약해 둔 말이 도착한다 */
+  var _endMonth919 = window.endMonth;
+  if (typeof _endMonth919 === 'function') {
+    window.endMonth = function () {
+      var before = num(S && S.months);
+      var r = _endMonth919.apply(this, arguments);
+      try {
+        if (!S) return r;
+        /* 달이 실제로 넘어갔을 때만 후속 대사를 보낸다 (AP 가 남아 확인 시트만 뜨고 취소된 경우 제외) */
+        if (num(S.months) <= before) return r;
+        var v = box(); if (!v) return r;
+        if (!v.later.length) return r;
+        var now = num(S.months), keep = [];
+        v.later.forEach(function (x) {
+          if (now >= (x.at || 0)) {
+            var s = SEND[x.k] || SEND.co;
+            pushTalk(x.k, s.n, x.t);
+          } else keep.push(x);
+        });
+        v.later = keep;
+        save();
+      } catch (e) { }
+      return r;
+    };
+  }
+
+  /* ------------------------------------------------------------------ 4. 성향·선택 태그 도우미 (동적 choices) */
+  function dynChoices(ev, fn) {
+    if (typeof fn !== 'function') return ev;   /* 객체 리터럴의 get choices() 를 그대로 둔다 */
+    try {
+      Object.defineProperty(ev, 'choices', { get: fn, configurable: true, enumerable: true });
+    } catch (e) { ev.choices = fn(); }
+    return ev;
+  }
+
+  /* ------------------------------------------------------------------ 5. 후속 장면 (톡방 답 → 다음 달 이야기)
+     갈래마다 글과 선택지가 다르다. 한 사람당 한 번만 열린다. */
+  function followCond(k) {
+    return function () {
+      var v = box(); if (!v || !v.chat[k]) return false;
+      if (S.ev && S.ev['v919-follow-' + k]) return false;
+      return num(S.months) >= num(v.chatAt) + 1;
+    };
+  }
+
+  var FOLLOW = [
+    dynChoices({
+      id: 'v919-follow-co', who: '관장님', title: '미트를 내려놓은 손', img: 'assets/bg-gym.jpg',
+      cond: followCond('co'),
+      text: function () {
+        var b = (box() || { chat: {} }).chat.co;
+        if (b === 'honest') return '관장님이 미트 대신 의자 두 개를 꺼냈다. 창문이 열려 있고, 바깥은 아직 어둡다.\n\n"오늘은 안 친다. 대신 네가 어디가 아픈지 정확히 말해 봐."\n\n처음으로, 아픈 곳을 순서대로 말해 봤다.';
+        if (b === 'joke') return '단체 채팅방 회식 날. 관장님이 내 농담을 다시 꺼내서 한 번 더 웃겼다.\n\n"이 자식이 요즘 말이 많아. 그 말로 버티는 거면, 버티는 거지."\n\n민수가 내 옆에서 계속 웃고 있었다.';
+        return '관장님이 대진표 대신 스파링 상대 이름을 보냈다.\n\n"네가 괜찮다며. 그럼 두 라운드만 서 봐."\n\n링에 올라서자, 어제 답장할 때의 그 자신감이 조금씩 빠져나갔다.';
+      },
+      get choices() {
+        var b = (box() || { chat: {} }).chat.co;
+        if (b === 'honest') return [
+          { label: '재활 루틴을 그대로 따른다', note: '몸을 먼저', hint: '피로 -14 · 스태미나 +1.2 · 신뢰 +2',
+            after: '의자에 앉아 한 시간을 이야기했다. 링에 서지 않은 날 중에 제일 긴 하루였다.',
+            eff: function () { S.fatigue = clamp(num(S.fatigue) - 14, 0, 100); addStat('sta', 1.2); addTrust(2); axis('truth', 1); return { text: '관장님이 어깨를 눌러 주며 말했다. "아픈 걸 아는 게 실력이야. 아까 그 말, 그거 잘한 거다."\n\n그날 밤은 처음으로 일찍 잤다.' }; } },
+          { label: '괜찮아졌다며 스파링을 청한다', note: '링이 먼저', hint: '파워 +1.4 · 피로 +12',
+            after: '아픈 곳을 말해 놓고, 그곳을 먼저 내줬다. 관장님은 말리지 않았다.',
+            eff: function () { addStat('pow', 1.4); S.fatigue = clamp(num(S.fatigue) + 12, 0, 100); axis('ring', 1); return { text: '두 라운드를 서고 나서 계단에 앉았다. 관장님이 얼음주머니를 던져 주며 한마디 했다.\n\n"말은 잘했는데, 몸은 아직이야."' }; } }
+        ];
+        if (b === 'joke') return [
+          { label: '회식에 끝까지 남는다', note: '사람들 사이', hint: '팬 +4 · 동기 +5 · 피로 +6',
+            after: '웃는 얼굴로 집에 돌아와서, 혼자 있을 때 잠깐 조용해졌다.',
+            eff: function () { S.fans = num(S.fans) + 4; S.motiv = clamp(num(S.motiv) + 5, 0, 100); S.fatigue = clamp(num(S.fatigue) + 6, 0, 100); axis('show', 1); return { text: '민수가 내 어깨를 빌려 걸어 나왔다. "너, 웃을 때 제일 낫다."\n\n관장님은 계산대에서 뒤돌아 한 번 웃어 줬다.' }; } },
+          { label: '한 잔만 하고 훈련 이야기로 돌린다', note: '내일 아침', hint: '신뢰 +2 · 기술 +0.8',
+            after: '웃음은 짧게, 이야기는 길게. 그게 요즘 내 방식이었다.',
+            eff: function () { addTrust(2); addStat('tec', 0.8); axis('ring', 1); return { text: '관장님과 마지막까지 남아 미트 이야기를 했다. 손 모양을 두 번 그려 봤다.\n\n"내일 아침, 그거 해 보자."' }; } }
+        ];
+        return [
+          { label: '두 라운드, 끝까지 서 본다', note: '괜찮다고 했으니까', hint: '파워 +1.2 · 피로 +14 · 신뢰 +1',
+            after: '괜찮다는 말은, 한 번 하면 지켜야 하는 말이 됐다.',
+            eff: function () { addStat('pow', 1.2); S.fatigue = clamp(num(S.fatigue) + 14, 0, 100); addTrust(1); axis('ring', 1); return { text: '3라운드에 다리가 풀렸다. 그래도 손은 내리지 않았다.\n\n관장님이 벨을 일찍 울렸다. "됐다. 오늘은 충분해."' }; } },
+          { label: '2라운드에서 손을 든다', note: '판단', hint: '기술 +1 · 피로 +5 · 신뢰 +2',
+            after: '손을 드는 데 3초가 걸렸다. 그 3초가 오래 남았다.',
+            eff: function () { addStat('tec', 1.0); S.fatigue = clamp(num(S.fatigue) + 5, 0, 100); addTrust(2); axis('truth', 1); return { text: '관장님이 글러브를 풀어 주며 말했다. "그 3초, 기억해 둬. 그게 네가 아는 거다."' }; } }
+        ];
+      }
+    }),
+    dynChoices({
+      id: 'v919-follow-rv', who: '서도현', title: '대진표 위의 두 이름', img: 'assets/rival-a.png',
+      cond: followCond('rv'),
+      text: function () {
+        var b = (box() || { chat: {} }).chat.rv;
+        if (b === 'cool') return '서도현이 대회 접수처에 서 있었다. 오늘은 먼저 인사를 했다.\n\n"그 영상, 세 번 봤어. 두 번째 훅, 각도가 이상해."\n\n칭찬인지 분석인지 모를 말이었다.';
+        if (b === 'mute') return '체육관 앞 계단. 서도현이 벽에 기대어 있었다.\n\n"읽었으면서 답을 안 하면, 나는 더 생각하게 돼."\n\n"그게 너한테 유리한지 불리한지, 나도 모르겠어."';
+        return '대진표에 우리 두 이름이 나란히 붙었다. 서도현이 내 옆에 와서 그 줄을 손가락으로 짚었다.\n\n"여기서 보자. 그때는 3라운드까지 안 갈 거야."';
+      },
+      get choices() {
+        var b = (box() || { chat: {} }).chat.rv;
+        if (b === 'cool') return [
+          { label: '그 각도를 같이 짚어 본다', note: '링 밖의 대화', hint: '기술 +1.2 · 라이벌 존중 +3',
+            after: '적과 기술을 이야기하는 시간은 이상하게 짧았다.',
+            eff: function () { addStat('tec', 1.2); var v = box(); v.bond.rv.aff = clamp(v.bond.rv.aff + 3, 0, 100); axis('truth', 1); return { text: '둘이 매트에 앉아 손 모양을 그려 봤다. 서도현이 먼저 일어나며 말했다.\n\n"이거, 다음에 만나면 안 쓸 거야. 서로."' }; } },
+          { label: '다음 링에서 보자고 한다', note: '선을 긋는다', hint: '파워 +0.8 · 라이벌 존중 +1',
+            after: '가까워지는 것과 존중하는 것은 다른 일이었다.',
+            eff: function () { addStat('pow', 0.8); var v = box(); v.bond.rv.aff = clamp(v.bond.rv.aff + 1, 0, 100); axis('ring', 1); return { text: '"다음에 보자."\n\n서도현이 웃었다. "그래, 그게 낫겠다."' }; } }
+        ];
+        return [
+          { label: '그 자리에서 악수한다', note: '라이벌을 인정한다', hint: '라이벌 존중 +3 · 동기 +4',
+            after: '작은 손이었다. 그런데 아주 단단했다.',
+            eff: function () { var v = box(); v.bond.rv.aff = clamp(v.bond.rv.aff + 3, 0, 100); v.bond.rv.met = 1; addMet('rv'); S.motiv = clamp(num(S.motiv) + 4, 0, 100); axis('truth', 1); return { text: '"링 위에서는 안 봐준다."\n\n"나도."\n\n악수는 짧았다. 그 짧은 게 오히려 진짜 같았다.' }; } },
+          { label: '한마디 더 얹는다', note: '도발을 돌려준다', hint: '쇼맨십 +1 · 라이벌 존중 +1 · 팬 +3',
+            after: '도발을 돌려주고 나서, 웃음이 먼저 나왔다.',
+            eff: function () { S.fans = num(S.fans) + 3; var v = box(); v.bond.rv.aff = clamp(v.bond.rv.aff + 1, 0, 100); axis('show', 1); return { text: '"3라운드까지 안 갈 거라며. 그 말, 접수처 기자한테도 해 봐."\n\n서도현이 잠깐 웃다가 진짜로 접수처 쪽을 봤다.' }; } },
+          { label: '아무 말 없이 대진표만 뜯어 온다', note: '조용히', hint: '디펜스 +0.8 · 조용한 쪽',
+            after: '말을 아끼는 쪽을 고르면, 이상하게 루트도 조용해진다.',
+            eff: function () { addStat('def', 0.8); return { text: '대진표를 뜯어 가방에 넣고 나왔다. 뒤에서 서도현이 뭐라고 했지만, 돌아보지 않았다.' }; } }
+        ];
+      }
+    }),
+    dynChoices({
+      id: 'v919-follow-mt', who: '동기 민수', title: '새벽 여섯 시의 줄', img: 'assets/bg-river.jpg',
+      cond: followCond('mt'),
+      text: function () {
+        var b = (box() || { chat: {} }).chat.mt;
+        if (b === 'rest') return '민수가 김밥 두 줄을 들고 체육관에 왔다.\n\n"쉬라면서 왜 밥은 안 챙겨. 쉬는 것도 준비가 있어야 되는 거야."\n\n계단에 나란히 앉아서 먹었다.';
+        if (b === 'joke') return '민수가 단톡에 올린 내 농담이 스무 개 넘는 답장을 받았다.\n\n"너 이거로 먹고살아라 진짜."\n\n웃다가, 문득 체육관 벽의 낡은 대진표가 눈에 들어왔다.';
+        return '새벽 여섯 시, 강변. 민수가 벌써 줄을 돌리고 있었다.\n\n"너 늦으면 혼자 뛰려고 했어. 진짜로."\n\n숨이 아직 안 올라왔는데, 벌써 웃음이 났다.';
+      },
+      get choices() {
+        var b = (box() || { chat: {} }).chat.mt;
+        if (b === 'rest') return [
+          { label: '김밥을 다 먹고 한 시간 더 눕는다', note: '완전한 휴식', hint: '피로 -16 · 민수 +4',
+            after: '아무것도 안 한 하루가, 다음 주의 두 배를 만들었다.',
+            eff: function () { S.fatigue = clamp(num(S.fatigue) - 16, 0, 100); var v = box(); v.bond.mv.aff = clamp(v.bond.mv.aff + 4, 0, 100); axis('truth', 1); return { text: '민수가 먼저 일어나며 말했다. "이게 훈련이야. 아무도 안 믿겠지만."\n\n다음 날 계단이 가벼웠다.' }; } },
+          { label: '먹고 바로 러닝으로 나간다', note: '쉬는 날도 몸은 움직인다', hint: '스태미나 +1 · 피로 +4',
+            after: '쉬는 날에도 몸을 놓지 않는 쪽. 그게 습관이 되면 루트도 그쪽으로 간다.',
+            eff: function () { addStat('sta', 1.0); S.fatigue = clamp(num(S.fatigue) + 4, 0, 100); axis('ring', 1); return { text: '민수가 뒤따라 나왔다. "너 진짜 못 쉬는 병이구나."\n\n둘이 웃으면서 세 바퀴를 돌았다.' }; } }
+        ];
+        return [
+          { label: '같이 세 바퀴 더 뛴다', note: '같이 땀', hint: '스태미나 +1.2 · 민수 +5',
+            after: '같이 뛰는 사람이 있으면, 같은 거리도 다르게 느껴졌다.',
+            eff: function () { addStat('sta', 1.2); var v = box(); v.bond.mv.aff = clamp(v.bond.mv.aff + 5, 0, 100); axis('ring', 1); return { text: '"너 요즘 다리 좋아졌다."\n\n민수는 그런 말을 아무렇게나 한다. 그래서 더 정확하다.' }; } },
+          { label: '줄넘기 대신 민수의 폼을 봐 준다', note: '가르치는 쪽', hint: '기술 +0.9 · 민수 +4 · 동기 +3',
+            after: '남을 봐 주는 동안, 내 자세도 조금 고쳐졌다.',
+            eff: function () { addStat('tec', 0.9); var v = box(); v.bond.mv.aff = clamp(v.bond.mv.aff + 4, 0, 100); S.motiv = clamp(num(S.motiv) + 3, 0, 100); return { text: '민수의 어깨가 계속 올라가 있었다. 세 번 말해 주니 네 번째에 고쳐졌다.\n\n"야, 너 강사 해도 되겠다."' }; } },
+          { label: '오늘은 혼자 뛴다', note: '조용히', hint: '스태미나 +0.6 · 조용한 쪽',
+            after: '혼자 뛰는 아침은 말이 없어서 좋았다.',
+            eff: function () { addStat('sta', 0.6); return { text: '민수는 알겠다고 하고 자기 페이스로 나갔다.\n\n발소리 두 개가 조금씩 멀어졌다. 그게 나쁘지 않았다.' }; } }
+        ];
+      }
+    }),
+    dynChoices({
+      id: 'v919-follow-lv', who: '곁의 사람', title: '늦은 밤의 답장', img: 'assets/bg-river.jpg',
+      cond: followCond('lv'),
+      text: function () {
+        var b = (box() || { chat: {} }).chat.lv;
+        var nm = (S && S.love && (window.LOVES || {})[S.love.id] ? LOVES[S.love.id].name : '그 사람');
+        if (b === 'ring') return nm + '이 내 경기 노트를 정리해서 보냈다. 손으로 쓴 글씨가 삐뚤빼뚤했다.\n\n맨 아래에 "이건 내가 본 거고, 네가 아는 건 네가 더 잘 알겠지."라고 적혀 있었다.';
+        if (b === 'joke') return nm + '이 그 농담을 또 꺼내서 나를 웃게 했다.\n\n"너 웃을 때가 제일 낫다는 거, 알지?"\n\n그 말이 하루 종일 남았다.';
+        return '늦은 밤, 메시지가 계속 이어졌다.\n\n' + nm + '이 마지막에 이렇게 보냈다.\n\n"그 자리, 다음엔 안 맞으면 좋겠다. 진짜로."';
+      },
+      get choices() {
+        var b = (box() || { chat: {} }).chat.lv;
+        return [
+          { label: '고맙다고 길게 답한다', note: '받은 마음을 돌려준다', hint: '마음 +5 · 동기 +3',
+            after: '답장을 쓰는 데 이십 분이 걸렸다. 지우고 다시 쓴 문장이 더 좋았다.',
+            eff: function () { if (S.love) S.love.aff = clamp(num(S.love.aff) + 5, 0, 100); S.motiv = clamp(num(S.motiv) + 3, 0, 100); axis('truth', 1); return { text: '답장을 보내고 나서 휴대폰을 뒤집어 놓았다.\n\n다음 날 아침, 답장은 한 줄이었다. "읽었어. 세 번 읽었어."' }; } },
+          { label: '다음 경기로 약속한다', note: '링으로 답한다', hint: '마음 +2 · 파워 +0.8',
+            after: (b === 'ring' ? '기록으로 답하는 쪽을 골랐다. 그게 나다운 대답이었다.' : '말 대신 경기로 답하기로 했다.'),
+            eff: function () { if (S.love) S.love.aff = clamp(num(S.love.aff) + 2, 0, 100); addStat('pow', 0.8); axis('ring', 1); return { text: '"다음 경기, 네가 본 그 자리 안 맞을게."\n\n답장이 바로 왔다. "그거, 무리한 약속이야."\n\n그래도 기분이 좋았다.' }; } }
+        ];
+      }
+    })
+  ];
+
+  /* ------------------------------------------------------------------ 6. 루트 전용 장면 (루트마다 2개) */
+  function routeCond(rid, months) {
+    return function () {
+      if (!S) return false;
+      if (num(S.months) < months) return false;
+      return routeNow() === rid;
+    };
+  }
+  var ROUTE_STORIES = [
+    {
+      id: 'v919-rt-allin-1', who: '관장님', title: '열쇠를 받은 날', img: 'assets/bg-gym.jpg',
+      cond: routeCond('allin', 12),
+      text: function () { return '관장님이 카운터 위에 열쇠 하나를 올려놓았다.\n\n"새벽에 문 열고 들어와라. 대신 불 끄는 건 네 몫이다."\n\n열쇠에는 체육관 이름이 손으로 새겨져 있었다.'; },
+      choices: [
+        { label: '매일 새벽에 나온다', note: '한 길로', hint: '스태미나 +1.2 · 피로 +8 · 신뢰 +2',
+          after: '남들보다 두 시간 먼저 문을 여는 사람이 됐다. 그 두 시간이 나중에 전부 실력이 됐다.',
+          eff: function () { addStat('sta', 1.2); S.fatigue = clamp(num(S.fatigue) + 8, 0, 100); addTrust(2); axis('ring', 1); return { text: '새벽 다섯 시의 체육관은 소리가 다르다. 발소리도, 숨소리도, 줄이 바닥을 치는 소리도.\n\n한 달을 그렇게 열었다.' , card: 'first-glove' }; } },
+        { label: '주말만 나온다', note: '균형', hint: '신뢰 +1 · 기술 +0.8',
+          after: '주말의 두 시간은 짧았지만, 일주일 내내 그 두 시간을 기다렸다.',
+          eff: function () { addTrust(1); addStat('tec', 0.8); axis('truth', 1); return { text: '"주말만 할게요."\n\n관장님은 열쇠를 그대로 밀어 주었다. "그것도 약속이다."' }; } },
+        { label: '열쇠를 돌려준다 · 아직은 이르다', note: '내 몫을 안다', hint: '신뢰 +3 · 동기 +4',
+          after: '맡지 않는 것도 선택이었다. 그 선택을 관장님은 기억했다.',
+          eff: function () { addTrust(3); S.motiv = clamp(num(S.motiv) + 4, 0, 100); axis('truth', 1); return { text: '"아직은 제가 감당 못 할 것 같습니다."\n\n관장님이 열쇠를 주머니에 넣으며 말했다. "그 말, 삼 년 뒤에 다시 해 봐."' }; } }
+      ]
+    },
+    {
+      id: 'v919-rt-allin-2', who: '내 몸', title: '아무도 없는 링', img: 'assets/gym-rise.jpg',
+      cond: routeCond('allin', 24),
+      text: function () { return '불 끄기 전, 링 위에 혼자 섰다. 조명 하나만 켜져 있었다.\n\n어깨가 무겁고, 오른손 새끼손가락이 두 달째 저리다.\n\n한 라운드 더 할 수 있을 것 같았다. 그게 문제였다.'; },
+      choices: [
+        { label: '한 라운드 더 한다', note: '멈추지 않는다', hint: '파워 +1.5 · 피로 +14',
+          after: '링 위에서 혼자 세는 숫자는 아무도 말려 주지 않는다.',
+          eff: function () { addStat('pow', 1.5); S.fatigue = clamp(num(S.fatigue) + 14, 0, 100); axis('ring', 1); return { text: '삼 분이 끝나고 벨이 울리지 않았다. 내가 울린 게 아니었으니까.\n\n계단에서 손이 떨렸다. 그 떨림을 아무에게도 말하지 않았다.' }; } },
+        { label: '오늘은 여기서 내려간다', note: '몸이 먼저', hint: '피로 -12 · 신뢰 +2',
+          after: '내려가는 계단에서, 처음으로 스스로를 말렸다.',
+          eff: function () { S.fatigue = clamp(num(S.fatigue) - 12, 0, 100); addTrust(2); axis('truth', 1); return { text: '글러브를 벗고 불을 껐다.\n\n집에 가는 길에 관장님께 메시지를 보냈다. "오늘은 여기까지 했습니다." 답장은 "잘했다." 세 글자였다.' }; } },
+        { label: '영상으로 남긴다', note: '기록', hint: '팬 +6 · 기술 +0.8',
+          after: '혼자 있는 링을 남겨 두면, 나중에 그 링이 나를 증명한다.',
+          eff: function () { S.fans = num(S.fans) + 6; addStat('tec', 0.8); axis('show', 1); return { text: '휴대폰을 세워 두고 한 라운드를 찍었다. 나중에 보니, 그날의 폼이 제일 좋았다.' }; } }
+      ]
+    },
+    {
+      id: 'v919-rt-study-1', who: '담임 선생님', title: '교실 창밖의 링', img: 'assets/gym-school.jpg',
+      cond: routeCond('study', 9),
+      text: function () { return '담임 선생님이 성적표를 책상 위에 놓았다.\n\n"복싱 한다며. 이번 학기 출석은 봐줬어. 근데 다음엔 못 봐줘."\n\n창밖 운동장에서 체육 시간이 한창이었다.'; },
+      choices: [
+        { label: '방과 후에 남아 공부한다', note: '성적 먼저', hint: '학업 +2 · 신뢰 +1',
+          after: '교실에 남은 두 시간이, 링 위의 삼 분을 지켜 주었다.',
+          eff: function () { axis('study', 2); addTrust(1); S.study = num(S.study) - 1 < 0 ? 0 : num(S.study) - 1; return { text: '선생님이 문제집 한 권을 밀어 주었다. "이거 다 풀면 나한테 말해."\n\n그날 밤 열한 시까지 풀었다. 손이 아팠는데, 다른 이유로 아팠다.' }; } },
+        { label: '대회가 있다고 먼저 말한다', note: '링 먼저', hint: '링 +2 · 신뢰 -1 · 동기 +3',
+          after: '솔직하게 말한 대신, 교실에서의 자리가 조금 좁아졌다.',
+          eff: function () { axis('ring', 2); addTrust(-1); S.motiv = clamp(num(S.motiv) + 3, 0, 100); S.school = num(S.school) + 1; return { text: '"대회요? 그게 공부보다 중요해?"\n\n"지금은요."\n\n선생님은 한참 나를 보다가 성적표를 서랍에 넣었다.' }; } },
+        { label: '아직 아무것도 정하지 않는다', note: '솔직하게', hint: '정직 +2 · 동기 +2',
+          after: '정하지 않은 채로 두는 것도, 그 나이에는 하나의 대답이었다.',
+          eff: function () { axis('truth', 2); S.motiv = clamp(num(S.motiv) + 2, 0, 100); return { text: '"모르겠습니다. 둘 다 하고 싶어서요."\n\n선생님이 조금 웃었다. "그 말은, 둘 다 못 한다는 말이야. 알지?"\n\n"네."' }; } }
+      ]
+    },
+    {
+      id: 'v919-rt-study-2', who: '관장님', title: '야자 끝난 체육관', img: 'assets/bg-gym.jpg',
+      cond: routeCond('study', 18),
+      text: function () { return '야자가 끝나고 체육관에 들렀다. 밤 열 시인데 불이 켜져 있었다.\n\n관장님이 미트를 들고 서서 말했다.\n\n"이 시간에 올 줄 알았다. 삼십 분만 해."'; },
+      choices: [
+        { label: '매일 밤 삼십 분을 만든다', note: '두 개를 같이', hint: '링 +1.5 · 기술 +1 · 피로 +10',
+          after: '하루에 삼십 분씩. 그 삼십 분이 시험 기간에도 끊기지 않았다.',
+          eff: function () { axis('ring', 1); axis('study', 1); addStat('tec', 1.0); S.fatigue = clamp(num(S.fatigue) + 10, 0, 100); return { text: '집에 가면 열두 시였다. 다음 날 아침 수업은 늘 졸렸다.\n\n그래도 성적은 떨어지지 않았다. 그게 제일 이상했다.' }; } },
+        { label: '시험 기간엔 쉬겠다고 말한다', note: '경계를 긋는다', hint: '학업 +2 · 신뢰 +2',
+          after: '경계를 그어 두면, 지킬 수 있는 것이 생긴다.',
+          eff: function () { axis('study', 2); addTrust(2); return { text: '"시험 두 주 전엔 안 올게요."\n\n관장님이 미트를 내리며 고개를 끄덕였다. "그 말, 지켜라. 지키는 놈이 오래 한다."' }; } },
+        { label: '미안하다고 말한다', note: '마음', hint: '신뢰 +3 · 동기 +3',
+          after: '미안하다는 말은, 자주 하면 값이 떨어진다. 그래서 한 번만 했다.',
+          eff: function () { addTrust(3); S.motiv = clamp(num(S.motiv) + 3, 0, 100); axis('truth', 1); return { text: '"요즘 자주 못 와서 죄송합니다."\n\n관장님이 웃었다. "미안하면 와. 그것만 해."' }; } }
+      ]
+    },
+    {
+      id: 'v919-rt-survive-1', who: '사장님', title: '두 개의 시간표', img: 'assets/p2/bg-street.webp',
+      cond: routeCond('survive', 9),
+      text: function () { return '계산대 위에 시간표가 두 장 펼쳐져 있었다. 하나는 학교, 하나는 알바.\n\n사장님이 펜을 들며 말했다.\n\n"둘 중 하나는 접어야 될 것 같은데."\n\n회비 봉투가 주머니에서 구겨진 채로 만져졌다.'; },
+      choices: [
+        { label: '알바를 한 번 더 늘린다', note: '돈이 먼저', hint: '돈 +90,000 · 피로 +16 · 생활 +2',
+          after: '지갑이 두꺼워지는 만큼, 링에 서는 날이 줄었다.',
+          eff: function () { S.money = num(S.money) + 90000; S.fatigue = clamp(num(S.fatigue) + 16, 0, 100); axis('money', 2); return { text: '한 달에 스무 번 계산대에 섰다. 회비는 밀리지 않았다.\n\n대신 스파링 날짜를 두 번 넘겼다. 관장님은 아무 말도 안 했다.' }; } },
+        { label: '훈련 날은 비워 둔다', note: '링을 지킨다', hint: '링 +2 · 돈 +20,000',
+          after: '돈은 덜 모였지만, 계단은 계속 올라갔다.',
+          eff: function () { axis('ring', 2); S.money = num(S.money) + 20000; return { text: '"훈련 날은 안 들어갈게요."\n\n사장님이 시간표에 동그라미를 쳐 줬다. "그 날은 내가 다른 사람 쓴다."\n\n그 말이 고마웠다.' }; } },
+        { label: '관장님께 회비를 미룬다고 말한다', note: '솔직하게', hint: '정직 +2 · 신뢰 +2 · 돈 +40,000',
+          after: '숨기지 않으니, 미안함도 절반이 됐다.',
+          eff: function () { axis('truth', 2); addTrust(2); S.money = num(S.money) + 40000; return { text: '"이번 달은 회비를 다음으로 미룰 수 있을까요."\n\n관장님이 장부에 한 줄 적었다. "적어 뒀다. 잊지 마라."\n\n그 한 줄이 나를 계속 체육관에 서게 했다.' }; } }
+      ]
+    },
+    {
+      id: 'v919-rt-survive-2', who: '내 방', title: '월말의 계산기', img: 'assets/room-t0.jpg',
+      cond: routeCond('survive', 18),
+      text: function () { return '방 바닥에 영수증을 펼쳐 놓고 계산기를 두드렸다.\n\n교통비, 회비, 붕대, 밥. 남은 돈은 만 원도 안 됐다.\n\n새 글러브 값은 대충 계산해도 세 달치였다.'; },
+      choices: [
+        { label: '야간 알바를 하나 더 넣는다', note: '몸을 더 쓴다', hint: '돈 +120,000 · 피로 +22',
+          after: '몸을 담보로 돈을 빌리는 셈이었다. 이자는 나중에 온다.',
+          eff: function () { S.money = num(S.money) + 120000; S.fatigue = clamp(num(S.fatigue) + 22, 0, 100); axis('money', 2); return { text: '새벽 두 시에 집에 와서 씻지도 못하고 잤다.\n\n그 주 금요일, 줄넘기하다가 발목이 접혔다. 하루를 쉬었다.' }; } },
+        { label: '중고 글러브를 산다', note: '아껴서 산다', hint: '돈 -45,000 · 기술 +0.8',
+          after: '중고 글러브의 냄새는 누군가의 땀 냄새였다. 그게 이상하게 힘이 됐다.',
+          eff: function () { S.money = num(S.money) - 45000; addStat('tec', 0.8); axis('money', 1); return { text: '당근마켓에서 판매자와 만났다. 고등학생이었다.\n\n"이거로 시합 나가서 이겼어요."\n\n그 말을 듣고 샀다. 값은 깎지 않았다.' }; } },
+        { label: '관장님께 빌린다', note: '빌리는 것의 무게', hint: '돈 +80,000 · 신뢰 -2 · 동기 +5',
+          after: '빌린 돈은 갚으면 끝이지만, 빌린 마음은 그렇지 않았다.',
+          eff: function () { S.money = num(S.money) + 80000; addTrust(-2); S.motiv = clamp(num(S.motiv) + 5, 0, 100); axis('truth', 1); return { text: '관장님이 지갑을 열다 말고 물었다. "이거, 갚을 자신 있어?"\n\n"네."\n\n"그럼 빌려주지. 대신 다음 대회는 나가라."' }; } }
+      ]
+    },
+    {
+      id: 'v919-rt-show-1', who: '지역 방송', title: '카메라 앞의 아이', img: 'assets/arena-local.webp',
+      cond: routeCond('show', 12),
+      text: function () { return '대회장 한쪽에 카메라가 또 세워졌다. 이번엔 지역 방송이다.\n\n기자가 내 이름을 정확히 불렀다. "이번 대회, 몇 라운드에 끝낼 생각이세요?"\n\n뒤에서 관장님이 팔짱을 끼고 있었다.'; },
+      choices: [
+        { label: '크게 말한다 · 2라운드', note: '이름을 알린다', hint: '팬 +16 · 쇼맨십 +2',
+          after: '카메라 앞에서 한 말은, 링 위에서 갚아야 한다.',
+          eff: function () { S.fans = num(S.fans) + 16; axis('show', 2); return { text: '"2라운드 안에 끝내겠습니다."\n\n기자가 웃었다. 관장님은 웃지 않았다.\n\n다음 날 지역 신문에 그 말이 그대로 실렸다.' }; } },
+        { label: '짧게 인사만 한다', note: '말은 링에서', hint: '링 +1 · 기술 +0.8',
+          after: '짧게 말하는 쪽을 고르면 카메라는 빨리 떠난다. 대신 링이 오래 남는다.',
+          eff: function () { axis('ring', 1); addStat('tec', 0.8); return { text: '"열심히 하겠습니다."\n\n기자가 조금 아쉬운 얼굴로 카메라를 내렸다. 관장님이 고개를 한 번 끄덕였다.' }; } },
+        { label: '관장님을 먼저 부른다', note: '혼자 만든 게 아니다', hint: '신뢰 +5 · 팬 +6',
+          after: '나를 만든 사람을 먼저 부르는 말은, 익숙해지지 않았다.',
+          eff: function () { addTrust(5); S.fans = num(S.fans) + 6; axis('truth', 2); return { text: '"저를 여기까지 만든 분이 옆에 계십니다."\n\n카메라가 관장님을 잡았다. 관장님은 손을 저었지만, 귀가 빨개져 있었다.' }; } }
+      ]
+    },
+    {
+      id: 'v919-rt-show-2', who: '관중석', title: '관중석의 이름', img: 'assets/arena-pro.webp',
+      cond: routeCond('show', 20),
+      text: function () { return '링에 오르기 전, 관중석에서 내 이름이 들렸다.\n\n한 번이었다가, 세 번이 됐다.\n\n누가 만든 피켓에는 내 이름이 삐뚤빼뚤하게 적혀 있었다.'; },
+      choices: [
+        { label: '손을 든다', note: '답한다', hint: '팬 +12 · 쇼맨십 +2',
+          after: '손을 드는 데 이제 망설임이 없었다. 그게 달라진 점이었다.',
+          eff: function () { S.fans = num(S.fans) + 12; axis('show', 2); return { text: '관중석이 한 번 크게 소리쳤다.\n\n그 소리를 등지고 링에 올랐다. 이상하게 등이 따뜻했다.' }; } },
+        { label: '링에만 집중한다', note: '소리는 소리일 뿐', hint: '디펜스 +1 · 기술 +0.8',
+          after: '소리를 지우는 법을 배우면, 링이 조용해진다.',
+          eff: function () { addStat('def', 1.0); addStat('tec', 0.8); axis('ring', 1); return { text: '이어폰을 끼지 않았는데도 소리가 멀리 들렸다.\n\n첫 라운드, 잽 세 개를 정확히 맞혔다.' }; } },
+        { label: '경기 뒤에 답장을 쓴다', note: '마음을 남긴다', hint: '팬 +4 · 정직 +2 · 동기 +4',
+          after: '피켓을 만든 사람에게 답을 쓰는 일은, 생각보다 오래 걸렸다.',
+          eff: function () { S.fans = num(S.fans) + 4; axis('truth', 2); S.motiv = clamp(num(S.motiv) + 4, 0, 100); return { text: '경기 뒤 SNS에 짧게 올렸다. "피켓 봤어요. 진짜로."\n\n다음 날 답이 달렸다. "그 말 하려고 세 시간 기다렸어요."' }; } }
+      ]
+    },
+    {
+      id: 'v919-rt-quiet-1', who: '새벽 강변', title: '아무도 보지 않는 아침', img: 'assets/bg-river.jpg',
+      cond: routeCond('quiet', 6),
+      text: function () { return '아무도 없는 강변. 발소리만 규칙적으로 울린다.\n\n누가 보는 사람도, 기록하는 사람도 없다.\n\n이 시간이 요즘 제일 좋았다.'; },
+      choices: [
+        { label: '그냥 계속한다', note: '말 없이', hint: '스태미나 +0.8 · 피로 +3',
+          after: '아무 일도 일어나지 않는 아침이 쌓여서, 어느 날 몸이 달라져 있었다.',
+          eff: function () { addStat('sta', 0.8); S.fatigue = clamp(num(S.fatigue) + 3, 0, 100); return { text: '오늘도 같은 거리를 같은 속도로 뛰었다.\n\n집에 돌아가 씻고 밥을 먹고 학교에 갔다. 그게 전부였다.' }; } },
+        { label: '발소리를 줄인다', note: '조용히', hint: '디펜스 +0.6',
+          after: '소리를 죽이는 법을 배우면, 링 위에서도 상대가 먼저 움직인다.',
+          eff: function () { addStat('def', 0.6); return { text: '발을 살짝 앞으로 디뎠다. 소리가 거의 사라졌다.\n\n이상하게 그날 밤 잠이 잘 왔다.' }; } },
+        { label: '오늘은 쉰다', note: '쉬는 것도 루틴', hint: '피로 -8 · 동기 +2',
+          after: '쉬는 날을 스스로 정하는 것도 조용한 사람의 방식이었다.',
+          eff: function () { S.fatigue = clamp(num(S.fatigue) - 8, 0, 100); S.motiv = clamp(num(S.motiv) + 2, 0, 100); return { text: '이불 속에서 천장을 봤다. 아무것도 안 했다.\n\n그 하루가 다음 주의 세 아침을 만들었다.' }; } }
+      ]
+    },
+    {
+      id: 'v919-rt-quiet-2', who: '체육관 계단', title: '계단 난간의 이름표', img: 'assets/bg-gym.jpg',
+      cond: routeCond('quiet', 16),
+      text: function () { return '체육관 계단 난간에 작은 이름표가 붙어 있었다. 내 이름이었다.\n\n관장님이 손으로 쓴 것이 분명했다.\n\n"여기 매일 올라오는 놈 이름은 붙여 둔다."'; },
+      choices: [
+        { label: '아무 말 없이 지나간다', note: '조용히', hint: '신뢰 +1',
+          after: '고맙다는 말을 아끼는 대신, 다음 날도 같은 시간에 올라갔다.',
+          eff: function () { addTrust(1); return { text: '이름표를 한 번 만지고 계단을 올랐다.\n\n그날도 줄넘기부터 했다.' }; } },
+        { label: '고맙다고 말한다', note: '한 번은 말한다', hint: '신뢰 +2 · 동기 +3',
+          after: '말해 두면, 그 이름표가 나중에 내 것을 증명한다.',
+          eff: function () { addTrust(2); S.motiv = clamp(num(S.motiv) + 3, 0, 100); return { text: '"…감사합니다."\n\n관장님이 미트를 들다 말고 고개를 끄덕였다. "그 말, 오랜만에 듣네."' }; } },
+        { label: '새 이름표를 하나 더 붙인다', note: '다음 사람 몫', hint: '팬 +2 · 동기 +2',
+          after: '빈자리에 이름을 붙여 두는 일. 그게 이 체육관의 방식이었다.',
+          eff: function () { S.fans = num(S.fans) + 2; S.motiv = clamp(num(S.motiv) + 2, 0, 100); return { text: '빈 이름표 하나를 만들어 옆자리에 붙였다.\n\n누가 채울지 몰랐다. 그냥 그렇게 해 두고 싶었다.' }; } }
+      ]
+    }
+  ];
+
+  /* ------------------------------------------------------------------ 7. 곁의 사람들 — 김보라 · 윤서아 · 서도현 · 민수 */
+  var PEOPLE = {
+    bora: { id: 'bora', n: '김보라', role: '같은 반 · 웃음이 큰 아이', img: 'assets/love-d.jpg',
+      like: '먹을 것 · 웃긴 이야기', kind: 'friend', em: '보' },
+    seoa: { id: 'seoa', n: '윤서아', role: '체육관 매니저 · 조용한 응원', img: 'assets/love-s.jpg',
+      like: '조용한 응원 · 진지한 이야기', kind: 'friend', em: '서' },
+    mv: { id: 'mv', n: '박민수', role: '체육관 동기 · 같은 시간표', img: '', like: '같이 뛰기 · 농담', kind: 'friend', em: '민' },
+    rv: { id: 'rv', n: '서도현', role: '라이즈 복싱 클럽 · 라이벌', img: 'assets/rival-a.png', like: '승부 · 진짜 이야기', kind: 'rival', em: '서' }
+  };
+  V919.PEOPLE = PEOPLE;
+
+  function bondState(id) { var v = box(); if (!v) return { aff: 0, met: 0, at: -99 }; return v.bond[id]; }
+  V919.bond = bondState;
+  function bondLabel(id) {
+    var b = bondState(id), p = PEOPLE[id];
+    if (!b.met) return '아직 만나지 못함';
+    if (id === 'rv') return '라이벌 · 존중 ' + Math.round(b.aff);
+    if (id === 'mv') return '동기 · 친분 ' + Math.round(b.aff);
+    if (S && S.love && S.love.id === id) return '곁에 있는 사람';
+    if (b.aff >= 60) return '가까운 사이 ' + Math.round(b.aff);
+    if (b.aff >= 30) return '친구 ' + Math.round(b.aff);
+    return '아는 사이 ' + Math.round(b.aff);
+  }
+  V919.bondLabel = bondLabel;
+
+  /* 만남 장면 (이벤트) — 학생 시기는 우정·응원만 */
+  var BOND_STORIES = [
+    {
+      id: 'v919-bora-1', who: '김보라', title: '과자 봉지', img: 'assets/love-d.jpg',
+      cond: function () { if (!S || (S.age || 13) > 19) return false; if (num(S.months) < 6) return false; var b = bondState('bora'); return !b.met; },
+      text: function () { return '쉬는 시간, 복도 끝. 같은 반 김보라가 과자 봉지를 들고 서 있었다.\n\n"너 매일 그거 들고 다니지. 뭐야, 그 무거운 거."\n\n글러브 가방이었다. 처음으로 누가 그걸 먼저 물었다.'; },
+      choices: [
+        { label: '웃으면서 과자를 받는다', note: '먼저 손을 내민다', hint: '보라 +8 · 동기 +3',
+          after: '그날부터 쉬는 시간마다 복도 끝에서 이야기를 했다. 링 이야기를 웃으면서 들어 주는 사람은 처음이었다.',
+          eff: function () { var b = bondState('bora'); b.aff = clamp(b.aff + 8, 0, 100); b.met = 1; b.at = num(S.months); b.seen = num(S.months); addMet('bora'); S.motiv = clamp(num(S.motiv) + 3, 0, 100); axis('show', 1); return { text: '"한 개만."\n\n"두 개 줘도 돼."\n\n보라가 크게 웃었다. 복도가 시끄러워서 선생님이 한 번 쳐다봤다.' }; } },
+        { label: '먼저 이름을 부른다', note: '먼저 다가간다', hint: '보라 +6 · 신뢰 +1',
+          after: '이름을 먼저 부르는 쪽이 되면, 다음에도 그렇게 된다.',
+          eff: function () { var b = bondState('bora'); b.aff = clamp(b.aff + 6, 0, 100); b.met = 1; b.at = num(S.months); b.seen = num(S.months); addMet('bora'); axis('truth', 1); return { text: '"보라야."\n\n"…어, 왜."\n\n"그거, 내 글러브 가방이야."\n\n보라가 과자를 하나 더 건네며 말했다. "무거워 보여서."' }; } },
+        { label: '다음에 말을 건다', note: '조금 미룬다', hint: '보라 +2',
+          after: '미룬 인사는 다음 주에야 했다. 그 사이에 보라는 세 번 먼저 웃어 줬다.',
+          eff: function () { var b = bondState('bora'); b.aff = clamp(b.aff + 2, 0, 100); b.at = num(S.months); axis('truth', 1); return { text: '고개만 끄덕이고 지나갔다.\n\n다음 날 아침, 책상 위에 과자 봉지가 하나 놓여 있었다.' }; } }
+      ]
+    },
+    {
+      id: 'v919-bora-2', who: '김보라', title: '체육대회 계주', img: 'assets/gym-school.jpg',
+      cond: function () { if (!S || (S.age || 13) > 19) return false; var b = bondState('bora'); return b.met && b.aff >= 8 && num(S.months) >= 3; },
+      text: function () { return '체육대회 마지막 계주. 내 차례에서 두 명을 앞질렀다.\n\n결승선을 지나는데 관중석에서 내 이름이 들렸다.\n\n김보라가 뛰어 내려오고 있었다. 손에 물병을 들고.'; },
+      choices: [
+        { label: '같이 급식 먹자고 한다', note: '먹을 것', hint: '보라 +7 · 동기 +3',
+          after: '급식 tray 두 개를 나란히 놓고 앉았다. 그게 그날의 전부였는데, 기억에 오래 남았다.',
+          eff: function () { var b = bondState('bora'); b.aff = clamp(b.aff + 7, 0, 100); b.seen = num(S.months); S.motiv = clamp(num(S.motiv) + 3, 0, 100); axis('show', 1); return { text: '"급식 먹자."\n\n"지금?"\n\n"그래 지금."\n\n보라가 제 tray에서 반찬을 두 개 옮겨 줬다.' }; } },
+        { label: '고맙다고 한다 · 물병 받으며', note: '진지하게', hint: '보라 +5 · 신뢰 +1',
+          after: '고맙다는 말을 제대로 하는 연습을 그때부터 했다.',
+          eff: function () { var b = bondState('bora'); b.aff = clamp(b.aff + 5, 0, 100); b.seen = num(S.months); addTrust(1); axis('truth', 1); return { text: '"뛰는 거, 진짜 빨랐어."\n\n보라가 물병을 내밀며 말했다. 손이 조금 떨리고 있었다.\n\n"고마워. 진짜로."' }; } },
+        { label: '다른 친구들과 어울린다', note: '여럿이서', hint: '보라 +3 · 팬 +2',
+          after: '여럿이 있는 자리에서 보라는 늘 조금 멀리서 웃고 있었다.',
+          eff: function () { var b = bondState('bora'); b.aff = clamp(b.aff + 3, 0, 100); b.seen = num(S.months); S.fans = num(S.fans) + 2; return { text: '반 친구들끼리 운동장에 둘러앉았다. 보라는 조금 떨어진 자리에 앉아 과자를 나눠 줬다.\n\n그날 그 자리가 조금 어색했다.' }; } }
+      ]
+    },
+    {
+      id: 'v919-seoa-1', who: '윤서아', title: '수건과 물병', img: 'assets/love-s.jpg',
+      cond: function () { if (!S || num(S.months) < 5) return false; var b = bondState('seoa'); return !b.met; },
+      text: function () { return '라운드가 끝날 때마다 물병이 손에 쥐어져 있다. 누가 놓고 가는지 한 번도 못 봤다.\n\n오늘은 봤다. 윤서아가 수건을 개다가 고개를 들었다.\n\n"…잘 싸우고 있어요."'; },
+      choices: [
+        { label: '고맙다고 짧게 말한다', note: '진지하게', hint: '서아 +8 · 신뢰 +1',
+          after: '짧게 고맙다고 말하는 것. 그게 서아에게 통하는 유일한 방식이라는 걸 금방 알았다.',
+          eff: function () { var b = bondState('seoa'); b.aff = clamp(b.aff + 8, 0, 100); b.met = 1; b.at = num(S.months); b.seen = num(S.months); addMet('seoa'); addTrust(1); axis('truth', 1); return { text: '"고마워."\n\n윤서아가 수건을 더 빨리 개었다. 귀가 빨갛다. 물병이 평소보다 차가웠다.' }; } },
+        { label: '물값은 어떻게 드릴까요', note: '농담', hint: '서아 +4 · 동기 +2',
+          after: '농담은 어색함을 풀었지만, 서아는 그 뒤로 조금 조용해졌다.',
+          eff: function () { var b = bondState('seoa'); b.aff = clamp(b.aff + 4, 0, 100); b.met = 1; b.at = num(S.months); b.seen = num(S.months); addMet('seoa'); S.motiv = clamp(num(S.motiv) + 2, 0, 100); axis('show', 1); return { text: '"물값은 어떻게 드려요?"\n\n윤서아가 잠깐 웃었다. "우승하면 받을게요."\n\n그날 훈련이 이상하게 잘 됐다.' }; } },
+        { label: '다음에도 부탁한다', note: '거리를 두며', hint: '서아 +6 · 스태미나 +0.5',
+          after: '부탁하는 쪽이 되면, 다음에도 만날 이유가 생긴다.',
+          eff: function () { var b = bondState('seoa'); b.aff = clamp(b.aff + 6, 0, 100); b.met = 1; b.at = num(S.months); b.seen = num(S.months); addMet('seoa'); addStat('sta', 0.5); return { text: '"다음에도 부탁해."\n\n윤서아가 고개를 끄덕였다. 그게 다였다. 그런데 그게 좋았다.' }; } }
+      ]
+    },
+    {
+      id: 'v919-seoa-2', who: '윤서아', title: '수건 위의 메모', img: 'assets/bg-gym.jpg',
+      cond: function () { var b = bondState('seoa'); return b.met && b.aff >= 10 && num(S.months) >= 3; },
+      text: function () { return '수건 위에 접힌 메모가 있었다.\n\n"3라운드에 오른 어깨, 두 번 내려갔어요. 영상 봤는데, 그거 피로 때문인 것 같아요."\n\n글씨가 아주 작고 가지런했다.'; },
+      choices: [
+        { label: '같이 영상을 본다', note: '진지한 이야기', hint: '서아 +7 · 기술 +0.9',
+          after: '같이 화면을 보는 시간은 말이 적었다. 그 적음이 편했다.',
+          eff: function () { var b = bondState('seoa'); b.aff = clamp(b.aff + 7, 0, 100); b.seen = num(S.months); addStat('tec', 0.9); axis('truth', 1); return { text: '체육관 구석에서 휴대폰을 같이 봤다. 윤서아가 화면을 세 번 되돌렸다.\n\n"여기요. 여기서 어깨가 먼저 내려가요."\n\n맞는 말이었다.' }; } },
+        { label: '강변을 같이 걷는다', note: '일상 교류', hint: '서아 +6 · 동기 +3',
+          after: '별 이야기, 시험 이야기, 링 이야기. 그 셋이면 한 시간이 금방 갔다.',
+          eff: function () { var b = bondState('seoa'); b.aff = clamp(b.aff + 6, 0, 100); b.seen = num(S.months); S.motiv = clamp(num(S.motiv) + 3, 0, 100); return { text: '체육관 불을 끄고 같이 걸어 나왔다. 윤서아는 걸으면서도 계속 수건을 접었다 폈다 했다.\n\n"그거, 왜 계속 접어요?"\n\n"…습관이요."' }; } },
+        { label: '훈련이 있어서 다음에 본다', note: '링 먼저', hint: '서아 +2 · 기술 +0.6',
+          after: '미룬 대화는 다음 주에 했다. 서아는 기다려 줬다.',
+          eff: function () { var b = bondState('seoa'); b.aff = clamp(b.aff + 2, 0, 100); b.seen = num(S.months); addStat('tec', 0.6); axis('ring', 1); return { text: '"미안, 오늘은 훈련이 있어."\n\n"네. 저기 앉아 있을게요."\n\n그날 미트를 치면서, 구석에 앉은 사람이 계속 눈에 들어왔다.' }; } }
+      ]
+    },
+    {
+      id: 'v919-rv-1', who: '서도현', title: '악수', img: 'assets/rival-a.png',
+      cond: function () { var rv = rivalState(); if (!rv || rv.meets < 1) return false; return !bondState('rv').met; },
+      text: function () { return '경기가 끝나고 라커룸 복도. 서도현이 글러브를 벗은 손을 내밀었다.\n\n"오늘은 네가 빨랐어."\n\n그 손은 생각보다 작았다.'; },
+      choices: [
+        { label: '악수한다', note: '라이벌을 인정한다', hint: '존중 +4 · 동기 +4',
+          after: '악수는 짧았다. 그 짧은 게 오히려 진짜 같았다.',
+          eff: function () { var b = bondState('rv'); b.aff = clamp(b.aff + 4, 0, 100); b.met = 1; b.at = num(S.months); b.seen = num(S.months); addMet('rv'); S.motiv = clamp(num(S.motiv) + 4, 0, 100); axis('truth', 1); return { text: '손바닥에 굳은살이 있었다. 나와 같은 자리에 있었다.\n\n"다음엔 안 봐준다."\n\n"그래."' }; } },
+        { label: '어깨를 한 번 친다', note: '말 없이', hint: '존중 +3 · 팬 +3',
+          after: '말 대신 어깨. 그게 서도현에게는 통했다.',
+          eff: function () { var b = bondState('rv'); b.aff = clamp(b.aff + 3, 0, 100); b.met = 1; b.at = num(S.months); b.seen = num(S.months); addMet('rv'); S.fans = num(S.fans) + 3; axis('show', 1); return { text: '어깨를 한 번 쳤다. 서도현이 조금 놀란 얼굴을 했다.\n\n"…뭐야."\n\n"잘 싸웠어."' }; } },
+        { label: '고개만 끄덕인다', note: '거리를 둔다', hint: '존중 +1 · 디펜스 +0.6',
+          after: '거리를 둔 채로도 라이벌은 라이벌이었다.',
+          eff: function () { var b = bondState('rv'); b.aff = clamp(b.aff + 1, 0, 100); b.met = 1; b.at = num(S.months); b.seen = num(S.months); addMet('rv'); addStat('def', 0.6); axis('ring', 1); return { text: '고개만 끄덕이고 지나갔다. 복도 끝에서 한 번 돌아봤다. 서도현이 아직 서 있었다.' }; } }
+      ]
+    },
+    {
+      id: 'v919-rv-2', who: '서도현', title: '라이벌의 체육관', img: 'assets/gym-steel.jpg',
+      cond: function () { var b = bondState('rv'); return b.met && b.aff >= 6; },
+      text: function () { return '라이즈 복싱 클럽 문 앞. 서도현이 나를 기다리고 있었다.\n\n"우리 관장님이 너 보고 싶대. 한 번만 와."\n\n벽에는 동양 챔피언 사진이 걸려 있었다.'; },
+      choices: [
+        { label: '들어가서 인사한다', note: '배우러 온다', hint: '존중 +4 · 기술 +1',
+          after: '남의 체육관에서 배운 건 자세 하나였다. 그 하나가 오래 갔다.',
+          eff: function () { var b = bondState('rv'); b.aff = clamp(b.aff + 4, 0, 100); b.seen = num(S.months); addStat('tec', 1.0); axis('truth', 1); return { text: '라이즈 관장님은 말이 없었다. 그냥 내 잽을 세 번 보더니 손목을 잡아 돌렸다.\n\n"이렇게. 이게 다야."\n\n서도현이 옆에서 웃었다.' }; } },
+        { label: '서도현과 같이 친다', note: '같은 링', hint: '존중 +3 · 파워 +0.9 · 피로 +8',
+          after: '같은 링에 서면, 말이 필요 없어진다.',
+          eff: function () { var b = bondState('rv'); b.aff = clamp(b.aff + 3, 0, 100); b.seen = num(S.months); addStat('pow', 0.9); S.fatigue = clamp(num(S.fatigue) + 8, 0, 100); axis('ring', 1); return { text: '두 라운드만 서기로 했다. 세 번째 라운드에 둘 다 숨이 찼다.\n\n"…너, 오늘 좀 달라."\n\n"너도."' }; } },
+        { label: '다음에 오겠다고 한다', note: '지금은 내 체육관', hint: '존중 +1 · 신뢰 +1',
+          after: '내 자리를 지키는 것도 하나의 대답이었다.',
+          eff: function () { var b = bondState('rv'); b.aff = clamp(b.aff + 1, 0, 100); b.seen = num(S.months); addTrust(1); axis('ring', 1); return { text: '"다음에 올게."\n\n서도현이 고개를 끄덕였다. "그래. 대신 다음엔 글러브 들고 와."' }; } }
+      ]
+    }
+  ];
+
+  /* 첫 승과 첫 패 — 한 번만 */
+  var FIRST_RESULT = {
+    id: 'v919-first', who: '대회장', title: '첫 승과 첫 패', img: 'assets/arena-local.webp',
+    cond: function () { if (!S) return false; var fs = S.fights || []; if (!fs.length) return false; return num(S.months) >= 2; },
+    text: function () {
+      var fs = S.fights || [], f = fs[0] || {};
+      if (f.result === '승') return '첫 경기에서 이겼다.\n\n심판이 내 손을 들었고, 관중석은 생각보다 조용했다.\n\n집에 오는 버스에서, 그 조용함이 계속 생각났다. 이긴 사람에게도 이렇게 조용한 거구나.';
+      return '첫 경기에서 졌다.\n\n심판이 상대의 손을 들었다. 링 아래로 내려오는 계단이 유난히 길었다.\n\n대기실에서 글러브를 풀다가, 손이 자꾸 미끄러졌다.';
+    },
+    get choices() {
+      var fs = S.fights || [], f = fs[0] || {};
+      if (f.result === '승') return [
+        { label: '관장님께 먼저 전화한다', note: '혼자 이긴 게 아니다', hint: '신뢰 +4 · 동기 +4',
+          after: '이긴 날의 전화는 짧았다. 그 짧음이 오래 남았다.',
+          eff: function () { addTrust(4); S.motiv = clamp(num(S.motiv) + 4, 0, 100); axis('truth', 1); return { text: '"이겼어요."\n\n관장님이 잠깐 조용하다가 말했다. "그래. 내일 아침 여섯 시다."\n\n전화를 끊고 나서 웃었다. 이게 다인데, 이게 전부였다.' }; } },
+        { label: '기록을 다시 본다', note: '다음 경기', hint: '기술 +1.2 · 디펜스 +0.6',
+          after: '이긴 경기를 세 번 돌려 봤다. 세 번 다 같은 장면에서 멈췄다.',
+          eff: function () { addStat('tec', 1.2); addStat('def', 0.6); axis('ring', 1); return { text: '영상을 보다가 한 장면에서 손을 멈췄다. 2라운드 중반, 상대의 잽이 내 어깨를 스쳤다.\n\n그걸 못 봤다면, 다음엔 다를 거다.' }; } },
+        { label: '다음 날 아무 일도 없던 것처럼 나간다', note: '조용히', hint: '스태미나 +0.8 · 동기 +2',
+          after: '이긴 다음 날도 계단은 같았다. 그게 나를 오래 버티게 했다.',
+          eff: function () { addStat('sta', 0.8); S.motiv = clamp(num(S.motiv) + 2, 0, 100); return { text: '새벽 여섯 시, 같은 계단을 올라갔다. 관장님은 아무 말도 안 했다.\n\n줄넘기 삼백 개부터 시작했다.' }; } }
+      ];
+      return [
+        { label: '관장님께 먼저 전화한다', note: '숨기지 않는다', hint: '신뢰 +3 · 동기 +5',
+          after: '진 날의 전화는 길었다. 관장님은 끊지 않고 들었다.',
+          eff: function () { addTrust(3); S.motiv = clamp(num(S.motiv) + 5, 0, 100); axis('truth', 1); return { text: '"졌어요."\n\n"알아. 봤어."\n\n관장님이 한참 있다가 말했다. "오늘 밥은 먹었냐."\n\n그 말에 목이 잠깐 막혔다.' }; } },
+        { label: '영상을 세 번 다시 본다', note: '다음에 갚는다', hint: '기술 +1.2 · 디펜스 +0.8',
+          after: '지는 경기를 반복해서 보는 건, 아프지만 제일 빠른 길이었다.',
+          eff: function () { addStat('tec', 1.2); addStat('def', 0.8); axis('ring', 1); return { text: '2라운드에서 내 가드가 두 번 내려갔다. 두 번 다 같은 자리였다.\n\n다음 스파링에서 그 자리를 먼저 막았다.' }; } },
+        { label: '글러브를 벗고 계단을 내려간다', note: '조용히', hint: '피로 -10 · 동기 -2',
+          after: '아무 말도 하지 않는 하루가 필요했다. 다음 날 다시 올라갔다.',
+          eff: function () { S.fatigue = clamp(num(S.fatigue) - 10, 0, 100); S.motiv = clamp(num(S.motiv) - 2, 0, 100); return { text: '체육관 불을 끄고 나왔다. 계단이 길었다.\n\n집에 와서 아무것도 안 하고 잤다. 다음 날 아침, 발이 저절로 체육관 쪽으로 갔다.' }; } }
+      ];
+    }
+  };
+
+  /* ------------------------------------------------------------------ 8. 선택의 여운 (기존 주요 기로) */
+  var AFTER = {
+    exam: [
+      '대회 접수증을 버리지 않고 책갈피로 썼다. 그게 그날의 유일한 반항이었다.',
+      '교실은 조용했을 거다. 나는 그 조용함을 뒤로하고 트레이닝복 차림으로 버스에 올랐다.',
+      '몸이 두 개였으면 좋겠다고 처음으로 생각했다. 시험지 위에도, 링 위에도 온전히 서 있지 못했다.'
+    ],
+    dinner: [
+      '식탁의 침묵이 길었다. 그 침묵을 내가 먼저 깨지 않아서, 허락은 더 무거워졌다.',
+      '숟가락을 놓으면서도 엄마 눈을 보지 못했다. 거짓말은 그날 저녁부터 시작됐다.'
+    ],
+    consent: [
+      '관장님이 대신 말해 준 그 전화가, 오히려 나를 더 혼자 서게 만들었다.',
+      '물컵을 쥔 손이 미끄러웠다. 내 입으로 꺼낸 말은 그 뒤로 계속 내 것이었다.'
+    ],
+    firstSpar: [
+      '집에 오는 버스에서 코피 냄새가 났다. 이상하게 기분이 좋았다.',
+      '글러브를 벗은 손이 떨렸다. 무서워서가 아니라, 아직 아쉬워서였다.'
+    ],
+    lateFee: [
+      '받은 돈의 무게를 회비 봉투보다 오래 기억했다.',
+      '첫 월급을 세다가 세 번째 지폐에서 손을 멈췄다. 이게 내 시간이었다.',
+      '그 달 매점 앞을 지날 때마다 시선을 바닥에 두었다. 아무도 모르는 절약이었다.'
+    ],
+    oldMan: [
+      '대답 없는 인사를 사흘 더 했다. 그게 나중에 내 기본기가 됐다.',
+      '등 뒤가 서늘했다. 다음 날에도 그 의자는 비어 있지 않았다.'
+    ],
+    'v97-exam': [
+      '시험지를 채우는 동안 링 소리가 들렸다. 그 소리를 지우는 데 일주일이 걸렸다.',
+      '두 개를 다 잡은 몸은, 다음 주에 열이 났다.',
+      '백지에 이름을 쓰고 교실을 나왔다. 복도가 이상하게 길었다.'
+    ],
+    'v97-allin': [
+      '그날부터 방과 후의 시간이 전부 체육관이 됐다. 교실은 사진처럼 흐려졌다.',
+      '둘 다 한다는 말은, 어느 쪽에서도 쉬지 않는다는 말이었다.',
+      '모른다고 말한 뒤에야, 관장님과 처음으로 같은 높이에서 이야기했다.'
+    ],
+    'v97-night': [
+      '봉투를 가방에 넣고 계산대에 섰다. 그날 밤, 체육관 불은 나보다 일찍 꺼졌다.',
+      '절반만 받는 법을 그때 배웠다. 그게 오래 갔다.',
+      '봉투를 돌려주고 나오는 문이 무거웠다. 대신 계단은 가벼웠다.'
+    ],
+    'v97-mic': [
+      '신문에 실린 내 말을 읽으면서, 그 말을 지킬 자신이 있는지 스스로에게 물었다.',
+      '카메라가 꺼진 뒤에도 입 안이 마른 채로 오래 서 있었다.',
+      '관장님이 손을 저었지만 귀는 빨개져 있었다. 그게 내가 본 첫 번째 답이었다.'
+    ],
+    'v97-solo': [
+      '우산을 접고 걸으면서, 처음으로 다음 주 일정을 내 마음대로 짰다.',
+      '이름을 부르지 않은 그 얼굴이, 한 달 뒤에도 남아 있었다.'
+    ],
+    'seo-meet': [
+      '집에 와서도 손바닥이 땀에 젖어 있었다. 무서움과 기대가 같은 온도였다.',
+      '대진표에 그 이름을 적어 두고, 한 달 동안 그 줄만 봤다.',
+      '다음 날 다섯 시, 강변에는 나 혼자였다. 그래도 나갔다.',
+      '돌아보지 않고 나왔다. 그 선택을 후회한 건 한참 뒤였다.'
+    ],
+    'seo-after': [
+      '악수한 손바닥에 굳은살이 있었다. 나와 같은 자리에 있었다.',
+      '"집에서 그렇게 배웠어." 그 말이 오래 남았다. 미운 사람이 아니게 됐다.',
+      '복도 끝에서 한 번 돌아봤다. 그도 아직 서 있었다.',
+      '국밥 값은 그가 냈다. 다음엔 내가 내겠다고 했더니, 그냥 웃었다.'
+    ]
+  };
+  V919.afterTable = AFTER;
+
+  function afterLine(node, i) {
+    if (!node) return '';
+    var c = node.choices && node.choices[i];
+    if (c && c.after) { try { return typeof c.after === 'function' ? c.after() : String(c.after); } catch (e) { return ''; } }
+    var t = AFTER[node.id];
+    if (t && t[i]) return t[i];
+    return '';
+  }
+  V919.afterFor = function (id, i) {
+    var ev = null;
+    V919_EVENTS.forEach(function (e) { if (e.id === id) ev = e; });
+    var line = '';
+    if (ev) { try { line = afterLine(ev, i); } catch (e) { } }
+    if (!line && AFTER[id] && AFTER[id][i]) line = AFTER[id][i];
+    return line;
+  };
+
+  var _choose919 = window.chooseV5;
+  if (typeof _choose919 === 'function') {
+    window.chooseV5 = function (i) {
+      var node = (window.G2 && G2.storyNode) || null;
+      var line = '';
+      try { line = afterLine(node, i); } catch (e) { line = ''; }
+      var r = _choose919.apply(this, arguments);
+      try {
+        if (line && window.OV) {
+          var sheet = OV.querySelector('.sheet');
+          if (sheet && !sheet.querySelector('.v919-after')) {
+            var d = document.createElement('div');
+            d.className = 'v919-after';
+            d.setAttribute('data-v919-after', '1');
+            d.innerHTML = '<div class="k">이 선택이 남긴 것</div><div class="t">' + esc(line) + '</div>';
+            var cta = sheet.querySelector('button.cta');
+            if (cta && cta.parentNode === sheet) sheet.insertBefore(d, cta);
+            else sheet.appendChild(d);
+          }
+        }
+      } catch (e) { }
+      return r;
+    };
+    if (window.UI) UI.chooseV5 = window.chooseV5;
+  }
+
+  /* ------------------------------------------------------------------ 9. 선수 카드에 루트 힌트 끼워 넣기 */
+  var _pb919 = window.v9PlayerBody;
+  if (typeof _pb919 === 'function') {
+    window.v9PlayerBody = function () {
+      var h = _pb919.apply(this, arguments);
+      try {
+        if (!S) return h;
+        var anchor = '<div class="v97tn">';
+        var i = h.indexOf(anchor);
+        if (i >= 0 && h.indexOf('v919-route') < 0) h = h.slice(0, i) + routeHintHTML() + h.slice(i);
+      } catch (e) { }
+      return h;
+    };
+  }
+
+  /* ------------------------------------------------------------------ 10. 인연 화면에 곁의 사람들 붙이기 */
+  function bondsHTML() {
+    var order = ['bora', 'seoa', 'mv', 'rv'];
+    var rows = order.map(function (id) {
+      var p = PEOPLE[id], b = bondState(id);
+      var face = p.img ? '<img src="' + p.img + '" alt="">' : '<span>' + p.em + '</span>';
+      var can = b.met && b.at !== num(S.months);
+      return '<div class="v919-bc' + (b.met ? '' : ' lock') + '" data-v919-person="' + id + '">' +
+        '<span class="ph">' + face + '</span>' +
+        '<span class="tx"><b>' + esc(p.n) + (id === 'rv' ? '<em>라이벌</em>' : '') + '</b>' +
+        '<s>' + esc(b.met ? p.role : '아직 만나지 못했어요 · ' + p.role) + '</s>' +
+        '<s style="color:' + (b.met ? '#e2b263' : '#8a99ab') + '">' + esc(bondLabel(id)) + '</s>' +
+        '<span class="bar"><i style="width:' + clamp(b.aff, 0, 100) + '%"></i></span></span>' +
+        '<button class="go" ' + (can ? '' : 'disabled') + ' onclick="UI.v919TalkTo(\'' + id + '\')">' +
+        (b.met ? (can ? '이야기' : '이번 달 완료') : '만나기 전') + '</button></div>';
+    }).join('');
+    return '<div class="v97p" style="margin-top:7px"><div class="v97-h"><b>곁의 사람들</b><span>BONDS · PEOPLE</span><i>' +
+      order.filter(function (id) { return bondState(id).met; }).length + ' / 4</i></div>' +
+      '<div class="v919-bonds">' + rows + '</div>' +
+      '<div class="v97-note">성격에 맞는 말을 골라야 조금씩 가까워져요. 한 달에 한 번, 한 칸씩만.</div></div>';
+  }
+  V919.bondsHTML = bondsHTML;
+
+  var _love919 = window.UI && UI.v97Love;
+  if (typeof _love919 === 'function') {
+    UI.v97Love = function () {
+      var r = _love919.apply(this, arguments);
+      try {
+        var sheet = OV && OV.querySelector ? OV.querySelector('.sheet') : null;
+        if (!sheet || sheet.querySelector('[data-v919-bonds]')) return r;
+        var box = document.createElement('div');
+        box.setAttribute('data-v919-bonds', '1');
+        box.innerHTML = bondsHTML();
+        var solo = sheet.querySelector('button[onclick^="UI.v97Solo"]');
+        var cta = sheet.querySelector('button.cta');
+        if (solo && solo.parentNode === sheet) sheet.insertBefore(box, solo);
+        else if (cta && cta.parentNode === sheet) sheet.insertBefore(box, cta);
+        else sheet.appendChild(box);
+      } catch (e) { }
+      return r;
+    };
+  }
+
+  /* 사람별 장면 글 — 친밀도에 따라 조금씩 달라진다 */
+  function sceneText(id) {
+    var b = bondState(id), nm = PEOPLE[id].n;
+    if (id === 'bora') {
+      if (b.aff >= 30) return '쉬는 시간, 보라가 내 책상에 앉았다.\n\n"너 요즘 링에서 맞는 소리 나더라. 무섭지 않아?"\n\n"무섭지. 근데 그게 재밌어."\n\n보라가 한참 나를 보다가 말했다. "그런 말 하는 사람 처음 봤어."';
+      return '쉬는 시간, 복도 끝. 보라가 과자 봉지를 들고 있다.\n\n"오늘 뭐 먹었어?"\n\n늘 그 질문으로 시작했다.';
+    }
+    if (id === 'seoa') {
+      if (b.aff >= 30) return '체육관 구석, 서아가 수건을 개고 있다.\n\n"이거, 오늘 3라운드에 쓴 거예요."\n\n"그걸 왜 가지고 있어."\n\n"…그냥요."\n\n수건 끝이 조금 젖어 있었다.';
+      return '체육관 구석, 서아가 물병을 채우고 있다.\n\n"오늘 몇 라운드 했어요?"\n\n"다섯."\n\n"물 더 채울게요."';
+    }
+    if (id === 'mv') {
+      if (b.aff >= 30) return '민수가 미트를 들고 왔다.\n\n"너, 요즘 눈빛이 달라. 뭐 있지?"\n\n"없어."\n\n"거짓말. 그 눈은 목표 있는 눈이야."\n\n민수는 그런 걸 잘 본다.';
+      return '민수가 줄넘기를 돌리다 말고 물었다.\n\n"오늘 몇 개 했어?"\n\n"삼백."\n\n"나는 이백오십. 한 번 더."';
+    }
+    var rvp = (window.RIVALS && RIVALS[0]) || { taunts: ['그 빨간 글러브, 아직 새 거네.'] };
+    if (b.aff >= 30) return '서도현이 글러브를 내렸다.\n\n"너, 요즘 뭐가 달라."\n\n"너도."\n\n둘 다 웃었다. 웃으면서도 다음 대회 이야기를 하고 있었다.';
+    return '서도현이 벽에 기대어 말했다.\n\n"' + esc(pick(rvp.taunts)) + '"';
+  }
+  V919.sceneText = sceneText;
+
+  function talkChoices(id) {
+    if (id === 'bora') return [
+      { label: '먹을 것 이야기로 웃긴다', note: '좋아하는 것', hint: '보라 +8', eff: function () { return addBond('bora', 8, '보라가 웃다가 과자 봉지를 내밀었다. "이거, 너 좋아하는 거잖아."\n\n기억하고 있었다.'); } },
+      { label: '오늘 있었던 일을 솔직히 말한다', note: '진지하게', hint: '보라 +4', eff: function () { return addBond('bora', 4, '링에서 맞은 이야기를 했다. 보라는 웃지 않고 들었다.\n\n"그거, 안 아파?"\n\n"조금."'); } },
+      { label: '다음에 이야기하자고 한다', note: '조용히', hint: '보라 +1', eff: function () { return addBond('bora', 1, '보라가 알겠다고 했다. 다음 쉬는 시간에도 같은 자리에 있었다.'); } }
+    ];
+    if (id === 'seoa') return [
+      { label: '조용히 고맙다고 말한다', note: '좋아하는 것', hint: '서아 +8', eff: function () { return addBond('seoa', 8, '서아가 수건을 접다 말고 고개를 끄덕였다.\n\n"…네."\n\n그 한 글자가 그날 제일 오래 남았다.'); } },
+      { label: '경기 이야기를 진지하게 한다', note: '진지한 이야기', hint: '서아 +6 · 기술 +0.4', eff: function () { addStat('tec', 0.4); return addBond('seoa', 6, '2라운드 이야기를 꺼냈다. 서아가 영상에서 본 장면을 정확히 짚었다.\n\n"여기요. 여기서 팔꿈치가 먼저 나가요."'); } },
+      { label: '농담으로 넘긴다', note: '어색함', hint: '서아 +2', eff: function () { return addBond('seoa', 2, '농담을 했다. 서아가 아주 조금 웃었다.\n\n그게 다였다.'); } }
+    ];
+    if (id === 'mv') return [
+      { label: '같이 한 세트 더 한다', note: '같이 땀', hint: '민수 +8 · 스태미나 +0.4', eff: function () { addStat('sta', 0.4); return addBond('mv', 8, '둘 다 바닥에 누웠다. 천장이 하얬다.\n\n"내일도 하자."\n\n"그래."'); } },
+      { label: '농담으로 받는다', note: '웃기기', hint: '민수 +5 · 동기 +2', eff: function () { S.motiv = clamp(num(S.motiv) + 2, 0, 100); return addBond('mv', 5, '민수가 크게 웃었다. 웃음소리가 체육관 벽에 부딪혀 돌아왔다.'); } },
+      { label: '혼자 집중하고 싶다고 말한다', note: '조용히', hint: '민수 +1', eff: function () { return addBond('mv', 1, '민수가 알겠다고 하고 자기 자리로 갔다. 미안했지만 필요했다.'); } }
+    ];
+    var rvp = (window.RIVALS && RIVALS[0]) || { taunts: ['그 빨간 글러브, 아직 새 거네.'] };
+    return [
+      { label: '도발에 맞받아친다', note: '승부', hint: '존중 +6 · 동기 +4', eff: function () { S.motiv = clamp(num(S.motiv) + 4, 0, 100); return addBond('rv', 6, '"그 말, 대회에서 다시 해."\n\n서도현이 웃었다. "좋아. 그때는 진짜로."'); } },
+      { label: '진짜 이유를 묻는다', note: '진짜 이야기', hint: '존중 +8 · 신뢰 +1', eff: function () { addTrust(1); return addBond('rv', 8, '"왜 그렇게까지 해?"\n\n서도현이 한참 말이 없다가 대답했다. "집에서 그렇게 배웠어. 이기는 법밖에."'); } },
+      { label: '무시하고 지나간다', note: '거리', hint: '존중 +1', eff: function () { return addBond('rv', 1, '지나갔다. 뒤에서 웃는 소리가 났다. 돌아보지 않았다.'); } }
+    ];
+  }
+  function addBond(id, n, text) {
+    var b = bondState(id);
+    b.aff = clamp(b.aff + n, 0, 100);
+    b.met = 1;
+    b.at = num(S.months);
+    b.seen = num(S.months);
+    addMet(id);
+    tl('love', '곁의 사람 · ' + PEOPLE[id].n, bondLabel(id));
+    save();
+    return { text: text };
+  }
+
+  UI.v919Bond = function () {
+    if (!S) return;
+    var rows = ['bora', 'seoa', 'mv', 'rv'].map(function (id) {
+      var p = PEOPLE[id], b = bondState(id);
+      var face = p.img ? '<img src="' + p.img + '" alt="">' : '<span>' + p.em + '</span>';
+      return '<div class="v919-bc' + (b.met ? '' : ' lock') + '"><span class="ph">' + face + '</span>' +
+        '<span class="tx"><b>' + esc(p.n) + '</b><s>' + esc(p.role) + '</s><s style="color:#e2b263">' + esc(bondLabel(id)) + '</s>' +
+        '<span class="bar"><i style="width:' + clamp(b.aff, 0, 100) + '%"></i></span></span>' +
+        '<button class="go" ' + (b.met && b.at !== num(S.months) ? '' : 'disabled') + ' onclick="UI.v919TalkTo(\'' + id + '\')">' +
+        (b.met ? (b.at === num(S.months) ? '이번 달 완료' : '이야기') : '아직') + '</button></div>';
+    }).join('');
+    showSheetDark('<div class="kicker-sm">BONDS · 곁의 사람들</div><h3>만남과 대화</h3>' +
+      '<div class="v97-note" style="margin:2px 0 8px">한 달에 한 번, 그 사람 성격에 맞는 말을 고르면 조금씩 가까워져요.</div>' +
+      '<div class="v919-bonds">' + rows + '</div>' +
+      '<button class="btn btn-soft" style="margin-top:8px;width:100%" onclick="UI.v97Love()">인연 화면으로</button>' +
+      '<button class="cta" style="margin-top:8px" onclick="UI.closeSheet()">닫기</button>');
+  };
+
+  /* 성인 + 충분히 가까운 사이 + 곁에 사람이 없을 때만 */
+  function canConfess(id) {
+    if (id === 'rv') return false;
+    var b = bondState(id);
+    if (!b.met || num(S.age) < 19) return false;
+    if (b.aff < 40) return false;
+    return !(S.love && S.love.id !== id);
+  }
+  V919.canConfess = canConfess;
+
+  UI.v919TalkTo = function (id) {
+    if (!S) return;
+    var p = PEOPLE[id]; if (!p) return;
+    var b = bondState(id);
+    if (!b.met) { toast(p.n + '은(는) 아직 만나지 못했어요'); return; }
+    if (b.at === num(S.months)) { toast('이번 달은 이미 이야기했어요 · ' + mm(num(S.months))); return; }
+    var ch = talkChoices(id);
+    var html = '<div class="kicker-sm">SCENE · ' + esc(p.role) + ' · ' + num(S.age) + '세 ' + mm(num(S.months)) + '</div>' +
+      '<div class="v919-scene"><img src="' + (p.img || 'assets/bg-gym.jpg') + '" alt="">' +
+      '<span class="veil"></span><span class="who"><b>' + esc(p.n) + '</b><span>' + esc(p.like) + '</span></span></div>' +
+      '<div class="bub" style="margin:4px 0 8px;white-space:pre-wrap">' + esc(sceneText(id)) + '</div>' +
+      '<div class="xs muted" style="margin:6px 0 6px">어떻게 말할까</div>' +
+      '<div class="v919-rp">' + ch.map(function (c, i) {
+        return '<button onclick="UI.v919TalkPick(\'' + id + '\',' + i + ')"><b>' + esc(c.label) + '</b><i>' + esc(c.hint) + '</i></button>';
+      }).join('') + '</div>' +
+      (canConfess(id) ? '<button class="v919-goldbtn" style="width:100%;margin-top:8px;height:34px;font-size:11.5px" onclick="UI.v919Confess(\'' + id + '\')">마음을 전한다</button>' : '') +
+      '<button class="btn btn-soft" style="margin-top:8px;width:100%" onclick="UI.closeSheet()">그만 이야기하기</button>';
+    showSheetDark(html);
+    sfx('door');
+  };
+  UI.v919TalkPick = function (id, i) {
+    var ch = talkChoices(id), c = ch[i] || ch[0];
+    var out = {};
+    try { out = c.eff() || {}; } catch (e) { out = {}; }
+    var p = PEOPLE[id], b = bondState(id);
+    var html = '<div class="kicker-sm">' + esc(p.n) + ' · ' + esc(bondLabel(id)) + '</div>' +
+      '<div class="body" style="color:#e6edf3;font-size:14px;line-height:1.7">' + esc(out.text || '') + '</div>' +
+      '<div class="v919-note" style="margin:8px 0 0">' + esc(c.label) + ' · ' + esc(c.hint) + ' · ' +
+      (b.aff >= 60 ? '많이 가까워졌어요' : b.aff >= 30 ? '친구 사이예요' : '아직 천천히') + '</div>' +
+      (canConfess(id) ? '<button class="cta" style="margin-top:8px" onclick="UI.v919Confess(\'' + id + '\')">마음을 전한다</button>' : '') +
+      '<button class="cta" style="margin-top:8px" onclick="UI.v919Bond()">돌아가기</button>';
+    showSheetDark(html);
+    sfx('card');
+  };
+  UI.v919Confess = function (id) {
+    var p = PEOPLE[id], b = bondState(id);
+    if (!S || !p) return;
+    if (S.love && S.love.id !== id) {
+      showSheetDark('<div class="kicker-sm">BOND</div><h3>이미 곁에 사람이 있어요</h3>' +
+        '<div class="v97-note" style="margin:6px 0 10px">' + esc(p.n) + '은(는) <b>곁의 사람</b>으로 남았어요.</div>' +
+        '<button class="cta" onclick="UI.v919Bond()">돌아가기</button>');
+      return;
+    }
+    S.love = { id: id, aff: Math.max(45, b.aff), gifts: 0, met: num(S.months) };
+    addMet(id);
+    tl('love', '마음을 전했다 · ' + p.n, '오래된 친구에서 곁의 사람으로');
+    save();
+    showSheetDark('<div class="kicker-sm">BOND · ' + esc(p.n) + '</div><h3>곁에 남았다</h3>' +
+      '<div class="body" style="color:#e6edf3;font-size:14px;line-height:1.7">' +
+      esc('말은 길지 않았다. ' + p.n + '이(가) 한참 아무 말도 못 하다가, 고개를 끄덕였다.\n\n"그럼, 다음 경기도 볼게요."') + '</div>' +
+      '<button class="cta" style="margin-top:8px" onclick="UI.closeSheet(); if(window.renderHome)renderHome();">계속</button>');
+    sfx('win');
+  };
+
+  /* ------------------------------------------------------------------ 11. 이벤트 등록 */
+  var V919_EVENTS = [].concat(FOLLOW, ROUTE_STORIES, BOND_STORIES, [FIRST_RESULT]);
+  V919.events = V919_EVENTS;
+  try {
+    var gates = window.V93_GATE || (window.V93_GATE = {});
+    var WHY = {
+      'v919-follow-co': '톡방에서 보낸 답장이 관장님을 움직였다',
+      'v919-follow-rv': '톡방에서 주고받은 말이 대진표로 돌아왔다',
+      'v919-follow-mt': '민수와 약속한 아침이 왔다',
+      'v919-follow-lv': '곁의 사람이 늦은 밤에 답장을 보냈다',
+      'v919-rt-allin-1': '관장님이 카운터 위에 열쇠를 올려놓았다',
+      'v919-rt-allin-2': '불 끄기 전, 링 위에 혼자 섰다',
+      'v919-rt-study-1': '담임 선생님이 성적표를 놓았다',
+      'v919-rt-study-2': '야자 끝난 체육관에 불이 켜져 있었다',
+      'v919-rt-survive-1': '계산대 위에 시간표가 두 장 펼쳐졌다',
+      'v919-rt-survive-2': '월말, 영수증을 펼쳐 놓았다',
+      'v919-rt-show-1': '대회장에 카메라가 세워졌다',
+      'v919-rt-show-2': '관중석에서 내 이름이 들렸다',
+      'v919-rt-quiet-1': '아무도 없는 강변, 발소리만 울린다',
+      'v919-rt-quiet-2': '계단 난간에 내 이름표가 붙어 있었다',
+      'v919-bora-1': '같은 반 김보라가 글러브 가방을 물었다',
+      'v919-bora-2': '체육대회 계주, 관중석에서 내 이름이 들렸다',
+      'v919-seoa-1': '라운드마다 물병이 손에 쥐어져 있다',
+      'v919-seoa-2': '수건 위에 접힌 메모가 있었다',
+      'v919-rv-1': '경기 뒤 라커룸 복도에서 서도현이 손을 내밀었다',
+      'v919-rv-2': '라이즈 체육관 문 앞에서 서도현이 기다렸다',
+      'v919-first': '첫 경기가 끝나고 집에 돌아왔다'
+    };
+    V919_EVENTS.forEach(function (e) {
+      if (WHY[e.id] && !gates[e.id]) gates[e.id] = { why: WHY[e.id] };
+      var dup = false;
+      EVENTS.forEach(function (x) { if (x.id === e.id) dup = true; });
+      if (!dup) EVENTS.push(e);
+    });
+  } catch (e) { if (window.console) console.warn('[v919 events]', e); }
+
+  /* ------------------------------------------------------------------ 12. 검증용 API */
+  V919.people = function () {
+    return ['bora', 'seoa', 'mv', 'rv'].map(function (id) {
+      var b = bondState(id);
+      return { id: id, name: PEOPLE[id].n, aff: b.aff, met: !!b.met, label: bondLabel(id) };
+    });
+  };
+  V919.chatState = function () { var v = box(); return v ? JSON.parse(JSON.stringify(v.chat)) : {}; };
+  V919.talkOptions = function () { return V919.options(); };
+  V919.followOptions = function (k) {
+    var ev = null; V919_EVENTS.forEach(function (e) { if (e.id === 'v919-follow-' + k) ev = e; });
+    return ev ? ev.choices.map(function (c) { return c.label; }) : [];
+  };
+  V919.ensure = function () { return boot(S); };
+  V919.MONTH = function () { return num(S && S.months); };
+})();
+</script>
+<!-- V919E -->
 <!-- V993DE -->
 
 </body>
