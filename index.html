@@ -28364,6 +28364,776 @@ body.v7[data-gym="steel"]{background-image:url(assets/gym-steel.jpg)}
 })();
 </script>
 <!-- V920E -->
+<!-- V921S -->
+<style id="v921css">
+/* ============================================================================
+   v9.21 — 1~5순위 폴리시 레이어의 스타일
+   기존 규칙은 지우지 않고, 더 구체적인 선택자로 덮기만 한다.
+   ========================================================================== */
+
+/* (5-c) PC 로비 CH.1 카드 — 밝은 체육관 배경 위에서 두 번째 줄이 흐려 읽기 어려웠다.
+   띠 자체를 진하게 깔고, 목표 줄(두 번째 줄)의 대비를 올린다. */
+.v7-lobby .v93-ch{background-color:rgba(11,18,12,.90);
+  background-image:linear-gradient(100deg,rgba(201,242,77,.16),rgba(201,242,77,.03));
+  border-color:rgba(201,242,77,.42); box-shadow:0 10px 22px -18px #000}
+.v7-lobby .v93-ch .t i{color:#d9eab6; font-weight:700}
+.v7-lobby .v93-ch .n{color:#c2d69b}
+@media (min-width:1000px){
+  .v7-lobby .v93-ch{padding:9px 12px 10px; background-color:rgba(8,14,9,.94)}
+  .v7-lobby .v93-ch .k{font-size:10px}
+  .v7-lobby .v93-ch .t b{font-size:13.5px}
+  .v7-lobby .v93-ch .t i{font-size:11px; color:#eaf7d2}
+  .v7-lobby .v93-ch .n{font-size:10px}
+}
+
+/* (2) 첫 스파링 — 라운드 목표 · 가드 타이밍 큐 (튜토리얼 카드 안) */
+.v921-tutgoal{margin:7px 0 0; padding:5px 8px; border-radius:9px; font-size:10.5px; font-weight:800;
+  line-height:1.35; color:#ffe8b0; background:rgba(255,208,120,.12); border:1px solid rgba(255,208,120,.30)}
+.v921-tutgoal b{color:#ffd873; letter-spacing:.04em; margin-right:4px}
+.v921-tutgoal.cue{color:#121a10; background:#ffd873; border-color:#ffe6a4; animation:v921cue .5s ease-out}
+.v921-tutgoal.cue b{color:#3a2a00}
+@keyframes v921cue{0%{transform:scale(.94)}60%{transform:scale(1.03)}100%{transform:scale(1)}}
+
+/* (4) JUST GUARD · 카운터 · KO 한 방 강조 */
+.v921-jg{position:absolute; left:32%; top:40%; transform:translate(-50%,-50%); z-index:9; pointer-events:none;
+  font-family:var(--display); font-weight:900; font-size:15px; letter-spacing:.10em; color:#fff6d8;
+  padding:5px 11px; border-radius:999px; background:rgba(20,26,36,.62); border:1px solid rgba(255,214,138,.85);
+  text-shadow:0 0 14px rgba(255,200,110,.9); animation:v921jg .9s cubic-bezier(.2,.9,.3,1) both}
+@keyframes v921jg{0%{opacity:0; transform:translate(-50%,-50%) scale(.6)}18%{opacity:1; transform:translate(-50%,-50%) scale(1.12)}
+  40%{transform:translate(-50%,-50%) scale(1)}100%{opacity:0; transform:translate(-50%,-50%) scale(1.02)}}
+.v921-flash{position:absolute; inset:0; z-index:8; pointer-events:none; background:radial-gradient(circle at 50% 46%,rgba(255,255,255,.9),rgba(255,255,255,0) 62%);
+  animation:v921flash .34s ease-out both}
+@keyframes v921flash{0%{opacity:.85}100%{opacity:0}}
+
+/* (4) 행동·시합 뒤 곁의 사람 한 줄 */
+.v921-say{display:flex; gap:9px; align-items:flex-start; margin:8px 0 0; padding:9px 11px; border-radius:13px;
+  background:rgba(255,255,255,.045); border:1px solid rgba(255,255,255,.10)}
+.v921-say .av{width:26px; height:26px; flex:none; border-radius:50%; display:grid; place-items:center;
+  font-size:11px; font-weight:900; color:#0e141c; background:linear-gradient(160deg,#ffe0a3,#e5a766)}
+.v921-say .tx{flex:1; min-width:0}
+.v921-say .tx b{display:block; font-size:10px; font-weight:900; letter-spacing:.04em; color:#ffd873}
+.v921-say .tx span{display:block; font-size:11.5px; line-height:1.42; color:#e7eef6; margin-top:1px}
+.ticket.v921-say{display:block; padding:10px 12px}
+.ticket.v921-say h4{margin:0 0 4px}
+.ticket.v921-say .quote{font-size:12.5px; line-height:1.5; color:#eef4fa}
+
+/* (5-a) 생성 단계 — 키·몸무게가 체급/능력치에 미치는 영향 안내 */
+.pcard.v921-bodyguide{margin-top:9px; background:#111417}
+.v921-bodyguide .r{display:flex; align-items:baseline; justify-content:space-between; gap:9px; padding:6px 2px;
+  border-bottom:1px solid rgba(255,255,255,.07); font-size:11.5px; line-height:1.35}
+.v921-bodyguide .r:last-child{border-bottom:none}
+.v921-bodyguide .r span{color:#9fb0c2; flex:none; min-width:52px}
+.v921-bodyguide .r b{text-align:right; color:#e8eef6; font-weight:800}
+.v921-bodyguide .r.on{background:rgba(201,242,77,.07); border-radius:8px}
+.v921-bodyguide .r.on b{color:#dcf59a}
+.v921-bodyguide .note{margin-top:7px; font-size:10.5px; line-height:1.45; color:#9fb0c2}
+</style>
+
+<script id="v921js">
+/* ============================================================================
+   v9.21 — 시중 게임 비교에서 나온 1~5순위 개선
+   1) 첫 대회 D-90 신뢰도 — 보호자 허락 스토리를 첫 시즌(3~5월) 안에 끝내고,
+      로비 카운트다운은 실제로 시합이 잡히는 대회만 가리킨다(허락 전엔 '준비').
+   2) 첫 스파링 AUTO — 1라운드 KO로 끊기지 않고 3라운드 × 40초를 끝까지,
+      적의 공 속도·대미지·가드 타이밍을 뉴비 눈높이로 조정 + 라운드 목표/가드 큐.
+   3) 저소득 추천 경로 — 적자·자금 부족이면 [다음 진행(추천)]에 알바 1칸을 넣는다.
+   4) 한 방 보상 — JUST GUARD · 카운터 클린 히트 · KO에 슬로모션/카메라/파티클/타격음 강조,
+      행동·시합 뒤 곁의 사람(코치·민수·보라·서아·도현) 한 줄 반응.
+   5) 표기 — 생성 단계 키·몸무게 안내, 계체 '한도 −0kg', PC 로비 CH.1 카드 대비(v921css).
+   규칙: 메인 스크립트 분할 없음 · 기존 함수는 _o 로 잡고 apply 로 부른 뒤 덧붙이기만 ·
+         세이브(BOX96)·2D·게임 머니 규칙 그대로.
+   ========================================================================== */
+(function () {
+  'use strict';
+  if (window.__v921) return;
+  window.__v921 = true;
+  var V921 = window.V921 = { ver: '9.21.0', tutTuned: false, tutHooks: 0, workAudit: 0, impact: 0 };
+
+  function num(v) { return (typeof v === 'number' && isFinite(v)) ? v : 0; }
+  function toastNow(msg, kind) { try { toast(msg, kind); } catch (e) { } }
+  function sfx(n) { try { SFX.play(n); } catch (e) { } }
+  function esc2(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function money(n) { try { return won(n); } catch (e) { return String(n) + '원'; } }
+
+  /* ======================================================================
+     1. 첫 대회 목표의 신뢰도 — 허락 스토리 시기 + 카운트다운
+     ====================================================================== */
+  /* 1-1) 보호자 허락: 저녁 식탁(4월) · 동의서(6월)로 앞당겨 첫 시즌(3~5월) 안에 결론이 나게. */
+  try {
+    if (window.V93_GATE) {
+      if (V93_GATE.dinner) { V93_GATE.dinner.months = 2; V93_GATE.dinner.train = 3; }
+      if (V93_GATE.consent) { V93_GATE.consent.months = 3; V93_GATE.consent.train = 4; }
+      /* 스파링은 2 AP라 ‘훈련 3회’가 첫 달에 안 쌓인다 — 4월에 첫 스파링 이야기가 나오도록 2회로 */
+      if (V93_GATE.firstSpar) { V93_GATE.firstSpar.train = 2; }
+    }
+  } catch (e) { }
+  /* 1-2) 첫 스파링·동의서의 옛 조건(‘시즌 1이 끝난 뒤’)을 첫 시즌 안으로 당긴다.
+     firstSpar: 4월부터(months ≥ 1) — 그래야 5월에 부모님 저녁(dinner) → 5월 말 시즌 대회가 잡힌다.
+     consent(동의서): 첫 시즌 뒤 · 허락이 아직 없을 때만 */
+  try {
+    (window.EVENTS || []).forEach(function (ev) {
+      if (!ev || ev.id !== 'firstSpar' || ev.__v921cond) return;
+      ev.cond = function () {
+        try { return !!(S && !(S.ev && S.ev.firstSpar) && num(S.months) >= 1); }
+        catch (e) { return false; }
+      };
+      ev.__v921cond = 1;
+    });
+  } catch (e) { }
+  try {
+    (window.EVENTS || []).forEach(function (ev) {
+      if (!ev || ev.id !== 'consent' || ev.__v921cond) return;
+      ev.cond = function () {
+        try { return !!(S && S.ev && S.ev.firstSpar && !S.permission && num(S.seasonNo) >= 1); }
+        catch (e) { return false; }
+      };
+      ev.__v921cond = 1;
+    });
+  } catch (e) { }
+
+  /* 1-3) dLabel — 숫자 대신 글자를 넘길 수 있게(준비/동의 등) */
+  if (typeof window.dLabel === 'function' && !window.dLabel.__v921) {
+    var _dLabel = window.dLabel;
+    var dLabel921 = function (d) {
+      if (typeof d === 'string') return d;
+      return _dLabel.apply(this, arguments);
+    };
+    dLabel921.__v921 = true;
+    window.dLabel = dLabel921;
+  }
+
+  /* 1-4) nextMilestone — 실제로 시합이 잡히는 대회만 카운트다운한다.
+         허락 전: '첫 대회 준비 · 보호자 동의서 받기(준비)'
+         겨울·부상: 원래 문구 그대로(대회가 아니라고 이미 밝힌다) */
+  V921.compWillHappen = function () {
+    try {
+      if (!S || S.ended || S.stage === 'adult') return false;
+      if (!S.permission) return false;
+      if (num(S.injury) > 0) return false;
+      if (seasonOf(S.months) === '겨울') return false;
+      return true;
+    } catch (e) { return false; }
+  };
+  V921.milestone = function (ms) {
+    try {
+      if (!ms || !S || S.ended || S.stage === 'adult') return ms;
+      if (ms.k === '다음 대회' && !S.permission) {
+        return {
+          k: '첫 대회 준비',
+          t: '부모님께 대회 이야기 꺼내기',
+          sub: '부모님 허락이 있어야 대회가 잡혀요 · 지금은 ' + seasonOf(S.months) + ' 시즌 훈련만 이어져요',
+          d: '준비'
+        };
+      }
+    } catch (e) { }
+    return ms;
+  };
+  if (typeof window.nextMilestone === 'function' && !window.nextMilestone.__v921) {
+    var _nm = window.nextMilestone;
+    var nm921 = function () {
+      var ms = _nm.apply(this, arguments);
+      return V921.milestone(ms);
+    };
+    nm921.__v921 = true;
+    window.nextMilestone = nm921;
+  }
+
+  /* ======================================================================
+     2. 첫 스파링 튜토리얼 — AUTO여도 3라운드, 눈높이 조정
+     ====================================================================== */
+  var TUT_GOAL = [
+    { r: 1, t: '거리 — 조이스틱(또는 A/D)으로 붙었다 빠지며 잽 사거리를 찾아요' },
+    { r: 2, t: '가드 — 상대가 손을 뻗는 순간 SPACE(가드 버튼)로 받아 봐요' },
+    { r: 3, t: '펀치 — 잽·훅·어퍼를 섞어서, 맞히면 콤보가 쌓여요' }
+  ];
+  V921.tutGoals = function () { return TUT_GOAL.slice(); };
+  V921.tutInfo = function () {
+    var out = { on: !!(window.M && M && M.tutorial), round: (window.M && M && M.round) || 0, finished: !!(window.M && M && M.finished) };
+    try { out.goal = TUT_GOAL[Math.max(0, Math.min(2, num(out.round) - 1))].t; } catch (e) { out.goal = ''; }
+    try { out.oppHp = Math.round(num(M.oppHp)); out.myHp = Math.round(num(M.myHp)); out.opp = { pow: num(M.opp.pow), spd: num(M.opp.spd), tec: num(M.opp.tec) }; } catch (e) { }
+    return out;
+  };
+
+  /* HP 하한 — 연습 상대는 KO로 끝나지 않는다(3라운드 완주). 값은 M 의 접근자로 막는다. */
+  var HP_GUARD = [];
+  function hpFloor(k, floor, top) {
+    try {
+      var m = window.M;
+      if (!m || typeof m !== 'object') return;
+      var v = num(m[k]);
+      if (!m.tutorial) return;
+      Object.defineProperty(m, k, {
+        configurable: true, enumerable: true,
+        get: function () { return v; },
+        set: function (x) {
+          var n = num(x);
+          if (window.M && window.M.tutorial) {
+            if (n < floor) n = floor;
+            if (top != null && n > top) n = top;
+          }
+          v = n;
+        }
+      });
+      HP_GUARD.push(k);
+    } catch (e) { }
+  }
+  function hpGuardOff() {
+    try {
+      var m = window.M;
+      if (!m) return;
+      HP_GUARD.forEach(function (k) {
+        var d = Object.getOwnPropertyDescriptor(m, k);
+        if (d && d.get) { var v = m[k]; delete m[k]; m[k] = v; }
+      });
+    } catch (e) { }
+    HP_GUARD.length = 0;
+  }
+  V921.hpGuardOff = hpGuardOff;
+
+  /* 연습 상대의 HP가 바닥에 붙어 있지 않도록 천천히 회복시킨다 */
+  var TUT_TICK = 0;
+  function tutTick() {
+    try {
+      var m = window.M;
+      if (!m || !m.tutorial || m.finished) return;
+      if (num(m.oppHp) < 26) m.oppHp = Math.min(26, num(m.oppHp) + 3);
+      if (num(m.myHp) < 20) m.myHp = Math.min(20, num(m.myHp) + 2.5);
+      tutCardTick();
+    } catch (e) { }
+  }
+  function tutCardTick() {
+    var card = document.getElementById('v914tut');
+    if (!card) return;
+    var m = window.M || {};
+    var r = Math.max(1, Math.min(3, num(m.round) || 1));
+    var g = card.querySelector('.v921-tutgoal');
+    if (!g) {
+      g = document.createElement('div');
+      g.className = 'v921-tutgoal';
+      card.appendChild(g);
+    }
+    var windUp = !!(window.V96 && V96.R && V96.R.op && V96.R.op.windup);
+    var txt = '<b>R' + r + '</b>' + esc2(TUT_GOAL[r - 1].t);
+    if (g.getAttribute('data-r') !== String(r) || g.innerHTML !== txt) {
+      g.innerHTML = txt;
+      g.setAttribute('data-r', String(r));
+    }
+    if (windUp) g.classList.add('cue'); else g.classList.remove('cue');
+  }
+  function tuneTutorial() {
+    var m = window.M;
+    if (!m || !m.tutorial) return;
+    try {
+      var o = m.opp || {};
+      /* 적: 손이 느리고(공 속도 ↓) 한 방이 약하고(대미지 ↓) 가드를 자주 세운다.
+         → 뉴비가 예비동작을 보고 가드 타이밍을 익힐 수 있는 속도 */
+      if (typeof o.spd === 'number') o.spd = Math.max(6, Math.round(o.spd * 0.8));
+      if (typeof o.pow === 'number') o.pow = Math.max(5, Math.round(o.pow * 0.5));
+      if (typeof o.tec === 'number') o.tec = Math.max(5, Math.round(o.tec * 0.55));
+      if (typeof o.def === 'number') o.def = Math.max(4, Math.round(o.def * 0.7));
+      m.opp = o;
+      V921.tutTuned = true;
+      hpFloor('oppHp', 1, 100);
+      hpFloor('myHp', 8, 100);
+      if (!TUT_TICK) TUT_TICK = setInterval(tutTick, 350);
+      setTimeout(tutCardTick, 120);
+    } catch (e) { }
+  }
+  if (window.V914 && typeof V914.startTutorial === 'function' && !V914.startTutorial.__v921) {
+    var _startTut = V914.startTutorial;
+    var startTut921 = function () {
+      var r = _startTut.apply(this, arguments);
+      tuneTutorial();
+      return r;
+    };
+    startTut921.__v921 = true;
+    V914.startTutorial = startTut921;
+    V921.tutHooks++;
+  }
+  if (window.V914 && typeof V914.tutSheet === 'function' && !V914.tutSheet.__v921) {
+    var _tutSheet = V914.tutSheet;
+    var tutSheet921 = function () {
+      var r = _tutSheet.apply(this, arguments);
+      try {
+        var host = document.querySelector('.overlay');
+        var box = host && host.querySelector('.v914-rcpt');
+        if (box && !host.querySelector('.v921-tutnote')) {
+          var d = document.createElement('div');
+          d.className = 'note v921-tutnote';
+          d.style.margin = '2px 0 9px';
+          d.textContent = 'AUTO로 봐도 3라운드(40초 × 3) 끝까지 이어져요 · KO로 끝나지 않아요. 관장님이 라운드마다 볼 것을 알려 줍니다.';
+          box.parentNode.insertBefore(d, box.nextSibling);
+        }
+      } catch (e) { }
+      return r;
+    };
+    tutSheet921.__v921 = true;
+    V914.tutSheet = tutSheet921;
+  }
+  /* 튜토리얼이 끝나면(리포트·그만두기) 접근자와 타이머를 원래대로 */
+  function tutCleanup921() {
+    try { if (TUT_TICK) { clearInterval(TUT_TICK); TUT_TICK = 0; } } catch (e) { }
+    hpGuardOff();
+  }
+  if (window.V914) {
+    ['tutReport', 'tutDone', 'tutQuit'].forEach(function (k) {
+      var f = V914[k];
+      if (typeof f !== 'function' || f.__v921) return;
+      var w = function () {
+        var r;
+        try { r = f.apply(this, arguments); } finally { tutCleanup921(); }
+        return r;
+      };
+      w.__v921 = true;
+      V914[k] = w;
+    });
+  }
+
+  /* ======================================================================
+     3. 저소득(1~2분위) 추천 경로에 알바 1칸
+     ====================================================================== */
+  V921.monthExpense = function () {
+    try {
+      var g = (window.GYMS && GYMS[S.gym]) || {};
+      var h = (window.HOUSES && HOUSES[S.house]) || {};
+      return num(g.fee) + 16000 + (S.personal ? 30000 : 0) + (S.therapy ? 20000 : 0) +
+        (S.independent ? (num(h.rentMoney) + 60000) : 0);
+    } catch (e) { return 0; }
+  };
+  V921.monthIncome = function () {
+    try {
+      return num(S.allowance) + (S.job ? 36000 : 0) + (S.stage === 'adult' ? num(adultIncome()) : 0);
+    } catch (e) { return 0; }
+  };
+  /* 다음 달 살림이 적자거나, 가진 돈이 마이너스면 알바가 필요하다 */
+  V921.needWork = function () {
+    try {
+      if (!S || S.ended) return false;
+      if (S.stage === 'adult') return false;      /* 성인은 시합 상금·스폰서 축이 따로 있다 */
+      if (num(S.injury) > 0) return false;
+      if (S.monthly && S.monthly.worked === S.months) return false;   /* 이번 달은 이미 일했다 */
+      if (apLeft() < 2) return false;                                /* 알바는 2 AP */
+      var now = num(S.money) + V921.monthIncome() - V921.monthExpense();
+      return num(S.money) < 0 || now < 0;
+    } catch (e) { return false; }
+  };
+  /* 나라별 알바 중 지금 열린 첫 자리 — 없으면 기본 편의점 야간 알바 */
+  V921.bestJob = function () {
+    try {
+      var D = window.V910;
+      var js = (D && D.route) ? D.route().jobs : null;
+      if (js) for (var i = 0; i < js.length; i++) if (D.jobOpen(js[i])) return js[i];
+    } catch (e) { }
+    return null;
+  };
+  V921.doWork = function () {
+    try {
+      if (!S || apLeft() < 2 || num(S.injury) > 0) return null;
+      var job = V921.bestJob();
+      var pay = job ? num(job.pay) : 34000;
+      var fat = job ? Math.max(8, Math.round(num(job.fat) || 14)) : 14;
+      var nm = job ? (job.n || '알바') : '편의점 야간 알바';
+      S.money = num(S.money) + pay;
+      S.fatigue = clamp(num(S.fatigue) + fat, 0, 100);
+      S.motiv = clamp(motivOf() - 3, 0, 100);
+      S.ap = clamp(apLeft() - 2, 0, 3);
+      if (!S.monthly || typeof S.monthly !== 'object') S.monthly = { fought: -1, worked: -1, dated: -1 };
+      S.monthly.worked = S.months;
+      if (!S.trainCount) S.trainCount = {};
+      S.trainCount.parttime = num(S.trainCount.parttime) + 1;
+      if (S.plan) S.plan.push('parttime');
+      if (!S.lastActions) S.lastActions = [];
+      S.lastActions.push('parttime'); if (S.lastActions.length > 4) S.lastActions.shift();
+      try { if (window.V910 && V910.tlPush) V910.tlPush('job', '추천 일정 · ' + nm, money(pay) + ' · ' + monthLabel(S.months)); } catch (e) { }
+      V921.workAudit++;
+      V921.lastWork = { name: nm, pay: pay };
+      return V921.lastWork;
+    } catch (e) { return null; }
+  };
+  function auditWork() {
+    if (!V921.needWork()) return false;
+    var w = V921.doWork();
+    if (!w) return false;
+    sfx('coin');
+    toastNow('추천 일정에 알바 1칸 · +' + money(w.pay) + ' (' + w.name + ')', 'PART TIME');
+    return true;
+  }
+  ['skipSeason', 'quickFillRemaining'].forEach(function (k) {
+    var f = window[k];
+    if (typeof f !== 'function' || f.__v921) return;
+    var w = function () {
+      try { auditWork(); } catch (e) { }
+      return f.apply(this, arguments);
+    };
+    w.__v921 = true;
+    window[k] = w;
+    try { if (window.UI && UI[k]) UI[k] = w; } catch (e) { }
+  });
+
+  /* ======================================================================
+     4-a. 한 방 보상 — JUST GUARD · 카운터 클린 히트 · KO
+     ====================================================================== */
+  /* 웹오디오 타격음 — mp3 위에 얹는 짧은 합성음(묵음이면 울리지 않는다) */
+  var AC = null, AC_OK = false;
+  V921.audio = { plays: 0, last: '', ok: false };
+  function ac() {
+    if (AC) return AC;
+    try {
+      var C = window.AudioContext || window.webkitAudioContext;
+      if (!C) return null;
+      AC = new C();
+      AC_OK = true;
+    } catch (e) { AC = null; AC_OK = false; }
+    return AC;
+  }
+  function impact(kind) {
+    try { if (window.SFX && SFX.isMuted && SFX.isMuted()) return false; } catch (e) { }
+    var c = ac();
+    if (!c) return false;
+    try { if (c.state === 'suspended' && c.resume) c.resume(); } catch (e) { }
+    try {
+      var t0 = c.currentTime + 0.001;
+      var cfg = kind === 'ko' ? { f: 62, g: 0.5, d: 0.55, n: 0.55 }
+        : kind === 'counter' ? { f: 96, g: 0.36, d: 0.28, n: 0.38 }
+          : { f: 150, g: 0.26, d: 0.20, n: 0.26 };
+      /* 저음 thump */
+      var o = c.createOscillator(), g = c.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(cfg.f, t0);
+      o.frequency.exponentialRampToValueAtTime(Math.max(28, cfg.f * 0.45), t0 + cfg.d);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(cfg.g, t0 + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + cfg.d);
+      o.connect(g); g.connect(c.destination);
+      o.start(t0); o.stop(t0 + cfg.d + 0.02);
+      /* 짧은 노이즈(글러브 소리) */
+      try {
+        var n = Math.floor(c.sampleRate * 0.09);
+        var buf = c.createBuffer(1, n, c.sampleRate);
+        var ch = buf.getChannelData(0);
+        for (var i = 0; i < n; i++) ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2.2);
+        var src = c.createBufferSource(), ng = c.createGain(), bp = c.createBiquadFilter();
+        bp.type = 'bandpass'; bp.frequency.value = kind === 'ko' ? 420 : 900; bp.Q.value = 0.9;
+        src.buffer = buf;
+        ng.gain.value = cfg.n;
+        src.connect(bp); bp.connect(ng); ng.connect(c.destination);
+        src.start(t0);
+      } catch (e) { }
+      V921.impact++;
+      V921.audio.plays++;
+      V921.audio.last = kind;
+      V921.audio.ok = true;
+      return true;
+    } catch (e) { return false; }
+  }
+  V921.impactSound = impact;
+
+  function slow(sec) { try { if (window.V96 && V96.R) V96.slow = Math.max(num(V96.slow), sec); } catch (e) { } }
+  function burstAt(onOpp, kind, n, pal) {
+    try {
+      if (!window.V98 || !V98.api || !V98.api.burst) return;
+      var f = document.getElementById(onOpp ? 'fopp' : 'fme');
+      var host = document.getElementById('stage');
+      if (!f || !host) return;
+      var cv = host.querySelector('canvas');
+      if (!cv) return;
+      var b = f.getBoundingClientRect(), d = cv.getBoundingClientRect();
+      if (!b.width) return;
+      var x = (onOpp ? b.left + b.width * 0.32 : b.right - b.width * 0.32) - d.left;
+      var y = b.top + b.height * (kind === 'guard' ? 0.40 : 0.30) - d.top;
+      V98.api.burst(x, y, { n: n, pal: pal || 'perfect', dir: onOpp ? 1 : -1, spread: 2.4, speed: 430, life: 0.45, grav: 360, size: 6, lines: 8 });
+      if (V98.api.ring) V98.api.ring(x, y, 6, 64, 0.3, 'rgba(255,226,150,.95)', 6);
+      if (V98.api.flash) V98.api.flash('gold', 0.16, 180);
+      if (V98.api.kick) V98.api.kick();
+    } catch (e) { }
+  }
+
+  function jgBadge(stage) {
+    try {
+      if (!stage) return;
+      if (stage.querySelector('.v921-jg')) return;
+      var d = document.createElement('div');
+      d.className = 'v921-jg';
+      d.textContent = 'JUST GUARD';
+      stage.appendChild(d);
+      setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 950);
+      var f = document.createElement('div');
+      f.className = 'v921-flash';
+      stage.appendChild(f);
+      setTimeout(function () { if (f.parentNode) f.parentNode.removeChild(f); }, 380);
+    } catch (e) { }
+  }
+
+  /* v8Hit — 그레이드 'perfect'는 두 갈래다.
+     · kind 'guard' + perfect = 내 JUST GUARD (슬로모션·줌·파티클·타격음)
+     · 그 외 perfect = 내 카운터 클린 히트 (정타 강조) */
+  if (typeof window.v8Hit === 'function' && !window.v8Hit.__v921) {
+    var _v8Hit = window.v8Hit;
+    var v8Hit921 = function (st, xPct, yPct, kind, grade) {
+      var r = _v8Hit.apply(this, arguments);
+      try {
+        if (!st || st.id !== 'stage' || grade !== 'perfect') return r;
+        var onOpp = xPct >= 50;
+        if (kind === 'guard' && !onOpp) {
+          /* JUST GUARD — 받아 돌린 순간 */
+          slow(0.34);
+          jgBadge(st);
+          burstAt(false, 'guard', 16, 'guard');
+          impact('justguard');
+          V921.hooks = num(V921.hooks) + 1;
+        } else if (onOpp) {
+          /* 카운터 클린 히트 — 한 방이 꽂힌 순간 */
+          slow(0.30);
+          burstAt(true, kind, 26, 'perfect');
+          impact('counter');
+          V921.hooks = num(V921.hooks) + 1;
+        }
+      } catch (e) { }
+      return r;
+    };
+    v8Hit921.__v921 = true;
+    window.v8Hit = v8Hit921;
+  }
+  /* KO — 마지막 한 방은 더 길게 끌고, 저음 임팩트를 얹는다 */
+  if (typeof window.fxKO === 'function' && !window.fxKO.__v921) {
+    var _fxKO = window.fxKO;
+    var fxKO921 = function (st) {
+      var r = _fxKO.apply(this, arguments);
+      try {
+        if (!st || st.id !== 'stage') return r;
+        slow(0.5);
+        impact('ko');
+        var f = document.createElement('div');
+        f.className = 'v921-flash';
+        st.appendChild(f);
+        setTimeout(function () { if (f.parentNode) f.parentNode.removeChild(f); }, 380);
+        V921.hooks = num(V921.hooks) + 1;
+      } catch (e) { }
+      return r;
+    };
+    fxKO921.__v921 = true;
+    window.fxKO = fxKO921;
+  }
+
+  /* ======================================================================
+     4-b. 행동·시합 뒤 곁의 사람 한 줄 (화산의 딸식 밀도)
+     ====================================================================== */
+  function bondMet(k) {
+    try { return !!(S && S.v919 && S.v919.bond && S.v919.bond[k] && num(S.v919.bond[k].met) > 0); } catch (e) { return false; }
+  }
+  function coachName() { try { return (GYMS[S.gym] || GYMS.daeseong).coach || '관장님'; } catch (e) { return '관장님'; } }
+  function coachTitle() { try { return gymTitle(); } catch (e) { return '관장님'; } }
+
+  var SAY = {
+    coach: {
+      train: [
+        '오늘 손은 살아 있었어. 그 느낌을 내일도 기억해.',
+        '자세가 조금씩 잡힌다. 서두르지 마, 대신 매일 와.',
+        '숨이 덜 차지? 그게 늘었단 뜻이야.',
+        '이 정도면 다음 시합에 내놔도 되겠어. 아직은 내 눈에만.'
+      ],
+      rest: ['쉬는 것도 훈련이야. 몸이 기억할 시간을 줘.', '오늘은 여기까지. 대신 내일 첫 라운드는 네가 끌어.']
+    },
+    mv: {
+      'parttime': ['야간 알바 뛰고 그 눈으로 미트 치면 어떡해.', '오늘은 내가 물 사 줄게. 다음엔 네가 사.', '돈 버느라 링 놓치지 마. 둘 다 하는 놈이 결국 남더라.'],
+      friend: ['쪽지 같은 거 쓰지 마, 말로 해.', '그 얼굴로 링에 서면 나는 못 이겨. 인정.']
+    },
+    bora: {
+      'parttime': ['그렇게까지 해서 계속 다닐 거야? …멋있다, 진짜로.', '너 요즘 눈 밑이 어두워. 과자라도 먹어.'],
+      'friend': ['한 개만. 아니 두 개 줘도 돼.']
+    },
+    seoa: {
+      rest: ['물병 채워 뒀어요. 다음 라운드에 드릴게요.', '쉬는 날은 쉬어야 해요. 링은 안 도망가요.'],
+      'diet': ['계체 숫자보다 얼굴색이 먼저예요. 무리하지 마요.']
+    },
+    rv: {
+      'spar': ['그 정도 스파링이면 나랑 붙어도 되겠네.', '다음엔 안 봐준다. 준비해.']
+    }
+  };
+  function pickLine(a) { try { return a[Math.floor(Math.random() * a.length)]; } catch (e) { return ''; } }
+  function whoFor(tid) {
+    if (tid === 'parttime' || tid === 'job' || tid === 'afternoon') {
+      if (bondMet('bora') && !bondMet('mv')) return { id: 'bora', name: '김보라', role: '같은 반', key: 'bora', cat: 'parttime' };
+      return { id: 'mv', name: '민수', role: '동기', key: 'mv', cat: 'parttime' };
+    }
+    if (tid === 'spar') {
+      if (bondMet('rv')) return { id: 'rv', name: '서도현', role: '라이벌', key: 'rv', cat: 'spar' };
+      return { id: 'coach', name: coachName(), role: coachTitle(), key: 'coach', cat: 'train' };
+    }
+    if (tid === 'rest' || tid === 'diet' || tid === 'cut') {
+      if (bondMet('seoa')) return { id: 'seoa', name: '윤서아', role: '체육관 매니저', key: 'seoa', cat: (tid === 'rest' ? 'rest' : 'diet') };
+      return { id: 'coach', name: coachName(), role: coachTitle(), key: 'coach', cat: 'rest' };
+    }
+    if (tid === 'friend' || tid === 'talk') {
+      if (bondMet('bora')) return { id: 'bora', name: '김보라', role: '같은 반', key: 'bora', cat: 'friend' };
+      return { id: 'mv', name: '민수', role: '동기', key: 'mv', cat: 'friend' };
+    }
+    return { id: 'coach', name: coachName(), role: coachTitle(), key: 'coach', cat: 'train' };
+  }
+  V921.whoFor = whoFor;
+  function sayFor(tid, res) {
+    var p = whoFor(tid || '');
+    var pool = (SAY[p.key] && SAY[p.key][p.cat]) ? SAY[p.key][p.cat].slice() : null;
+    if (!pool && SAY[p.key] && SAY[p.key].train) pool = SAY[p.key].train.slice();
+    if (!pool) pool = SAY.coach.train.slice();
+    /* 상황에 맞는 한 줄을 덧붙인다 */
+    try {
+      if (num(S.money) < 0 && p.key === 'coach') pool.push('가진 돈이 마이너스야. 다음 달은 알바부터 잡자.');
+      if (res && res.grade === 'big' && p.key === 'coach') pool.push('대성공이야. 이런 날은 기록해 둬라.');
+      if (res && num(res.fatigue) >= 20 && p.key === 'seoa') pool.push('피로 ' + num(res.fatigue) + '. 오늘은 일찍 자요.');
+    } catch (e) { }
+    return { who: p, line: pickLine(pool) };
+  }
+  V921.sayFor = function (tid) { var s = sayFor(tid, null); return { who: s.who.id, name: s.who.name, line: s.line }; };
+  function sayBlockHTML(s) {
+    if (!s) return '';
+    return '<div class="v921-say" data-v921-who="' + esc2(s.who.id) + '">' +
+      '<span class="av">' + esc2(String(s.who.name).slice(0, 1)) + '</span>' +
+      '<span class="tx"><b>' + esc2(s.who.name) + ' · ' + esc2(s.who.role) + '</b>' +
+      '<span>“' + esc2(s.line) + '”</span></span></div>';
+  }
+
+  /* 행동 결과 카드(v7ResHTML) — 결과 숫자 아래에 한 줄 */
+  if (typeof window.v7ResHTML === 'function' && !window.v7ResHTML.__v921) {
+    var _v7Res = window.v7ResHTML;
+    var v7Res921 = function (res) {
+      var h = _v7Res.apply(this, arguments);
+      try {
+        if (!h || !res) return h;
+        var s = sayFor(res.tid, res);
+        var extra = sayBlockHTML(s);
+        var i = h.lastIndexOf('<button class="v7-cta"');
+        h = i > 0 ? (h.slice(0, i) + extra + h.slice(i)) : (h + extra);
+      } catch (e) { }
+      return h;
+    };
+    v7Res921.__v921 = true;
+    window.v7ResHTML = v7Res921;
+  }
+
+  /* 시합 리포트 — '코치 한마디' 다음에 곁의 사람 한 줄 */
+  function injectReportSay(tid) {
+    try {
+      var host = document.querySelector('.arena-inner') || document.querySelector('.arena');
+      if (!host || host.querySelector('.v921-say')) return;
+      var s = sayFor(tid || 'spar', null);
+      if (!s) return;
+      var box = document.createElement('div');
+      box.className = 'ticket v921-say';
+      box.setAttribute('data-v921-who', s.who.id);
+      box.innerHTML = '<h4>' + esc2(s.who.name) + ' 한마디 <span class="r">' + esc2(s.who.role) + '</span></h4>' +
+        '<div class="quote">“' + esc2(s.line) + '”</div>';
+      var first = host.querySelector('.ticket');
+      if (first && first.nextSibling) host.insertBefore(box, first.nextSibling);
+      else host.appendChild(box);
+    } catch (e) { }
+  }
+  V921.reportSay = injectReportSay;
+  if (typeof window.renderReportV5 === 'function' && !window.renderReportV5.__v921) {
+    var _report = window.renderReportV5;
+    var report921 = function () {
+      var r = _report.apply(this, arguments);
+      injectReportSay('spar');
+      return r;
+    };
+    report921.__v921 = true;
+    window.renderReportV5 = report921;
+    try { if (window.UI && UI.renderReportV5) UI.renderReportV5 = report921; } catch (e) { }
+  }
+  if (window.V914 && typeof V914.tutReport === 'function' && !V914.tutReport.__v921say) {
+    var _tutRep = V914.tutReport;
+    var tutRep921 = function () {
+      var r = _tutRep.apply(this, arguments);
+      injectReportSay('spar');
+      return r;
+    };
+    tutRep921.__v921say = 1;
+    V914.tutReport = tutRep921;
+  }
+
+  /* ======================================================================
+     5-a. 생성 단계 — 키·몸무게가 체급/능력치에 미치는 영향
+     ====================================================================== */
+  function bodyGuideHTML(body) {
+    try {
+      var b = body || { height: 172, weight: 61 };
+      var idx = wclassIndex(num(b.weight));
+      var rows = '';
+      WCLASS.forEach(function (w, i) {
+        var mod = [];
+        for (var k in (w.mod || {})) if (w.mod[k]) mod.push((STAT_NAMES[k] || k) + ' ' + (w.mod[k] > 0 ? '+' : '') + w.mod[k]);
+        rows += '<div class="r' + (i === idx ? ' on' : '') + '"><span>' + esc2(w.name) + ' ' + w.kg + 'kg</span><b>' +
+          esc2(mod.length ? mod.join(' · ') : '보정 없음') + '</b></div>';
+      });
+      return '<div class="pcard v921-bodyguide"><div class="pcard-h"><b>체격이 정하는 것</b><span>BODY</span></div>' +
+        '<div class="r"><span>지금 체급</span><b>' + esc2(weightNameOf(num(b.weight))) + ' · 계체 한도 ' + WCLASS[idx].kg + 'kg</b></div>' +
+        rows +
+        '<div class="note">몸무게가 체급을 정하고, 체급마다 시작 능력치 보정이 붙어요. 위에 밝은 줄이 지금 고른 몸무게의 체급이에요. 키는 지금은 체격 표시용이고 능력치에는 영향이 없어요. 몸무게가 계체 한도를 넘으면 시합 전에 감량하거나 한 체급 위로 올려 출전해야 해요.</div>' +
+        '</div>';
+    } catch (e) { return ''; }
+  }
+  function weightNameOf(kg) { try { return WCLASS[clamp(wclassIndex(kg), 0, 4)].name; } catch (e) { return '라이트급'; } }
+  V921.bodyGuide = function () { return bodyGuideHTML(null); };
+  if (typeof window.lookEditorHTML === 'function' && !window.lookEditorHTML.__v921) {
+    var _lookEd = window.lookEditorHTML;
+    var lookEd921 = function (opts) {
+      var h = _lookEd.apply(this, arguments);
+      try {
+        var create = (window.G2 && G2.create && G2.view === 'create');
+        if (create && opts && opts.step === '사진') {
+          h = h + bodyGuideHTML(G2.create.body);
+        }
+      } catch (e) { }
+      return h;
+    };
+    lookEd921.__v921 = true;
+    window.lookEditorHTML = lookEd921;
+  }
+
+  /* ======================================================================
+     5-b. 계체 '한도 −0kg' → '한도와 같음'
+     ====================================================================== */
+  function fixWeighText(root) {
+    if (!root) return;
+    try {
+      var walk = function (node) {
+        if (node.nodeType === 3) {
+          var t = node.nodeValue;
+          if (t && t.indexOf('−0kg') >= 0) node.nodeValue = t.split('−0kg').join('한도와 같음');
+          return;
+        }
+        if (node.nodeType !== 1) return;
+        var tag = node.tagName;
+        if (tag === 'SCRIPT' || tag === 'STYLE') return;
+        for (var c = node.firstChild; c; c = c.nextSibling) walk(c);
+      };
+      walk(root);
+    } catch (e) { }
+  }
+  V921.fixWeighText = fixWeighText;
+  if (typeof window.openWeighInfo === 'function' && !window.openWeighInfo.__v921) {
+    var _owi = window.openWeighInfo;
+    var owi921 = function () {
+      var r = _owi.apply(this, arguments);
+      fixWeighText(document.querySelector('.overlay') || document.body);
+      return r;
+    };
+    owi921.__v921 = true;
+    window.openWeighInfo = owi921;
+    try { if (window.UI && UI.openWeighInfo) UI.openWeighInfo = owi921; } catch (e) { }
+  }
+
+  /* ---- 테스트·검증용 ---- */
+  V921.debug = function () {
+    return {
+      ver: V921.ver, tutTuned: !!V921.tutTuned, tutHooks: V921.tutHooks, workAudit: V921.workAudit,
+      impact: V921.impact, audio: { plays: V921.audio.plays, last: V921.audio.last },
+      ms: (function () { try { var m = nextMilestone(); return { k: m.k, t: m.t, d: m.d, label: dLabel(m.d) }; } catch (e) { return null; } })()
+    };
+  };
+})();
+</script>
+<!-- V921E -->
 <!-- V993DE -->
 
 </body>
