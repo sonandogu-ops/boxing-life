@@ -403,26 +403,36 @@ test('커스텀 저장: 고른 헤어·피부·눈매가 로비 SD와 좌상단 
       const rig = document.querySelector('.rig.art');
       const mini = document.querySelector('.v7-av .v910-mr-in .rig');
       const photo = document.querySelector('.pf-photo');
-      const tone = el => (el && el.querySelector('.l4') ? (el.querySelector('.l4').style.backgroundPosition + '|' + el.querySelector('.l4').style.backgroundSize) : '');
+      const hairBg = el => {
+        const h = el && el.querySelector('.v925-head .v925-hair');
+        return h ? (h.style.backgroundImage || '') : '';
+      };
+      const head = el => el && el.querySelector('.v925-head');
+      const skinBg = el => { const sk = el && el.querySelector('.v925-head .v925-skin'); return sk ? sk.style.backgroundImage : ''; };
+      const eyes = el => { const h = head(el); return h ? h.getAttribute('data-eyes') : ''; };
       return {
-        hairBg: tone(rig), miniHair: tone(mini),
-        eyesOn: !!rig.querySelector('.l8'), miniEyes: !!mini.querySelector('.l8'),
+        hairBg: hairBg(rig), miniHair: hairBg(mini),
+        eyesOn: eyes(rig), miniEyes: eyes(mini),
         miniBase: mini ? mini.querySelector('.l0').style.backgroundImage : '',
+        miniSkin: skinBg(mini), miniHead: !!head(mini),
         photoSrc: photo ? (photo.querySelector('img') || {}).src || '' : ''
       };
     });
-    assert.ok(r.miniHair && r.miniHair !== '|', '작은 아바타도 헤어 파츠');
+    assert.ok(r.miniHair && r.miniHair !== '', '작은 아바타도 헤어 파츠');
     assert.equal(r.miniHair, r.hairBg, '큰 캐릭터와 같은 머리 파츠');
     assert.match(r.miniBase, /base-dk/, '구릿빛 피부(dk) 파츠');
-    assert.equal(r.miniEyes, true, '작은 아바타도 눈매 반영');
-    assert.equal(r.eyesOn, true, 'SD 눈 레이어');
+    assert.match(r.miniSkin, /assets\/v925\/skin2\.png/, '구릿빛 고정틀 두상(skin2)');
+    assert.equal(r.miniHead, true, '작은 아바타도 v925 고정틀 머리 합성');
+    assert.equal(r.miniEyes, 'round', '작은 아바타도 눈매(동그란 눈) 반영');
+    assert.equal(r.eyesOn, 'round', 'SD 눈매 레이어(eyes-round)');
     // 머리색을 바꾸면 작은 아바타 파츠도 바뀐다
     const r2 = await p.evaluate(() => {
       S.look.hair = 2; ensureGear(); S.gear.hair = 'hair2'; save(); renderHome();
-      const l = document.querySelector('.v7-av .v910-mr-in .rig .l4');
-      return l.style.backgroundPosition + '|' + l.style.backgroundSize;
+      const h = document.querySelector('.v7-av .v910-mr-in .rig .v925-head .v925-hair');
+      return h.style.backgroundImage;
     });
     assert.notEqual(r2, r.hairBg, '머리색이 바뀌면 작은 아바타도 바뀐다');
+    assert.match(r2, /hair2\.png/);
   });
 });
 

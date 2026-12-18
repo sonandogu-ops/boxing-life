@@ -33,15 +33,22 @@ test('외형: 만들 때 고른 헤어가 로비 2D SD 캐릭터에 그대로 �
   const p = g.page;
   await createWithLook(p, { hair: 3, skin: 2 });
 
-  const r = await p.evaluate(() => ({
-    look: S.look.hair, gear: S.gear.hair,
-    heroHair: artOf({ src: 'assets/hero-sd.png' }).indexOf(v92Layer('hair-04-dk', 'l4')) >= 0,
-    chin: document.querySelectorAll('.v7-hero .rig.art .lay.lch').length
-  }));
+  const r = await p.evaluate(() => {
+    var html = artOf({ src: 'assets/hero-sd.png' });
+    return {
+      look: S.look.hair, gear: S.gear.hair,
+      heroHair: html.indexOf('assets/v925/hair3.png') >= 0,
+      heroSkin: html.indexOf('assets/v925/skin2.png') >= 0,
+      head: !!document.querySelector('.v7-hero .rig.art .v925-head'),
+      oldChin: document.querySelectorAll('.v7-hero .rig.art .lay.lch, .v7-hero .rig.art .headg').length
+    };
+  });
   assert.equal(r.look, 3, 'look.hair');
   assert.equal(r.gear, 'hair3', '헤어 슬롯도 같이 맞춰진다');
-  assert.ok(r.heroHair, '로비 캐릭터가 고른 머리(hair-04)로 그려진다');
-  assert.equal(r.chin, 1, '턱 밑 경계 보정 레이어');
+  assert.ok(r.heroHair, '로비 캐릭터가 고른 머리(v925 hair3 고정틀 레이어)로 그려진다');
+  assert.ok(r.heroSkin, '고른 피부톤(skin2 구릿빛) 고정틀 레이어로 그려진다');
+  assert.equal(r.head, true, '로비 캐릭터는 v925 고정틀 머리 합성');
+  assert.equal(r.oldChin, 0, '옛 .headg 좌표 보정·턱 그림자(.lch) 레이어는 없다');
   assert.deepEqual(g.errors, []);
 });
 
@@ -59,14 +66,17 @@ test('외형: 편집에서 저장한 피부·헤어가 로비에 반영되고 �
   await p.evaluate(() => UI.saveLook());
   await p.waitForTimeout(500);
 
-  const after = await p.evaluate(() => ({
-    skin: S.look.skin,
-    tone: artOf({ src: 'assets/hero-sd.png' }).indexOf(v92Layer('base-dk', 'l0')) >= 0,
-    view: G2.view
-  }));
+  const after = await p.evaluate(() => {
+    var html = artOf({ src: 'assets/hero-sd.png' });
+    return {
+      skin: S.look.skin,
+      tone: html.indexOf('assets/v92/base-dk.webp') >= 0 && html.indexOf('assets/v925/skin2.png') >= 0,
+      view: G2.view
+    };
+  });
   assert.equal(after.skin, 2, '저장된 피부');
   assert.equal(after.view, 'game', '로비로 복귀');
-  assert.ok(after.tone, '로비 캐릭터 몸통이 저장된 톤으로 그려진다');
+  assert.ok(after.tone, '로비 캐릭터 몸통·얼굴이 저장된 톤으로 그려진다');
 
   // 새로고침 = 세이브 로드 후에도 같은 외형
   await p.reload({ waitUntil: 'networkidle' });

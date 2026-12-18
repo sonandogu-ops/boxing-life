@@ -155,9 +155,9 @@ test('P2-3 나 차례: 플레이어 커스텀 외형(피부·헤어)이 흉상�
   assert.equal(me.dlg.meGloves, 0, '흉상은 글러브를 끼지 않는다');
   const head = await p.evaluate(() => {
     var b = document.querySelector('.v917-pf-me');
-    return b ? { headg: !!b.querySelector('.headg'), expr: (b.querySelector('.p2-rig') || {}).getAttribute('data-p2-expr') } : null;
+    return b ? { headg: !!b.querySelector('.v925-head'), expr: (b.querySelector('.p2-rig') || {}).getAttribute('data-p2-expr') } : null;
   });
-  assert.ok(head && head.headg, '머리·얼굴 파츠가 그려진다');
+  assert.ok(head && head.headg, '머리·얼굴 파츠(v925 고정틀 머리)가 그려진다');
   assert.equal(head.expr, 'smile', '가족 장면 표정(미소)이 흉상에도 적용된다');
   await p.evaluate((old) => { S.look = old; }, before);
   assert.deepEqual(G.errors, []);
@@ -207,7 +207,7 @@ test('P2-6 휴식: 침대·이불 장면에서 글러브를 벗고 쉰다 (v9.16
   const bare = await p.evaluate(() => {
     var sc = document.querySelector('.v916-sleep');
     var rig = sc && sc.querySelector('.p2-rig');
-    return { gloves: sc ? sc.querySelectorAll('.lay.l2').length : -1, expr: rig ? rig.getAttribute('data-p2-expr') : '', hasGhost: !!(sc && sc.querySelector('.headg')) };
+    return { gloves: sc ? sc.querySelectorAll('.lay.l2').length : -1, expr: rig ? rig.getAttribute('data-p2-expr') : '', hasGhost: !!(sc && sc.querySelector('.v925-head')) };
   });
   assert.equal(bare.gloves, 0);
   assert.equal(bare.expr, 'sleep');
@@ -215,30 +215,37 @@ test('P2-6 휴식: 침대·이불 장면에서 글러브를 벗고 쉰다 (v9.16
   assert.deepEqual(G.errors, []);
 });
 
-test('P2-7 표정 4종이 서로 다르게 그려지고 대화 흉상에 연결된다', async () => {
+test('P2-7 표정은 고정틀 얼굴 레이어(눈·눈썹·입) 교체로 그려지고 대화 흉상에 연결된다', async () => {
   const { page: p } = await game();
   const r = await p.evaluate(() => {
-    var out = { names: P2.EXPR_NAME, svg: {}, len: {} };
-    ['default', 'smile', 'awkward', 'serious'].forEach(function (e) {
-      out.svg[e] = P2.exprSVG(e, 1);
-      out.len[e] = out.svg[e].length;
+    var out = { names: P2.EXPR_NAME, rig: {}, glyph: {} };
+    ['default', 'smile', 'awkward', 'serious', 'sleep', 'laugh'].forEach(function (e) {
+      out.rig[e] = P2.rig({ expr: e });
+      out.glyph[e] = P2.exprGlyph(e);
     });
     return out;
   });
-  assert.equal(r.svg.default, '', '기본 표정은 덧그리지 않는다');
   assert.equal(r.names.smile, '미소');
   assert.equal(r.names.awkward, '당황');
   assert.equal(r.names.serious, '진지');
-  ['smile', 'awkward', 'serious'].forEach((e) => {
-    assert.ok(r.len[e] > 80, e + ' 표정이 그려진다');
-    assert.match(r.svg[e], /<svg viewBox="0 0 300 520"/);
+  assert.equal(r.names.sleep, '잠');
+  // 표정별 입·눈썹·눈 레이어가 data-* 로 골라지고 실제 파츠가 들어 있다
+  assert.match(r.rig.smile, /data-expr="smile"/);
+  assert.match(r.rig.smile, /data-brow="normal"/);
+  assert.match(r.rig.serious, /data-expr="serious"/);
+  assert.match(r.rig.serious, /data-brow="serious"/);
+  assert.match(r.rig.awkward, /data-expr="awkward"/);
+  assert.match(r.rig.sleep, /data-expr="sleep"/);
+  assert.match(r.rig.sleep, /data-eyes="sleep"/);
+  assert.match(r.rig.laugh, /data-expr="laugh"/);
+  ['smile', 'laugh', 'serious', 'awkward', 'sleep'].forEach(function (e) {
+    assert.ok(r.rig[e].indexOf('assets/v925/mouth-' + e + '.png') >= 0, e + ' 입 파츠');
   });
-  assert.notEqual(r.svg.smile, r.svg.awkward);
-  assert.notEqual(r.svg.awkward, r.svg.serious);
-  assert.notEqual(r.svg.smile, r.svg.serious);
-  assert.match(r.svg.smile, /Q152 199/);
-  assert.match(r.svg.awkward, /q4 -5 8 0/);
-  assert.match(r.svg.serious, /Q152 178/);
+  // 예전 입 지우개 타원·입 덧그리기 SVG 는 없다
+  assert.equal(await p.evaluate(() => typeof P2.exprSVG), 'undefined', '예전 P2.exprSVG 제거');
+  assert.equal(r.glyph.default, '', '기본 표정은 기호를 덧그리지 않는다');
+  assert.match(r.glyph.smile, /<svg viewBox="0 0 300 520"/);
+  assert.match(r.glyph.awkward, /#9ad8f2/);
 
   const bust = await p.evaluate(() => {
     var box = document.createElement('div');
@@ -350,13 +357,19 @@ test('P2-9 침대 휴식: 이불은 배경 이불 위에 얹히고 표정은 눈
   const r = await p.evaluate(() => {
     var sc = document.querySelector('.v916-sc');
     var dv = sc.querySelector('.v916-duvet svg');
-    var svg = P2.exprSVG('sleep', 1);
+    var rig = sc.querySelector('.v916-sleep .p2-rig');
+    var head = rig && rig.querySelector('.v925-head');
+    var vis = function (sel) { var e = rig && rig.querySelector(sel); return !!(e && getComputedStyle(e).display !== 'none'); };
     return {
       hasDuvetSvg: !!dv,
       duvetBox: dv ? (function () { var b = dv.getBoundingClientRect(); return { y: b.y, h: b.height, w: b.width }; })() : null,
       hasPillowCss: !!sc.querySelector('.v916-pillow'),
       bgSize: (sc.querySelector('.v916-bg') || {}).style.backgroundSize || '',
-      sleepSvg: svg,
+      eyes: head ? head.getAttribute('data-eyes') : '',
+      expr: head ? head.getAttribute('data-expr') : '',
+      sleepEyesOn: vis('.v925-e-sleep'), sharpEyesOn: vis('.v925-e-sharp'),
+      sleepMouthOn: vis('.v925-m-sleep'),
+      sleepEyesImg: (rig.querySelector('.v925-e-sleep').style.backgroundImage || ''),
       sleeps: sc.querySelectorAll('.v916-sleep .p2-rig').length
     };
   });
@@ -365,8 +378,12 @@ test('P2-9 침대 휴식: 이불은 배경 이불 위에 얹히고 표정은 눈
   assert.match(r.bgSize, /auto 130%/, '침대가 화면에 들어오게 배경을 잡는다');
   assert.equal(r.sleeps, 1);
   assert.ok(r.duvetBox.y > 844 * 0.45 && r.duvetBox.y + r.duvetBox.h < 844, '이불이 아래쪽에 놓인다 ' + JSON.stringify(r.duvetBox));
-  assert.match(r.sleepSvg, /Q107 168 123 154/, '왼쪽 눈꺼풀 곡선');
-  assert.match(r.sleepSvg, /Q177 164 194 148/, '오른쪽 눈꺼풀 곡선 (v9.23: 실제 오른눈 중심 176,153 에 맞춤)');
+  assert.equal(r.eyes, 'sleep', '침대 휴식은 감은 눈(eyes-sleep) 파츠로 바뀐다');
+  assert.equal(r.expr, 'sleep');
+  assert.equal(r.sleepEyesOn, true, 'eyes-sleep 레이어만 보인다');
+  assert.equal(r.sharpEyesOn, false, '뜬 눈 레이어는 숨김 (눈 지우개 타원 없음)');
+  assert.equal(r.sleepMouthOn, true, '잠 입 파츠');
+  assert.match(r.sleepEyesImg, /assets\/v925\/eyes-sleep\.png/);
   assert.deepEqual(G.errors, []);
 });
 

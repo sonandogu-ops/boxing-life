@@ -1,8 +1,9 @@
-// v9.23 — 커스텀·캐릭터 겹침 4종 회귀 테스트
-//  ① 대화창·휴식 표정 패치(mouthPatch·sleep 눈 패치)가 모든 헤어·피부톤에서 원래 입·눈을 완전히 덮고 피부색이 맞는다
-//  ② 시합·로비 .v99-emo 표정 기호 — 좌표가 머리와 같은 리그 박스(preserveAspectRatio none), 얼굴 위 눈썹선 제거, 상대(단일 그림) 제외
-//  ③ 외형 커스텀 증명사진 — 사진 에셋 대신 V92 파츠(artOf2): 헤어 5종이 서로 다른 모습, 눈매·피부톤·의상 반영, 선수 탭 미리보기
-//  ④ face5 다크 선글라스 — 머리·귀·목이 든 fp-sun 셀 대신 인라인 SVG, 눈을 덮고 머리·목은 그대로
+// v9.25 — 고정틀 투명 레이어(clean rig) 회귀 테스트
+//  ① 고정틀 머리: 헤어 5종 · 눈 3종 · 눈썹 2종 · 입 5종 · 피부 3톤이 (0,0) 같은 상자에 겹치고
+//     표정은 data-eyes/brow/expr 로 레이어만 교체된다 (옛 입·눈 지우개 타원·.headg·FP_SVG·턱 그림자 없음)
+//  ② 외형 커스텀 증명사진: v925 고정틀 파츠로 헤어 5종·눈매·피부톤이 그대로 보인다
+//  ③ 얼굴 아이템 face1~5(반창고·아이블랙·흉터·별·선글라스): 같은 고정틀 레이어, 얼굴 밖은 그대로
+//  ④ .v99-emo 표정 기호: 고정틀 머리(.v925-head) 리그에만 붙고 표정에 맞춰 눈썹·입 레이어도 바뀐다
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { openGame, createCharacter, goToLiveMatch } from './flow.mjs';
@@ -20,25 +21,19 @@ async function game() {
 test.after(async () => { if (G) await G.close(); });
 
 /* ── 픽셀 검사 도구: 300×520 리그를 화면 왼쪽 위에 그리고 캔버스 좌표 그대로 읽는다 ── */
-const PX = {
-  ref: [148, 172],                                                   // 입 위 피부(기준 피부색)
-  mouth: [[135, 189], [150, 196]],                                   // 원래 입: 왼 입꼬리 · 아래 테두리
-  eyes: [[100, 152], [170, 140], [186, 158], [180, 143], [160, 155]], // 원래 눈(흰자·눈동자)
-  brows: [[171, 126], [163, 132]]                                    // 원래 눈썹(수면 표정에서 그대로 남아야 한다)
-};
 async function sampleRig(p, html, pts, clipH) {
   await p.evaluate(({ html }) => {
-    let host = document.getElementById('v923host');
+    let host = document.getElementById('v925host');
     if (!host) {
       host = document.createElement('div');
-      host.id = 'v923host';
+      host.id = 'v925host';
       host.style.cssText = 'position:fixed;left:0;top:0;width:300px;height:520px;z-index:99999;background:#111';
       document.body.appendChild(host);
     }
     host.innerHTML = html;
     host.querySelectorAll('.rig').forEach(r => { r.style.cssText = 'position:absolute;inset:0;width:300px;height:520px'; });
   }, { html });
-  await p.waitForTimeout(110);
+  await p.waitForTimeout(140);
   const buf = await p.screenshot({ clip: { x: 0, y: 0, width: 300, height: clipH || 300 } });
   const url = 'data:image/png;base64,' + buf.toString('base64');
   return p.evaluate(async ({ u, pts }) => {
@@ -51,68 +46,112 @@ async function sampleRig(p, html, pts, clipH) {
 }
 const dist = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]);
 
-test('v9.23-1 표정 패치: 5종 헤어 모두 원래 입·눈을 피부색으로 완전히 덮는다 (입 두 개·눈 두 개 없음)', async () => {
+test('v9.25-1 고정틀 머리: 5헤어·눈·눈썹·입·3피부톤이 (0,0) 같은 상자에 겹치고 표정은 레이어만 바뀐다', async () => {
   const { page: p } = await game();
-  const pts = [PX.ref].concat(PX.mouth, PX.eyes, PX.brows);
-  const ri = 0, mi = 1, ei = 3, bi = 8;   // pts 안의 위치
-  for (let h = 0; h < 5; h++) {
-    const rig = (expr) => p.evaluate(({ h, expr }) => P2.rig({ look: { face: 1, eyes: 1, nose: 1, hair: h, skin: 1 }, expr }), { h, expr });
-    const base = await sampleRig(p, '<div style="position:relative;width:300px;height:520px">' + await rig('default') + '</div>', pts);
-    const ref = base[ri];
-    for (let k = mi; k < mi + 2; k++) assert.ok(dist(base[k], ref) > 60, `h${h}: 기본 표정의 원래 입(${pts[k]})이 피부가 아니다`);
-    for (let k = ei; k < ei + 5; k++) assert.ok(dist(base[k], ref) > 60, `h${h}: 기본 표정의 원래 눈(${pts[k]})이 피부가 아니다`);
-
-    for (const expr of ['smile', 'awkward', 'serious', 'sleep']) {
-      const v = await sampleRig(p, '<div style="position:relative;width:300px;height:520px">' + await rig(expr) + '</div>', pts);
-      for (let k = mi; k < mi + 2; k++) {
-        assert.ok(dist(v[k], ref) <= 30,
-          `h${h} ${expr}: 원래 입 자리(${pts[k]})에 이전 입이 남아 있다 ` + JSON.stringify(v[k]) + ' vs ' + JSON.stringify(ref));
-      }
-      if (expr === 'sleep') {
-        for (let k = ei; k < ei + 5; k++) {
-          assert.ok(dist(v[k], ref) <= 30,
-            `h${h} sleep: 원래 눈 자리(${pts[k]})가 덮이지 않았다 ` + JSON.stringify(v[k]));
-        }
-        for (let k = bi; k < bi + 2; k++) {
-          const c = v[k];
-          assert.ok(c[0] + c[1] + c[2] < 200, `h${h} sleep: 눈썹(${pts[k]})은 지워지지 않고 남는다 ` + JSON.stringify(c));
+  const info = await p.evaluate(async () => {
+    const parts = ['skin0', 'skin1', 'skin2', 'eyes-sharp', 'eyes-round', 'eyes-sleep', 'brow-normal', 'brow-serious',
+      'mouth-smile', 'mouth-laugh', 'mouth-serious', 'mouth-awkward', 'mouth-sleep',
+      'hair0', 'hair1', 'hair2', 'hair3', 'hair4', 'face1', 'face2', 'face3', 'face4', 'face5'];
+    const loads = {};
+    for (const name of parts) {
+      const im = new Image(); im.src = V925.url(name);
+      try { await im.decode(); } catch (e) { loads[name] = false; continue; }
+      const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+      const g = c.getContext('2d'); g.drawImage(im, 0, 0);
+      const d = g.getImageData(0, 0, 512, 512).data;
+      const corners = d[3] + d[(511) * 4 + 3] + d[(511 * 512) * 4 + 3] + d[(512 * 512 - 1) * 4 + 3];
+      loads[name] = im.naturalWidth === 512 && im.naturalHeight === 512 && corners === 0;
+    }
+    /* 모든 헤어·피부·눈매 조합이 같은 머리 상자를 쓴다 */
+    const host = document.createElement('div');
+    host.id = 'v925m';
+    host.style.cssText = 'position:fixed;left:0;top:0;width:300px;height:520px;visibility:hidden';
+    document.body.appendChild(host);
+    const boxes = [];
+    const mouthVis = {};
+    for (const expr of ['default', 'smile', 'laugh', 'serious', 'awkward', 'sleep']) {
+      host.innerHTML = P2.rig({ expr: expr, look: { face: 1, eyes: 1, nose: 1, hair: 0, skin: 1 } });
+      const sr = host.querySelector('.v925-head').getBoundingClientRect();
+      const visible = [...host.querySelectorAll('.v925-mouth')].filter(e => getComputedStyle(e).display !== 'none')
+        .map(e => e.className.replace(/.*v925-m-/, ''));
+      const brows = [...host.querySelectorAll('.v925-brow')].filter(e => getComputedStyle(e).display !== 'none')
+        .map(e => e.className.replace(/.*v925-b-/, ''));
+      const eyes = [...host.querySelectorAll('.v925-eyes')].filter(e => getComputedStyle(e).display !== 'none')
+        .map(e => e.className.replace(/.*v925-e-/, ''));
+      mouthVis[expr] = { visible, brows, eyes };
+      if (expr === 'default') {
+        for (const hair of [0, 1, 2, 3, 4]) for (const skin of [0, 1, 2]) {
+          host.innerHTML = P2.rig({ expr: 'default', look: { face: 1, eyes: 1, nose: 1, hair, skin } });
+          const hb = host.querySelector('.v925-head').getBoundingClientRect();
+          const lays = [...host.querySelectorAll('.v925-head .lay')].filter(e => getComputedStyle(e).display !== 'none').map(e => e.getBoundingClientRect());
+          boxes.push({
+            d: Math.abs(hb.left - sr.left) + Math.abs(hb.top - sr.top) + Math.abs(hb.width - sr.width) + Math.abs(hb.height - sr.height),
+            off: Math.max(...lays.map(b => Math.abs(b.left - hb.left) + Math.abs(b.top - hb.top) + Math.abs(b.width - hb.width) + Math.abs(b.height - hb.height))),
+            rel: [hb.left / 3, hb.top / 5.2, hb.width / 3, hb.height / 5.2]
+          });
         }
       }
     }
-  }
-  // 피부톤 3종 — 지우개 색이 실제 얼굴색(파츠 실측: 밝음 #FFE7C3 · 중간 #FED7B2 · 구릿빛 #D9A67A)과 맞는다
-  const tones = [[255, 231, 196], [254, 215, 178], [217, 166, 122]];
-  const tp = [PX.ref, PX.eyes[0], PX.eyes[1], PX.eyes[4], PX.eyes[2]];
-  for (let t = 0; t < 3; t++) {
-    const html = await p.evaluate((t) => P2.rig({ look: { face: 1, eyes: 1, nose: 1, hair: 0, skin: t }, expr: 'sleep' }), t);
-    const v = await sampleRig(p, '<div style="position:relative;width:300px;height:520px">' + html + '</div>', tp);
-    assert.ok(dist(v[0], tones[t]) <= 18, `톤 ${t}: 기준 피부색이 파츠 얼굴색과 다르다 ` + JSON.stringify(v[0]));
-    for (let k = 1; k < tp.length; k++) assert.ok(dist(v[k], v[0]) <= 30, `톤 ${t}: 눈 자리(${tp[k]})가 피부색으로 덮여야 한다 ` + JSON.stringify(v[k]));
-  }
-  // 패치 타원 수: sleep = 입 1 + 눈 2, 나머지 = 입 1
-  const n = await p.evaluate(() => {
-    const count = (svg, hex) => (svg.match(new RegExp('fill="' + hex + '"', 'g')) || []).length;
+    host.remove();
+    const html = artOf2({ src: 'assets/hero-sd.png' });
     return {
-      sleep: count(P2.exprSVG('sleep', 1), '#FED7B2'),
-      smile: count(P2.exprSVG('smile', 1), '#FED7B2'),
-      serious: count(P2.exprSVG('serious', 1), '#FED7B2'),
-      oldGrad: P2.exprSVG('sleep', 1).indexOf('p2m') >= 0
+      loads, boxes, mouthVis,
+      legacy: {
+        FP_SVG: typeof window.FP_SVG, HEAD_NORM: typeof window.HEAD_NORM,
+        chinShadow: typeof window.chinShadowSVG, roundEyes: typeof window.roundEyesSVG,
+        headg: html.indexOf('headg') >= 0, lch: html.indexOf('lch') >= 0,
+        l8: html.indexOf('lay l8') >= 0, fpHack: html.indexOf('fp-sun') >= 0, svgFace: html.indexOf('<svg viewBox="0 0 300 520"') >= 0 && html.indexOf('band') < 0
+      }
     };
   });
-  assert.equal(n.sleep, 3, 'sleep 는 입 패치 1 + 눈 패치 2');
-  assert.equal(n.smile, 1, 'smile 입 패치 1');
-  assert.equal(n.serious, 1, 'serious 입 패치 1');
-  assert.equal(n.oldGrad, false, '반투명 그라데이션 지우개(p2m)는 더 이상 쓰지 않는다');
-  await p.evaluate(() => { const h = document.getElementById('v923host'); if (h) h.remove(); });
+  for (const k of Object.keys(info.loads)) assert.equal(info.loads[k], true, k + ': 512×512 RGBA · 모서리 투명');
+  assert.equal(info.boxes.length, 15);
+  assert.ok(info.boxes.every(b => b.d < 0.6), '헤어·피부 조합이 모두 같은 머리 상자를 쓴다');
+  assert.ok(info.boxes.every(b => b.off < 0.6), '모든 머리 파츠가 상자 (0,0)에 그대로 겹친다 (이동·스케일 보정 없음)');
+  const rel = info.boxes[0].rel;
+  assert.ok(Math.abs(rel[2] - 94.549) < 0.2 && Math.abs(rel[3] - 54.548) < 0.2, '머리 상자 = 512×512 → 300×520 리그의 0.554배: ' + rel);
+  assert.deepEqual(info.mouthVis.smile.visible, ['smile']);
+  assert.deepEqual(info.mouthVis.laugh.visible, ['laugh']);
+  assert.deepEqual(info.mouthVis.serious.visible, ['serious']); assert.deepEqual(info.mouthVis.serious.brows, ['serious']);
+  assert.deepEqual(info.mouthVis.awkward.visible, ['awkward']);
+  assert.deepEqual(info.mouthVis.sleep.visible, ['sleep']); assert.deepEqual(info.mouthVis.sleep.eyes, ['sleep']);
+  assert.deepEqual(info.mouthVis.default.eyes, ['sharp']); assert.deepEqual(info.mouthVis.default.brows, ['normal']);
+  // 옛 우회 코드 제거 확인
+  assert.equal(info.legacy.FP_SVG, 'undefined', '옛 FP_SVG 좌표 보정 제거');
+  assert.equal(info.legacy.HEAD_NORM, 'undefined', '옛 .headg 좌표 밀림 보정 제거');
+  assert.equal(info.legacy.chinShadow, 'undefined', '옛 턱 그림자(chinShadowSVG) 제거');
+  assert.equal(info.legacy.roundEyes, 'undefined', '옛 동그란 눈 하이라이트 덧그리기 제거');
+  assert.equal(info.legacy.headg, false, 'artOf2 결과에 옛 .headg 없음');
+  assert.equal(info.legacy.lch, false, '옛 .lch 레이어 없음');
+  assert.equal(info.legacy.l8, false, '옛 .l8 레이어 없음');
+  assert.equal(info.legacy.fpHack, false, '옛 fp-sun 셀 없음');
+
+  // 피부 3톤 실측 (파츠 팔레트: 밝음 254,229,191 · 보통 254,214,177 · 구릿빛 219,171,132)
+  const tones = [[254, 229, 191], [254, 214, 177], [219, 171, 132]];
+  const cheek = [[108, 183], [189, 180], [150, 205]];   // 300×520 리그 좌표(왼뺨·오른뺨·턱)
+  for (let t = 0; t < 3; t++) {
+    const html = await p.evaluate((t) => P2.rig({ expr: 'smile', look: { face: 1, eyes: 1, nose: 1, hair: 0, skin: t }, face: 'face0' }), t);
+    const v = await sampleRig(p, '<div style="position:relative;width:300px;height:520px">' + html + '</div>', cheek, 520);
+    const ok = v.some(c => dist(c, tones[t]) <= 14);
+    assert.ok(ok, '톤 ' + t + ' 얼굴 피부색이 고정틀 파츠 팔레트와 맞는다: ' + JSON.stringify(v));
+  }
+  // 입 5종이 실제로 서로 다른 픽셀을 그린다 (입 앵커 주변 100..200 × 175..215 에서 다름 확인)
+  const anchors = {};
+  for (const e of ['smile', 'laugh', 'serious', 'awkward', 'sleep']) {
+    const html = await p.evaluate((e) => P2.rig({ expr: e, look: { face: 1, eyes: 1, nose: 1, hair: 0, skin: 1 }, face: 'face0' }), e);
+    const buf = await (async () => { await sampleRig(p, '<div style="position:relative;width:300px;height:520px">' + html + '</div>', [[0, 0]]); return p.screenshot({ clip: { x: 100, y: 175, width: 110, height: 42 } }); })();
+    anchors[e] = buf.toString('base64');
+  }
+  assert.equal(new Set(Object.values(anchors)).size, 5, '입 5종(미소·활짝·진지·어색·잠)이 모두 다르게 그려진다');
+  await p.evaluate(() => { const h = document.getElementById('v925host'); if (h) h.remove(); });
   assert.deepEqual(G.errors, []);
 });
 
-test('v9.23-2 외형 커스텀 증명사진: V92 파츠 미리보기 — 헤어 5종이 서로 다르고 눈매·피부톤·의상을 그대로 보여 준다', async () => {
+test('v9.25-2 외형 커스텀 증명사진: v925 고정틀 파츠 미리보기 — 헤어 5종이 서로 다르고 눈매·피부톤·의상을 그대로 보여 준다', async () => {
   const { page: p } = await game();
   await p.evaluate(() => { closeSheet(); if (window.v7CloseAllScenes) v7CloseAllScenes(); S.look = { face: 1, eyes: 1, nose: 1, hair: 0, skin: 1 }; S.gear.hair = 'hair0'; save(); renderHome(); });
   await p.waitForTimeout(300);
 
-  // portraitHTML: 헤어 5종 모두 다른 파츠(V92 레이어)로 그린다 — 사진 에셋(img face-h*) 없음
   const direct = await p.evaluate(() => {
     const looks = [0, 1, 2, 3, 4].map(h => ({ face: 1, eyes: 1, nose: 1, hair: h, skin: 1 }));
     const htmls = looks.map(l => portraitHTML(l));
@@ -120,94 +159,108 @@ test('v9.23-2 외형 커스텀 증명사진: V92 파츠 미리보기 — 헤어 
     const s2 = portraitHTML(Object.assign({}, looks[0], { skin: 2 }));
     return {
       unique: new Set(htmls).size,
-      parts: htmls.every(h => h.indexOf('class="v99-ph v923-ph"') >= 0 && h.indexOf('class="headg"') >= 0),
+      parts: htmls.every(h => h.indexOf('class="v99-ph v923-ph"') >= 0 && h.indexOf('class="v925-head"') >= 0),
+      hairOk: htmls.every((h, i) => h.indexOf('assets/v925/hair' + i + '.png') >= 0),
       noPhoto: htmls.every(h => h.indexOf('face-h') < 0),
-      eyesDiffer: e0 !== htmls[0] && e0.indexOf('lay l8') >= 0,
-      skinDiffer: s2 !== htmls[0] && s2.indexOf('base-dk') >= 0
+      eyesDiffer: e0 !== htmls[0] && e0.indexOf('data-eyes="round"') >= 0 && htmls[0].indexOf('data-eyes="sharp"') >= 0,
+      skinDiffer: s2 !== htmls[0] && s2.indexOf('assets/v925/skin2.png') >= 0
     };
   });
   assert.equal(direct.unique, 5, '헤어 5종 증명사진이 모두 다른 모습이다 (0·2 중복 없음)');
-  assert.equal(direct.parts, true, '증명사진은 V92 파츠(rig>headg)로 그린다');
+  assert.equal(direct.parts, true, '증명사진은 v925 고정틀 머리 합성(v925-head)으로 그린다');
+  assert.equal(direct.hairOk, true, '증명사진에 고른 헤어 파츠(hair0~4)가 하나씩 들어간다');
   assert.equal(direct.noPhoto, true, '옛 얼굴 사진 에셋(face-h*)은 쓰지 않는다');
-  assert.equal(direct.eyesDiffer, true, '눈매(동그란 눈 하이라이트)가 미리보기에 반영된다');
-  assert.equal(direct.skinDiffer, true, '피부톤이 미리보기 몸통(base-dk)에 반영된다');
+  assert.equal(direct.eyesDiffer, true, '눈매(동그란 눈 / 매서운 눈)가 미리보기에 반영된다');
+  assert.equal(direct.skinDiffer, true, '피부톤이 미리보기 두상(skin2)에 반영된다');
 
-  // 외형 커스텀 화면: 헤어를 넘길 때마다 #lookPh 가 다른 얼굴을 그린다
   await p.evaluate(() => UI.openLook());
   await p.waitForTimeout(450);
   const snaps = [];
   for (let i = 0; i < 5; i++) {
     snaps.push(await p.evaluate(() => {
       const ph = document.querySelector('#lookPh');
-      const head = ph && ph.querySelector('.v923-ph .rig.art .headg > .lay.l4');
-      return { hair: G2.lookTmp.look.hair, style: head ? head.getAttribute('style').split('background-image')[0] : '' };
+      const head = ph && ph.querySelector('.v923-ph .rig.art .v925-head .v925-hair');
+      return { hair: G2.lookTmp.look.hair, bg: head ? head.style.backgroundImage : '' };
     }));
     if (i < 4) { await p.evaluate(() => UI.lookPart('hair', 1)); await p.waitForTimeout(280); }
   }
   assert.deepEqual(snaps.map(s => s.hair), [0, 1, 2, 3, 4]);
-  assert.ok(snaps.every(s => s.style), '#lookPh 에 파츠 머리 레이어가 그려진다');
-  assert.equal(new Set(snaps.map(s => s.style)).size, 5, '헤어를 넘길 때마다 머리 파츠 좌표가 실제로 바뀐다');
+  assert.ok(snaps.every(s => s.bg), '#lookPh 에 고정틀 헤어 레이어가 그려진다');
+  assert.equal(new Set(snaps.map(s => s.bg)).size, 5, '헤어를 넘길 때마다 머리 파츠가 실제로 바뀐다');
 
-  // 눈매·피부톤 바꾸고 등록 → 선수 탭 미리보기도 파츠
   await p.evaluate(() => { UI.lookPart('eyes', 1); });
   await p.waitForTimeout(220);
-  assert.equal(await p.evaluate(() => !!document.querySelector('#lookPh .v923-ph .lay.l8')), true, '동그란 눈 하이라이트 레이어');
+  assert.equal(await p.evaluate(() => {
+    const h = document.querySelector('#lookPh .v923-ph .v925-head');
+    return h ? h.getAttribute('data-eyes') : '';
+  }), 'round', '눈매를 바꾸면 고정틀 눈 레이어(eyes-round)로 바뀐다');
   await p.evaluate(() => { UI.lookPart('skin', 1); });
   await p.waitForTimeout(220);
-  assert.equal(await p.evaluate(() => !!document.querySelector('#lookPh .v923-ph .lay.l0[style*="base-dk"]')), true, '구릿빛 피부(base-dk)');
+  assert.equal(await p.evaluate(() => {
+    const s = document.querySelector('#lookPh .v923-ph .v925-head .v925-skin');
+    return s ? s.style.backgroundImage : '';
+  }).then(x => /skin2\.png/.test(x)), true, '구릿빛 피부(skin2)');
   await p.evaluate(() => UI.saveLook());
   await p.waitForTimeout(400);
   await p.evaluate(() => UI.go('player'));
   await p.waitForTimeout(450);
   const player = await p.evaluate(() => ({
-    v9p: !!document.querySelector('.v9p-photo .v923-ph .rig.art .headg'),
+    v9p: !!document.querySelector('.v9p-photo .v923-ph .rig.art .v925-head'),
     photoImg: document.querySelectorAll('.v9p-photo img[src*="face-h"], .pf-photo img[src*="face-h"]').length
   }));
-  assert.equal(player.v9p, true, '선수 탭 미리보기(.v9p-photo)가 V92 파츠로 그려진다');
+  assert.equal(player.v9p, true, '선수 탭 미리보기(.v9p-photo)가 v925 고정틀 파츠로 그려진다');
   assert.equal(player.photoImg, 0, '선수 탭에 옛 얼굴 사진이 남지 않는다');
   await p.evaluate(() => { UI.go('home'); S.flags.fast = true; });
   await p.waitForTimeout(250);
   assert.deepEqual(G.errors, []);
 });
 
-test('v9.23-3 face5 다크 선글라스: 머리·목 조각 없이 선글라스만 얹고 눈을 덮는다', async () => {
+test('v9.25-3 얼굴 아이템 face1~5: 같은 고정틀 레이어로 얹히고 얼굴 밖은 바꾸지 않는다', async () => {
   const { page: p } = await game();
   const rig = (face) => p.evaluate((face) => artOf2({
-    look: { face: 1, eyes: 1, nose: 1, hair: 4, skin: 2 },
+    look: { face: 1, eyes: 1, nose: 1, hair: 4, skin: 1 },
     gear: { robe: 'robe0', glove: 'glove0', shoe: 'shoe0', hair: 'hair4', face, style: 'style0' }, shadow: false
   }), face);
 
-  const html5 = await rig('face5'), html0 = await rig('face0');
-  const info = await p.evaluate(({ a, b }) => ({
-    svg: /class="lay l7"[^>]*>\s*<svg/.test(a),
-    oldCell: a.indexOf('fp-sun') >= 0 || /class="lay l7" style="[^"]*background-image/.test(a),
-    differs: a !== b
-  }), { a: html5, b: html0 });
-  assert.equal(info.svg, true, '선글라스는 인라인 SVG 로 그린다');
-  assert.equal(info.oldCell, false, '머리·귀·목이 든 fp-sun 시트 셀은 쓰지 않는다');
-  assert.equal(info.differs, true, 'face5 와 face0 의 착용 그림이 다르다');
+  const htmls = {};
+  for (const f of ['face0', 'face1', 'face2', 'face3', 'face4', 'face5']) htmls[f] = await rig(f);
+  for (let i = 1; i <= 5; i++) {
+    assert.ok(htmls['face' + i].indexOf('assets/v925/face' + i + '.png') >= 0, 'face' + i + ' 고정틀 레이어');
+    assert.ok(htmls['face' + i].indexOf('fp-sun') < 0, 'face' + i + ': 옛 fp-sun 셀·SVG 보정 없음');
+  }
+  assert.equal(htmls.face0.indexOf('assets/v925/face'), -1, 'face0 은 얼굴 아이템 없음');
 
-  const outside = [[150, 40], [170, 230], [230, 250], [80, 240]];
-  const inside = [[108, 162], [176, 153], [97, 166], [100, 152]];
-  const pts = outside.concat(inside);
-  const v0 = await sampleRig(p, '<div style="position:relative;width:300px;height:320px">' + html0 + '</div>', pts, 320);
-  const v5 = await sampleRig(p, '<div style="position:relative;width:300px;height:320px">' + html5 + '</div>', pts, 320);
-  // 머리·목·귀(선글라스 영역 밖)는 face0 과 똑같이 남는다 — 예전 fp-sun 셀처럼 머리·목이 덧붙지 않는다
-  for (let k = 0; k < outside.length; k++) {
-    const d = dist(v0[k], v5[k]);
-    assert.ok(d <= 16, `face5 가 선글라스 밖(${outside[k]})을 바꿨다: ` + JSON.stringify(v0[k]) + ' vs ' + JSON.stringify(v5[k]));
+  /* 각 아이템 영역(300×520 캔버스, 512 파츠 → 0.554배)과 얼굴 밖 기준점 */
+  const outside = [[150, 40], [170, 230], [230, 250], [80, 240], [250, 120]];
+  const probe = {
+    face1: [140, 170],   // 콧등 반창고
+    face2: [113, 182],   // 왼쪽 눈 아래 아이블랙 테이프
+    face3: [186, 172],   // 오른뺨 흉터
+    face4: [107, 180],   // 왼뺨 별 타투
+    face5: [110, 161]    // 왼눈 위 선글라스 렌즈
+  };
+  const pts = outside.concat(Object.values(probe));
+  const v0 = await sampleRig(p, '<div style="position:relative;width:300px;height:320px">' + htmls.face0 + '</div>', pts, 320);
+  const keys = Object.keys(probe);
+  for (let i = 0; i < keys.length; i++) {
+    const f = keys[i];
+    const v = await sampleRig(p, '<div style="position:relative;width:300px;height:320px">' + htmls[f] + '</div>', pts, 320);
+    for (let k = 0; k < outside.length; k++) {
+      assert.ok(dist(v[k], v0[k]) <= 16, f + ' 가 얼굴 밖(' + outside[k] + ')을 바꿨다: ' + JSON.stringify(v0[k]) + ' vs ' + JSON.stringify(v[k]));
+    }
+    const c0 = v0[outside.length + i], c1 = v[outside.length + i];
+    if (f === 'face5') {
+      assert.ok(dist(c0, c1) > 55, 'face5 선글라스가 눈을 덮는다: ' + JSON.stringify(c0) + ' -> ' + JSON.stringify(c1));
+      assert.ok(c1[2] >= c1[0] && c1[0] + c1[1] + c1[2] < 360, '선글라스 렌즈는 어두운 남색: ' + JSON.stringify(c1));
+    } else {
+      assert.ok(dist(c0, c1) > 40, f + ' 아이템이 제자리(' + probe[f] + ')에 그려진다: ' + JSON.stringify(c0) + ' -> ' + JSON.stringify(c1));
+    }
   }
-  // 눈 영역은 선글라스 렌즈(어두운 남색)로 덮인다 — 흰자·눈동자 원래 색이 아니다
-  for (let k = outside.length; k < pts.length; k++) {
-    const c5 = v5[k], c0 = v0[k];
-    assert.ok(dist(c0, c5) > 55, `face5 렌즈가 눈(${pts[k]})을 덮어야 한다: ` + JSON.stringify(c0) + ' -> ' + JSON.stringify(c5));
-    assert.ok(c5[2] >= c5[0] && c5[0] + c5[1] + c5[2] < 330, `렌즈는 어두운 남색(${pts[k]}): ` + JSON.stringify(c5));
-  }
-  await p.evaluate(() => { const h = document.getElementById('v923host'); if (h) h.remove(); });
+  await p.evaluate(() => { const h = document.getElementById('v925host'); if (h) h.remove(); });
   assert.deepEqual(G.errors, []);
 });
 
-test('v9.23-4 .v99-emo 표정 기호: 머리 좌표계에 맞고, 얼굴 위 눈썹선은 없고, 상대에게는 붙지 않는다', async () => {
+test('v9.25-4 .v99-emo 표정 기호: 고정틀 머리(.v925-head) 리그에만 붙고, 표정에 맞게 눈썹·입 레이어도 바뀐다', async () => {
   const { page: p } = await game();
   await p.evaluate(() => { closeSheet(); if (window.v7CloseAllScenes) v7CloseAllScenes(); S.look = { face: 1, eyes: 0, nose: 1, hair: 4, skin: 2 }; S.gear.hair = 'hair4'; save(); renderHome(); });
   await p.waitForTimeout(450);
@@ -216,6 +269,8 @@ test('v9.23-4 .v99-emo 표정 기호: 머리 좌표계에 맞고, 얼굴 위 눈
     const rig = document.querySelector('.v7-hero .rig.art');
     const emo = rig && rig.querySelector('.v99-emo');
     V99EMO.set('serious');
+    const head = rig && rig.querySelector('.v925-head');
+    const vis = sel => { const e = rig && rig.querySelector(sel); return !!(e && getComputedStyle(e).display !== 'none'); };
     const ser = emo && emo.querySelector('.e-serious path');
     const d = ser ? ser.getAttribute('d') : '';
     const xs = (d.match(/M-?\d+/g) || []).map(s => Math.abs(Number(s.slice(1))));
@@ -225,7 +280,9 @@ test('v9.23-4 .v99-emo 표정 기호: 머리 좌표계에 맞고, 얼굴 위 눈
       emo: !!emo, inAnim: !!(rig && rig.querySelector('.art-anim > .v99-emo')),
       par: emo ? emo.querySelector('svg').getAttribute('preserveAspectRatio') : '',
       fills: !!(er && ar && Math.abs(er.width - ar.width) < 1.5 && Math.abs(er.height - ar.height) < 1.5),
-      d, xs, oldBars: d.indexOf('M116 112h34') >= 0 || d.indexOf('M154 112h34') >= 0
+      d, xs, oldBars: d.indexOf('M116 112h34') >= 0 || d.indexOf('M154 112h34') >= 0,
+      brow: head ? head.getAttribute('data-brow') : '', expr: head ? head.getAttribute('data-expr') : '',
+      seriousBrowOn: vis('.v925-b-serious'), seriousMouthOn: vis('.v925-m-serious'), smileMouthOn: vis('.v925-m-smile')
     };
   });
   assert.equal(lobby.emo, true, '로비 캐릭터에 표정 기호 레이어');
@@ -234,8 +291,10 @@ test('v9.23-4 .v99-emo 표정 기호: 머리 좌표계에 맞고, 얼굴 위 눈
   assert.equal(lobby.fills, true, '기호 SVG 가 리그 박스 전체(같은 좌표계)를 쓴다');
   assert.equal(lobby.oldBars, false, '얼굴 위 가로 눈썹선(M116 112h34 …)은 제거됐다');
   assert.ok(lobby.xs.length >= 4 && lobby.xs.every(x => x < 75 || x > 225), '집중선은 머리 옆에만 있다: ' + lobby.d);
+  assert.equal(lobby.brow, 'serious', '진지 표정이면 눈썹도 brow-serious 레이어로 바뀐다');
+  assert.equal(lobby.expr, 'serious', '진지 표정이면 입도 mouth-serious 레이어로 바뀐다');
+  assert.equal(lobby.seriousBrowOn, true); assert.equal(lobby.seriousMouthOn, true); assert.equal(lobby.smileMouthOn, false);
 
-  // 시합: fme 에는 붙고, 단일 그림 상대(fopp)에는 붙지 않는다
   await goToLiveMatch(p);
   await p.waitForTimeout(500);
   const match = await p.evaluate(() => {
@@ -244,12 +303,14 @@ test('v9.23-4 .v99-emo 표정 기호: 머리 좌표계에 맞고, 얼굴 위 눈
     const emo = me && me.querySelector('.v99-emo');
     const er = emo ? emo.getBoundingClientRect() : null;
     const ar = me ? me.querySelector('.art-anim').getBoundingClientRect() : null;
+    const head = me && me.querySelector('.v925-head');
     return {
       fmeEmo: !!emo, fmeCls: me ? me.className : '',
       inAnim: !!(me && me.querySelector('.art-anim > .v99-emo')),
       fills: !!(er && ar && Math.abs(er.width - ar.width) < 1.5 && Math.abs(er.height - ar.height) < 1.5),
       par: emo ? emo.querySelector('svg').getAttribute('preserveAspectRatio') : '',
-      foppHead: !!(op && op.querySelector('.headg')), foppEmo: !!(op && op.querySelector('.v99-emo'))
+      fmeHead: !!head, fmeBrow: head ? head.getAttribute('data-brow') : '',
+      foppHead: !!(op && op.querySelector('.v925-head')), foppEmo: !!(op && op.querySelector('.v99-emo'))
     };
   });
   assert.equal(match.fmeEmo, true, '시합 내 캐릭터(fme)에 표정 기호');
@@ -257,6 +318,8 @@ test('v9.23-4 .v99-emo 표정 기호: 머리 좌표계에 맞고, 얼굴 위 눈
   assert.equal(match.inAnim, true);
   assert.equal(match.fills, true, '시합 박스(가로로 긴 비율)에서도 기호 레이어가 리그 박스와 일치');
   assert.equal(match.par, 'none');
+  assert.equal(match.fmeHead, true, '시합 내 캐릭터도 고정틀 머리(.v925-head)');
+  assert.equal(match.fmeBrow, 'serious', '시합 진지 표정 → 눈썹 레이어도 진지');
   assert.equal(match.foppHead, false, '상대(opp-a/rival)는 단일 그림');
   assert.equal(match.foppEmo, false, '상대에게는 엉뚱한 좌표로 기호를 붙이지 않는다');
   assert.deepEqual(G.errors, []);

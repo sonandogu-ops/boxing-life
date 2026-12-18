@@ -12,9 +12,9 @@
    · 기호 좌표를 V92 파츠 머리 좌표(300×520. 얼굴: 입 134..162×183..198, 눈 왼 108,161 · 오른 176,153)에 맞췄다
    · SVG 를 preserveAspectRatio="none" 으로 — 파츠 레이어처럼 리그 박스를 꽉 채워 늘어나므로
      시합 박스처럼 300:520 이 아닌 칸에서도 머리와 어긋나지 않는다
-   · 머리 파츠는 HEAD_NORM 만큼 옮겨져 모든 헤어가 같은 얼굴 좌표에 정렬되므로, 기호 레이어는 .art-anim 에 바로
-     얹고 정렬된 얼굴 좌표(300×520)를 그대로 쓴다 (.headg 안에 넣으면 HEAD_NORM 이 한 번 더 붙어 어긋난다)
-   · .headg 가 없는 리그(상대 opp-a/rival-* 는 단일 그림)에는 붙이지 않는다
+   · v9.25 — 머리는 고정틀 투명 레이어(.v925-head) 합성이다. 기호 레이어는 .art-anim 에 바로 얹고
+     리그 공통 좌표(300×520)를 그대로 쓴다. 표정에 맞춰 머리 레이어(눈썹·입)도 data-* 로 바꾼다
+   · .v925-head 가 없는 리그(상대 opp-a/rival-* 는 단일 그림)에는 붙이지 않는다
 
    쓰는 곳: window.V99EMO.set('smile') / V99EMO.auto() (게임 상태로 자동 선택)
    · 세이브·판정 로직은 건드리지 않는다. 표시 전용.
@@ -24,7 +24,7 @@
   if (window.__v99emo) return;
   window.__v99emo = true;
 
-  var EMO = window.V99EMO = { ver: '9.23.0', mode: 'normal' };
+  var EMO = window.V99EMO = { ver: '9.25.0', mode: 'normal' };
   var RM = false;
   try { RM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { }
 
@@ -58,8 +58,8 @@
   var SVG = '' +
     '<svg viewBox="0 0 300 520" preserveAspectRatio="none" aria-hidden="true">' +
     '<g class="e-smile">' +
-    '<ellipse cx="99" cy="168" rx="14" ry="7" fill="#f2886f" opacity=".42"/>' +
-    '<ellipse cx="203" cy="156" rx="12" ry="6.4" fill="#f2886f" opacity=".42"/>' +
+    '<ellipse cx="101" cy="169" rx="14" ry="7" fill="#f2886f" opacity=".42"/>' +
+    '<ellipse cx="197" cy="162" rx="12" ry="6.4" fill="#f2886f" opacity=".42"/>' +
     '<path d="M226 60l3.4 9.2 9.2 3.4-9.2 3.4-3.4 9.2-3.4-9.2-9.2-3.4 9.2-3.4z" fill="#ffe08a" stroke="#c98a2e" stroke-width="1.6" stroke-linejoin="round"/>' +
     '<path d="M244 94l2.2 6 6 2.2-6 2.2-2.2 6-2.2-6-6-2.2 6-2.2z" fill="#fff3c6" stroke="#d7a94a" stroke-width="1.3"/>' +
     '</g>' +
@@ -73,27 +73,34 @@
     '</g>' +
     '</svg>';
 
-  /* .headg(파츠 머리)가 있는 리그에만 — 내 캐릭터(시합·훈련·로비·허브). 상대 단일 그림·프로필 사진은 제외 */
+  /* .v925-head(고정틀 머리)가 있는 리그에만 — 내 캐릭터(시합·훈련·로비·허브). 상대 단일 그림·프로필 사진은 제외 */
   function rigs() {
     var out = [];
     ['fme', 'mrig'].forEach(function (id) {
       var h = document.getElementById(id);
       var r = h && h.querySelector('.rig.art');
-      if (r && r.querySelector('.headg')) out.push(r);
+      if (r && r.querySelector('.v925-head')) out.push(r);
     });
     var lobby = document.querySelector('.v7-hero .rig.art');
-    if (lobby && lobby.querySelector('.headg') && out.indexOf(lobby) < 0) out.push(lobby);
+    if (lobby && lobby.querySelector('.v925-head') && out.indexOf(lobby) < 0) out.push(lobby);
     var player = document.querySelector('.show-art .rig.art');
-    if (player && player.querySelector('.headg') && out.indexOf(player) < 0) out.push(player);
+    if (player && player.querySelector('.v925-head') && out.indexOf(player) < 0) out.push(player);
     return out;
+  }
+  /* v9.25 — 표정 기호에 맞춰 고정틀 머리 레이어(눈썹·입)도 바꾼다. 얼굴 위에 덧그리지 않는다. */
+  function faceSync(rig, mode) {
+    var h = rig && rig.querySelector('.v925-head');
+    if (!h) return;
+    if (mode === 'serious') { h.setAttribute('data-brow', 'serious'); h.setAttribute('data-expr', 'serious'); }
+    else if (mode === 'panic') { h.setAttribute('data-brow', 'normal'); h.setAttribute('data-expr', 'awkward'); }
+    else { h.setAttribute('data-brow', 'normal'); h.setAttribute('data-expr', 'smile'); }
   }
   function sync(rig) {
     if (!rig) return null;
     var d = rig.querySelector('.v99-emo');
     if (!d) {
       /* 파츠와 같은 .art-anim 안에 넣는다 — 몸이 움직이는 연출에서도 기호가 머리와 함께 간다.
-         좌표는 리그 공통(정렬된 얼굴) 좌표라 HEAD_NORM 이동을 따로 줄 필요가 없다: 헤어 파츠는 이미
-         HEAD_NORM 만큼 옮겨져 같은 얼굴 좌표에 정렬돼 있다. */
+         좌표는 리그 공통(300×520) 좌표다 — 고정틀 머리(.v925-head)도 같은 좌표계 위에 얹힌다. */
       var host = rig.querySelector('.art-anim') || rig;
       d = document.createElement('div'); d.className = 'v99-emo'; d.innerHTML = SVG; host.appendChild(d);
     }
@@ -107,6 +114,7 @@
     list.forEach(function (rig) {
       if (!rig) return;
       sync(rig);
+      faceSync(rig, m);
       rig.classList.remove('emo-normal', 'emo-smile', 'emo-panic', 'emo-serious');
       rig.classList.add('emo-' + m);
     });
@@ -153,7 +161,7 @@
         var list = rigs(); if (!list.length) return;
         var m = EMO.pick();
         if (m !== EMO.mode) EMO.mode = m;
-        list.forEach(function (r) { sync(r); r.classList.remove('emo-normal', 'emo-smile', 'emo-panic', 'emo-serious'); r.classList.add('emo-' + EMO.mode); });
+        list.forEach(function (r) { sync(r); faceSync(r, EMO.mode); r.classList.remove('emo-normal', 'emo-smile', 'emo-panic', 'emo-serious'); r.classList.add('emo-' + EMO.mode); });
       } catch (e) { }
     });
   }
