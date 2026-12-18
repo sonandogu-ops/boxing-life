@@ -3523,9 +3523,24 @@ body.v7{background:#05080d}
   .rig.art.w2 .art-back i{animation:none !important}
 }
 
-.rig.art.w2 .art-anim .headg{position:absolute; inset:0; display:block;
-  transform-box:border-box}
-.rig.art.w2 .art-anim .headg .lay{position:absolute; display:block; background-repeat:no-repeat; pointer-events:none}
+/* v9.25 — 고정틀 투명 레이어 머리(512×512, 원점 공통): 300×520 리그 위 0.554배 상자에 겹친다 */
+.rig.art.w2 .art-anim .v925-head{position:absolute; left:1.897%; top:-5.935%; width:94.549%; height:54.548%;
+  display:block; pointer-events:none}
+.rig.art.w2 .art-anim .v925-head .lay{position:absolute; inset:0; width:100%; height:100%; display:block;
+  background-size:100% 100%; background-repeat:no-repeat; background-position:0 0; pointer-events:none}
+.rig.art.w2 .art-anim .v925-head .v925-eyes,
+.rig.art.w2 .art-anim .v925-head .v925-brow,
+.rig.art.w2 .art-anim .v925-head .v925-mouth{display:none}
+.rig.art.w2 .art-anim .v925-head[data-eyes="sharp"] .v925-e-sharp,
+.rig.art.w2 .art-anim .v925-head[data-eyes="round"] .v925-e-round,
+.rig.art.w2 .art-anim .v925-head[data-eyes="sleep"] .v925-e-sleep,
+.rig.art.w2 .art-anim .v925-head[data-brow="normal"] .v925-b-normal,
+.rig.art.w2 .art-anim .v925-head[data-brow="serious"] .v925-b-serious,
+.rig.art.w2 .art-anim .v925-head[data-expr="smile"] .v925-m-smile,
+.rig.art.w2 .art-anim .v925-head[data-expr="laugh"] .v925-m-laugh,
+.rig.art.w2 .art-anim .v925-head[data-expr="serious"] .v925-m-serious,
+.rig.art.w2 .art-anim .v925-head[data-expr="awkward"] .v925-m-awkward,
+.rig.art.w2 .art-anim .v925-head[data-expr="sleep"] .v925-m-sleep{display:block}
 /* --- 상점/미리보기 무대의 배경 후광도 캐릭터 뒤로 --- */
 .v9s-fig{isolation:isolate}
 .v9s-fig:before{z-index:0}
@@ -15453,42 +15468,60 @@ function v92Off(kind, outKey) {
   return [a[0] - m[0], a[1] - m[1]];
 }
 
-/* 얼굴 포인트는 캔버스 좌표 SVG (톤·해상도 영향 없음) */
-var FP_SVG = {
-  face1: '<svg viewBox="0 0 300 520" preserveAspectRatio="none"><g transform="translate(163,172) rotate(-16)">' +
-    '<rect x="-18" y="-7" width="36" height="14" rx="3.4" fill="#f8e6c8" stroke="#d3ae74" stroke-width="1.7"/>' +
-    '<path d="M-10 -7v14M5 -7v14" stroke="#e8d3ab" stroke-width="1.5"/></g></svg>',
-  face2: '<svg viewBox="0 0 300 520" preserveAspectRatio="none">' +
-    '<g transform="translate(122,174) rotate(8)"><rect x="-17" y="-4" width="34" height="8" rx="3.4" fill="#1d1b1c"/></g>' +
-    '<g transform="translate(206,172) rotate(-8)"><rect x="-17" y="-4" width="34" height="8" rx="3.4" fill="#1d1b1c"/></g></svg>',
-  face3: '<svg viewBox="0 0 300 520" preserveAspectRatio="none">' +
-    '<g stroke="#b4593f" stroke-width="2.4" stroke-linecap="round" opacity=".92">' +
-    '<path d="M205 162l10 9M201 171l10 9M197 180l10 9"/></g></svg>',
-  face4: '<svg viewBox="0 0 300 520" preserveAspectRatio="none">' +
-    '<g transform="translate(126,180) scale(.8)"><path d="M0 -9l2.9 6.9 7.4.6-5.6 4.9 1.7 7.2-6.4-3.8-6.4 3.8 1.7-7.2-5.6-4.9 7.4-.6z" fill="#20242e"/></g></svg>',
-  /* v9.23 — face5 다크 선글라스: 예전 parts2 의 fp-sun 셀은 머리·귀·목·체인·글러브 조각까지 통째로 든 사각 크롭이라
-     다른 헤어 위에 얹으면 머리가 두 겹으로 보였다. 선글라스만 인라인 SVG 로 직접 그린다(다른 얼굴 포인트와 같은 방식).
-     실제 눈 중심(왼 108,161 · 오른 176,153)과 눈 영역을 완전히 덮도록 — 얼굴 기울기(-8°)에 맞춰 렌즈를 배치. */
-  sun: '<svg viewBox="0 0 300 520" preserveAspectRatio="none" aria-hidden="true">' +
-    '<g transform="translate(143 156) rotate(-8)">' +
-    '<path d="M-57 -8 L-75 -5" fill="none" stroke="#c9963c" stroke-width="4.4" stroke-linecap="round"/>' +
-    '<path d="M57 -9 L76 -9" fill="none" stroke="#c9963c" stroke-width="4.4" stroke-linecap="round"/>' +
-    '<rect x="-62" y="-27" width="56" height="50" rx="16" fill="#151c2a" stroke="#e2ad4e" stroke-width="4.4"/>' +
-    '<rect x="6" y="-27" width="56" height="48" rx="16" fill="#151c2a" stroke="#e2ad4e" stroke-width="4.4"/>' +
-    '<path d="M-53 -18 L-41 -18 L-48 8 L-56 8 Z" fill="#8fb4e6" opacity=".22"/>' +
-    '<path d="M16 -19 L28 -19 L21 8 L13 8 Z" fill="#8fb4e6" opacity=".22"/>' +
-    '<path d="M-50 -22 L-43 -22 L-53 1 L-58 1 Z" fill="#fff" opacity=".16"/>' +
-    '<path d="M19 -23 L26 -23 L16 0 L11 0 Z" fill="#fff" opacity=".16"/>' +
-    '<path d="M-6 -12 Q0 -17 6 -12" fill="none" stroke="#e2ad4e" stroke-width="4.4" stroke-linecap="round"/>' +
-    '<path d="M-56 -22 Q-34 -31 -10 -22" fill="none" stroke="#ffe3a0" stroke-width="2" opacity=".8"/>' +
-    '<path d="M10 -22 Q33 -31 57 -22" fill="none" stroke="#ffe3a0" stroke-width="2" opacity=".8"/>' +
-    '</g></svg>'
+/* ============================================================================
+   v9.25 — 고정틀 투명 레이어 캐릭터 (clean rig)
+   모든 파츠는 512×512 RGBA · 원점 (0,0) 공통 캔버스다. 이동·스케일 보정 없이
+   .v925-head 상자(300×520 리그 위 0.554배 → left 1.897% · top -5.935% · 94.549% × 54.548%)에
+   그대로 겹치면 100% 맞물린다. (assets/v925/*.png · anchors 는 assets/v925/rig.json)
+     skin0/1/2 (밝음·보통·구릿빛) · eyes-sharp/round/sleep · brow-normal/serious
+     mouth-smile/laugh/serious/awkward/sleep · hair0~4 · face1~5
+   예전 우회(입·눈 지우개 타원, .headg 좌표 밀림 보정, FP_SVG 얼굴 포인트, 턱 그림자)는 모두 뺐다.
+   ========================================================================== */
+var V925 = {
+  DIR: 'assets/v925/',
+  HAIR: ['hair0', 'hair1', 'hair2', 'hair3', 'hair4'],
+  EYES: { 0: 'round', 1: 'sharp' },
+  url: function (name) { return 'assets/v925/' + name + '.png'; }
 };
-/* v9.11 — 헤어 파츠마다 얼굴이 캔버스에서 몇 px씩 어긋나 있었다(최대 10~12px).
-   얼굴(눈·입)을 기준으로 재어서 모든 헤어가 같은 얼굴 좌표에 오도록 맞춘다.
-   → 목·턱 이음선이 헤어와 무관하게 같아지고, 눈매 레이어도 한 좌표로 얹힌다. */
-var HEAD_NORM = { 0: [0, 0], 1: [5, 5], 2: [4, 6], 3: [5, 5], 4: [10, 12] };
-var FP_OF_ITEM = { face0: '', face1: 'face1', face2: 'face2', face3: 'face3', face4: 'face4', face5: 'sun' };
+function v925Layer(name, cls) {
+  if (!name) return '';
+  return '<i class="lay ' + (cls || '') + '" style="background-image:url(' + V925.url(name) + ')"></i>';
+}
+/* 표정 → (눈·눈썹·입) 레이어 조합. artOf2 · p2Rig · 대화창 흉상이 모두 이 함수 하나를 쓴다. */
+function v925Face(expr, lookEyes) {
+  var eyes = (lookEyes | 0) === 0 ? 'round' : 'sharp';
+  var brow = 'normal', mouth = 'smile';
+  if (expr === 'serious') { brow = 'serious'; mouth = 'serious'; }
+  else if (expr === 'laugh') { mouth = 'laugh'; }
+  else if (expr === 'awkward') { mouth = 'awkward'; }
+  else if (expr === 'sleep') { eyes = 'sleep'; mouth = 'sleep'; }
+  return { eyes: eyes, brow: brow, mouth: mouth };
+}
+/* 고정틀 머리 레이어 한 묶음 — 모든 파츠를 (0,0) 그대로 겹쳐 두고 data-* 로 표정만 고른다 */
+function v925HeadHTML(o) {
+  o = o || {};
+  var look = o.look || {};
+  var tone = clamp(typeof o.skin === 'number' ? (o.skin | 0) : (look.skin | 0), 0, 2);
+  var hair = clamp(typeof o.hair === 'number' ? (o.hair | 0) : (look.hair | 0), 0, 4);
+  var f = v925Face(o.expr || 'default', typeof o.eyes === 'number' ? o.eyes : look.eyes);
+  var face = o.face || 'face0';
+  var h = '<span class="v925-head" data-eyes="' + f.eyes + '" data-brow="' + f.brow + '" data-expr="' + f.mouth + '">';
+  h += v925Layer('skin' + tone, 'l0 v925-skin');
+  h += v925Layer('eyes-sharp', 'v925-eyes v925-e-sharp');
+  h += v925Layer('eyes-round', 'v925-eyes v925-e-round');
+  h += v925Layer('eyes-sleep', 'v925-eyes v925-e-sleep');
+  h += v925Layer('brow-normal', 'v925-brow v925-b-normal');
+  h += v925Layer('brow-serious', 'v925-brow v925-b-serious');
+  h += v925Layer('mouth-smile', 'v925-mouth v925-m-smile');
+  h += v925Layer('mouth-laugh', 'v925-mouth v925-m-laugh');
+  h += v925Layer('mouth-serious', 'v925-mouth v925-m-serious');
+  h += v925Layer('mouth-awkward', 'v925-mouth v925-m-awkward');
+  h += v925Layer('mouth-sleep', 'v925-mouth v925-m-sleep');
+  h += v925Layer(V925.HAIR[hair], 'l4 v925-hair');
+  if (face && face !== 'face0') h += v925Layer(face, 'l7 v925-item');
+  h += '</span>';
+  return h;
+}
 
 /* ---------------------------------------------------------------- 착장 → 레이어 키 */
 var W92_ART = {};
@@ -15498,11 +15531,6 @@ var W92_ART = {};
   });
 });
 var TONE_KEY = ['lt', 'md', 'dk'];
-
-function hairCell(idx) {
-  var n = clamp(idx | 0, 0, 4) + 1;
-  return 'hair-' + (n < 10 ? '0' + n : n);
-}
 
 function artOf2(o) {
   o = o || {};
@@ -15529,36 +15557,19 @@ function artOf2(o) {
   var layers = '';
   layers += v92Layer('base-' + tone, 'l0');
   var outKey = 'out-' + (W92_ART[robeId] || 't1') + '-' + tone;
-  /* 복장 아트의 내장 글러브·신발은 지워져 있다 — 고른 파츠만 그린다.
-     파츠는 복장 앵커에 놓고, 지운 자리 틈이 벌어지지 않게 아주 살짝만 키운다(글러브 7%·신발 4%). */
+  /* 복장 아트의 내장 글러브·신발은 지워져 있다 — 고른 파츠만 그린다. */
   var gOff = v92Off('glove', outKey), sOff = v92Off('shoe', outKey);
   var gA = V92_ANCHOR.glove[outKey.slice(4, 6)] || V92_ANCHOR_MID.glove;
   var sA = V92_ANCHOR.shoe[outKey.slice(4, 6)] || V92_ANCHOR_MID.shoe;
   layers += v92Layer(outKey, 'l1');
   layers += v92Layer('glv-' + (W92_ART[gloveId] || 't1'), 'l2', 0, 0, 1.03, gA[0], gA[1]);
   layers += v92Layer('shoe-' + (W92_ART[shoeId] || 't1'), 'l3', sOff[0], sOff[1], 1.02, sA[0], sA[1]);
-  var head = '';
-  head += v92Layer(hairCell((hairId || 'hair0').replace('hair', '')) + '-' + tone, 'l4');
-  if (styleId === 'style1') head += '<i class="lay l5" style="inset:0">' + bandSVG() + '</i>';
-  if (crownOn) head += v92Layer('crown', 'l6');
-  var fpKey = FP_OF_ITEM[faceId] || '';
-  var pts = '';
-  if (fpKey) {
-    var svgtxt = FP_SVG[fpKey] || '';
-    if (svgtxt) pts += '<i class="lay l7" style="inset:0">' + svgtxt + '</i>';
-  }
-  /* v9.11 — '동그란 눈'은 얼굴 아트(같은 그림) 위에 눈망울 하이라이트를 얹어 만든다.
-     예전에는 다른 얼굴 아트를 사각으로 잘라 덮어서 눈·눈썹·귀·입이 이중으로 비치고
-     관자놀이에 검은 삼각형이 남았다. 지금은 눈 안쪽에만 빛을 더하므로 겹침이 0이다. */
-  /* 선글라스(sun)를 쓰면 눈 하이라이트가 렌즈 위에 뜨지 않게 건너뛴다 */
-  if (look && (look.eyes | 0) === 0 && fpKey !== 'sun') pts += '<i class="lay l8" style="inset:0">' + roundEyesSVG() + '</i>';
-  if (pts) head += '<i class="lay lf" style="inset:0">' + pts + '</i>';
-  var hn = HEAD_NORM[clamp((hairId || 'hair0').replace('hair', '') | 0, 0, 4)] || [0, 0];
-  layers += '<span class="headg" style="transform:translate(' +
-    (hn[0] / V92.W * 100).toFixed(3) + '%,' + (hn[1] / V92.H * 100).toFixed(3) + '%)">' + head + '</span>';
-  /* v9.9: 턱 밑 파츠 경계 정리 — 머리(턱)와 목 사이에 생기는 1~2px 밝은 실선을
-     턱 그림자로 덮어 목과 자연스럽게 이어지게 한다. (래스터 파츠는 그대로 둔다) */
-  layers += '<i class="lay lch" style="inset:0">' + chinShadowSVG(tone) + '</i>';
+  /* v9.25 — 머리는 고정틀 투명 레이어 합성 하나로 통일 (헤어·얼굴 좌표 보정 없음) */
+  layers += v925HeadHTML({
+    look: look, hair: (hairId || 'hair0').replace('hair', ''), expr: o.expr || 'default', face: faceId
+  });
+  if (crownOn) layers += v92Layer('crown', 'l6');
+  if (styleId === 'style1') layers += '<i class="lay l5" style="inset:0">' + bandSVG() + '</i>';
 
   var cls = 'rig art w2' + (auraOn ? ' aura-on' : '') + (o.cls ? ' ' + o.cls : '');
   var style = '--aura:' + (st.aura || '#ffc963');
@@ -15569,49 +15580,13 @@ function artOf2(o) {
     (o.shadow === false ? '' : '<span class="art-shadow"></span>') + '</div>';
 }
 
-/* 턱 밑 그림자: 톤별로 밝기만 다르게 — 경계 실선을 감추고 목에 부드러운 그늘을 준다 */
-var CHIN_TONE = { lt: '#8a4a24', md: '#7d3f1c', dk: '#5f2c12' };
-/* v9.10 — 발목 메꾸기: 복장을 신발 선에서 자른 자리와 고른 신발 사이의 틈을 피부톤으로 잇는다.
-   (복장 아트에 박혀 있던 기본 신발을 지우면 그 자리가 비기 때문에, 발목은 따로 그린다) */
-/* v9.12 — 발목 메꾸기(anklePatch)는 더 이상 필요 없다: 신발 파츠가 발목까지 그대로 그려진다. */
-function chinShadowSVG(tone) {
-  var c = CHIN_TONE[tone] || CHIN_TONE.md;
-  return '<svg viewBox="0 0 300 520" preserveAspectRatio="none" aria-hidden="true">' +
-    '<defs>' +
-    '<radialGradient id="chinA" cx="50%" cy="50%" r="50%">' +
-    '<stop offset="0" stop-color="' + c + '" stop-opacity=".38"/>' +
-    '<stop offset=".55" stop-color="' + c + '" stop-opacity=".19"/>' +
-    '<stop offset="1" stop-color="' + c + '" stop-opacity="0"/>' +
-    '</radialGradient>' +
-    '<radialGradient id="chinB" cx="50%" cy="50%" r="50%">' +
-    '<stop offset="0" stop-color="' + c + '" stop-opacity=".22"/>' +
-    '<stop offset="1" stop-color="' + c + '" stop-opacity="0"/>' +
-    '</radialGradient>' +
-    '</defs>' +
-    '<ellipse cx="149" cy="226" rx="54" ry="11" fill="url(#chinA)"/>' +
-    '<ellipse cx="150" cy="218" rx="40" ry="8" fill="url(#chinB)"/>' +
-    '</svg>';
-}
-
-/* v9.11 — 동그란 눈(눈망울 하이라이트). 캔버스 좌표(300x520) 고정: 모든 헤어가 같은 얼굴 좌표로 맞춰져 있다 */
-var EYE_SPOT = [[108, 162, 104, 155], [176, 153, 172, 146]];
-function roundEyesSVG() {
-  var s = '<svg viewBox="0 0 300 520" preserveAspectRatio="none" aria-hidden="true">';
-  for (var i = 0; i < EYE_SPOT.length; i++) {
-    var e = EYE_SPOT[i], cx = e[0], cy = e[1], hx = e[2], hy = e[3];
-    s += '<ellipse cx="' + cx + '" cy="' + (cy + 6) + '" rx="7.6" ry="3.8" fill="#ffe6bd" opacity=".20"/>' +
-      '<circle cx="' + hx + '" cy="' + hy + '" r="4.2" fill="#fff" opacity=".95"/>' +
-      '<circle cx="' + (hx + 2.4) + '" cy="' + (hy + 2.6) + '" r="1.7" fill="#fff" opacity=".55"/>' +
-      '<ellipse cx="' + cx + '" cy="' + (cy + 13.5) + '" rx="12.5" ry="3.3" fill="#fff" opacity=".16"/>';
-  }
-  return s + '</svg>';
-}
-
 function bandSVG() {
+  /* v9.25 — 흰 헤드밴드(style1): v9.24 에서 눈썹을 덮지 않게 폭 96px·이마 위로 올린 좌표를
+     고정틀 머리(300×520 좌표계가 같다) 위에 그대로 쓴다. */
   return '<svg viewBox="0 0 300 520" preserveAspectRatio="none">' +
-    '<g transform="translate(152,124) rotate(-4)">' +
-    '<path d="M-62 -9c40 -7 84 -7 124 0l-3 17c-40 -6 -78 -6 -118 0z" fill="#f7f4ec" stroke="#cfc9bd" stroke-width="1.6"/>' +
-    '<path d="M-52 -2c36 -5 72 -5 108 0" stroke="#e2dccf" stroke-width="1.4" fill="none"/></g></svg>';
+    '<g transform="translate(150,113) rotate(-7)">' +
+    '<path d="M-48 -8c32 -6 64 -6 96 0l-3 15c-32 -5 -60 -5 -90 0z" fill="#f7f4ec" stroke="#cfc9bd" stroke-width="1.6"/>' +
+    '<path d="M-40 -1c28 -4 56 -4 84 0" stroke="#e2dccf" stroke-width="1.4" fill="none"/></g></svg>';
 }
 
 /* ---------------------------------------------------------------- 아이콘 */
@@ -25751,7 +25726,7 @@ body.v7[data-gym="steel"]{background-image:url(assets/gym-steel.jpg)}
 }
 /* 파츠 필터: 복장(l1)·머리(l4)에만 색을 바꾼다 (얼굴·피부 파츠는 그대로) */
 .p2-rig .art-anim > .lay.l1{filter:var(--p2-cloth,none)}
-.p2-rig .headg > .lay.l4{filter:var(--p2-hair,none)}
+.p2-rig .v925-head .v925-hair{filter:var(--p2-hair,none)}
 .p2-rig .art-anim > .lay.p2-ex{position:absolute; display:block; inset:0; pointer-events:none}
 
 </style>
@@ -25781,76 +25756,30 @@ body.v7[data-gym="steel"]{background-image:url(assets/gym-steel.jpg)}
     return v92Layer('p2hand-' + T, 'l0h p2-bare', 0, 0, 1, ax, ay);
   }
 
-  /* ---------------------------------------------------------------- 표정 */
-  function exprDefs(tone, id) {
-    return '<defs>' +
-      '<radialGradient id="p2bl' + id + '" cx="50%" cy="50%" r="50%">' +
-      '<stop offset="0" stop-color="#ff8b76" stop-opacity=".5"/><stop offset="1" stop-color="#ff8b76" stop-opacity="0"/>' +
-      '</radialGradient></defs>';
-  }
-  /* v9.23 — 입·눈 자리 지우개.
-     파츠 원본(5종 헤어 모두 HEAD_NORM 을 거치면 같은 좌표로 겹침 — 실측)의
-       입: 캔버스 x 134..162, y 183..198
-       눈: 왼쪽 x 90..124, y 144..175 · 오른쪽 x 156..197, y 133..165
-     예전 타원(cx152 cy181 rx21 ry15)은 입 왼쪽 입꼬리와 오른쪽 아래를 덮지 못해 입이 두 개로 보였고,
-     반투명 그라데이션 가장자리로 원래 입·눈이 비쳤다. 이제 실제 얼굴색(SKIN) 고체 타원으로 넉넉히 덮는다. */
-  var FACE = {
-    mouth: [149, 190.5, 20, 13],
-    eyeL: [107.5, 161, 21, 19],
-    eyeR: [176.5, 149, 23, 18]
-  };
-  function facePatch(tone, b) {
-    return '<ellipse cx="' + b[0] + '" cy="' + b[1] + '" rx="' + b[2] + '" ry="' + b[3] +
-      '" fill="' + (SKIN[clamp(tone | 0, 0, 2)] || SKIN[1]) + '"/>';
-  }
-  function mouthPatch(tone) { return facePatch(tone, FACE.mouth); }
-
-  function exprSVG(kind, tone) {
-    if (!kind || kind === 'default') return '';
-    var id = (++EXN) + '_' + tone;
-    var s = exprDefs(tone, id);
-    if (kind === 'smile') {
-      s += mouthPatch(tone);
-      s += '<path d="M137 174 Q152 199 168 173 Q152 184 137 174 Z" fill="' + MOUTH + '"/>' +
-        '<path d="M141 176 Q152 182 164 175" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".92"/>' +
-        '<path d="M143 189 Q152 193 161 188" fill="none" stroke="#7d2f28" stroke-width="1.8" opacity=".45"/>';
-      s += '<g fill="none" stroke="#c07a5c" stroke-width="2.2" stroke-linecap="round" opacity=".5">' +
-        '<path d="M94 163 Q96 168 100 171"/><path d="M202 151 Q200 156 197 159"/></g>';
-      s += '<ellipse cx="99" cy="166" rx="15" ry="8" fill="url(#p2bl' + id + ')"/>' +
-        '<ellipse cx="203" cy="154" rx="13" ry="7" fill="url(#p2bl' + id + ')"/>';
-      s += '<g stroke="#ffe7a8" stroke-width="2.1" stroke-linecap="round" opacity=".95">' +
-        '<path d="M222 100 l0 -8"/><path d="M226 106 l6 -5"/><path d="M218 106 l-6 -5"/></g>';
+  /* ---------------------------------------------------------------- 표정
+     v9.25 — 표정은 고정틀 투명 레이어(눈·눈썹·입) 교체로 낸다. 예전 입·눈 지우개 타원(mouthPatch)과
+     그 위에 다시 그리던 입 SVG 는 모두 뺐다. 여기에는 얼굴을 가리지 않는 볼 홍조·식은땀 같은 기호만 둔다. */
+  function p2ExprGlyphSVG(kind) {
+    if (!kind || kind === 'default' || kind === 'serious') return '';
+    var s = '<svg viewBox="0 0 300 520" preserveAspectRatio="none" aria-hidden="true">';
+    if (kind === 'smile' || kind === 'laugh') {
+      s += '<ellipse cx="101" cy="169" rx="14" ry="7.5" fill="#f2886f" opacity=".38"/>' +
+        '<ellipse cx="197" cy="162" rx="12" ry="6.5" fill="#f2886f" opacity=".38"/>' +
+        '<g stroke="#ffe7a8" stroke-width="2.1" stroke-linecap="round" opacity=".95">' +
+        '<path d="M222 72 l0 -8"/><path d="M226 78 l6 -5"/><path d="M218 78 l-6 -5"/></g>';
     } else if (kind === 'awkward') {
-      s += mouthPatch(tone);
-      s += '<path d="M142 182 q4 -5 8 0 q4 5 8 0" fill="none" stroke="' + MOUTH + '" stroke-width="3.4" stroke-linecap="round"/>';
-      s += '<g><path d="M214 118 q6.4 10 0 15 q-6.4 -5 0 -15" fill="#9ad8f2" stroke="#5fa9c9" stroke-width="1.1"/>' +
-        '<circle cx="212.4" cy="125" r="1.7" fill="#fff" opacity=".95"/></g>';
-      s += '<g stroke="#8fd3f2" stroke-width="2.3" stroke-linecap="round" opacity=".7"><path d="M226 110 l5 -6"/><path d="M228 120 l7 -3"/></g>';
-      s += '<path d="M151 108 q1.5 5 0 9" fill="none" stroke="' + INK + '" stroke-width="1.8" stroke-linecap="round" opacity=".45"/>';
-    } else if (kind === 'serious') {
-      s += mouthPatch(tone);
-      s += '<path d="M140 183 Q152 178 164 182" fill="none" stroke="' + MOUTH + '" stroke-width="3.6" stroke-linecap="round"/>';
-      s += '<g fill="none" stroke="' + INK + '" stroke-width="3.4" stroke-linecap="round" opacity=".95">' +
-        '<path d="M89 131 L135 125"/><path d="M160 125 L203 119"/></g>';
-      s += '<g fill="#7a3f2a" opacity=".13"><ellipse cx="114" cy="167" rx="20" ry="4.6"/><ellipse cx="181" cy="157" rx="18" ry="4.4"/></g>';
+      s += '<g><path d="M212 122 q6.4 10 0 15 q-6.4 -5 0 -15" fill="#9ad8f2" stroke="#5fa9c9" stroke-width="1.1"/>' +
+        '<circle cx="210.4" cy="129" r="1.7" fill="#fff" opacity=".95"/></g>' +
+        '<g stroke="#8fd3f2" stroke-width="2.3" stroke-linecap="round" opacity=".7">' +
+        '<path d="M223 114 l5 -6"/><path d="M225 124 l7 -3"/></g>';
     } else if (kind === 'sleep') {
-      s += mouthPatch(tone);
-      s += '<path d="M142 181 Q152 186 162 180" fill="none" stroke="' + MOUTH + '" stroke-width="3" stroke-linecap="round" opacity=".85"/>';
-      /* 눈을 감은 모양 — 눈알(흰자·눈동자·속눈썹)만 피부색으로 덮고 눈썹은 그대로 둔다.
-         눈꺼풀 곡선은 실제 눈 중심(왼 108,161 · 오른 176,153)에 맞춘다. */
-      s += facePatch(tone, FACE.eyeL) + facePatch(tone, FACE.eyeR);
-      s += '<g fill="none" stroke="#4a2b22" stroke-width="3.6" stroke-linecap="round" opacity=".95">' +
-        '<path d="M91 156 Q107 168 123 154"/><path d="M160 149 Q177 164 194 148"/></g>';
-      s += '<g fill="none" stroke="#4a2b22" stroke-width="2" stroke-linecap="round" opacity=".7">' +
-        '<path d="M88 150 Q85 155 88 159"/><path d="M198 144 Q201 149 198 154"/></g>';
-      s += '<ellipse cx="99" cy="170" rx="14" ry="7" fill="url(#p2bl' + id + ')"/>' +
-        '<ellipse cx="203" cy="160" rx="12" ry="6" fill="url(#p2bl' + id + ')"/>';
+      s += '<ellipse cx="101" cy="172" rx="13" ry="6.5" fill="#f2886f" opacity=".30"/>' +
+        '<ellipse cx="197" cy="165" rx="11" ry="5.6" fill="#f2886f" opacity=".30"/>';
     }
-    return '<svg viewBox="0 0 300 520" preserveAspectRatio="none" aria-hidden="true">' + s + '</svg>';
+    return s + '</svg>';
   }
 
   /* ---------------------------------------------------------------- SD 조립 */
-  var P2RIG_N = 0;
   function p2Rig(o) {
     o = o || {};
     var look = o.look || (window.S && S.look) || defaultLook();
@@ -25861,6 +25790,7 @@ body.v7[data-gym="steel"]{background-image:url(assets/gym-steel.jpg)}
     var glove = o.glove || 'glove0';
     var shoe = o.shoe || 'shoe0';
     var expr = o.expr || 'default';
+    var face = o.face != null ? o.face : ((window.S && S.gear && S.gear.face) || 'face0');
     var layers = '';
     var outKey = 'out-' + (W92_ART[robe] || 't1') + '-' + T;
     if (o.gloves === false) {
@@ -25878,18 +25808,13 @@ body.v7[data-gym="steel"]{background-image:url(assets/gym-steel.jpg)}
       var sA = V92_ANCHOR.shoe[outKey.slice(4, 6)] || V92_ANCHOR_MID.shoe;
       layers += v92Layer('shoe-' + (W92_ART[shoe] || 't1'), 'l3', sOff[0], sOff[1], 1.02, sA[0], sA[1]);
     }
-    var head = v92Layer(hairCell(hair) + '-' + T, 'l4');
-    var ex = exprSVG(expr, tone);
-    var hn = HEAD_NORM[hair] || [0, 0];
-    layers += '<span class="headg" style="transform:translate(' +
-      (hn[0] / V92.W * 100).toFixed(3) + '%,' + (hn[1] / V92.H * 100).toFixed(3) + '%)">' + head + '</span>';
-    /* v9.23: 표정 패치는 .headg 밖(리그 공통 좌표)에 둔다.
-       .headg 안에 두면 HEAD_NORM 이동이 한 번 더 붙어 헤어마다(+5~+12px) 패치가 입·눈에서 벗어났다.
-       헤어 파츠는 HEAD_NORM 으로 이미 같은 얼굴 좌표에 정렬되므로, 바깥 레이어는 그 공통 좌표 그대로 쓴다. */
-    if (ex) layers += '<i class="lay lf p2-ex" style="inset:0">' + ex + '</i>';
-    layers += '<i class="lay lch" style="inset:0">' + chinShadowSVG(T) + '</i>';
+    /* v9.25 — 머리·표정은 고정틀 투명 레이어 합성 그대로 (p2Rig 도 같은 v925HeadHTML 을 쓴다) */
+    layers += v925HeadHTML({ look: look, skin: tone, hair: hair, expr: expr, face: face });
+    var ex = p2ExprGlyphSVG(expr);
+    if (ex) layers += '<i class="lay p2-ex" style="inset:0">' + ex + '</i>';
     return '<div class="rig art w2 p2-rig" data-p2-expr="' + expr + '" data-p2-tone="' + tone +
-      '" data-p2-hair="' + hair + '" style="--p2-cloth:' + (o.cloth || 'none') + ';--p2-hair:' + (o.hairFilter || 'none') + '">' +
+      '" data-p2-hair="' + hair + '" data-p2-face="' + esc(face) + '" style="--p2-cloth:' + (o.cloth || 'none') +
+      ';--p2-hair:' + (o.hairFilter || 'none') + '">' +
       '<div class="art-anim">' + layers + '</div>' +
       (o.shadow === false ? '' : '<span class="art-shadow"></span>') + '</div>';
   }
@@ -25905,7 +25830,7 @@ body.v7[data-gym="steel"]{background-image:url(assets/gym-steel.jpg)}
   }
   P.rig = p2Rig;
   P.bust = bustHTML;
-  P.exprSVG = exprSVG;
+  P.exprGlyph = p2ExprGlyphSVG;
 
   /* ---------------------------------------------------------------- 출생국 · 재력 */
   var REGION_WEST = words('USA CAN GBR IRL FRA DEU ESP ITA PRT NLD BEL LUX CHE AUT SWE NOR DNK FIN ISL POL CZE SVK HUN ROU BGR GRC HRV SVN SRB EST LVA LTU UKR BLR RUS AUS NZL ' +
@@ -26046,7 +25971,7 @@ body.v7[data-gym="steel"]{background-image:url(assets/gym-steel.jpg)}
     return '<div class="v916-fig side" style="' + (o.style || '') + ';--p2-light:' + lightOf(o.tier) + '">' +
       p2Rig({
         look: { skin: R.tone, hair: hair, eyes: 1, face: 1, nose: 1 },
-        tone: R.tone, hair: hair, robe: o.robe || 'robe0', gloves: false, shoes: true,
+        tone: R.tone, hair: hair, robe: o.robe || 'robe0', gloves: false, shoes: true, face: 'face0',
         expr: o.expr || 'smile', hairFilter: R.hairFilter, shoe: o.shoe
       }) + '</div>';
   }
