@@ -3535,6 +3535,7 @@ body.v7{background:#05080d}
 .rig.art.w2 .art-anim .v925-head[data-eyes="round"] .v925-e-round,
 .rig.art.w2 .art-anim .v925-head[data-eyes="sleep"] .v925-e-sleep,
 .rig.art.w2 .art-anim .v925-head[data-brow="normal"] .v925-b-normal,
+.rig.art.w2 .art-anim .v925-head[data-brow="soft"] .v925-b-soft,
 .rig.art.w2 .art-anim .v925-head[data-brow="serious"] .v925-b-serious,
 .rig.art.w2 .art-anim .v925-head[data-expr="smile"] .v925-m-smile,
 .rig.art.w2 .art-anim .v925-head[data-expr="laugh"] .v925-m-laugh,
@@ -15473,8 +15474,10 @@ function v92Off(kind, outKey) {
    모든 파츠는 512×512 RGBA · 원점 (0,0) 공통 캔버스다. 이동·스케일 보정 없이
    .v925-head 상자(300×520 리그 위 0.554배 → left 1.897% · top -5.935% · 94.549% × 54.548%)에
    그대로 겹치면 100% 맞물린다. (assets/v925/*.png · anchors 는 assets/v925/rig.json)
-     skin0/1/2 (밝음·보통·구릿빛) · eyes-sharp/round/sleep · brow-normal/serious
+     skin0/1/2 (밝음·보통·구릿빛) · eyes-sharp/round/sleep · brow-normal/soft/serious
      mouth-smile/laugh/serious/awkward/sleep · hair0~4 · face1~5
+   v9.27 — brow-soft(부드러운 눈썹) 추가: 동그란 눈(eyes 0)은 brow-soft, 매서운 눈(eyes 1)은 brow-normal
+     으로 눈매 라벨과 실제 얼굴이 일치한다. (진지 표정은 눈매와 무관하게 brow-serious)
    예전 우회(입·눈 지우개 타원, .headg 좌표 밀림 보정, FP_SVG 얼굴 포인트, 턱 그림자)는 모두 뺐다.
    ========================================================================== */
 var V925 = {
@@ -15487,10 +15490,12 @@ function v925Layer(name, cls) {
   if (!name) return '';
   return '<i class="lay ' + (cls || '') + '" style="background-image:url(' + V925.url(name) + ')"></i>';
 }
-/* 표정 → (눈·눈썹·입) 레이어 조합. artOf2 · p2Rig · 대화창 흉상이 모두 이 함수 하나를 쓴다. */
+/* 표정 → (눈·눈썹·입) 레이어 조합. artOf2 · p2Rig · 대화창 흉상이 모두 이 함수 하나를 쓴다.
+   v9.27 — 눈썹 기본값을 눈매에 맞춘다: 동그란 눈(0)=부드러운 눈썹(soft), 매서운 눈(1)=매서운 눈썹(normal).
+   (예전에는 동그란 눈에도 매서운 눈썹이 얹혀 '동그란 눈'인데 얼굴은 매서워 보였다) */
 function v925Face(expr, lookEyes) {
   var eyes = (lookEyes | 0) === 0 ? 'round' : 'sharp';
-  var brow = 'normal', mouth = 'smile';
+  var brow = eyes === 'round' ? 'soft' : 'normal', mouth = 'smile';
   if (expr === 'serious') { brow = 'serious'; mouth = 'serious'; }
   else if (expr === 'laugh') { mouth = 'laugh'; }
   else if (expr === 'awkward') { mouth = 'awkward'; }
@@ -15504,13 +15509,15 @@ function v925HeadHTML(o) {
   var tone = clamp(typeof o.skin === 'number' ? (o.skin | 0) : (look.skin | 0), 0, 2);
   var hair = clamp(typeof o.hair === 'number' ? (o.hair | 0) : (look.hair | 0), 0, 4);
   var f = v925Face(o.expr || 'default', typeof o.eyes === 'number' ? o.eyes : look.eyes);
+  var eyeLook = ((typeof o.eyes === 'number' ? o.eyes : look.eyes) | 0) === 0 ? 'round' : 'sharp';
   var face = o.face || 'face0';
-  var h = '<span class="v925-head" data-eyes="' + f.eyes + '" data-brow="' + f.brow + '" data-expr="' + f.mouth + '">';
+  var h = '<span class="v925-head" data-eyes="' + f.eyes + '" data-eyelook="' + eyeLook + '" data-brow="' + f.brow + '" data-expr="' + f.mouth + '">';
   h += v925Layer('skin' + tone, 'l0 v925-skin');
   h += v925Layer('eyes-sharp', 'v925-eyes v925-e-sharp');
   h += v925Layer('eyes-round', 'v925-eyes v925-e-round');
   h += v925Layer('eyes-sleep', 'v925-eyes v925-e-sleep');
   h += v925Layer('brow-normal', 'v925-brow v925-b-normal');
+  h += v925Layer('brow-soft', 'v925-brow v925-b-soft');
   h += v925Layer('brow-serious', 'v925-brow v925-b-serious');
   h += v925Layer('mouth-smile', 'v925-mouth v925-m-smile');
   h += v925Layer('mouth-laugh', 'v925-mouth v925-m-laugh');
