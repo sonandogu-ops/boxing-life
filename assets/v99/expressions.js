@@ -87,13 +87,15 @@
     if (player && player.querySelector('.v925-head') && out.indexOf(player) < 0) out.push(player);
     return out;
   }
-  /* v9.25 — 표정 기호에 맞춰 고정틀 머리 레이어(눈썹·입)도 바꾼다. 얼굴 위에 덧그리지 않는다. */
+  /* v9.25 — 표정 기호에 맞춰 고정틀 머리 레이어(눈썹·입)도 바꾼다. 얼굴 위에 덧그리지 않는다.
+     v9.27 — 기본 눈썹은 눈매를 따른다: 동그란 눈(round)=부드러운 눈썹(soft), 매서운 눈(sharp)=normal. */
   function faceSync(rig, mode) {
     var h = rig && rig.querySelector('.v925-head');
     if (!h) return;
+    var soft = h.getAttribute('data-eyelook') === 'round' || h.getAttribute('data-eyes') === 'round';
     if (mode === 'serious') { h.setAttribute('data-brow', 'serious'); h.setAttribute('data-expr', 'serious'); }
-    else if (mode === 'panic') { h.setAttribute('data-brow', 'normal'); h.setAttribute('data-expr', 'awkward'); }
-    else { h.setAttribute('data-brow', 'normal'); h.setAttribute('data-expr', 'smile'); }
+    else if (mode === 'panic') { h.setAttribute('data-brow', soft ? 'soft' : 'normal'); h.setAttribute('data-expr', 'awkward'); }
+    else { h.setAttribute('data-brow', soft ? 'soft' : 'normal'); h.setAttribute('data-expr', 'smile'); }
   }
   function sync(rig) {
     if (!rig) return null;
