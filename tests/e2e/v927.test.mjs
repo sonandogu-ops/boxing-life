@@ -200,7 +200,8 @@ test('v9.27-2 턱 밑·목 겹침: 옛 턱·목 조각을 지우고 턱선·목�
   for (const key of Object.keys(px.outfit)) {
     const o = px.outfit[key];
     assert.ok(o.wing.every(a => a === 0), key + ': 옛 턱 날개 제거: ' + o.wing);
-    assert.ok(o.keep.every(a => a > 200), key + ': 목·옷깃은 그대로: ' + o.keep);
+    /* v9.28에서 목 구멍 위쪽 살색 상단 5행은 목 색으로 페이드한다(0.12→1.0) — 옷깃은 그대로 */
+    assert.ok(o.keep.every(a => a > 120), key + ': 목·옷깃은 그대로(상단 페이드 포함): ' + o.keep);
   }
 
   /* 고정틀 합성: 동그란 눈 캐릭터에 brow-soft 레이어가 함께 조립된다 */
