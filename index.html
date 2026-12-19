@@ -30475,6 +30475,1491 @@ body.v7[data-gym="steel"]{background-image:url(assets/gym-steel.jpg)}
 })();
 </script>
 <!-- V923E -->
+<!-- V926S -->
+<style id="v926css">
+/* v9.26 — 보상 루프: 랭킹전·챔피언 벨트 · 업적 도감 · 훈련 리듬 콤보 미니게임 */
+.v926-belt-svg{width:52px; height:24px; flex:none; display:block}
+.v926-hudbelt{font-style:normal; font-family:var(--num); font-size:9px; color:#ffd98a; margin-left:4px; letter-spacing:0}
+
+/* 로비 랭킹전·업적 바 */
+.v7-lobby .v926-beltbar{display:flex; gap:5px; align-items:stretch; position:relative; z-index:5}
+.v926-beltbar .rk{flex:1; min-width:0; display:flex; align-items:center; gap:7px; height:40px; padding:0 9px; border-radius:12px; text-align:left;
+  border:1px solid rgba(232,196,119,.36); color:#f6f1e6;
+  background:linear-gradient(100deg, rgba(232,196,119,.17), rgba(8,13,21,.74)); backdrop-filter:blur(9px);
+  box-shadow:0 12px 24px -18px #000, inset 0 1px 0 rgba(255,255,255,.07)}
+.v926-beltbar .rk:active{transform:scale(.992)}
+.v926-beltbar .rk .ic{width:38px; height:20px; flex:none; display:grid; place-items:center}
+.v926-beltbar .rk .ic .v926-belt-svg{width:38px; height:19px}
+.v926-beltbar .rk .tx{flex:1; min-width:0; display:block}
+.v926-beltbar .rk .tx b{display:block; font-size:11px; font-weight:900; color:#ffe6b5; letter-spacing:-.01em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.v926-beltbar .rk .tx span{display:block; font-size:8px; color:#b9c6d6; font-weight:800; margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.v926-beltbar .rk .go{flex:none; font-style:normal; font-size:9.5px; font-weight:900; color:#231a08; background:linear-gradient(180deg,#fff2d2,#e2b263); padding:4px 7px; border-radius:8px; white-space:nowrap}
+.v926-beltbar .ach{position:relative; flex:none; width:54px; border-radius:12px; border:1px solid rgba(255,255,255,.14); background:rgba(8,13,21,.72);
+  color:#cbd8e6; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:0; backdrop-filter:blur(9px)}
+.v926-beltbar .ach b{font-size:9.5px; font-weight:900; line-height:1.15}
+.v926-beltbar .ach span{font-family:var(--num); font-size:8px; color:#9db0c2; line-height:1.15}
+.v926-beltbar .ach.hot{border-color:rgba(255,150,95,.62); box-shadow:0 0 0 1px rgba(255,150,95,.25) inset}
+.v926-beltbar .ach .dot{position:absolute; right:-4px; top:-5px; min-width:15px; height:15px; border-radius:99px; background:#ff7b5a; color:#fff;
+  font-style:normal; font-family:var(--num); font-size:8.5px; font-weight:900; display:grid; place-items:center; padding:0 3px}
+
+/* 선수 탭 — 벨트 진열장 · 업적 도감 */
+.v926-case .v9-sec i{color:#ffd98a}
+.v926-belts{display:flex; flex-direction:column; gap:5px; margin-top:6px}
+.v926-belt{display:flex; align-items:center; gap:8px; padding:6px 8px; border-radius:11px; border:1px solid rgba(255,255,255,.08); background:rgba(255,255,255,.03)}
+.v926-belt.held{border-color:rgba(232,196,119,.5); background:linear-gradient(100deg, rgba(232,196,119,.15), rgba(255,255,255,.02)); box-shadow:0 8px 18px -14px rgba(232,190,110,.7)}
+.v926-belt .v926-belt-svg{width:46px; height:21px}
+.v926-belt .tx{flex:1; min-width:0; display:block}
+.v926-belt .tx b{display:block; font-size:11.5px; font-weight:900; color:#eef4fa; line-height:1.2}
+.v926-belt.held .tx b{color:#ffe6b5}
+.v926-belt .tx span{display:block; font-size:9px; color:#9db0c2; font-weight:700; margin-top:1px}
+.v926-belt em{flex:none; font-style:normal; font-family:var(--latin); font-size:8.5px; letter-spacing:.12em; font-weight:900; color:#7f8fa2}
+.v926-belt.held em{color:#ffd98a}
+.v926-case-go{margin-top:8px !important; width:100%; text-align:center}
+.v926-achbar{height:6px; border-radius:4px; background:rgba(255,255,255,.1); overflow:hidden; margin-top:6px}
+.v926-achbar i{display:block; height:100%; border-radius:4px; background:linear-gradient(90deg,#ffe3a1,#eda94a)}
+.v926-achmeta{display:flex; gap:10px; margin-top:6px; font-size:10px; color:#a7b6c6; font-weight:800}
+.v926-achmeta b{color:#eef4fa; font-family:var(--num)}
+.v926-achmeta .hot b{color:#ff9b85}
+.v926-badges{display:flex; flex-wrap:wrap; gap:4px; margin-top:6px}
+.v926-badges span{font-size:9.5px; font-weight:900; color:#ffe6b5; padding:3px 7px; border-radius:99px; border:1px solid rgba(232,196,119,.45); background:rgba(232,196,119,.12)}
+.v926-ach-go{margin-top:8px !important; width:100%; text-align:center}
+.v926-hero-badges{display:flex; flex-wrap:wrap; gap:4px; margin:-2px 0 8px}
+.v926-hero-badges span{font-size:9px; font-weight:900; color:#ffe6b5; padding:2px 7px; border-radius:99px; border:1px solid rgba(232,196,119,.45); background:rgba(232,196,119,.14)}
+
+/* 커리어 랭킹 탭 — 랭킹전 카드 */
+.v926-rcard{position:relative; overflow:hidden; padding:12px 13px; border-radius:16px; margin-bottom:10px;
+  background:linear-gradient(120deg, rgba(232,196,119,.2), rgba(14,21,32,.9) 62%); border:1px solid rgba(232,196,119,.42); color:#f3f7fc}
+.v926-rcard .k{font-family:var(--latin); font-size:8.5px; letter-spacing:.16em; color:#d6b47c; font-weight:900}
+.v926-rcard .t{display:flex; align-items:center; gap:9px; margin-top:4px}
+.v926-rcard .t b{font-family:var(--voice); font-size:17px; color:#fff6e6; line-height:1.2}
+.v926-rcard .t span{display:block; font-size:10px; color:#c4d0dd; font-weight:800; margin-top:2px}
+.v926-rcard .belts{display:flex; gap:5px; margin-top:8px}
+.v926-rcard .belts .v926-belt-svg{width:34px; height:17px; opacity:.35}
+.v926-rcard .belts .v926-belt-svg.on{opacity:1}
+.v926-rcard button{width:100%; margin-top:9px; height:36px; border-radius:10px; border:1px solid rgba(246,224,175,.85); color:#231a08;
+  background:linear-gradient(180deg,#fff2d2,#e2b263); font-size:12px; font-weight:900; letter-spacing:.02em; text-align:center}
+
+/* 랭킹전 · 벨트 시트 */
+.v926rk{color:#e9f0f8}
+.v926rk-top{display:flex; align-items:center; justify-content:space-between}
+.v926rk-top .k{font-family:var(--latin); font-size:9px; letter-spacing:.18em; color:#d6b47c; font-weight:900}
+.v926rk-top .w{font-size:10px; font-weight:800; color:#9db0c2}
+.v926rk h3{font-family:var(--voice); font-size:22px; margin:6px 0 8px; color:#fff6e6; line-height:1.2}
+.v926rk-tabs{display:flex; gap:4px; overflow-x:auto; padding-bottom:4px}
+.v926rk-tab{flex:none; padding:7px 9px; border-radius:9px; border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.04);
+  color:#b9c6d6; font-size:10px; font-weight:900; white-space:nowrap}
+.v926rk-tab.on{border-color:rgba(232,196,119,.72); color:#231a08; background:linear-gradient(180deg,#fff2d2,#e2b263)}
+.v926rk-tab.held{color:#ffe6b5}
+.v926rk-tab.on.held{color:#231a08}
+.v926rk-tab.lock{opacity:.55}
+.v926rk-hero{display:flex; align-items:center; gap:10px; margin-top:9px; padding:10px 11px; border-radius:14px;
+  border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.04)}
+.v926rk-hero.held{border-color:rgba(232,196,119,.62); background:linear-gradient(100deg, rgba(232,196,119,.22), rgba(255,255,255,.03))}
+.v926rk-hero .v926-belt-svg{width:56px; height:26px}
+.v926rk-hero .tx{flex:1; min-width:0}
+.v926rk-hero .tx b{display:block; font-size:13px; font-weight:900; color:#fff6e6}
+.v926rk-hero .tx span{display:block; font-size:9.5px; color:#b9c6d6; font-weight:700; margin-top:2px}
+.v926rk-hero .rk{flex:none; font-style:normal; font-family:var(--num); font-size:22px; font-weight:900; color:#ffd98a}
+.v926rk-hero .rk small{font-size:10px; color:#9db0c2; font-weight:800}
+.v926rk-list{display:flex; flex-direction:column; gap:4px; margin-top:9px}
+.v926rk-row{display:flex; align-items:center; gap:8px; padding:6px 9px; border-radius:10px; border:1px solid rgba(255,255,255,.07); background:rgba(255,255,255,.025)}
+.v926rk-row .no{width:20px; flex:none; text-align:center; font-family:var(--num); font-size:12px; font-weight:900; color:#d6b47c}
+.v926rk-row .nm{flex:1; min-width:0; font-size:11.5px; font-weight:800; color:#e9f0f8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.v926rk-row .nm i{font-style:normal; font-size:9px; color:#8fa0b3; font-weight:700; margin-left:6px}
+.v926rk-row .nm i.me{color:#231a08; background:#ffd98a; border-radius:99px; padding:1px 6px; font-weight:900}
+.v926rk-row .pt{flex:none; font-family:var(--num); font-size:10px; font-weight:800; color:#b9c6d6}
+.v926rk-row .pt i{font-style:normal; font-size:8px; color:#7f8fa2; margin-left:1px}
+.v926rk-row .beltp{flex:none; font-size:9px; font-weight:900; color:#231a08; background:linear-gradient(180deg,#fff2d2,#e2b263); padding:2px 7px; border-radius:99px}
+.v926rk-row.me{border-color:rgba(232,196,119,.6); background:linear-gradient(100deg, rgba(232,196,119,.18), rgba(255,255,255,.03))}
+.v926rk-row.champ{border-color:rgba(255,150,95,.42)}
+.v926rk-next{margin-top:10px; padding:10px 11px; border-radius:13px; border:1px solid rgba(255,255,255,.1); background:rgba(255,255,255,.03)}
+.v926rk-next .k{font-family:var(--latin); font-size:8.5px; letter-spacing:.16em; color:#d6b47c; font-weight:900}
+.v926rk-next .vs{margin-top:3px}
+.v926rk-next .vs b{font-size:13px; font-weight:900; color:#fff6e6}
+.v926rk-next .vs span{display:block; font-size:9.5px; color:#a7b6c6; font-weight:700; margin-top:1px}
+.v926rk-next .rw{margin-top:5px; font-size:9.5px; color:#ffe3a1; font-weight:800}
+.v926rk .cta{margin-top:11px}
+.v926rk .cta.off{filter:grayscale(.65); opacity:.62}
+.v926rk-why{margin-top:6px; font-size:10px; color:#ffb59a; font-weight:800; text-align:center}
+
+/* 업적 도감 시트 */
+.v926ach{color:#e9f0f8}
+.v926ach-top{display:flex; align-items:center; justify-content:space-between}
+.v926ach-top .k{font-family:var(--latin); font-size:9px; letter-spacing:.18em; color:#d6b47c; font-weight:900}
+.v926ach-top .cnt{font-family:var(--num); font-size:12px; font-weight:900; color:#ffd98a}
+.v926ach h3{font-family:var(--voice); font-size:22px; margin:6px 0 4px; color:#fff6e6}
+.v926ach-sub{font-size:10.5px; color:#a7b6c6; font-weight:700; line-height:1.5}
+.v926ach-bar{height:7px; border-radius:5px; background:rgba(255,255,255,.1); overflow:hidden; margin:8px 0 4px}
+.v926ach-bar i{display:block; height:100%; border-radius:5px; background:linear-gradient(90deg,#ffe3a1,#eda94a)}
+.v926ach-tabs{display:flex; gap:4px; margin-top:8px; overflow-x:auto}
+.v926ach-tab{flex:none; padding:6px 10px; border-radius:99px; border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.04); color:#b9c6d6; font-size:10px; font-weight:900}
+.v926ach-tab.on{border-color:rgba(232,196,119,.7); color:#231a08; background:linear-gradient(180deg,#fff2d2,#e2b263)}
+.v926ach-all{width:100%; margin-top:8px; height:38px; border-radius:11px; border:1px solid rgba(246,224,175,.85); color:#231a08;
+  background:linear-gradient(180deg,#fff2d2,#e2b263); font-size:12px; font-weight:900; text-align:center}
+.v926ach-all.off{filter:grayscale(.6); opacity:.6}
+.v926ach-cat{font-family:var(--latin); font-size:9px; letter-spacing:.16em; color:#d6b47c; font-weight:900; margin:12px 0 4px}
+.v926-ach-row{display:flex; align-items:center; gap:8px; padding:8px 9px; border-radius:12px; border:1px solid rgba(255,255,255,.08);
+  background:rgba(255,255,255,.03); margin-bottom:5px}
+.v926-ach-row .em{width:30px; height:30px; flex:none; border-radius:9px; display:grid; place-items:center; font-size:15px;
+  background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.08)}
+.v926-ach-row .tx{flex:1; min-width:0}
+.v926-ach-row .tx b{display:block; font-size:12px; font-weight:900; color:#eef4fa; line-height:1.25}
+.v926-ach-row .tx .ds{display:block; font-size:9.5px; color:#a7b6c6; font-weight:700; margin-top:1px; line-height:1.35}
+.v926-ach-row .bar{display:block; height:4px; border-radius:3px; background:rgba(255,255,255,.1); overflow:hidden; margin-top:4px}
+.v926-ach-row .bar i{display:block; height:100%; border-radius:3px; background:linear-gradient(90deg,#ffe3a1,#eda94a)}
+.v926-ach-row .meta{display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:2px 6px; margin-top:3px; font-size:9px; color:#9db0c2; font-weight:800}
+.v926-ach-row .meta span{white-space:nowrap}
+.v926-ach-row .meta b{display:inline; font-size:11px; color:#ffd98a; font-family:var(--num)}
+.v926-ach-row .st{flex:none; text-align:center; min-width:56px}
+.v926-ach-row .st .done{display:block; font-size:9px; font-weight:900; color:#8ff0bd}
+.v926-ach-row .st .wait{display:block; font-size:9px; font-weight:900; color:#7f8fa2}
+.v926-ach-row .st button{height:28px; padding:0 9px; border-radius:9px; border:1px solid rgba(246,224,175,.85); color:#231a08;
+  background:linear-gradient(180deg,#fff2d2,#e2b263); font-size:10px; font-weight:900; white-space:nowrap}
+.v926-ach-row.claim{border-color:rgba(232,196,119,.62); background:linear-gradient(100deg, rgba(232,196,119,.16), rgba(255,255,255,.03))}
+.v926-ach-row.claimed{opacity:.78}
+.v926-ach-row.claimed .em{filter:grayscale(.2)}
+.v926-ach-row.locked .tx b{color:#b9c6d6}
+
+/* 시합 리포트 — 벨트·랭킹전 티켓 */
+.v926-belt-ticket{border-color:rgba(232,196,119,.55) !important; background:linear-gradient(160deg, rgba(232,196,119,.16), rgba(14,21,32,.55))}
+.v926-bt-hero{display:flex; align-items:center; gap:10px; margin-top:5px}
+.v926-bt-hero .v926-belt-svg{width:60px; height:28px}
+.v926-bt-hero .tx b{display:block; font-family:var(--voice); font-size:16px; color:#fff6e6; line-height:1.2}
+.v926-bt-hero .tx span{display:block; font-size:10px; color:#c4d0dd; font-weight:700; margin-top:2px}
+.v926-rw{display:flex; flex-wrap:wrap; gap:5px; margin-top:7px}
+.v926-rw span{font-size:9.5px; font-weight:800; color:#c4d0dd; padding:3px 7px; border-radius:99px; border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.04)}
+.v926-rw span b{color:#ffe3a1; font-family:var(--num); margin-left:2px}
+.v926-rk-line{margin-top:5px}
+.v926-rk-line b{display:block; font-family:var(--voice); font-size:15px; color:#fff6e6; line-height:1.3}
+.v926-rk-line span{display:block; font-size:10px; color:#a7b6c6; font-weight:700; margin-top:2px}
+
+/* 훈련 리듬 콤보 미니게임 */
+.v926tg{color:#e9f0f8; user-select:none; -webkit-user-select:none}
+.v926tg-top{display:flex; align-items:center; justify-content:space-between}
+.v926tg-top .k{font-family:var(--latin); font-size:9px; letter-spacing:.18em; color:#d6b47c; font-weight:900}
+.v926tg-quit{padding:6px 10px; border-radius:99px; border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.05); color:#cbd8e6; font-size:10px; font-weight:900}
+.v926tg h3{font-family:var(--voice); font-size:21px; margin:6px 0 4px; color:#fff6e6; line-height:1.2}
+.v926tg-s{font-size:10.5px; color:#a7b6c6; font-weight:700}
+.v926tg-stage{position:relative; margin-top:10px; padding:10px 10px 8px; border-radius:16px; border:1px solid rgba(255,255,255,.12);
+  background:radial-gradient(90% 100% at 50% 0%, rgba(232,196,119,.12), rgba(10,15,23,.9) 70%)}
+.v926tg-track{position:relative; height:64px; border-radius:11px; background:linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.015));
+  border:1px solid rgba(255,255,255,.08); overflow:hidden}
+.v926tg-line{position:absolute; left:18%; top:4px; bottom:4px; width:3px; margin-left:-1.5px; border-radius:3px; background:linear-gradient(180deg,#fff2c9,#e2b263);
+  box-shadow:0 0 10px rgba(255,217,138,.75)}
+.v926tg-zone{position:absolute; left:18%; top:0; bottom:0; width:16%; margin-left:-8%; background:linear-gradient(90deg, transparent, rgba(255,217,138,.16), transparent); pointer-events:none}
+.v926tg-notes{position:absolute; inset:0}
+.v926tg-note{position:absolute; top:50%; transform:translate(-50%,-50%); height:34px; min-width:52px; padding:0 8px; display:grid; place-items:center;
+  border-radius:10px; font-size:12px; font-weight:900; color:#231a08; background:linear-gradient(180deg,#fff2d2,#e2b263);
+  box-shadow:0 4px 10px -4px rgba(0,0,0,.8); white-space:nowrap}
+.v926tg-note.now{background:linear-gradient(180deg,#ffffff,#ffd06a); box-shadow:0 0 14px rgba(255,217,138,.85)}
+.v926tg-pop{position:absolute; left:50%; top:2px; transform:translateX(-50%); font-family:var(--latin); font-size:18px; font-weight:900; letter-spacing:.06em;
+  opacity:0; pointer-events:none; text-shadow:0 2px 10px rgba(0,0,0,.8)}
+.v926tg-pop.on{animation:v926pop .5s ease-out both}
+.v926tg-pop.perfect{color:#ffe08a}
+.v926tg-pop.good{color:#8ff0bd}
+.v926tg-pop.miss{color:#ff9b85}
+.v926tg-pop.big{top:50%; transform:translate(-50%,-50%); font-size:30px; opacity:1}
+.v926tg-combo{position:absolute; right:12px; bottom:8px; font-family:var(--latin); font-size:13px; font-weight:900; color:#ffd98a; letter-spacing:.06em; text-shadow:0 2px 8px #000}
+@keyframes v926pop{0%{opacity:0; transform:translateX(-50%) scale(.7)} 30%{opacity:1; transform:translateX(-50%) scale(1.12)} 100%{opacity:0; transform:translateX(-50%) scale(1)}}
+.v926tg-pips{display:flex; gap:4px; justify-content:center; margin-top:8px}
+.v926tg-pips i{flex:1; max-width:34px; height:5px; border-radius:3px; background:rgba(255,255,255,.12)}
+.v926tg-pips i.p{background:#ffd98a; box-shadow:0 0 8px rgba(255,217,138,.7)}
+.v926tg-pips i.g{background:#8ff0bd}
+.v926tg-pips i.m{background:#ff8a70}
+.v926tg-tap{width:100%; margin-top:10px; height:58px; border-radius:15px; border:1px solid rgba(246,224,175,.85); color:#231a08;
+  background:linear-gradient(180deg,#fff2d2,#e2b263); font-family:var(--voice); font-size:19px; font-weight:900; line-height:1.1;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;
+  box-shadow:0 14px 26px -16px rgba(232,190,110,.95)}
+.v926tg-tap small{display:block; font-family:var(--read); font-size:9px; font-weight:800; color:#6b4a17; margin-top:1px}
+.v926tg-tap:active{transform:scale(.985)}
+.v926tg-sum{margin-top:8px; text-align:center; font-size:10.5px; color:#a7b6c6; font-weight:800; min-height:16px}
+.v926tg-sum b{color:#ffe08a; font-family:var(--latin); font-size:12px; letter-spacing:.04em}
+.v926tg-badge{margin:2px 0 6px; padding:5px 8px; border-radius:9px; font-size:10px; font-weight:900; color:#ffe6b5; text-align:center;
+  border:1px solid rgba(232,196,119,.45); background:rgba(232,196,119,.12)}
+</style>
+<script id="v926js">
+/* ============================================================================
+   v9.26 — 🏆 보상 루프 (랭킹전 · 챔피언 벨트 · 업적 도감 · 훈련 리듬 콤보) + 라운드 스킵 다운 수치 수정
+   ① 라운드 스킵/필살기 경로에서 '다운' 수치가 부풀거나 빠지던 버그 수정 (M.stats.kd 정확히 KO 기준)
+   ② 체급별·단계별 랭킹전(지역 신인 → 전국 랭커 → 한국 → 동양 → 세계) + 챔피언 벨트 진열·방어전 루프
+   ③ 업적 도감 26종 — 진행률·보상(SP·소지금·배지) 수령 상태
+   ④ 체육관 훈련 선택형 리듬 콤보 미니게임 — Perfect/Good 등급에 따라 훈련 보너스·컨디션 이득 (간편히 하기 유지)
+   규칙: 메인 스크립트 분할 없음 · BOX96 그대로 · 기존 함수는 _o 로 잡고 apply 로 부른 뒤 덧붙이기만 ·
+         게임 머니만 · 2D(ENABLE_3D false). 세이브는 S.v926(없으면 만든다 · 멱등).
+   ========================================================================== */
+(function () {
+  'use strict';
+  if (window.__v926) return;
+  window.__v926 = true;
+
+  function $(id) { return document.getElementById(id); }
+  function nowMs() { return (window.performance && performance.now) ? performance.now() : Date.now(); }
+  function num(v) { return (typeof v === 'number' && isFinite(v)) ? v : 0; }
+  function escH(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function toastNow(m, k) { try { if (typeof window.toast === 'function') window.toast(m, k); } catch (e) { } }
+  function sfx(n) { try { if (window.SFX && SFX.play) SFX.play(n); } catch (e) { } }
+  function buzz(ms) { try { if (typeof window.buzz === 'function') window.buzz(ms); } catch (e) { } }
+  function saveNow() { try { if (typeof window.save === 'function') window.save(); } catch (e) { } }
+  function money(n) { try { return window.won(n); } catch (e) { return String(Math.round(n || 0)) + '원'; } }
+  function cl(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+  var V = window.V926 = { ver: '9.26.0',
+    stats: { rankFights: 0, rankWins: 0, beltGains: 0, beltDefenses: 0, achClaims: 0, trainGames: 0, trainPerfect: 0 },
+    lastRanked: null, lastBelt: null, tg: null, fatBonus: 0, fatTid: '', _achTab: 'all', _rankBelt: '' };
+
+  /* ======================================================================
+     1. 세이브 S.v926 (없으면 만든다 · 멱등)
+     ====================================================================== */
+  function fCityChamp() { return !!(window.S && S.flags && S.flags.cityChamp); }
+  function fPro() { return !!(window.S && S.pro); }
+  function fKor() { return !!(window.S && num(S.korTitle)); }
+  function fOrient() { return !!(window.S && num(S.orientTitle)); }
+  function fWorld() { return !!(window.S && num(S.worldTitle)); }
+
+  var BELTS = [
+    { id: 'rookie', name: '지역 신인 벨트', short: '지역 신인', tier: '신인', level: 1,
+      held: fCityChamp, unlock: function () { return !!(window.S && (S.permission || S.pro || fCityChamp())); },
+      unlockText: '보호자 동의(부모님 허락) 후 도전할 수 있어요',
+      stat: 'tec', money: 80000, fans: 30, sp: 2, accent: '#c9a55e' },
+    { id: 'national', name: '전국 랭커 벨트', short: '전국 랭커', tier: '전국', level: 3,
+      held: fPro, unlock: fCityChamp,
+      unlockText: '지역 신인 벨트를 먼저 차지하세요',
+      stat: 'pow', money: 200000, fans: 60, sp: 3, accent: '#9fb8d6' },
+    { id: 'korean', name: '한국 챔피언 벨트', short: '한국 챔피언', tier: '한국', level: 5,
+      held: fKor, unlock: function () { return !!(window.S && S.proDebutDone); },
+      unlockText: '프로 데뷔전을 치르면 열려요',
+      stat: 'def', money: 400000, fans: 120, sp: 4, accent: '#e2b263' },
+    { id: 'orient', name: '동양 챔피언 벨트', short: '동양 챔피언', tier: '동양', level: 6,
+      held: fOrient, unlock: fKor,
+      unlockText: '한국 챔피언 벨트를 먼저 차지하세요',
+      stat: 'spd', money: 800000, fans: 250, sp: 5, accent: '#ff9b6a' },
+    { id: 'world', name: '세계 챔피언 벨트', short: '세계 챔피언', tier: '세계', level: 7,
+      held: fWorld, unlock: fOrient,
+      unlockText: '동양 챔피언 벨트를 먼저 차지하세요',
+      stat: 'sta', money: 1500000, fans: 500, sp: 6, accent: '#f4e3b0' }
+  ];
+  function beltById(id) { for (var i = 0; i < BELTS.length; i++) if (BELTS[i].id === id) return BELTS[i]; return null; }
+  function beltOfLevel(lv) {
+    lv = num(lv);
+    if (lv === 1) return 'rookie';
+    if (lv === 3 || lv === 4) return 'national';
+    if (lv === 5) return 'korean';
+    if (lv === 6) return 'orient';
+    if (lv === 7) return 'world';
+    return '';
+  }
+  function beltHeldMap() {
+    var o = {};
+    for (var i = 0; i < BELTS.length; i++) { try { o[BELTS[i].id] = !!BELTS[i].held(); } catch (e) { o[BELTS[i].id] = false; } }
+    return o;
+  }
+
+  function boot926(st) {
+    if (!st || typeof st !== 'object') return st;
+    var d = st.v926;
+    if (!d || typeof d !== 'object') d = st.v926 = {};
+    if (!d.rank || typeof d.rank !== 'object') d.rank = {};
+    if (!d.last || typeof d.last !== 'object') d.last = {};
+    if (!d.defenses || typeof d.defenses !== 'object') d.defenses = {};
+    if (!d.belts || typeof d.belts !== 'object') d.belts = {};
+    if (!d.ach || typeof d.ach !== 'object') d.ach = {};
+    if (!Array.isArray(d.badges)) d.badges = [];
+    if (!d.mg || typeof d.mg !== 'object') d.mg = {};
+    if (typeof d.mg.games !== 'number') d.mg.games = 0;
+    if (typeof d.mg.perfectGames !== 'number') d.mg.perfectGames = 0;
+    if (typeof d.mg.best !== 'number') d.mg.best = 0;
+    for (var i = 0; i < BELTS.length; i++) {
+      var id = BELTS[i].id;
+      if (typeof d.rank[id] !== 'number' || !isFinite(d.rank[id])) d.rank[id] = 8;
+      d.rank[id] = cl(Math.round(d.rank[id]), 1, 8);
+      if (typeof d.last[id] !== 'number') d.last[id] = -99;
+      if (typeof d.defenses[id] !== 'number') d.defenses[id] = 0;
+    }
+    return st;
+  }
+  function d926() { return (window.S && S) ? boot926(S).v926 : null; }
+
+  if (typeof window.ensureState === 'function' && !window.ensureState.__v926) {
+    var _ens926 = window.ensureState;
+    var ens926 = function (st) {
+      var r = _ens926.apply(this, arguments);
+      try { boot926(st || r); } catch (e) { }
+      return r;
+    };
+    ens926.__v926 = true;
+    window.ensureState = ens926;
+  }
+  if (window.UI && typeof UI.pickGym === 'function' && !UI.pickGym.__v926) {
+    var _pick926 = UI.pickGym;
+    UI.pickGym = function () {
+      var r = _pick926.apply(this, arguments);
+      try { if (window.S) { S.v926 = null; boot926(S); } } catch (e) { }
+      return r;
+    };
+  }
+
+  /* ======================================================================
+     2. '다운' 수치 버그 — 라운드 스킵 KO는 1, 필살기는 다운이 아니다
+     ====================================================================== */
+  function trueKd(m) {
+    if (!m) return 0;
+    /* v9.6 실시간 엔진에서 상대가 다운되는 순간은 KO뿐이다.
+       스킵 경로(resolveSilent)의 KO도 다운 1회, 필살기(SPECIAL/FINISH) 사용은 다운이 아니다. */
+    return (m.result === 'win' && m.method === 'KO') ? 1 : 0;
+  }
+  function normalizeKd(m) {
+    if (!m || !m.stats) return;
+    m.stats.kd = trueKd(m);
+  }
+  V.trueKd = trueKd;
+
+  /* 라운드 스킵(간편 진행) — resolveSilent 가 KO 를 내도 다운을 세지 않아 0으로 남던 것 + KO 시각 기록 */
+  if (typeof window.resolveSilent === 'function' && !window.resolveSilent.__v926) {
+    var _rs926 = window.resolveSilent;
+    var rs926 = function (cmd, grade) {
+      var m0 = window.M;
+      var wasFin = !!(m0 && m0.finished);
+      var tBefore = (window.V96 && V96.R && typeof V96.R.t === 'number') ? V96.R.t : 0;
+      var r = _rs926.apply(this, arguments);
+      try {
+        var m = window.M;
+        if (m && !wasFin && m.finished && m.result === 'win' && m.method === 'KO') {
+          if (m.stats) m.stats.kd = 1;                 /* 스킵 KO = 다운 1회 */
+          if (!m.koAt) {                                /* KO 시각 — 리포트의 'KO승 R_n' 표기용 */
+            var rd = cl(m.round || 1, 1, 3);
+            m.koAt = { round: rd, clock: (rd - 1) * 40 + tBefore };
+          }
+        }
+      } catch (e) { }
+      return r;
+    };
+    rs926.__v926 = true;
+    window.resolveSilent = rs926;
+  }
+
+  /* 필살기 — SPECIAL / FINISH 사용 때마다 M.stats.kd++ 하던 것 제거 (KO 일 때만 다운 1회) */
+  function wrapSpecial926(fn) {
+    if (typeof fn !== 'function' || fn.__v926fix) return fn;
+    var w = function () {
+      var m = window.M;
+      var k0 = (m && m.stats) ? num(m.stats.kd) : 0;
+      var r = fn.apply(this, arguments);
+      try {
+        if (m && m.stats) {
+          var d = num(m.stats.kd) - k0;
+          if (d > 0) m.stats.kd = k0 + ((m.finished && m.result === 'win' && m.method === 'KO') ? 1 : 0);
+        }
+      } catch (e) { }
+      return r;
+    };
+    w.__v926fix = true;
+    return w;
+  }
+  if (window.UI && typeof UI.v96Special === 'function') {
+    UI.v96Special = wrapSpecial926(UI.v96Special);
+    try { window.v96Special = UI.v96Special; } catch (e) { }
+  }
+  if (window.UI && typeof UI.useSpecial === 'function') UI.useSpecial = wrapSpecial926(UI.useSpecial);
+
+  /* M.stats.kd 를 실시간 엔진에서도 정확히 지킨다 —
+     v9.6 실시간 시합의 다운은 KO 뿐이다. 필살기(SPECIAL/FINISH)의 kd++ 는 KO 전에는 0으로,
+     KO 뒤에는 최대 1로 유지한다. (v922 피니시가 내부의 옛 special 을 직접 부르는 경로까지 막는다) */
+  function guardKdField(st) {
+    if (!st || st.__v926kd || typeof Object.defineProperty !== 'function') return;
+    var store = num(st.kd);
+    try {
+      Object.defineProperty(st, 'kd', {
+        configurable: true, enumerable: true,
+        get: function () { return store; },
+        set: function (v) {
+          v = num(v);
+          try {
+            var inEngine = !!(window.V96 && (V96.live || V96.R));
+            if (inEngine) {
+              var ko = !!(window.M && M && M.stats === st && M.finished && M.result === 'win' && M.method === 'KO');
+              v = ko ? Math.min(1, v) : 0;
+            }
+          } catch (e) { }
+          store = v;
+        }
+      });
+      st.__v926kd = 1;
+    } catch (e) { }
+  }
+  V.guardKdField = guardKdField;
+  if (typeof window.beginMatch === 'function' && !window.beginMatch.__v926) {
+    var _bm926 = window.beginMatch;
+    var bm926 = function () {
+      var m = _bm926.apply(this, arguments);
+      try { if (m && m.stats) guardKdField(m.stats); } catch (e) { }
+      return m;
+    };
+    bm926.__v926 = true;
+    window.beginMatch = bm926;
+  }
+
+  /* ======================================================================
+     3. 랭킹전 · 챔피언 벨트
+     ====================================================================== */
+  var RANK_PURSE = { rookie: 25000, national: 60000, korean: 150000, orient: 300000, world: 600000 };
+  var RANK_FANS = { rookie: 8, national: 16, korean: 28, orient: 42, world: 60 };
+  var RANK_SP = { rookie: 1, national: 1, korean: 2, orient: 2, world: 3 };
+
+  function addSp926(n) {
+    if (!window.S || !S || !n) return 0;
+    try {
+      if (window.V922 && V922.api && typeof V922.api.grant === 'function') { V922.api.grant(n, '벨트'); return n; }
+    } catch (e) { }
+    if (!S.v922 || typeof S.v922 !== 'object') S.v922 = {};
+    S.v922.sp = num(S.v922.sp) + n;
+    return n;
+  }
+  function applyBonus926(g) {
+    if (!g || !window.S || !S) return;
+    if (g.money) S.money = num(S.money) + g.money;
+    if (g.fans) S.fans = cl(num(S.fans) + g.fans, 0, 99999);
+    if (g.sp) addSp926(g.sp);
+    if (g.stat && g.statAdd) { try { if (typeof window.addStat === 'function') window.addStat(g.stat, g.statAdd); } catch (e) { } }
+  }
+  function grantBeltReward(b, defense) {
+    var rw = {
+      money: Math.round((defense ? 0.6 : 1) * b.money),
+      fans: Math.round((defense ? 0.5 : 1) * b.fans),
+      sp: defense ? 2 : b.sp,
+      stat: b.stat, statAdd: defense ? 0.5 : 1.5
+    };
+    applyBonus926(rw);
+    var d = d926();
+    if (d) {
+      if (defense) d.defenses[b.id] = num(d.defenses[b.id]) + 1;
+      if (!d.belts[b.id]) d.belts[b.id] = { at: num(S.months), run: num(S.run) || 1, first: 1 };
+      d.belts[b.id].defenses = num(d.defenses[b.id]);
+    }
+    saveNow();
+    return rw;
+  }
+  function ladderFor(beltId) {
+    var b = beltById(beltId); if (!b) return null;
+    var d = d926(); if (!d) return null;
+    var myRank = num(d.rank[beltId]) || 8;
+    var seed = 7, str = ((S && S.name) || 'ring') + '|' + beltId + '|' + (typeof weightName === 'function' ? weightName() : '');
+    for (var i = 0; i < str.length; i++) seed = (seed * 131 + str.charCodeAt(i)) % 999983;
+    function rnd1() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
+    var src = (window.NAMES || ['한태오', '서도준', '이강민', '정우진', '최현수', '김시우', '박준혁', '윤재민', '오승현', '문지환', '장민호', '류성빈', '조하람', '백승우', '신동하']);
+    var pool = src.filter(function (n) { return !(window.S && S && n === S.name); }).slice();
+    var chosen = [];
+    while (chosen.length < 9 && pool.length) {
+      var k = Math.floor(rnd1() * pool.length) % pool.length;
+      chosen.push(pool.splice(k, 1)[0]);
+    }
+    var cities = window.CITIES || ['서울', '부산', '목포', '대구', '광주', '인천'];
+    var rows = [], ci = 0;
+    for (var r = 1; r <= 8; r++) {
+      if (r === myRank) {
+        rows.push({ rank: r, me: true, name: (S && S.name) || '나', city: '내 계급', w: S ? num(S.wins) : 0, l: S ? num(S.losses) : 0 });
+        continue;
+      }
+      var nm = chosen[ci] || ('도전자 ' + r);
+      var cty = cities[(ci * 3 + b.level + beltId.length) % cities.length];
+      ci++;
+      var bw = 4 + (8 - r) * 3 + b.level * 3;
+      rows.push({ rank: r, me: false, name: nm, city: cty, w: bw, l: Math.floor(bw * 0.28) });
+    }
+    var held = !!b.held();
+    var champ = held && S ? { name: S.name, city: '현 챔피언', w: num(S.wins), l: num(S.losses) }
+      : { name: chosen[ci] || '챔피언', city: cities[(ci * 5 + 2) % cities.length], w: 18 + b.level * 4, l: 2 };
+    return { rows: rows, me: myRank, champion: champ, belt: b, held: held, nextOpp: (myRank > 1 ? rows[myRank - 2] : null) };
+  }
+  V.ladderFor = ladderFor;
+
+  function beltSVG(id, on) {
+    var b = beltById(id) || { accent: '#c9a55e' };
+    var strap = on ? '#c9922e' : '#394554';
+    var edge = on ? '#ffe1a0' : '#5b697d';
+    var plate = on ? b.accent : '#39424f';
+    var dark = on ? '#7a5312' : '#4a5666';
+    return '<svg class="v926-belt-svg' + (on ? ' on' : '') + '" viewBox="0 0 64 28" aria-hidden="true">' +
+      '<path d="M1 9.5h62v9H1z" fill="' + strap + '" stroke="' + edge + '" stroke-width="1.1"/>' +
+      '<path d="M1 9.5l7 4.5-7 4.5zM63 9.5l-7 4.5 7 4.5z" fill="' + (on ? '#8f661d' : '#2c3644') + '"/>' +
+      '<circle cx="32" cy="14" r="11.2" fill="' + plate + '" stroke="' + edge + '" stroke-width="1.3"/>' +
+      '<circle cx="32" cy="14" r="8.2" fill="none" stroke="' + dark + '" stroke-width="0.9" opacity="' + (on ? '0.8' : '0.5') + '"/>' +
+      '<path d="M32 7.2l2 4.1 4.5.6-3.3 3.2.8 4.5-4-2.1-4 2.1.8-4.5-3.3-3.2 4.5-.6z" fill="' + dark + '"/>' +
+      '</svg>';
+  }
+  V.beltSVG = beltSVG;
+
+  function rewardRowHTML(rw) {
+    if (!rw) return '';
+    var out = [];
+    if (rw.money) out.push('<span>파이트머니<b>+' + money(rw.money) + '</b></span>');
+    if (rw.fans) out.push('<span>명성<b>+' + rw.fans + '</b></span>');
+    if (rw.sp) out.push('<span>SP<b>+' + rw.sp + '</b></span>');
+    if (rw.stat && rw.statAdd) {
+      var sn = (window.STAT_NAMES && STAT_NAMES[rw.stat]) || rw.stat;
+      out.push('<span>' + escH(sn) + '<b>+' + rw.statAdd + '</b></span>');
+    }
+    return out.length ? '<div class="v926-rw">' + out.join('') + '</div>' : '';
+  }
+
+  function applyRankedResult(m, won) {
+    var rk = m.ranked; if (!rk) return null;
+    var d = d926(); if (!d) return null;
+    var b = beltById(rk.belt); if (!b) return null;
+    var before = num(rk.rankBefore) || num(d.rank[b.id]) || 8;
+    var after = before, gained = { money: 0, fans: 0, sp: 0 }, line = '';
+    V.stats.rankFights++;
+    if (won) {
+      V.stats.rankWins++;
+      if (rk.kind === 'rank') {
+        var jump = (m.method === 'KO') ? 2 : 1;
+        after = Math.max(1, before - jump);
+        gained.money = RANK_PURSE[b.id] || 20000;
+        gained.fans = RANK_FANS[b.id] || 8;
+        gained.sp = RANK_SP[b.id] || 1;
+        applyBonus926(gained);
+        line = '#' + before + ' → #' + after + (m.method === 'KO' ? ' · KO 승으로 두 칸 상승!' : ' · 한 칸 상승');
+      } else {
+        after = 1;
+        line = rk.kind === 'title' ? '타이틀 도전 성공 — 벨트를 허리에 감았다!' : '벨트 방어 성공!';
+      }
+    } else {
+      after = Math.min(8, before + 1);
+      line = '#' + before + ' → #' + after + ' · 한 칸 내려갔어요';
+    }
+    d.rank[b.id] = after;
+    saveNow();
+    return { belt: b.id, kind: rk.kind, won: !!won, rankBefore: before, rankAfter: after, line: line, gained: gained, opp: (m.opp && m.opp.name) || '' };
+  }
+
+  /* 랭킹전 무대 이름 (compName) */
+  if (typeof window.compName === 'function' && !window.compName.__v926) {
+    var _cn926 = window.compName;
+    var cn926 = function (lv) {
+      if (window.M && M.ranked && M.ranked.label) return M.ranked.label;
+      return _cn926.apply(this, arguments);
+    };
+    cn926.__v926 = true;
+    window.compName = cn926;
+  }
+  /* 랭킹전은 장려금을 줄이고 파이트머니를 따로 준다 */
+  if (typeof window.prizeFor === 'function' && !window.prizeFor.__v926) {
+    var _pf926 = window.prizeFor;
+    var pf926 = function (level, won2) {
+      var p = _pf926.apply(this, arguments);
+      try {
+        if (window.M && M.ranked) {
+          if (M.ranked.kind === 'rank') p = Math.round(num(p) * 0.35);
+          else p = Math.round(num(p) * 0.6);
+        }
+      } catch (e) { }
+      return p;
+    };
+    pf926.__v926 = true;
+    window.prizeFor = pf926;
+  }
+
+  /* ---- 시합 리포트에 벨트·랭킹전 티켓 끼워 넣기 ---- */
+  function injectReport926(m, ranked, beltEvents) {
+    var host = document.querySelector('.arena-inner') || document.querySelector('.arena');
+    if (!host || !m) return;
+    try {
+      var metas = host.querySelectorAll('.arena-meta');
+      if (m.ranked && metas && metas[0]) metas[0].textContent = String(metas[0].textContent || '').replace('본선', '랭킹전');
+    } catch (e) { }
+    var anchor = host.querySelector('.verdict') || host.querySelector('.arena-top');
+    function put(box) {
+      if (!box) return;
+      if (anchor && anchor.parentNode) { anchor.parentNode.insertBefore(box, anchor.nextSibling); anchor = box; }
+      else host.insertBefore(box, host.firstChild);
+    }
+    (beltEvents || []).forEach(function (ev) {
+      var b = beltById(ev.id); if (!b) return;
+      var box = document.createElement('div');
+      box.className = 'ticket v926-belt-ticket';
+      box.setAttribute('data-v926-belt', b.id);
+      box.setAttribute('data-v926-kind', ev.kind);
+      box.innerHTML = '<h4>챔피언 벨트 <span class="r">' + (ev.kind === 'defense' ? 'TITLE DEFENSE' : 'NEW CHAMPION') + '</span></h4>' +
+        '<div class="v926-bt-hero">' + beltSVG(b.id, true) +
+        '<div class="tx"><b>' + escH(b.name) + (ev.kind === 'defense' ? ' 방어 성공!' : ' 획득!') + '</b>' +
+        '<span>' + (ev.kind === 'defense' ? ('허리에 건 벨트를 지켜냈다 · 방어 ' + num(d926().defenses[b.id]) + '회') : '새 벨트를 허리에 감았다 · 이제 방어전이 열린다') + '</span></div></div>' +
+        rewardRowHTML(ev.rw) + '</div>';
+      put(box);
+    });
+    if (ranked) {
+      var b2 = beltById(ranked.belt);
+      var box2 = document.createElement('div');
+      box2.className = 'ticket v926-rk-ticket';
+      box2.setAttribute('data-v926-ranked', ranked.belt);
+      box2.setAttribute('data-v926-rkkind', ranked.kind);
+      box2.innerHTML = '<h4>랭킹전 결과 <span class="r">RANKED LADDER</span></h4>' +
+        '<div class="v926-rk-line"><b>' + escH(ranked.line) + '</b><span>' + escH(b2 ? b2.name : '') + ' · vs ' + escH(ranked.opp) + '</span></div>' +
+        (ranked.gained && ranked.gained.money ? rewardRowHTML(ranked.gained) : '') + '</div>';
+      put(box2);
+    }
+    if (m.ranked) {
+      try {
+        var cta = host.querySelector('.cta');
+        if (cta) {
+          cta.setAttribute('onclick', 'UI.v926AfterRanked()');
+          cta.innerHTML = '랭킹전으로' + (typeof window.icon === 'function' ? window.icon('arrow') : '');
+        }
+      } catch (e) { }
+    }
+  }
+
+  /* ---- finishMatch 래핑: 다운 수치 정규화 + 벨트·랭킹전 정산 ---- */
+  var _fm926 = window.finishMatch;
+  if (typeof _fm926 === 'function' && !_fm926.__v926) {
+    var fm926 = function () {
+      var m = window.M;
+      var snap = null;
+      try {
+        if (m && m.stats) normalizeKd(m);              /* 리포트 '다운' = 실제 KO 수(0/1) */
+        if (m && window.S && S && !m.tutorial) {
+          snap = { beltHeld: beltHeldMap(), defenses: num(S.defenses) };
+        }
+      } catch (e) { }
+      var r = _fm926.apply(this, arguments);
+      try { postFinish926(m, snap); } catch (e) { if (window.console) console.warn('[v926 finish]', e); }
+      return r;
+    };
+    fm926.__v926 = true;
+    window.finishMatch = fm926;
+    /* v922 가 UI.finishMatch 도 finishMatch 체인으로 바꿔 두었다 — 같이 바꿔야 버튼 클릭도 이 래퍼를 탄다 */
+    try { if (window.UI && UI.finishMatch) UI.finishMatch = fm926; } catch (e) { }
+  }
+
+  function postFinish926(m, snap) {
+    if (!m || !window.S || !S || !snap || m.tutorial) return;
+    if (!document.querySelector('.arena-inner') && !document.querySelector('.arena')) return;   /* 리포트가 아니면(다른 경로) 손대지 않음 */
+    var won = m.result === 'win';
+    var beltEvents = [];
+    BELTS.forEach(function (b) {
+      var heldBefore = !!snap.beltHeld[b.id];
+      var heldAfter = false; try { heldAfter = !!b.held(); } catch (e) { }
+      if (!heldBefore && heldAfter) {
+        var rw = grantBeltReward(b, false);
+        beltEvents.push({ id: b.id, kind: 'gain', rw: rw });
+        V.stats.beltGains++;
+      }
+    });
+    if (won && num(S.defenses) > snap.defenses) {
+      var bid = beltOfLevel(m.level);
+      var b2 = bid ? beltById(bid) : null;
+      if (b2 && b2.held()) {
+        var rw2 = grantBeltReward(b2, true);
+        beltEvents.push({ id: bid, kind: 'defense', rw: rw2 });
+        V.stats.beltDefenses++;
+      }
+    }
+    var ranked = null;
+    if (m.ranked) { ranked = applyRankedResult(m, won); V.lastRanked = ranked; }
+    injectReport926(m, ranked, beltEvents);
+    V.lastBelt = beltEvents.length ? beltEvents[beltEvents.length - 1] : null;
+    var got = syncAch(true);
+    saveNow();
+    if (got.length) {
+      setTimeout(function () { toastNow('업적 달성 · ' + got[0].name + ' — 선수 탭에서 보상 받기', 'ACHIEVEMENT'); sfx('card'); }, 1100);
+    }
+    if (beltEvents.length) {
+      var ev0 = beltEvents[beltEvents.length - 1];
+      var bb = beltById(ev0.id);
+      setTimeout(function () { toastNow((ev0.kind === 'defense' ? '벨트 방어 성공 · ' : '챔피언 벨트 획득 · ') + (bb ? bb.name : ''), 'BELT'); sfx('level'); }, 620);
+    }
+    if (ranked) {
+      setTimeout(function () { toastNow('랭킹전 · ' + ranked.line, 'RANKED'); }, 640);
+    }
+  }
+
+  /* ---- 랭킹전 화면 ---- */
+  function rankSheetHTML(beltId) {
+    var d = d926(); if (!d) return '';
+    var b = beltById(beltId) || BELTS[0];
+    V._rankBelt = b.id;
+    var L = ladderFor(b.id); if (!L) return '';
+    var held = !!b.held();
+    var unlocked = false; try { unlocked = !!b.unlock(); } catch (e) { }
+    var rank = num(d.rank[b.id]) || 8;
+    var defs = num(d.defenses[b.id]);
+    var doneThisMonth = num(d.last[b.id]) === num(S.months);
+    var ap = (typeof window.apLeft === 'function') ? apLeft() : num(S.ap);
+    var kind = rank > 1 ? 'rank' : (held ? 'defense' : 'title');
+    var kindLabel = kind === 'rank' ? '랭킹전 도전' : (kind === 'title' ? '타이틀 도전' : '벨트 방어전');
+    var opp = kind === 'rank' ? L.nextOpp : (kind === 'defense' ? L.rows[1] : L.champion);
+    var purse = RANK_PURSE[b.id] || 20000;
+    var sn = (window.STAT_NAMES && STAT_NAMES[b.stat]) || b.stat;
+    var tabs = BELTS.map(function (x) {
+      var un = false; try { un = !!x.unlock(); } catch (e) { }
+      return '<button class="v926rk-tab' + (x.id === b.id ? ' on' : '') + (x.held() ? ' held' : '') + (un ? '' : ' lock') + '" data-belt-tab="' + x.id + '" onclick="UI.v926Rank(\'' + x.id + '\')" data-nosfx="1">' +
+        (x.held() ? '🏆 ' : '') + escH(x.short) + '</button>';
+    }).join('');
+    var rows = L.rows.map(function (r) {
+      return '<div class="v926rk-row' + (r.me ? ' me' : '') + (r.rank === 1 && !held && !r.me ? ' champ' : '') + '" data-rank="' + r.rank + '">' +
+        '<b class="no">' + r.rank + '</b><span class="nm">' + escH(r.name) + (r.me ? '<i class="me">나</i>' : '') + '<i>' + escH(r.city) + ' · ' + r.w + '승 ' + r.l + '패</i></span>' +
+        (r.rank === 1 && held && r.me ? '<b class="beltp">챔피언</b>' : '<span class="pt">' + Math.max(5, 100 - r.rank * 9) + '<i>pt</i></span>') + '</div>';
+    }).join('');
+    var stLine = held ? ('보유 중 · 방어 ' + defs + '회') : (rank === 1 ? '타이틀 도전 자격' : '공석 · 1순위가 되면 타이틀 도전');
+    var reason = '';
+    if (!unlocked) reason = b.unlockText;
+    else if (num(S.injury) > 0) reason = '부상 ' + S.injury + '개월 · 재활이 먼저예요';
+    else if (ap < 1) reason = 'AP가 모자라요 · 이번 달 AP를 다 썼어요';
+    else if (doneThisMonth) reason = '이번 달 랭킹전은 이미 치렀어요 · 다음 달에 다시';
+    var rwTxt = kind === 'rank'
+      ? ('파이트머니 +' + money(purse) + ' · 명성 +' + (RANK_FANS[b.id] || 8) + ' · SP +' + (RANK_SP[b.id] || 1))
+      : ('벨트 ' + (kind === 'title' ? '획득' : '방어') + ' 보너스 · 파이트머니 +' + money(Math.round((kind === 'title' ? 1 : 0.6) * b.money)) +
+        ' · 명성 +' + Math.round((kind === 'title' ? 1 : 0.5) * b.fans) + ' · SP +' + (kind === 'title' ? b.sp : 2) + ' · ' + sn + ' +' + (kind === 'title' ? '1.5' : '0.5'));
+    return '<div class="v926rk">' +
+      '<div class="v926rk-top"><div class="k">RANKED LADDER · CHAMPION BELT</div><span class="w">' + escH(typeof window.weightName === 'function' ? weightName() : '') + '</span></div>' +
+      '<h3>랭킹전 · 챔피언 벨트</h3>' +
+      '<div class="v926rk-tabs">' + tabs + '</div>' +
+      '<div class="v926rk-hero' + (held ? ' held' : '') + '">' + beltSVG(b.id, held) +
+      '<div class="tx"><b>' + escH(b.name) + '</b><span>' + escH(stLine) + ' · ' + escH(b.tier) + ' · 레벨 ' + b.level + ' 무대</span></div>' +
+      '<em class="rk">#' + rank + '<small>/8</small></em></div>' +
+      '<div class="v926rk-list">' + rows + '</div>' +
+      '<div class="v926rk-next">' +
+      '<div class="k">다음 상대</div>' +
+      '<div class="vs"><b>' + escH(opp ? opp.name : '도전자') + '</b><span>' + escH(kindLabel) + ' · ' + escH(opp ? opp.city : '') + ' · ' + (opp ? (opp.w + '승 ' + opp.l + '패') : '') + '</span></div>' +
+      '<div class="rw">승리 보상 · ' + escH(rwTxt) + '</div>' +
+      '</div>' +
+      '<button class="cta v926rk-go' + (reason ? ' off' : '') + '" data-v926-go="' + b.id + '" onclick="UI.v926Challenge(\'' + b.id + '\')" data-nosfx="1">' + escH(kindLabel) + ' · 1 AP' + (typeof window.icon === 'function' ? icon('arrow') : '') + '</button>' +
+      (reason ? '<div class="v926rk-why">' + escH(reason) + '</div>' : '') +
+      '<button class="btn btn-soft" style="margin-top:8px" onclick="UI.closeSheet()" data-nosfx="1">닫기</button>' +
+      '</div>';
+  }
+
+  UI.v926Rank = function (beltId) {
+    if (!window.S || !S) return;
+    var d = d926(); if (!d) return;
+    if (!beltId || !beltById(beltId)) {
+      beltId = V._rankBelt || '';
+      if (!beltId || !beltById(beltId)) {
+        var pickB = null;
+        BELTS.forEach(function (b) { if (!pickB && b.unlock() && !b.held()) pickB = b; });
+        if (!pickB) BELTS.forEach(function (b) { if (!pickB && b.unlock()) pickB = b; });
+        beltId = (pickB || BELTS[0]).id;
+      }
+    }
+    sfx('tap');
+    try { showSheetDark(rankSheetHTML(beltId)); } catch (e) { if (window.console) console.warn('[v926 rank]', e); }
+  };
+
+  UI.v926Challenge = function (beltId) {
+    if (!window.S || !S || S.ended) return;
+    var d = d926(); var b = beltById(beltId); if (!b) return;
+    var unlocked = false; try { unlocked = !!b.unlock(); } catch (e) { }
+    if (!unlocked) { toastNow(b.unlockText, 'RANKED'); sfx('whoosh'); return; }
+    if (num(S.injury) > 0) { toastNow('부상 ' + S.injury + '개월 · 재활이 먼저예요', 'RANKED'); sfx('tap'); return; }
+    if (typeof window.apLeft === 'function' && apLeft() < 1) { toastNow('AP가 모자라요 · 랭킹전은 1 AP', 'RANKED'); sfx('tap'); return; }
+    if (num(d.last[b.id]) === num(S.months)) { toastNow('이번 달 랭킹전은 이미 치렀어요 · 다음 달에 다시', 'RANKED'); sfx('tap'); return; }
+    var rank = num(d.rank[b.id]) || 8;
+    var held = !!b.held();
+    var kind = rank > 1 ? 'rank' : (held ? 'defense' : 'title');
+    var L = ladderFor(b.id);
+    var target = kind === 'rank' ? L.nextOpp : (kind === 'defense' ? L.rows[1] : L.champion);
+    var opp = makeOpponent(b.level);
+    if (target) { opp.name = target.name; opp.city = target.city; opp.rec = { w: target.w, l: target.l }; }
+    if (kind !== 'rank') {
+      ['pow', 'spd', 'sta', 'tec', 'def'].forEach(function (k) { if (typeof opp[k] === 'number') opp[k] = cl(opp[k] * 1.05, 6, 98); });
+    }
+    try { closeSheet(); } catch (e) { }
+    M = beginMatch(opp, b.level);
+    M.stage = (kind === 'rank') ? 0 : 1;
+    M.maxStage = 1;
+    M.rival = null;
+    M.scout = null;                          /* 스카우팅 화면은 그대로 거친다 */
+    M.tutorial = null;
+    var label = kind === 'rank'
+      ? (b.short + ' 랭킹전 · #' + (rank - 1) + ' 도전')
+      : (b.short + (kind === 'title' ? ' 타이틀전' : ' 벨트 방어전'));
+    M.ranked = { belt: b.id, kind: kind, rankBefore: rank, label: label };
+    G2.comp = { level: b.level, stage: M.stage, maxStage: 1 };
+    G2.view = 'match';
+    S.ap = cl((typeof window.apLeft === 'function' ? apLeft() : num(S.ap)) - 1, 0, 3);
+    d.last[b.id] = num(S.months);
+    saveNow();
+    sfx('door');
+    renderMatchStart();
+  };
+
+  UI.v926AfterRanked = function () {
+    try {
+      document.body.classList.remove('night');
+      if (window.M) M.ranked = null;          /* KO 직후 예약된 엔진 타이머가 M.result 를 읽으므로 M 자체는 남긴다 */
+      G2.view = 'game';
+      UI.tab = 'home';
+      if (window.S) saveNow();
+      if (typeof window.renderByTab === 'function') renderByTab(); else if (typeof window.renderHome === 'function') renderHome();
+      if (G2.queue && G2.queue.length && typeof window.nextQueue === 'function') nextQueue();
+    } catch (e) { if (window.console) console.warn('[v926 afterRanked]', e); }
+    var b = V.lastRanked && V.lastRanked.belt;
+    V._rankTok = (V._rankTok || 0) + 1;
+    var tok = V._rankTok;
+    setTimeout(function () {
+      try {
+        if (!window.S || V._rankTok !== tok) return;
+        if (window.OV && OV.innerHTML) return;      /* 그사이 다른 창을 열었으면 그대로 */
+        UI.v926Rank(b || '');
+      } catch (e) { }
+    }, 380);
+  };
+
+  function rankCardHTML() {
+    var d = d926(); if (!d) return '';
+    var heldN = 0; BELTS.forEach(function (b) { if (b.held()) heldN++; });
+    var cur = V._rankBelt || '';
+    var cb = cur ? beltById(cur) : null;
+    if (!cb) { BELTS.forEach(function (b) { if (!cb && b.unlock() && !b.held()) cb = b; }); }
+    if (!cb) { BELTS.forEach(function (b) { if (!cb && b.unlock()) cb = b; }); }
+    if (!cb) cb = BELTS[0];
+    var rank = num(d.rank[cb.id]) || 8;
+    var svgs = BELTS.map(function (b) { return beltSVG(b.id, b.held()); }).join('');
+    return '<div class="v926-rcard" data-v926-rcard="' + cb.id + '">' +
+      '<div class="k">RANKED LADDER · CHAMPION BELT</div>' +
+      '<div class="t"><div><b>랭킹전 · ' + escH(cb.short) + ' #' + rank + '위</b>' +
+      '<span>벨트 ' + heldN + ' / ' + BELTS.length + ' · ' + escH(cb.held() ? '방어전에 도전하세요' : '1순위가 되면 타이틀전이 열려요') + '</span></div></div>' +
+      '<div class="belts">' + svgs + '</div>' +
+      '<button onclick="UI.v926Rank(\'' + cb.id + '\')" data-v926-rcard-go="1" data-nosfx="1">랭킹전 · 챔피언 벨트 열기</button></div>';
+  }
+  V.rankCardHTML = rankCardHTML;
+
+  if (typeof window.v7RankBody === 'function' && !window.v7RankBody.__v926) {
+    var _rank926 = window.v7RankBody;
+    window.v7RankBody = function () {
+      var h = _rank926.apply(this, arguments) || '';
+      try { h = rankCardHTML() + h; } catch (e) { }
+      return h;
+    };
+  }
+
+  /* ======================================================================
+     4. 업적 도감 (26종)
+     ====================================================================== */
+  function totalDefenses() {
+    var d = d926(); var n = 0;
+    if (d) for (var k in d.defenses) if (d.defenses.hasOwnProperty(k)) n += num(d.defenses[k]);
+    return n;
+  }
+  function winStreakNow() {
+    var f = (window.S && S.fights) || []; var n = 0;
+    for (var i = f.length - 1; i >= 0; i--) { if (f[i] && f[i].result === '승') n++; else break; }
+    return n;
+  }
+  function bestComboEver() {
+    var f = (window.S && S.fights) || []; var m = 0;
+    for (var i = 0; i < f.length; i++) if (num(f[i].combo) > m) m = num(f[i].combo);
+    return m;
+  }
+  function bestRankAny() {
+    var d = d926(); var m = 99;
+    if (d) for (var k in d.rank) if (d.rank.hasOwnProperty(k) && num(d.rank[k]) < m) m = num(d.rank[k]);
+    return m === 99 ? 8 : m;
+  }
+  function jobsDone() { return window.S && S ? Math.max(num(S.v910 && S.v910.jobs), num(S.trainCount && S.trainCount.parttime)) : 0; }
+  function trainN() { try { return typeof window.v93TrainN === 'function' ? v93TrainN() : 0; } catch (e) { return 0; } }
+  function mg26() { var d = d926(); return d ? d.mg : { games: 0, perfectGames: 0, best: 0 }; }
+
+  var ACHS = [
+    /* --- 경기 --- */
+    { id: 'ach_first_ko', cat: '경기', em: '💥', name: '첫 KO', desc: 'KO 승을 한 번 거둔다', goal: 1, money: 30000, sp: 2, cur: function () { return num(S.koWins); } },
+    { id: 'ach_ko5', cat: '경기', em: '🥊', name: 'KO 헌터', desc: '통산 KO 승 5회', goal: 5, money: 80000, sp: 3, badge: 'KO 헌터', cur: function () { return num(S.koWins); } },
+    { id: 'ach_win10', cat: '경기', em: '🏅', name: '링 위의 10승', desc: '공식 경기 10승', goal: 10, money: 200000, sp: 4, cur: function () { return num(S.wins); } },
+    { id: 'ach_streak3', cat: '경기', em: '🔥', name: '3연승', desc: '공식 경기 3연승', goal: 3, money: 50000, sp: 2, cur: winStreakNow },
+    { id: 'ach_streak5', cat: '경기', em: '⚡', name: '무패 행진 5', desc: '공식 경기 5연승', goal: 5, money: 120000, sp: 4, badge: '무패 행진', cur: winStreakNow },
+    { id: 'ach_counter10', cat: '경기', em: '🛡️', name: '카운터의 달인', desc: 'JUST GUARD 통산 10회', goal: 10, money: 60000, sp: 3, cur: function () { return num(S.justGuards); } },
+    { id: 'ach_combo15', cat: '경기', em: '🎯', name: '콤보 아티스트', desc: '한 경기 최고 콤보 15회', goal: 15, money: 70000, sp: 3, cur: bestComboEver },
+    { id: 'ach_fights30', cat: '경기', em: '🧱', name: '백전노장', desc: '공식 경기 30회', goal: 30, money: 300000, sp: 5, cur: function () { return (S.fights || []).length; } },
+    /* --- 훈련 --- */
+    { id: 'ach_train10', cat: '훈련', em: '🏋️', name: '훈련의 시작', desc: '훈련·일상 행동 10회', goal: 10, money: 30000, sp: 1, cur: trainN },
+    { id: 'ach_train50', cat: '훈련', em: '🩳', name: '체육관 단골', desc: '훈련·일상 행동 50회', goal: 50, money: 100000, sp: 3, cur: trainN },
+    { id: 'ach_road20', cat: '훈련', em: '🌅', name: '새벽 러너', desc: '새벽 로드워크 20회', goal: 20, money: 60000, sp: 2, cur: function () { return num(S.roadworkRun); } },
+    { id: 'ach_rhythm10', cat: '훈련', em: '🥁', name: '리듬 마스터', desc: '훈련 리듬 콤보 PERFECT 10회', goal: 10, money: 100000, sp: 4, badge: '리듬 마스터', cur: function () { return num(mg26().perfectGames); } },
+    { id: 'ach_spar10', cat: '훈련', em: '🤜', name: '스파링 애호가', desc: '스파링 10회', goal: 10, money: 50000, sp: 2, cur: function () { return num(S.sparCount); } },
+    /* --- 알바·생활 --- */
+    { id: 'ach_job1', cat: '알바·생활', em: '🧰', name: '첫 월급', desc: '알바를 한 번 뛴다', goal: 1, money: 20000, sp: 0, cur: jobsDone },
+    { id: 'ach_job20', cat: '알바·생활', em: '💼', name: '알바 달인', desc: '알바 20회', goal: 20, money: 150000, sp: 4, badge: '알바 달인', cur: jobsDone },
+    { id: 'ach_earn50', cat: '알바·생활', em: '💰', name: '내 손으로 50만원', desc: '알바 수입 누적 50만원', goal: 500000, money: 80000, sp: 3, cur: function () { return num(S.v910 && S.v910.earned); } },
+    { id: 'ach_fan100', cat: '알바·생활', em: '📣', name: '팬 100명', desc: '명성(팬) 100명', goal: 100, money: 50000, sp: 2, cur: function () { return num(S.fans); } },
+    { id: 'ach_rich1m', cat: '알바·생활', em: '🏦', name: '백만 원 장벽', desc: '가진 돈 1,000,000원', goal: 1000000, money: 50000, sp: 2, cur: function () { return num(S.money); } },
+    /* --- 벨트 --- */
+    { id: 'ach_belt_rookie', cat: '벨트', em: '🥇', name: '지역 신인 벨트', desc: '지역 신인 벨트를 차지한다', goal: 1, money: 50000, sp: 2, cur: function () { return fCityChamp() ? 1 : 0; } },
+    { id: 'ach_belt_national', cat: '벨트', em: '🥈', name: '전국 랭커 벨트', desc: '전국 랭커 벨트를 차지한다', goal: 1, money: 100000, sp: 3, cur: function () { return fPro() ? 1 : 0; } },
+    { id: 'ach_belt_korean', cat: '벨트', em: '🏆', name: '한국 챔피언', desc: '한국 챔피언 벨트를 차지한다', goal: 1, money: 300000, sp: 5, badge: '한국 챔피언', cur: function () { return fKor() ? 1 : 0; } },
+    { id: 'ach_belt_orient', cat: '벨트', em: '🌏', name: '동양 챔피언', desc: '동양 챔피언 벨트를 차지한다', goal: 1, money: 500000, sp: 6, badge: '동양 챔피언', cur: function () { return fOrient() ? 1 : 0; } },
+    { id: 'ach_belt_world', cat: '벨트', em: '👑', name: '세계 챔피언', desc: '세계 챔피언 벨트를 차지한다', goal: 1, money: 1000000, sp: 8, badge: '세계 챔피언', cur: function () { return fWorld() ? 1 : 0; } },
+    { id: 'ach_defense1', cat: '벨트', em: '🛡', name: '벨트 방어 성공', desc: '챔피언 벨트 방어전 승리 1회', goal: 1, money: 100000, sp: 3, cur: totalDefenses },
+    { id: 'ach_defense5', cat: '벨트', em: '🏰', name: '타이틀 방어 5', desc: '챔피언 벨트 방어전 승리 5회', goal: 5, money: 300000, sp: 5, badge: '방어의 왕', cur: totalDefenses },
+    { id: 'ach_rank1', cat: '벨트', em: '🎖', name: '1순위 도전자', desc: '어느 랭킹전이든 1위에 오른다', goal: 1, money: 50000, sp: 2, cur: function () { return bestRankAny() <= 1 ? 1 : 0; } }
+  ];
+  var ACH_CATS = ['all', '경기', '훈련', '알바·생활', '벨트'];
+  function achById(id) { for (var i = 0; i < ACHS.length; i++) if (ACHS[i].id === id) return ACHS[i]; return null; }
+  V.ACHS = ACHS; V.BELTS = BELTS;
+
+  function syncAch(quiet) {
+    var d = d926(); if (!d) return [];
+    var newly = [];
+    for (var i = 0; i < ACHS.length; i++) {
+      var a = ACHS[i];
+      if (d.ach[a.id]) continue;
+      var cur = 0;
+      try { cur = num(a.cur()); } catch (e) { cur = 0; }
+      if (cur >= a.goal) {
+        d.ach[a.id] = { at: num(S.months), claimed: 0 };
+        newly.push(a);
+      }
+    }
+    if (newly.length) { try { saveNow(); } catch (e) { } }
+    return newly;
+  }
+  V.syncAch = function () { return syncAch(true).map(function (a) { return a.id; }); };
+
+  function achState(a) {
+    var d = d926(); var stt = d.ach[a.id];
+    var cur = 0; try { cur = num(a.cur()); } catch (e) { cur = 0; }
+    if (stt) return { cur: Math.max(cur, a.goal), achieved: true, claimed: !!stt.claimed };
+    return { cur: cur, achieved: cur >= a.goal, claimed: false };
+  }
+  function countClaimable() {
+    var d = d926(); if (!d) return 0;
+    var n = 0;
+    ACHS.forEach(function (a) { var s = d.ach[a.id]; if (s && !s.claimed) n++; });
+    return n;
+  }
+  function achDoneCount() {
+    var d = d926(); if (!d) return 0;
+    var n = 0;
+    ACHS.forEach(function (a) { if (d.ach[a.id]) n++; });
+    return n;
+  }
+  V.achSummary = function () {
+    var d = d926(); var done = 0, claimed = 0, claimable = 0;
+    if (d) ACHS.forEach(function (a) { var s = d.ach[a.id]; if (s) { done++; if (s.claimed) claimed++; else claimable++; } });
+    return { done: done, claimed: claimed, claimable: claimable, total: ACHS.length };
+  };
+  V.achState = function (id) { var a = achById(id); return a ? achState(a) : null; };
+
+  function achSheetHTML(cat) {
+    var d = d926(); if (!d) return '';
+    syncAch(true);
+    var sum = V.achSummary();
+    var pct = Math.round(sum.done / ACHS.length * 100);
+    var tabs = ACH_CATS.map(function (c) {
+      return '<button class="v926ach-tab' + (c === cat ? ' on' : '') + '" data-ach-tab="' + c + '" onclick="UI.v926Ach(\'' + c + '\')" data-nosfx="1">' + (c === 'all' ? '전체' : c) + '</button>';
+    }).join('');
+    var body = '';
+    var cats = cat === 'all' ? ['경기', '훈련', '알바·생활', '벨트'] : [cat];
+    cats.forEach(function (c) {
+      var list = ACHS.filter(function (a) { return a.cat === c; });
+      if (!list.length) return;
+      body += '<div class="v926ach-cat">' + c + '</div>';
+      list.forEach(function (a) {
+        var s = achState(a);
+        var rowCls = s.claimed ? 'claimed' : (s.achieved ? 'claim' : 'locked');
+        var pctA = Math.round(Math.min(1, s.cur / a.goal) * 100);
+        var rw = [];
+        if (a.money) rw.push('+' + money(a.money));
+        if (a.sp) rw.push('SP +' + a.sp);
+        if (a.badge) rw.push('배지 ' + a.badge);
+        var action = s.claimed
+          ? '<span class="done">수령 완료</span>'
+          : (s.achieved
+            ? '<button data-v926-claim="' + a.id + '" onclick="UI.v926Claim(\'' + a.id + '\')" data-nosfx="1">받기</button>'
+            : '<span class="wait">진행 중</span>');
+        body += '<div class="v926-ach-row ' + rowCls + '" data-ach="' + a.id + '" data-claimed="' + (s.claimed ? '1' : '0') + '">' +
+          '<span class="em">' + a.em + '</span>' +
+          '<span class="tx"><b>' + escH(a.name) + '</b><span class="ds">' + escH(a.desc) + '</span>' +
+          '<span class="bar"><i style="width:' + pctA + '%"></i></span>' +
+          '<span class="meta"><span><b>' + Math.min(s.cur, a.goal) + '</b> / ' + a.goal + '</span><span>' + escH(rw.join(' · ')) + '</span></span></span>' +
+          '<span class="st">' + action + '</span></div>';
+      });
+    });
+    return '<div class="v926ach">' +
+      '<div class="v926ach-top"><div class="k">ACHIEVEMENTS · 업적 도감</div><div class="cnt">' + sum.done + ' / ' + sum.total + '</div></div>' +
+      '<h3>업적 도감</h3>' +
+      '<div class="v926ach-sub">플레이 중 자연스럽게 쌓이는 기록이에요. 달성하면 보상을 <b>받기</b>로 받아요 · 수령 ' + sum.claimed + ' · 받을 보상 ' + sum.claimable + '개</div>' +
+      '<div class="v926ach-bar"><i style="width:' + pct + '%"></i></div>' +
+      '<div class="v926ach-tabs">' + tabs + '</div>' +
+      (sum.claimable > 0
+        ? '<button class="v926ach-all" data-v926-claim-all="1" onclick="UI.v926ClaimAll()" data-nosfx="1">받을 보상 한 번에 받기 · ' + sum.claimable + '개</button>'
+        : '<button class="v926ach-all off" disabled>받을 보상 없음</button>') +
+      body +
+      '<button class="btn btn-soft" style="margin-top:10px" onclick="UI.closeSheet()" data-nosfx="1">닫기</button>' +
+      '</div>';
+  }
+
+  UI.v926Ach = function (cat) {
+    if (!window.S || !S) return;
+    cat = cat || V._achTab || 'all';
+    if (ACH_CATS.indexOf(cat) < 0) cat = 'all';
+    V._achTab = cat;
+    V._rankTok = (V._rankTok || 0) + 1;
+    try { sfx('tap'); } catch (e) { }
+    try { showSheetDark(achSheetHTML(cat)); } catch (e) { if (window.console) console.warn('[v926 ach]', e); }
+  };
+  function rewardText(r) {
+    var out = [];
+    if (r.money) out.push(money(r.money));
+    if (r.sp) out.push('SP +' + r.sp);
+    if (r.badge) out.push('배지 ' + r.badge);
+    return out.join(' · ');
+  }
+  function claimAch(id) {
+    var d = d926(); if (!d) return { ok: false, why: '세이브 없음' };
+    syncAch(true);
+    var a = achById(id); if (!a) return { ok: false, why: '없는 업적' };
+    var stt = d.ach[id];
+    if (!stt) return { ok: false, why: '아직 달성 전이에요' };
+    if (stt.claimed) return { ok: false, why: '이미 받았어요' };
+    stt.claimed = 1; stt.claimedAt = num(S.months);
+    var rw = { money: a.money || 0, sp: a.sp || 0, badge: a.badge || '' };
+    if (rw.money) S.money = num(S.money) + rw.money;
+    if (rw.sp) addSp926(rw.sp);
+    if (rw.badge && d.badges.indexOf(rw.badge) < 0) d.badges.push(rw.badge);
+    V.stats.achClaims++;
+    saveNow();
+    return { ok: true, reward: rw, ach: a };
+  }
+  UI.v926Claim = function (id) {
+    var r = claimAch(id);
+    if (!r.ok) { toastNow(r.why || '받을 수 없어요'); sfx('whoosh'); return; }
+    toastNow('업적 보상 수령 · ' + r.ach.name + ' — ' + rewardText(r.reward), 'ACHIEVEMENT');
+    sfx('level');
+    UI.v926Ach(V._achTab || 'all');
+  };
+  UI.v926ClaimAll = function () {
+    var d = d926(); if (!d) return;
+    syncAch(true);
+    var total = { money: 0, sp: 0, badges: [] }, n = 0;
+    ACHS.forEach(function (a) {
+      var stt = d.ach[a.id];
+      if (stt && !stt.claimed) {
+        var r = claimAch(a.id);
+        if (r.ok) { n++; total.money += r.reward.money; total.sp += r.reward.sp; if (r.reward.badge) total.badges.push(r.reward.badge); }
+      }
+    });
+    if (!n) { toastNow('받을 보상이 없어요'); return; }
+    toastNow('업적 보상 ' + n + '개 수령 · ' + money(total.money) + (total.sp ? ' · SP +' + total.sp : '') + (total.badges.length ? ' · 배지 ' + total.badges.join(', ') : ''), 'ACHIEVEMENT');
+    sfx('level');
+    UI.v926Ach(V._achTab || 'all');
+  };
+
+  /* ======================================================================
+     5. 선수 카드 · 로비 · 커리어에 벨트·업적 보이기
+     ====================================================================== */
+  function beltCaseHTML() {
+    var d = d926(); if (!d) return '';
+    var heldN = 0, defN = 0;
+    BELTS.forEach(function (b) { if (b.held()) heldN++; defN += num(d.defenses[b.id]); });
+    var rows = BELTS.map(function (b) {
+      var held = !!b.held();
+      var defs = num(d.defenses[b.id]);
+      var un = false; try { un = !!b.unlock(); } catch (e) { }
+      return '<div class="v926-belt' + (held ? ' held' : '') + '" data-belt="' + b.id + '" data-held="' + (held ? '1' : '0') + '">' +
+        beltSVG(b.id, held) +
+        '<span class="tx"><b>' + escH(b.name) + '</b><span>' + (held ? ('보유 · 방어 ' + defs + '회') : (un ? ('도전 가능 · 내 순위 #' + (num(d.rank[b.id]) || 8)) : '잠김')) + '</span></span>' +
+        '<em>' + (held ? 'HOLD' : (un ? 'OPEN' : 'LOCK')) + '</em></div>';
+    }).join('');
+    return '<div class="v9-panel v926-case"><div class="v9-sec"><b>챔피언 벨트 진열장</b><span>CHAMPION BELTS</span><i>' + heldN + ' / ' + BELTS.length + (defN ? ' · 방어 ' + defN : '') + '</i></div>' +
+      '<div class="v926-belts">' + rows + '</div>' +
+      '<button class="v9-goldbtn v926-case-go" onclick="UI.v926Rank()" data-v926-case-go="1" data-nosfx="1">랭킹전 · 벨트 도전 열기' + (typeof window.icon === 'function' ? icon('arrow') : '') + '</button></div>';
+  }
+  function achPanelHTML() {
+    var d = d926(); if (!d) return '';
+    syncAch(true);
+    var s = V.achSummary();
+    var pct = Math.round(s.done / s.total * 100);
+    var badges = d.badges.slice(0, 4);
+    return '<div class="v9-panel v926-achcard"><div class="v9-sec"><b>업적 도감</b><span>ACHIEVEMENTS</span><i>' + s.done + ' / ' + s.total + '</i></div>' +
+      '<div class="v926-achbar"><i style="width:' + pct + '%"></i></div>' +
+      '<div class="v926-achmeta"><span>달성 <b>' + s.done + '</b></span><span>수령 <b>' + s.claimed + '</b></span><span class="' + (s.claimable ? 'hot' : '') + '">받을 보상 <b>' + s.claimable + '</b></span></div>' +
+      (badges.length ? '<div class="v926-badges">' + badges.map(function (x) { return '<span>🏅 ' + escH(x) + '</span>'; }).join('') + '</div>' : '') +
+      '<button class="v9-goldbtn v926-ach-go" onclick="UI.v926Ach()" data-v926-ach-go="1" data-nosfx="1">업적 도감 열기' + (s.claimable ? ' · 보상 ' + s.claimable : '') + '</button></div>';
+  }
+  V.beltCaseHTML = beltCaseHTML; V.achPanelHTML = achPanelHTML;
+
+  if (typeof window.v9PlayerBody === 'function' && !window.v9PlayerBody.__v926) {
+    var _pb926 = window.v9PlayerBody;
+    var pb926 = function () {
+      var h = _pb926.apply(this, arguments) || '';
+      try {
+        if (!window.S || !S) return h;
+        var d = d926();
+        var anchor = '<div class="v9-panel"><div class="v9-sec"><b>특성 · 컨디션</b>';
+        var add = beltCaseHTML() + achPanelHTML();
+        if (h.indexOf(anchor) >= 0) h = h.replace(anchor, add + anchor); else h += add;
+        if (d && d.badges && d.badges.length) {
+          var chips = '<div class="v926-hero-badges">' + d.badges.slice(0, 5).map(function (x) { return '<span>🏅 ' + escH(x) + '</span>'; }).join('') + '</div>';
+          if (h.indexOf('<div class="v9p-record">') >= 0) h = h.replace('<div class="v9p-record">', chips + '<div class="v9p-record">');
+        }
+      } catch (e) { if (window.console) console.warn('[v926 player]', e); }
+      return h;
+    };
+    pb926.__v926 = true;
+    window.v9PlayerBody = pb926;
+  }
+
+  /* 커리어 기록 탭에도 업적 도감 요약 */
+  if (typeof window.v7RecordBody === 'function' && !window.v7RecordBody.__v926) {
+    var _rec926 = window.v7RecordBody;
+    window.v7RecordBody = function () {
+      var h = _rec926.apply(this, arguments) || '';
+      try {
+        if (!window.S || !S) return h;
+        syncAch(true);
+        var s = V.achSummary();
+        var box = '<div class="v926-rcard" style="background:linear-gradient(120deg, rgba(232,196,119,.16), rgba(14,21,32,.9) 62%)" data-v926-achcard="1">' +
+          '<div class="k">ACHIEVEMENTS · 업적 도감</div>' +
+          '<div class="t"><div><b>업적 ' + s.done + ' / ' + s.total + ' 달성</b><span>수령 ' + s.claimed + ' · 받을 보상 ' + s.claimable + '개</span></div></div>' +
+          '<button onclick="UI.v926Ach()" data-v926-ach-go="1" data-nosfx="1">업적 도감 열기</button></div>';
+        h = box + h;
+      } catch (e) { }
+      return h;
+    };
+  }
+
+  /* 로비 — 랭킹전·업적 바 + HUD 벨트 수 */
+  function injectLobby926() {
+    if (!window.S || !S) return;
+    var root = document.querySelector('.v7-lobby');
+    if (!root) return;
+    var d = d926(); if (!d) return;
+    syncAch(true);
+    var heldN = 0, defN = 0;
+    BELTS.forEach(function (b) { if (b.held()) heldN++; defN += num(d.defenses[b.id]); });
+    var me = root.querySelector('.v7-me-t i');
+    if (me) {
+      var old = me.querySelector('.v926-hudbelt');
+      if (old && old.parentNode) old.parentNode.removeChild(old);
+      if (heldN > 0) {
+        var em = document.createElement('em'); em.className = 'v926-hudbelt'; em.textContent = '🏆' + heldN;
+        me.appendChild(em);
+      }
+    }
+    var cur = V._rankBelt || '';
+    var cb = cur ? beltById(cur) : null;
+    if (!cb) { BELTS.forEach(function (b) { if (!cb && b.unlock() && !b.held()) cb = b; }); }
+    if (!cb) { BELTS.forEach(function (b) { if (!cb && b.unlock()) cb = b; }); }
+    if (!cb) cb = BELTS[0];
+    var rank = num(d.rank[cb.id]) || 8;
+    var s = V.achSummary();
+    var oldBar = root.querySelector('.v926-beltbar');
+    if (oldBar && oldBar.parentNode) oldBar.parentNode.removeChild(oldBar);
+    var dock = root.querySelector('.v7-dock');
+    if (!dock) return;
+    var bar = document.createElement('div');
+    bar.className = 'v926-beltbar';
+    bar.innerHTML = '<button class="rk" data-v926-rank="' + cb.id + '" onclick="UI.v926Rank(\'' + cb.id + '\')" data-nosfx="1">' +
+      '<span class="ic">' + beltSVG(cb.id, cb.held()) + '</span>' +
+      '<span class="tx"><b>랭킹전 · ' + escH(cb.short) + (cb.held() ? ' 방어' : '') + '</b>' +
+      '<span>#' + rank + ' / 8위 · 벨트 ' + heldN + '/' + BELTS.length + (defN ? ' · 방어 ' + defN + '회' : '') + '</span></span>' +
+      '<i class="go">' + (cb.held() ? (rank === 1 ? '방어전' : '도전') : (rank === 1 ? '타이틀전' : '도전')) + ' ›</i></button>' +
+      '<button class="ach' + (s.claimable ? ' hot' : '') + '" data-v926-ach="1" onclick="UI.v926Ach()" data-nosfx="1"><b>업적</b><span>' + s.done + '/' + s.total + '</span>' +
+      (s.claimable ? '<i class="dot">' + s.claimable + '</i>' : '') + '</button>';
+    var btns = dock.querySelector('.v7-btns');
+    if (btns && btns.parentNode === dock) dock.insertBefore(bar, btns); else dock.appendChild(bar);
+  }
+  if (typeof window.v7Lobby === 'function' && !window.v7Lobby.__v926) {
+    var _lobby926 = window.v7Lobby;
+    var lobby926 = function () {
+      var r = _lobby926.apply(this, arguments);
+      try { injectLobby926(); } catch (e) { if (window.console) console.warn('[v926 lobby]', e); }
+      return r;
+    };
+    lobby926.__v926 = true;
+    window.v7Lobby = lobby926;
+    try { if (window.UI && UI.v7Lobby) UI.v7Lobby = lobby926; } catch (e) { }
+  }
+
+  /* ======================================================================
+     6. 훈련 리듬 콤보 미니게임 (선택형 · 간편히 하기 유지)
+     ====================================================================== */
+  var TG_META = {
+    mitt: { label: '미트 리듬 콤보', sub: '관장님 미트가 오는 리듬에 맞춰 쳐요', em: '🥊', cmds: ['잽', '훅', '잽', '어퍼', '잽', '훅', '어퍼', '잽'] },
+    strength: { label: '샌드백 리듬 콤보', sub: '몸이 돌아오는 박자에 한 방씩', em: '💪', cmds: ['훅', '훅', '어퍼', '잽', '훅', '어퍼', '훅', '어퍼'] },
+    spar: { label: '스파링 콤보 리듬', sub: '오는 손을 읽고 받아치는 박자', em: '🥋', cmds: ['잽', '카운터', '훅', '잽', '카운터', '어퍼', '잽', '훅'] },
+    afternoon: { label: '콤비네이션 리듬', sub: '잽-훅-어퍼, 리듬을 끊지 않게', em: '🌙', cmds: ['잽', '훅', '어퍼', '잽', '훅', '어퍼', '잽', '어퍼'] }
+  };
+  var TG_N = 8, TG_GAP = 640, TG_FIRST = 900, TG_TRAVEL = 1000, TG_PERFECT = 75, TG_GOOD = 155, TG_LATE = 240;
+  function cnt(a, g) { var n = 0; for (var i = 0; i < a.length; i++) if (a[i] === g) n++; return n; }
+  function tgNow() { return nowMs() + (V.tg ? num(V.tg.offset) : 0); }
+
+  function tgGrade(p, g) {
+    if (p >= 5) return { grade: 'perfect', label: 'PERFECT', mul: 1.25, trust: 3, fat: 4 };
+    if (p + g >= 5) return { grade: 'good', label: 'GOOD', mul: 1.10, trust: 1, fat: 2 };
+    return { grade: 'miss', label: '아쉬움', mul: 1.00, trust: 0, fat: 0 };
+  }
+  V.tgGrade = tgGrade;
+
+  function closeTg() {
+    var st = V.tg; V.tg = null;
+    if (st) {
+      st.done = true;
+      if (st.raf) { try { cancelAnimationFrame(st.raf); } catch (e) { } st.raf = 0; }
+    }
+  }
+
+  V.canTrainGame = function (tid) {
+    if (!window.S || !S || S.ended) return false;
+    if (!TG_META[tid]) return false;
+    try { if (typeof window.v93ShouldMini === 'function' && !v93ShouldMini(tid)) return false; } catch (e) { return false; }
+    return true;
+  };
+
+  V.openTrainGame = function (tid) {
+    var meta = TG_META[tid]; if (!meta) return false;
+    closeTg();
+    var st = { tid: tid, meta: meta, notes: [], grades: [], combo: 0, bestCombo: 0, done: false, offset: 0, raf: 0, t0: nowMs(), result: null };
+    V.tg = st;
+    for (var i = 0; i < TG_N; i++) st.notes.push({ at: TG_FIRST + i * TG_GAP + Math.floor(Math.random() * 60), cmd: meta.cmds[i % meta.cmds.length], res: '' });
+    var pips = '';
+    for (var j = 0; j < TG_N; j++) pips += '<i></i>';
+    var html = '<div class="overlay dark5"><div class="sheet v926tg" id="v926tgsheet">' +
+      '<div class="v926tg-top"><span class="k">GYM TRAINING · RHYTHM COMBO</span>' +
+      '<button class="v926tg-quit" data-v926-quit="1" onclick="V926.skipTrainGame()" data-nosfx="1">간편히 하기</button></div>' +
+      '<h3>' + meta.em + ' ' + escH(meta.label) + '</h3>' +
+      '<div class="v926tg-s">' + escH(meta.sub) + ' · ' + TG_N + '비트 중 PERFECT 5번이면 훈련 보너스</div>' +
+      '<div class="v926tg-stage" id="v926tgstage">' +
+      '<div class="v926tg-track"><div class="v926tg-zone"></div><div class="v926tg-line"></div><div class="v926tg-notes" id="v926tgnotes"></div></div>' +
+      '<div class="v926tg-pop" id="v926tgpop"></div>' +
+      '<div class="v926tg-combo" id="v926tgcombo"></div>' +
+      '</div>' +
+      '<div class="v926tg-pips" id="v926tgpips">' + pips + '</div>' +
+      '<button class="v926tg-tap" id="v926tgtap" data-v926-tap="1" type="button"><span class="lb">' + escH(meta.cmds[0]) + '!</span><small>노트가 금색 선에 닿을 때 탭 · Space</small></button>' +
+      '<div class="v926tg-sum" id="v926tgsum">박자를 기다려요…</div>' +
+      '</div></div>';
+    if (window.OV) { OV.innerHTML = html; OV.scrollTop = 0; }
+    var stageEl = $('v926tgstage');
+    if (stageEl) stageEl.addEventListener('pointerdown', function (e) { if (e && e.preventDefault) e.preventDefault(); tgTap(); });
+    st.t0 = nowMs();
+    st.raf = requestAnimationFrame(tgLoop);
+    return true;
+  };
+
+  function tgLoop() {
+    var st = V.tg; if (!st || st.done) return;
+    var el = tgNow() - st.t0;
+    var host = $('v926tgnotes');
+    if (host) {
+      var html = '';
+      for (var i = 0; i < st.notes.length; i++) {
+        var n = st.notes[i];
+        if (n.res) continue;
+        var dt = n.at - el;
+        if (dt > TG_TRAVEL || dt < -TG_LATE - 80) continue;
+        var x = 18 + (dt / TG_TRAVEL) * 82;
+        html += '<span class="v926tg-note' + (dt <= TG_PERFECT && dt >= -TG_PERFECT ? ' now' : '') + '" style="left:' + x.toFixed(1) + '%">' + escH(n.cmd) + '</span>';
+      }
+      host.innerHTML = html;
+    }
+    for (var k = 0; k < st.notes.length; k++) {
+      var m = st.notes[k];
+      if (!m.res && el - m.at > TG_LATE) tgResolve(k, 'miss');
+    }
+    if (V.tg !== st || st.done) return;
+    var tap = $('v926tgtap');
+    if (tap && !st.result) {
+      var nx = null;
+      for (var q = 0; q < st.notes.length; q++) if (!st.notes[q].res) { nx = st.notes[q]; break; }
+      var lb = tap.querySelector('.lb');
+      if (nx && lb) lb.textContent = nx.cmd + '!';
+    }
+    st.raf = requestAnimationFrame(tgLoop);
+  }
+
+  function tgTap() {
+    var st = V.tg; if (!st || st.done) return;
+    var el = tgNow() - st.t0;
+    var best = -1, bd = 1e9;
+    for (var i = 0; i < st.notes.length; i++) {
+      var n = st.notes[i]; if (n.res) continue;
+      var d = Math.abs(el - n.at);
+      if (d < bd) { bd = d; best = i; }
+    }
+    if (best < 0) return;
+    var dt = el - st.notes[best].at;
+    var g = 'miss';
+    if (Math.abs(dt) <= TG_PERFECT) g = 'perfect';
+    else if (Math.abs(dt) <= TG_GOOD) g = 'good';
+    tgResolve(best, g);
+  }
+
+  function tgResolve(i, g) {
+    var st = V.tg; if (!st || st.done) return;
+    var n = st.notes[i]; if (!n || n.res) return;
+    n.res = g; st.grades.push(g);
+    if (g === 'miss') st.combo = 0; else { st.combo++; if (st.combo > st.bestCombo) st.bestCombo = st.combo; }
+    var pips = $('v926tgpips');
+    if (pips) { var arr = pips.querySelectorAll('i'); if (arr[i]) arr[i].className = g === 'perfect' ? 'p' : (g === 'good' ? 'g' : 'm'); }
+    var pop = $('v926tgpop');
+    if (pop) {
+      pop.className = 'v926tg-pop ' + g; pop.textContent = g === 'perfect' ? 'PERFECT' : (g === 'good' ? 'GOOD' : 'MISS');
+      pop.classList.remove('on'); void pop.offsetWidth; pop.classList.add('on');
+    }
+    var cb = $('v926tgcombo');
+    if (cb) cb.textContent = st.combo >= 2 ? (st.combo + ' COMBO!') : '';
+    sfx(g === 'miss' ? 'whoosh' : (g === 'perfect' ? 'heavy' : 'punch'));
+    buzz(g === 'perfect' ? 14 : (g === 'miss' ? 4 : 8));
+    var sum = $('v926tgsum');
+    if (sum) sum.textContent = 'PERFECT ' + cnt(st.grades, 'perfect') + ' · GOOD ' + cnt(st.grades, 'good') + ' · MISS ' + cnt(st.grades, 'miss');
+    if (st.grades.length >= TG_N) tgFinish(st);
+  }
+
+  function tgFinish(st) {
+    if (!st || st.done) return;
+    st.done = true;
+    if (st.raf) { try { cancelAnimationFrame(st.raf); } catch (e) { } st.raf = 0; }
+    var p = cnt(st.grades, 'perfect'), g = cnt(st.grades, 'good'), m = cnt(st.grades, 'miss');
+    var gr = tgGrade(p, g);
+    st.result = { tid: st.tid, perf: p, good: g, miss: m, grade: gr.grade, label: gr.label, mul: gr.mul, trust: gr.trust, fat: gr.fat, combo: st.bestCombo };
+    var sum = $('v926tgsum');
+    if (sum) sum.innerHTML = '<b>' + gr.label + '</b> · 보너스 ×' + gr.mul.toFixed(2) + (gr.trust ? ' · 관장님 신뢰 +' + gr.trust : '') + (gr.fat ? ' · 컨디션(피로) -' + gr.fat : '');
+    var pop = $('v926tgpop');
+    if (pop) { pop.className = 'v926tg-pop big ' + gr.grade; pop.textContent = gr.label; }
+    var nh = $('v926tgnotes'); if (nh) nh.innerHTML = '';
+    var cb2 = $('v926tgcombo'); if (cb2) cb2.textContent = st.bestCombo >= 2 ? ('최고 ' + st.bestCombo + ' COMBO!') : '';
+    var tap = $('v926tgtap');
+    if (tap) {
+      tap.disabled = false;
+      tap.setAttribute('onclick', 'V926.tgDone()');
+      tap.innerHTML = '<span class="lb">결과 보기</span><small>PERFECT ' + p + ' / GOOD ' + g + ' / MISS ' + m + '</small>';
+    }
+    sfx(gr.grade === 'perfect' ? 'level' : 'card');
+  }
+
+  V.tgDone = function () {
+    var st = V.tg; if (!st) return;
+    if (!st.result) tgFinish(st);
+    var r = st.result;
+    var tid = st.tid;
+    closeTg();
+    try {
+      if (window.V93) V93.game = { tid: tid, mul: r.mul, trust: r.trust, label: r.label + ' ' + r.perf + '/' + TG_N, perf: r.perf, good: r.good, miss: r.miss, combo: r.combo, v926: 1 };
+      V.fatBonus = r.fat || 0; V.fatTid = tid;
+      var d = d926();
+      if (d) {
+        d.mg.games = num(d.mg.games) + 1;
+        if (r.grade === 'perfect') d.mg.perfectGames = num(d.mg.perfectGames) + 1;
+        if (r.perf > num(d.mg.best)) d.mg.best = r.perf;
+      }
+      V.stats.trainGames++; if (r.grade === 'perfect') V.stats.trainPerfect++;
+      syncAch(true);
+      saveNow();
+      if (typeof window.doAction === 'function') window.doAction(tid);
+    } catch (e) { if (window.console) console.warn('[v926 tgDone]', e); }
+    V.fatBonus = 0; V.fatTid = '';
+  };
+  V.skipTrainGame = function () {
+    var st = V.tg; if (!st) return;
+    var tid = st.tid;
+    closeTg();
+    try {
+      if (window.V93) V93.game = null;
+      V.fatBonus = 0; V.fatTid = '';
+      if (typeof window.doAction === 'function') window.doAction(tid);
+    } catch (e) { }
+  };
+  V.tgState = function () {
+    var st = V.tg; if (!st) return null;
+    return { tid: st.tid, el: tgNow() - st.t0, notes: st.notes.map(function (n) { return { at: n.at, cmd: n.cmd, res: n.res }; }), grades: st.grades.slice(), done: st.done, result: st.result };
+  };
+  V.tgAdvance = function (ms) { if (V.tg) V.tg.offset += num(ms); return tgNow(); };
+  V.tgTap = function () { tgTap(); };
+  V.tgClose = function () { closeTg(); };
+  V.tgFinishNow = function () { if (V.tg) tgFinish(V.tg); };
+
+  /* 훈련 버튼(v7Run) 가로채기 — 리듬 콤보 4종 */
+  if (window.UI && typeof UI.v7Run === 'function' && !UI.v7Run.__v926) {
+    var _v7run926 = UI.v7Run;
+    var v7run926 = function (tid) {
+      try { if (V.canTrainGame(tid)) { V.openTrainGame(tid); return; } } catch (e) { }
+      return _v7run926.apply(this, arguments);
+    };
+    v7run926.__v926 = true;
+    UI.v7Run = v7run926;
+  }
+
+  /* 결과 카드 — 미니게임 컨디션 보너스 반영 + 업적 동기화 */
+  if (typeof window.showActionResult === 'function' && !window.showActionResult.__v926) {
+    var _sar926 = window.showActionResult;
+    var sar926 = function (res) {
+      try {
+        if (res && V.fatBonus > 0 && V.fatTid === res.tid && !res.__v926fat) {
+          res.__v926fat = 1;
+          res.fatigue = Math.round(num(res.fatigue) - V.fatBonus);
+          if (res.game) res.game.note = '컨디션(피로) -' + V.fatBonus + (res.game.combo ? ' · 최고 콤보 ' + res.game.combo : '');
+          if (window.S && S) { S.fatigue = cl(num(S.fatigue) - V.fatBonus, 0, 100); saveNow(); }
+        }
+      } catch (e) { }
+      var r = _sar926.apply(this, arguments);
+      try {
+        var got = syncAch(true);
+        if (got.length) {
+          setTimeout(function () { toastNow('업적 달성 · ' + got[0].name + ' — 선수 탭에서 보상 받기', 'ACHIEVEMENT'); sfx('card'); }, 850);
+        }
+      } catch (e) { }
+      return r;
+    };
+    sar926.__v926 = true;
+    window.showActionResult = sar926;
+    try { if (window.UI && UI.showActionResult) UI.showActionResult = sar926; } catch (e) { }
+  }
+  if (typeof window.v7ResHTML === 'function' && !window.v7ResHTML.__v926) {
+    var _res926 = window.v7ResHTML;
+    window.v7ResHTML = function (res) {
+      var h = _res926.apply(this, arguments);
+      try {
+        if (res && res.game && res.game.v926) {
+          var note = '리듬 콤보 ' + escH(res.game.label) + (res.game.note ? ' · ' + escH(res.game.note) : '');
+          if (h.indexOf('<div class="v7-gains">') >= 0) h = h.replace('<div class="v7-gains">', '<div class="v926tg-badge">' + note + '</div><div class="v7-gains">');
+          else h = '<div class="v926tg-badge">' + note + '</div>' + h;
+        }
+      } catch (e) { }
+      return h;
+    };
+  }
+
+  /* 키보드 — Space / J / Enter 로 탭 */
+  document.addEventListener('keydown', function (e) {
+    var st = V.tg; if (!st) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    var k = (e.key || '').toLowerCase();
+    var sp = (e.code === 'Space' || k === ' ' || k === 'spacebar' || k === 'j' || k === 'enter');
+    if (!sp) return;
+    try { e.preventDefault(); e.stopPropagation(); } catch (err) { }
+    try { if (e.stopImmediatePropagation) e.stopImmediatePropagation(); } catch (err2) { }
+    if (!st.done) tgTap(); else V.tgDone();
+  }, true);
+
+  /* ======================================================================
+     7. 공개 API · 초기화
+     ====================================================================== */
+  V.belts = function () {
+    var d = d926();
+    return BELTS.map(function (b) {
+      var un = false; try { un = !!b.unlock(); } catch (e) { }
+      return { id: b.id, name: b.name, held: !!b.held(), unlocked: un, rank: d ? num(d.rank[b.id]) : 8, defenses: d ? num(d.defenses[b.id]) : 0, last: d ? num(d.last[b.id]) : -99 };
+    });
+  };
+  V.data = function () { return JSON.parse(JSON.stringify(d926() || {})); };
+  V.startLive = function (level) {
+    /* 테스트·검증용: 지금 바로 실시간 시합을 연다 (스카우팅 생략) — 무대 보상(타이틀) 없이 순수 승패만 */
+    var opp = makeOpponent(level || 1);
+    M = beginMatch(opp, level || 1);
+    M.scout = { plan: '' };
+    M.stage = 0; M.maxStage = 1;
+    G2.comp = { level: level || 1, stage: 0, maxStage: 1 };
+    G2.view = 'match';
+    renderMatchStart();
+    return true;
+  };
+  V.debug = function () {
+    return { ver: V.ver, stats: JSON.parse(JSON.stringify(V.stats)), belts: V.belts(), ach: V.achSummary(), tg: V.tgState(), lastRanked: V.lastRanked };
+  };
+
+  try { if (window.S) boot926(S); } catch (e) { }
+})();
+</script>
+<!-- V926E -->
+
 <!-- V993DE -->
 
 </body>
