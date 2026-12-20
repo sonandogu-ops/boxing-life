@@ -208,6 +208,11 @@ b{font-weight:800}
 .title-spot{position:absolute; right:-40px; bottom:calc(120px + env(safe-area-inset-bottom)); z-index:1; width:280px; height:340px;
   background:radial-gradient(closest-side,rgba(255,201,99,.22),transparent 72%); pointer-events:none}
 @keyframes rigIn{from{transform:translateY(26px) scale(.94); opacity:0} to{transform:none; opacity:1}}
+/* v9.29 — 좁은 화면: 오른쪽 글러브 캐릭터(.title-rig, 168px) 자리만큼 부제 폭을 비워
+   "…링에 오른다" 끝이 캐릭터에 가리던 겹침(140×44px)을 없앴다. 어절은 통째로 줄바꿈(keep-all). */
+@media (max-width: 999px){
+  .title-sub{max-width:calc(100% - 168px); word-break:keep-all}
+}
 
 /* ---------- hero ---------- */
 .hero{position:relative; border-radius:22px; overflow:hidden; margin-bottom:11px; min-height:158px;
@@ -3542,6 +3547,10 @@ body.v7{background:#05080d}
 .rig.art.w2 .art-anim .v925-head[data-expr="serious"] .v925-m-serious,
 .rig.art.w2 .art-anim .v925-head[data-expr="awkward"] .v925-m-awkward,
 .rig.art.w2 .art-anim .v925-head[data-expr="sleep"] .v925-m-sleep{display:block}
+/* v9.29 — 동그란 눈(eyes-round) + 진지한 표정(serious): brow-serious는 매서운 눈 기준이라
+   키가 큰 동그란 눈의 윗선을 621px 침범해 눈꺼풀 위로 걸쳐 있었다.
+   둥근 눈일 때만 눈썹 레이어를 5.4%(≈27.6/512) 위로 올려 겹침을 없앤다(매서운 눈·다른 표정은 그대로). */
+.rig.art.w2 .art-anim .v925-head[data-eyes="round"][data-brow="serious"] .v925-b-serious{transform:translateY(-5.4%)}
 /* --- 상점/미리보기 무대의 배경 후광도 캐릭터 뒤로 --- */
 .v9s-fig{isolation:isolate}
 .v9s-fig:before{z-index:0}
@@ -4252,6 +4261,9 @@ var SFX = (function () {
     win: 0.60, lose: 0.52, card: 0.50, coin: 0.45, level: 0.50, door: 0.46
   };
   var pool = {}, muted = false, armed = false, ready = false;
+  var last = { name: '', at: 0 };                 /* v9.29 — 직전 재생 기록(같은 틱 중복·KO heavy 겹침 방지) */
+  function nowMs() { try { return performance.now(); } catch (e) { return Date.now(); } }
+  function recent(name, ms) { return last.name === name && (nowMs() - last.at) < (ms || 0); }
 
   function build() {
     if (ready) return;
@@ -4283,6 +4295,10 @@ var SFX = (function () {
     build();
     var arr = pool[name];
     if (!arr || !arr.length) return;
+    /* v9.29 — 같은 소리가 같은 틱(40ms 안)에 두 번 요청되면 한 번만 낸다 */
+    var t = nowMs();
+    if (last.name === name && (t - last.at) < 40) return;
+    last.name = name; last.at = t;
     var a = null;
     for (var i = 0; i < arr.length; i++) { if (arr[i].paused || arr[i].ended) { a = arr[i]; break; } }
     if (!a) {
@@ -4307,7 +4323,7 @@ var SFX = (function () {
     return muted;
   }
   function isMuted() { build(); return muted; }
-  return { play: play, unlock: unlock, toggle: toggle, isMuted: isMuted };
+  return { play: play, unlock: unlock, toggle: toggle, isMuted: isMuted, recent: recent, last: function () { return { name: last.name, at: last.at }; } };
 })();
 
 /* ============================================================
@@ -8597,7 +8613,8 @@ function fxKO(stage) {
   k.className = 'ko-slam';
   k.innerHTML = '<b>K.O.</b>';
   stage.appendChild(k);
-  SFX.play('heavy');
+  /* v9.29 — KO 직전 타격음으로 heavy가 이미 울렸으면(450ms 안) 같은 heavy를 겹쳐 울리지 않는다 */
+  if (!(window.SFX && SFX.recent && SFX.recent('heavy', 450))) SFX.play('heavy');
   setTimeout(function () { SFX.play('crowd'); }, 160);
 }
 function decisionReveal() {
@@ -15343,6 +15360,9 @@ renderHome = function () { v7Lobby(); };
 var _v9Sound = UI.sound;
 UI.sound = function (fromSet) {
   _v9Sound(fromSet);
+  /* v9.29 — 타이틀·캐릭터 생성 화면에서는 S가 null이다. 그때 renderHome()을 부르면
+     ensureState(null) → S.styleId 에서 TypeError가 났다. 소리 버튼 아이콘은 _v9Sound 안의 refreshSoundButtons()가 이미 바꿨다. */
+  if (!S) return;
   if (V7.stack.length) v7Refresh(); else if (UI.tab === 'home') renderHome();
 };
 
@@ -15479,7 +15499,9 @@ function v92Off(kind, outKey) {
    v9.27 — brow-soft(부드러운 눈썹) 추가: 동그란 눈(eyes 0)은 brow-soft, 매서운 눈(eyes 1)은 brow-normal
    v9.28 — 턱 밑 잔여물(skin* 턱 외곽선 아래 크림 띠)·목 위 틈(base* 목을 턱선까지 연장) 제거,
      의상 살색 상단 5행 알파 페이드 → 턱·목·옷깃이 한 색 흐름으로 이어진다. (tools/rig-v928-neck-fix.py)
-     으로 눈매 라벨과 실제 얼굴이 일치한다. (진지 표정은 눈매와 무관하게 brow-serious)
+   v9.29 — eyes-round + serious 보정: brow-serious(매서운 눈 기준)가 키 큰 동그란 눈의 윗선을 621px 침범
+     → [data-eyes="round"][data-brow="serious"] 일 때만 .v925-b-serious 를 5.4%(≈27.6/512) 위로(겹침 0).
+     매서운 눈·다른 표정은 그대로. (파츠 이미지는 변경 없음)
    예전 우회(입·눈 지우개 타원, .headg 좌표 밀림 보정, FP_SVG 얼굴 포인트, 턱 그림자)는 모두 뺐다.
    ========================================================================== */
 var V925 = {
@@ -21766,9 +21788,10 @@ img.v99-ph.v99-wait{filter:blur(3px) saturate(.9)}
 .mp-stats i b{display:block; height:100%; background:linear-gradient(90deg,#e0a64a,#d2693c); border-radius:9px}
 .mp-stats em{font-style:normal; text-align:right}
 .mp-kv{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin-top:8px}
-.mp-kv div{background:#fff; border:1px solid #efd3b0; border-radius:10px; padding:6px 8px}
+.mp-kv div{background:#fff; border:1px solid #efd3b0; border-radius:10px; padding:6px 8px; min-width:0}
 .mp-kv span{display:block; font-size:10px; font-weight:800; color:#9a6236}
-.mp-kv b{font-size:13px; font-weight:900}
+/* v9.29 — 3열에서도 말줄임(…)·어절 중간 줄바꿈("목/포")이 없게: 어절 단위로 줄바꿈하고 값은 끝까지 보여 준다 */
+.mp-kv b{font-size:13px; font-weight:900; line-height:1.3; word-break:keep-all}
 .mp-kv b i{font-style:normal; font-size:10px; color:#9a6236}
 .mp-go{width:100%; margin-top:10px; min-height:46px; border-radius:12px; border:0; background:#4a2e1e; color:#ffcf7a!important; font-weight:900!important}
 /* 설정 */
@@ -24933,7 +24956,8 @@ body.v7[data-gym="steel"]{background-image:url(assets/gym-steel.jpg)}
 .v97bg-rows .v915-row .v{white-space:normal; line-height:1.35}
 .v97bg-rows .v915-row .x{color:#ffd873; font-weight:900; letter-spacing:.08em}
 .mp-kv > div[data-v915]{background:#fff6e3; border-color:#e0b070}
-.mp-kv > div[data-v915] > b{color:#8a4a20; font-size:11px; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+/* v9.29 — "대한민국 · 야간형"이 …로 잘리지 않게 nowrap/ellipsis를 걷고 어절 단위 줄바꿈 */
+.mp-kv > div[data-v915] > b{color:#8a4a20; font-size:11px; display:block; white-space:normal; overflow:visible; text-overflow:clip; line-height:1.4; word-break:keep-all}
 </style>
 <script id="v915js">
 /* ============================================================================
@@ -28742,58 +28766,19 @@ body.v7[data-gym="steel"]{background-image:url(assets/gym-steel.jpg)}
   /* ======================================================================
      4-a. 한 방 보상 — JUST GUARD · 카운터 클린 히트 · KO
      ====================================================================== */
-  /* 웹오디오 타격음 — mp3 위에 얹는 짧은 합성음(묵음이면 울리지 않는다) */
-  var AC = null, AC_OK = false;
+  /* 한 방 타격음 — v9.29부터 소리는 V922 오디오 그래프(AC 하나 · sfxGain · master · 리미터)로 통합한다.
+     예전에는 여기서 별도 AudioContext를 만들어 destination에 바로 꽂았다(두 번째 컨텍스트 → 리미터 우회·클리핑).
+     계측(V921.impact · V921.audio)은 오디오 장치가 없는 헤드리스에서도 그대로 남긴다. */
   V921.audio = { plays: 0, last: '', ok: false };
-  function ac() {
-    if (AC) return AC;
-    try {
-      var C = window.AudioContext || window.webkitAudioContext;
-      if (!C) return null;
-      AC = new C();
-      AC_OK = true;
-    } catch (e) { AC = null; AC_OK = false; }
-    return AC;
-  }
   function impact(kind) {
     try { if (window.SFX && SFX.isMuted && SFX.isMuted()) return false; } catch (e) { }
-    var c = ac();
-    if (!c) return false;
-    try { if (c.state === 'suspended' && c.resume) c.resume(); } catch (e) { }
-    try {
-      var t0 = c.currentTime + 0.001;
-      var cfg = kind === 'ko' ? { f: 62, g: 0.5, d: 0.55, n: 0.55 }
-        : kind === 'counter' ? { f: 96, g: 0.36, d: 0.28, n: 0.38 }
-          : { f: 150, g: 0.26, d: 0.20, n: 0.26 };
-      /* 저음 thump */
-      var o = c.createOscillator(), g = c.createGain();
-      o.type = 'sine';
-      o.frequency.setValueAtTime(cfg.f, t0);
-      o.frequency.exponentialRampToValueAtTime(Math.max(28, cfg.f * 0.45), t0 + cfg.d);
-      g.gain.setValueAtTime(0.0001, t0);
-      g.gain.exponentialRampToValueAtTime(cfg.g, t0 + 0.012);
-      g.gain.exponentialRampToValueAtTime(0.0001, t0 + cfg.d);
-      o.connect(g); g.connect(c.destination);
-      o.start(t0); o.stop(t0 + cfg.d + 0.02);
-      /* 짧은 노이즈(글러브 소리) */
-      try {
-        var n = Math.floor(c.sampleRate * 0.09);
-        var buf = c.createBuffer(1, n, c.sampleRate);
-        var ch = buf.getChannelData(0);
-        for (var i = 0; i < n; i++) ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2.2);
-        var src = c.createBufferSource(), ng = c.createGain(), bp = c.createBiquadFilter();
-        bp.type = 'bandpass'; bp.frequency.value = kind === 'ko' ? 420 : 900; bp.Q.value = 0.9;
-        src.buffer = buf;
-        ng.gain.value = cfg.n;
-        src.connect(bp); bp.connect(ng); ng.connect(c.destination);
-        src.start(t0);
-      } catch (e) { }
-      V921.impact++;
-      V921.audio.plays++;
-      V921.audio.last = kind;
-      V921.audio.ok = true;
-      return true;
-    } catch (e) { return false; }
+    var ok = false;
+    try { if (window.V922 && typeof V922.impactSound === 'function') ok = !!V922.impactSound(kind); } catch (e) { ok = false; }
+    V921.impact++;
+    V921.audio.plays++;
+    V921.audio.last = kind;
+    V921.audio.ok = ok;
+    return ok;
   }
   V921.impactSound = impact;
 
@@ -29284,7 +29269,7 @@ body.v7[data-gym="steel"]{background-image:url(assets/gym-steel.jpg)}
   var V = window.V922 = {
     ver: '9.22.0',
     stats: { dodges: 0, crits: 0, breaks: 0, body: 0, combo1: 0, fin: 0, stuns: 0, spGain: 0 },
-    audio: { ctx: false, sfx: 0, bgm: null, last: '' },
+    audio: { ctx: false, sfx: 0, bgm: null, last: '', limiter: false, ceiling: false, bgmLevel: 0 },
     lastBonus: null, fin: { hits: 0, running: false }
   };
 
@@ -29547,14 +29532,48 @@ body.v7[data-gym="steel"]{background-image:url(assets/gym-steel.jpg)}
       var C = window.AudioContext || window.webkitAudioContext;
       if (!C) return null;
       AC = new C();
-      master = AC.createGain(); master.gain.value = 0.9; master.connect(AC.destination);
+      /* 출력 사슬: sfx/bgm Gain → master(0.9) → 리미터(DynamicsCompressor) → 천장(WaveShaper 0.96) → destination
+         v9.29 — 연타·KO로 여러 레이어가 겹쳐도 destination에 닿는 피크가 1.0을 넘지 않게 한다.
+         컴프레서만으로는 첫 1~2ms에 넘칠 수 있어(실측 1.16), 0.96을 넘는 순간만 누르는 천장을 뒤에 둔다(그 아래는 그대로 통과). */
+      master = AC.createGain(); master.gain.value = 0.9;
+      var lim = AC.createDynamicsCompressor();
+      try {
+        lim.threshold.value = -6; lim.knee.value = 0; lim.ratio.value = 20;
+        lim.attack.value = 0.001; lim.release.value = 0.12;
+      } catch (e) { }
+      var ceilNode = null;
+      try {
+        ceilNode = AC.createWaveShaper();
+        var CN = 2001, curve = new Float32Array(CN), CAP = 0.96;
+        for (var ci = 0; ci < CN; ci++) {
+          var cx = ci / (CN - 1) * 2 - 1;
+          curve[ci] = cx < -CAP ? -CAP : (cx > CAP ? CAP : cx);
+        }
+        ceilNode.curve = curve; ceilNode.oversample = 'none';
+      } catch (e) { ceilNode = null; }
+      master.connect(lim);
+      if (ceilNode) { lim.connect(ceilNode); ceilNode.connect(AC.destination); } else lim.connect(AC.destination);
+      V.audio.ceiling = !!ceilNode;
       bgmGain = AC.createGain(); bgmGain.gain.value = 0; bgmGain.connect(master);
       sfxGain = AC.createGain(); sfxGain.gain.value = 0.7; sfxGain.connect(master);
       V.audio.ctx = true;
-    } catch (e) { AC = null; V.audio.ctx = false; }
+      V.audio.limiter = true;
+    } catch (e) { AC = null; V.audio.ctx = false; V.audio.limiter = false; }
     return AC;
   }
-  function acNow() { var c = acInit(); if (!c) return null; try { if (c.state === 'suspended' && c.resume) c.resume(); } catch (e) { } return c; }
+  /* v9.29 — suspended 컨텍스트(iOS Safari·모바일 웹뷰)는 제스처·복귀 흐름 안에서 반드시 resume 한다 */
+  function acResume(c) {
+    try {
+      c = c || AC;
+      if (c && c.state === 'suspended' && c.resume) {
+        var p = c.resume();
+        if (p && p.catch) p.catch(function () { });
+        return true;
+      }
+    } catch (e) { }
+    return false;
+  }
+  function acNow() { var c = acInit(); if (!c) return null; acResume(c); return c; }
   function noise(c) {
     if (noiseBuf) return noiseBuf;
     try {
@@ -29596,9 +29615,13 @@ body.v7[data-gym="steel"]{background-image:url(assets/gym-steel.jpg)}
   }
 
   /* ---- 타격 레이어 ---- */
+  /* v9.29 — mp3 샘플이 따로 있는 이름은 mp3 한 겹만 낸다(SFX.play → onSfxEvent → hitLayer 가 같은 이름을 두 번 울리던 이중 재생 제거).
+     합성 전용(가드·가드브레이크·회피·크리티컬·피니시)만 hitLayer 가 소리를 만든다. */
+  var HAS_SAMPLE = { tap: 1, bell: 1, punch: 1, heavy: 1, whoosh: 1, crowd: 1, win: 1, lose: 1, card: 1, coin: 1, level: 1, door: 1 };
   function hitLayer(name) {
-    if (bgm.muted) return;                       /* 효과음 토글과 별개로, 묵음이면 아예 울리지 않는다 */
+    /* BGM 묵음(bgm.muted)과 효과음 묵음(SFX.isMuted)은 별개다 — BGM을 꺼도 SFX는 그대로 울린다(v9.29) */
     try { if (window.SFX && SFX.isMuted && SFX.isMuted()) return; } catch (e) { }
+    if (HAS_SAMPLE[name]) return;
     var c = acNow(); if (!c) return;
     var t = c.currentTime + 0.001;
     V.audio.sfx++; V.audio.last = name;
@@ -29640,6 +29663,44 @@ body.v7[data-gym="steel"]{background-image:url(assets/gym-steel.jpg)}
     }
   }
   V.hitLayer = hitLayer;
+  /* ---- v9.29: V921 한 방 임팩트(저스트 가드·카운터·KO)도 같은 AC·sfxGain·master·리미터를 거친다 ----
+     예전 V921 전용 AudioContext(별도 컨텍스트·destination 직결)를 여기 합성음으로 합쳤다.
+     sfxGain(0.7)·master(0.9)를 거치므로 다른 효과음과 같은 음량 축에서 맞는다. */
+  function impactLayer(kind) {
+    try { if (window.SFX && SFX.isMuted && SFX.isMuted()) return false; } catch (e) { }
+    var c = acNow(); if (!c) return false;
+    try {
+      var t0 = c.currentTime + 0.001;
+      var cfg = kind === 'ko' ? { f: 62, g: 0.5, d: 0.55, n: 0.55 }
+        : kind === 'counter' ? { f: 96, g: 0.36, d: 0.28, n: 0.38 }
+          : { f: 150, g: 0.26, d: 0.20, n: 0.26 };
+      /* 저음 thump */
+      var o = c.createOscillator(), g = c.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(cfg.f, t0);
+      o.frequency.exponentialRampToValueAtTime(Math.max(28, cfg.f * 0.45), t0 + cfg.d);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(cfg.g, t0 + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + cfg.d);
+      o.connect(g); g.connect(sfxGain);
+      o.start(t0); o.stop(t0 + cfg.d + 0.02);
+      /* 짧은 노이즈(글러브 소리) */
+      try {
+        var n = Math.floor(c.sampleRate * 0.09);
+        var buf = c.createBuffer(1, n, c.sampleRate);
+        var ch = buf.getChannelData(0);
+        for (var i = 0; i < n; i++) ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2.2);
+        var src = c.createBufferSource(), ng = c.createGain(), bp = c.createBiquadFilter();
+        bp.type = 'bandpass'; bp.frequency.value = kind === 'ko' ? 420 : 900; bp.Q.value = 0.9;
+        src.buffer = buf;
+        ng.gain.value = cfg.n;
+        src.connect(bp); bp.connect(ng); ng.connect(sfxGain);
+        src.start(t0);
+      } catch (e) { }
+      return true;
+    } catch (e) { return false; }
+  }
+  V.impactSound = impactLayer;
   try { var _play = SFX.play; SFX.play = function (name) { var r = _play.apply(this, arguments); try { onSfxEvent(name); } catch (e) { } return r; }; } catch (e) { }
 
   /* ---- BGM (로비 로파이 · 경기 링 비트) ---- */
@@ -29699,18 +29760,24 @@ body.v7[data-gym="steel"]{background-image:url(assets/gym-steel.jpg)}
       bgm.next += stepDur;
     }
   }
+  /* v9.29 — BGM 음량: 예전 0.09/0.11은 루프 최대 피크가 0.03~0.07로 효과음(0.3~0.6)에 묻혔다.
+     목표 피크 0.18~0.24 범위에서 효과음을 가리지 않는 선(lobby ≈ 0.20 · match ≈ 0.21). */
+  var BGM_LEVEL = { lobby: 0.29, match: 0.24 };
   function bgmStart(mode) {
     bgm.mode = mode;
     if (bgm.muted) return;
     var c = acInit(); if (!c) return;
+    acResume(c);                              /* v9.29 — suspended(iOS)면 시작 흐름 안에서 깨운다 */
     if (!bgm.unlocked) { V.audio.bgm = mode; return; }
     if (bgm.playing && bgm.mode === mode) { V.audio.bgm = mode; return; }
     bgm.playing = true;
     bgm.step = 0; bgm.next = c.currentTime + 0.08;
+    var lvl = BGM_LEVEL[mode] || BGM_LEVEL.lobby;
+    V.audio.bgmLevel = lvl;
     try {
       bgmGain.gain.cancelScheduledValues(c.currentTime);
       bgmGain.gain.setValueAtTime(Math.max(0.0001, bgmGain.gain.value), c.currentTime);
-      bgmGain.gain.linearRampToValueAtTime(mode === 'match' ? 0.11 : 0.09, c.currentTime + 0.8);
+      bgmGain.gain.linearRampToValueAtTime(lvl, c.currentTime + 0.8);
     } catch (e) { }
     if (!bgm.timer) bgm.timer = setInterval(bgmTick, 60);
     V.audio.bgm = mode;
@@ -29725,14 +29792,19 @@ body.v7[data-gym="steel"]{background-image:url(assets/gym-steel.jpg)}
     bgm.muted = !bgm.muted;
     try { storageSet(BGM_KEY, bgm.muted ? '0' : '1'); } catch (e) { }
     if (bgm.muted) bgmStop(0.12);
-    else if (bgm.mode) { bgm.unlocked = true; var m = bgm.mode; bgm.playing = false; bgmStart(m); }
+    else {
+      var c = acInit(); acResume(c);        /* v9.29 — 켜는 제스처 안에서 suspended 컨텍스트를 깨운다 */
+      if (bgm.mode) { bgm.unlocked = true; var m = bgm.mode; bgm.playing = false; bgmStart(m); }
+    }
     return bgm.muted;
   }
   function bgmUnlock() {
-    if (bgm.unlocked) return;
-    bgm.unlocked = true;
     var c = acInit();
     if (!c) return;
+    /* v9.29 — 이미 unlocked 여도(백그라운드 복귀 뒤 등) 제스처마다 suspended 면 resume 한다 */
+    acResume(c);
+    if (bgm.unlocked) return;
+    bgm.unlocked = true;
     try { var m = bgm.mode; if (m && !bgm.muted) { bgm.playing = false; bgmStart(m); } } catch (e) { }
   }
   bgm.muted = (function () { try { return storageGet(BGM_KEY) === '0'; } catch (e) { return false; } })();
@@ -29757,7 +29829,12 @@ body.v7[data-gym="steel"]{background-image:url(assets/gym-steel.jpg)}
     document.addEventListener(ev, function () { try { bgmUnlock(); } catch (e) { } }, { passive: true, capture: true });
   });
   document.addEventListener('visibilitychange', function () {
-    try { if (document.hidden) bgmStop(0.2); else if (bgm.mode && !bgm.muted) { bgm.playing = false; bgmStart(bgm.mode); } } catch (e) { }
+    try {
+      if (document.hidden) { bgmStop(0.2); return; }
+      /* v9.29 — 탭 복귀: suspended 컨텍스트를 먼저 깨우고 BGM을 다시 올린다 */
+      var c = acInit(); if (c) acResume(c);
+      if (bgm.mode && !bgm.muted) { bgm.playing = false; bgmStart(bgm.mode); }
+    } catch (e) { }
   });
   V.bgm = { mode: function () { return bgm.mode; }, playing: function () { return bgm.playing; }, muted: function () { return bgm.muted; } };
 
