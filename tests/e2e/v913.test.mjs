@@ -108,7 +108,7 @@ test('P0-2 고른 체육관의 배경·호칭을 쓴다 (라이즈 ≠ 대성)',
 });
 
 /* ------------------------------------------------------------------ P0-3 */
-test('P0-3 PC(1280×800) 장비·방 화면이 다른 화면과 같은 폭으로 그려진다', async () => {
+test('P0-3 PC(1280×800)에서도 v9.31 모바일 세로 프레임(≤430) 안에서 장비·방 화면이 같은 폭으로 그려진다', async () => {
   const g = await openGame({ viewport: { width: 1280, height: 800 } });
   try {
     const p = g.page;
@@ -118,21 +118,26 @@ test('P0-3 PC(1280×800) 장비·방 화면이 다른 화면과 같은 폭으로
     const r = await p.evaluate(() => {
       const rm = document.querySelector('.v8-rm');
       const page = rm.parentElement;
-      const stage = document.querySelector('.v8-rm-stage');
-      const img = stage.querySelector('img');
+      const scene = document.querySelector('.v7-scene');
+      const card = document.querySelector('.v931-rescard');
       const title = document.querySelector('.v7-scene-t b');
+      const sb = scene.getBoundingClientRect();
       return {
         rm: Math.round(rm.getBoundingClientRect().width),
         page: Math.round(page.getBoundingClientRect().width),
-        stage: Math.round(stage.getBoundingClientRect().width),
-        img: Math.round(img.getBoundingClientRect().width),
+        card: card ? Math.round(card.getBoundingClientRect().width) : 0,
+        sceneW: Math.round(sb.width), sceneLeft: Math.round(sb.left), sceneRight: Math.round(sb.right),
+        iw: innerWidth,
         titleClip: title ? title.scrollWidth > title.clientWidth + 1 : true,
         titleTxt: title ? title.textContent : ''
       };
     });
-    assert.ok(r.rm >= 640, '방 화면 폭이 쪼그라들지 않아야 함: ' + r.rm);
+    /* v9.31 — PC·가로 출시 철수: 모바일 세로 전용(390×844) 프레임을 PC 에서는 430px 이내로 중앙 표시 */
+    assert.ok(r.sceneW <= 430, 'PC 에서도 세로 프레임 ≤430px: ' + r.sceneW);
+    assert.ok(Math.abs(r.sceneLeft - (r.iw - r.sceneRight)) <= 2, '세로 프레임이 가운데 정렬: ' + r.sceneLeft + ' / ' + r.sceneRight);
+    assert.ok(r.rm >= 340, '방 화면 폭이 프레임 안에서 충분해야 함: ' + r.rm);
     assert.ok(Math.abs(r.rm - r.page) <= 2, '다른 화면(.page)과 같은 폭: ' + r.rm + ' vs ' + r.page);
-    assert.ok(r.stage >= 640 && r.img >= 640, '방 그림도 같은 폭: ' + r.stage + '/' + r.img);
+    assert.ok(r.card >= 340 && r.card <= 430, '새 거처 카드도 같은 폭: ' + r.card);
     assert.equal(r.titleClip, false, '제목이 잘리지 않는다: ' + r.titleTxt);
     assert.deepEqual(g.errors, []);
   } finally { await g.close(); }

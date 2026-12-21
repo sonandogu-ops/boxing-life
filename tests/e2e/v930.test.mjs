@@ -9,8 +9,10 @@ import { openGame, createCharacter, press } from './flow.mjs';
 const LAND = { viewport: { width: 844, height: 390 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true };
 const PC = { width: 1280, height: 800 };
 const PORT = { viewport: { width: 390, height: 844 } };
+/* v9.31 — PC·가로 출시 철수: v9.30 P4 기능(선수 3탭·지도·시합 이펙트·x2)은 모바일 세로(390×844)에서 검증한다 */
+const PORT_M = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true };
 
-async function withLand(fn, opts = LAND) {
+async function withLand(fn, opts = PORT_M) {
   const g = await openGame(opts);
   try { await createCharacter(g.page); await g.page.waitForTimeout(350); await fn(g.page, g); }
   finally { await g.close(); }
@@ -176,42 +178,45 @@ test('v9.30-2 결함 0: 어깨 살색 띠·발목 옛 신발 잔여물·t3 오�
   assert.deepEqual(g.errors, []);
 });
 
-/* ------------------------------------------------------------------ 3. 가로·PC·세로 레이아웃 + 6탭 */
-test('v9.30-3 가로 844×390 3열 크림 톤 + 하단 6탭, PC 1280×800, 세로 390×844 넘침 0', async (t) => {
-  const g = await openGame({ ...LAND });
+/* ------------------------------------------------------------------ 3. v9.31 세로 전용 레이아웃 + 6탭 + PC 중앙 프레임 */
+test('v9.31 세로 390×844 전용(3열 가로 그리드 없음)·하단 6탭·PC 1280×800은 430px 세로 프레임 중앙', async (t) => {
+  const g = await openGame({ ...PORT_M });
   t.after(() => g.close());
   const p = g.page;
   await createCharacter(p); await p.waitForTimeout(500);
-  const land = await p.evaluate(() => {
+  const port = await p.evaluate(() => {
     const q = s => document.querySelector(s);
     const cs = el => el ? getComputedStyle(el) : null;
-    const grid = q('.v930-lobby-grid'), nav = q('.v930-nav'), hero = q('.v7-hero'), today = q('.v930-today');
-    const bg = today ? cs(today).backgroundColor.match(/[\d.]+/g).map(Number) : null;
+    const grid = q('.v930-lobby-grid'), nav = q('.v930-nav'), hero = q('.v7-hero'), hud = q('.v7-hud');
     const navBg = nav ? cs(nav).backgroundImage : '';
+    const hudBg = hud ? cs(hud).backgroundImage : '';
+    const hb = hero ? hero.getBoundingClientRect() : null;
     return {
       lob: q('.v7-lobby') ? q('.v7-lobby').getAttribute('data-v930') : null,
-      grid: grid ? cs(grid).display : null,
-      cols: grid ? cs(grid).gridTemplateColumns.split(' ').length : 0,
+      grid: !!grid,
       navDisp: nav ? cs(nav).display : null,
+      navPos: nav ? cs(nav).position : null,
+      navB: nav ? nav.getBoundingClientRect().bottom : 0,
       navs: [...document.querySelectorAll('.v930-navb')].map(b => b.textContent.trim()),
       active: (q('.v930-navb.on') || {}).getAttribute ? q('.v930-navb.on').getAttribute('data-v930-tab') : '',
-      todayBg: bg, navBg,
-      hero: hero ? hero.getBoundingClientRect() : null,
+      navBg, hudBg,
+      hero: hb ? { h: hb.height, w: hb.width } : null,
       bgImg: (q('.v7-bg img') || {}).getAttribute ? q('.v7-bg img').getAttribute('src') : '',
-      sw: document.documentElement.scrollWidth, iw: window.innerWidth
+      sw: document.documentElement.scrollWidth, iw: window.innerWidth, ih: window.innerHeight
     };
   });
-  assert.equal(land.lob, '1', '로비 P4 장식');
-  assert.equal(land.grid, 'grid', '가로 3열 그리드');
-  assert.equal(land.cols, 3, '3열');
-  assert.equal(land.navDisp, 'flex', '하단 6탭 표시');
-  assert.deepEqual(land.navs, ['거점', '훈련', '선수', '지도', '시합', '상점'], '6탭 구성');
-  assert.equal(land.active, 'home', '거점 활성');
-  assert.ok(land.todayBg && land.todayBg[0] >= 230 && land.todayBg[1] >= 230 && land.todayBg[2] >= 210, '오늘의 거점 카드 크림 톤: ' + land.todayBg);
-  assert.ok(/linear-gradient/.test(land.navBg) && /255, 25\d, 2\d\d|255, 2[34]\d, 2[0-3]\d/.test(land.navBg), '하단 바 밝은 크림 톤: ' + land.navBg);
-  assert.ok(land.hero && land.hero.height >= 195, '히어로가 가로에서 충분히 큼: ' + (land.hero && land.hero.height));
-  assert.match(land.bgImg, /bg-gym/, '기존 체육관 배경 일러스트 유지');
-  assert.ok(land.sw <= land.iw + 1, '가로 가로 넘침 없음: ' + land.sw + '/' + land.iw);
+  assert.equal(port.lob, '1', '로비 P4 장식');
+  assert.equal(port.grid, false, '가로 3열 그리드 걷어냄');
+  assert.equal(port.navDisp, 'flex', '세로에서도 하단 6탭 표시');
+  assert.equal(port.navPos, 'fixed', '하단 6탭 고정');
+  assert.ok(Math.abs(port.navB - port.ih) <= 1, '하단 탭이 화면 맨 아래: ' + port.navB + '/' + port.ih);
+  assert.deepEqual(port.navs, ['거점', '훈련', '선수', '지도', '시합', '상점'], '6탭 구성');
+  assert.equal(port.active, 'home', '거점 활성');
+  assert.ok(/linear-gradient/.test(port.navBg) && /255, 25\d, 2\d\d|255, 2[34]\d, 2[0-3]\d/.test(port.navBg), '하단 바 밝은 크림 톤: ' + port.navBg);
+  assert.ok(/linear-gradient/.test(port.hudBg), '상단 HUD 크림 톤');
+  assert.ok(port.hero && port.hero.h >= 180 && port.hero.w >= 100, '세로 히어로 정상: ' + JSON.stringify(port.hero));
+  assert.match(port.bgImg, /bg-gym/, '기존 체육관 배경 일러스트 유지');
+  assert.ok(port.sw <= port.iw + 1, '세로 가로 넘침 없음: ' + port.sw + '/' + port.iw);
 
   // 하단 탭 이동 (씬이 열리면 씬의 하단 탭이 앞에 온다)
   await p.click('.v7-lobby .v930-navb[data-v930-tab="player"]'); await p.waitForTimeout(550);
@@ -230,51 +235,34 @@ test('v9.30-3 가로 844×390 3열 크림 톤 + 하단 6탭, PC 1280×800, 세�
   assert.equal(s2.on, 'map', '지도 탭 활성');
   await p.click('.v7-scene:not(.out) .v930-navb[data-v930-tab="home"]'); await p.waitForTimeout(650);
   assert.ok(await p.evaluate(() => !!document.querySelector('.v7-lobby') && !document.querySelector('.v7-scene:not(.out)')), '하단 탭 → 거점 복귀');
-  await p.evaluate(() => { try { document.querySelectorAll('.v7-lobby .v930-nav').forEach(e => e.remove()); } catch (e) { } });
-  // 위 제거는 잠시 뒤 재렌더로 복구되도록 홈을 한 번 더 그린다
-  await p.evaluate(() => renderHome()); await p.waitForTimeout(400);
 
-  // PC 1280×800
+  // PC 1280×800 — 430px 모바일 세로 프레임 중앙
   await p.setViewportSize({ width: PC.width, height: PC.height }); await p.waitForTimeout(700);
+  await p.evaluate(() => renderHome()); await p.waitForTimeout(500);
   const pc = await p.evaluate(() => {
-    const g = document.querySelector('.v930-lobby-grid'), h = document.querySelector('.v7-hero');
-    const b = g ? g.getBoundingClientRect() : null;
-    return { disp: g ? getComputedStyle(g).display : null, cols: g ? getComputedStyle(g).gridTemplateColumns.split(' ').length : 0,
-      w: b ? b.width : 0, heroH: h ? h.getBoundingClientRect().height : 0, sw: document.documentElement.scrollWidth, iw: innerWidth,
-      midKids: [...document.querySelectorAll('.v930-col-m > *')].length };
+    const lob = document.querySelector('.v7-lobby'), h = document.querySelector('.v7-hero');
+    const b = lob ? lob.getBoundingClientRect() : null;
+    const nav = document.querySelector('.v930-nav');
+    return { grid: !!document.querySelector('.v930-lobby-grid'),
+      w: b ? b.width : 0, left: b ? b.left : 0, right: b ? b.right : 0,
+      heroH: h ? h.getBoundingClientRect().height : 0, sw: document.documentElement.scrollWidth, iw: innerWidth,
+      navW: nav ? nav.getBoundingClientRect().width : 0 };
   });
-  assert.equal(pc.disp, 'grid', 'PC 에서도 3열 그리드');
-  assert.equal(pc.cols, 3, 'PC 3열');
-  assert.ok(pc.w <= 1200.5 && pc.w >= 1000, 'PC 그리드 폭 1200 이내: ' + pc.w);
-  assert.ok(pc.heroH >= 280, 'PC 히어로 큼: ' + pc.heroH);
-  assert.ok(pc.midKids >= 4, 'PC 중간 열 카드 유지: ' + pc.midKids);
-  assert.ok(pc.sw <= pc.iw + 1, 'PC 가로 넘침 없음');
-  // PC 에서도 플레이어 화면 3열
+  assert.equal(pc.grid, false, 'PC 에서도 3열 그리드 없음');
+  assert.ok(pc.w <= 430.5 && pc.w >= 380, 'PC 에서도 세로 프레임(≤430px): ' + pc.w);
+  assert.ok(Math.abs(pc.left - (pc.iw - pc.right)) <= 2, 'PC 세로 프레임 중앙 정렬: ' + pc.left + ' / ' + pc.right);
+  assert.ok(pc.navW <= 430.5, '하단 탭도 프레임 폭');
+  assert.ok(pc.heroH >= 180, 'PC 히어로 세로 기준 크기: ' + pc.heroH);
+  // PC 에서도 선수 화면은 세로 흐름(3열 그리드 아님)
   await p.evaluate(() => UI.go('player')); await p.waitForTimeout(500);
   const pcp = await p.evaluate(() => {
     const el = document.querySelector('.v930-player');
-    return { disp: el ? getComputedStyle(el).display : null, cols: el ? getComputedStyle(el).gridTemplateColumns.split(' ').length : 0, sw: document.documentElement.scrollWidth, iw: innerWidth };
+    const b = el ? el.getBoundingClientRect() : null;
+    return { disp: el ? getComputedStyle(el).display : null, w: b ? b.width : 0, sw: document.documentElement.scrollWidth, iw: innerWidth };
   });
-  assert.equal(pcp.disp, 'grid', 'PC 선수 화면 그리드');
-  assert.equal(pcp.cols, 3, 'PC 선수 3열');
+  assert.notEqual(pcp.disp, 'grid', 'PC 선수 화면도 세로(그리드 아님)');
+  assert.ok(pcp.w <= 430.5, 'PC 선수 화면 프레임 폭: ' + pcp.w);
   assert.ok(pcp.sw <= pcp.iw + 1, 'PC 선수 넘침 없음');
-
-  // 세로 390×844
-  await p.evaluate(() => { try { v7CloseAllScenes(); } catch (e) { } }); await p.waitForTimeout(300);
-  await p.setViewportSize(PORT.viewport); await p.waitForTimeout(700);
-  await p.evaluate(() => { UI.tab = 'home'; if (window.renderHome) renderHome(); }); await p.waitForTimeout(500);
-  const port = await p.evaluate(() => {
-    const nav = document.querySelector('.v930-nav'), hero = document.querySelector('.v7-hero');
-    return {
-      grid: !!document.querySelector('.v930-lobby-grid'), navDisp: nav ? getComputedStyle(nav).display : 'none',
-      heroH: hero ? hero.getBoundingClientRect().height : 0, heroW: hero ? hero.getBoundingClientRect().width : 0,
-      sw: document.documentElement.scrollWidth, iw: innerWidth, bh: document.body.scrollHeight, ih: innerHeight
-    };
-  });
-  assert.equal(port.grid, false, '세로에서는 기존 로비 흐름 그대로');
-  assert.equal(port.navDisp, 'none', '세로에서는 하단 6탭 숨김');
-  assert.ok(port.heroH >= 180 && port.heroW >= 100, '세로 히어로 정상: ' + port.heroW + 'x' + port.heroH);
-  assert.ok(port.sw <= port.iw + 1, '세로 가로 넘침 없음');
   assert.deepEqual(g.bad, [], '404 없음');
   assert.deepEqual(g.errors, []);
 });
@@ -302,8 +290,7 @@ test('v9.30-4 선수 화면: 장비/스킬/스킨 3탭 + 기본 능력치·초�
       };
     });
     assert.equal(base.scene, 'player');
-    assert.equal(base.disp, 'grid', '가로 선수 3열 그리드');
-    assert.equal(base.cols, 3);
+    assert.notEqual(base.disp, 'grid', 'v9.31 세로 선수 화면(그리드 아님)');
     assert.deepEqual(base.tabs, ['장비', '스킬', '스킨'], '3단 탭');
     assert.equal(base.active, '장비');
     assert.deepEqual(base.slots, ['glove', 'robe', 'shoe', 'hair', 'face', 'style'], '장비 6칸');
@@ -403,7 +390,7 @@ test('v9.30-5 지도: 손그림 지도 유지 + 지역 별점·보상 게이지�
       };
     });
     assert.equal(m0.scene, 'map');
-    assert.equal(m0.disp, 'grid', '가로 지도 2단');
+    assert.equal(m0.disp, 'flex', '세로 지도 1단 흐름');
     assert.ok(m0.boardSvg && m0.boardPaths >= 2 && m0.boardImgs >= 2 && m0.boardTexts >= 2, '손그림 지도(svg 일러스트·핀) 그대로 유지: go=' + m0.boardPaths + ' img=' + m0.boardImgs + ' text=' + m0.boardTexts);
     assert.ok(m0.cities.length >= 5, '지역 목록(동세대 도시): ' + m0.cities.join(','));
     assert.equal(m0.chips.length, m0.cities.length, '지역별 칩 개수');
@@ -480,11 +467,11 @@ test('v9.30-6 시합: ▶▶ x2 실제 전투 루프 배속 + 색깔별 큰 타�
     });
     assert.ok(ui.x2Disp === 'inline-flex' || ui.x2Disp === 'flex', '▶▶ x2 버튼 표시: ' + ui.x2Disp);
     assert.match(ui.x2Text, /x2/i, '▶▶ x2 라벨: ' + ui.x2Text);
-    assert.ok(ui.x2 && ui.x2.x >= 0 && ui.x2.right <= ui.iw && ui.x2.bottom <= ui.ih && ui.x2.y > ui.ih * 0.7, 'x2 버튼이 화면 하단 안: ' + JSON.stringify(ui.x2));
+    assert.ok(ui.x2 && ui.x2.x >= 0 && ui.x2.right <= ui.iw && ui.x2.bottom <= ui.ih, 'x2 버튼이 화면 안: ' + JSON.stringify(ui.x2));
     assert.equal(ui.oldSpeedDisp, 'none', '중복 ×2 플래그는 숨김');
     assert.ok(ui.padL.x >= 0 && ui.padL.bottom <= ui.ih + 1 && ui.padR.right <= ui.iw + 1 && ui.padR.bottom <= ui.ih + 1, '조이스틱·버튼이 화면 안');
     assert.ok(ui.cap && ui.cap.y >= 0 && ui.cap.bottom <= ui.ih, '안내 캡션 화면 안');
-    assert.ok(ui.stageFull && Math.abs(ui.stageFull.w - ui.iw) <= 2 && Math.abs(ui.stageFull.h - ui.ih) <= 2, '무대가 가로 화면 전체');
+    assert.ok(ui.stageFull && ui.stageFull.w >= ui.iw - 2 && ui.stageFull.h >= 360, '세로 시합 무대가 넓고 큼: ' + JSON.stringify(ui.stageFull));
     assert.ok(ui.sw <= ui.iw + 1, '시합 가로 넘침 없음');
 
     // ▶▶ x2: 라운드 시계(R.t)뿐 아니라 실제 전투 루프 시간(R.w)도 2배

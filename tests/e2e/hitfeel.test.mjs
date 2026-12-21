@@ -99,10 +99,12 @@ test('스미어·링·땀 파티클은 v9.8 파티클 캔버스 한 장을 같�
     canvases: document.querySelectorAll('#stage canvas').length,
     fx: !!document.querySelector('#stage canvas.v98-fx'),
     smear: !!document.querySelector('#stage canvas.v99-fxcv'),
+    v931: !!document.querySelector('#stage canvas.v931-fxcv'),
     dbg: V99FX._debug()
   }));
-  assert.equal(r.canvases, 2, '파티클(v98) + 스미어(v99) 두 장만');
-  assert.equal(r.fx, true); assert.equal(r.smear, true);
+  /* v9.31: 아크·충격파·스파크용 캔버스 1장이 더해져 3장(각 1장씩, 중복 없음) */
+  assert.equal(r.canvases, 3, '파티클(v98) + 스미어(v99) + v931 fx 세 장, 중복 없음');
+  assert.equal(r.fx, true); assert.equal(r.smear, true); assert.equal(r.v931, true);
   assert.ok(r.dbg.stats.hits > 0, '맞은 횟수 기록');
   await p.waitForTimeout(400);
 });

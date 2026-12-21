@@ -278,12 +278,15 @@ test('타격감 보강: 강타에 임팩트 파문·카메라 킥, 큰 데미지
     fx: V914.api.fx(),
     shock: !!document.querySelector('.v914-shock'),
     kick: document.getElementById('stage').classList.contains('v914-kick'),
-    canvases: document.querySelectorAll('#stage canvas').length
+    canvases: document.querySelectorAll('#stage canvas').length,
+    fxcv: !!document.querySelector('#stage canvas.v931-fxcv')
   }));
   assert.ok(hit.fx.heavy > before.heavy, '강타 카운트: ' + before.heavy + ' → ' + hit.fx.heavy);
   assert.equal(hit.shock, true, '임팩트 파문');
   assert.equal(hit.kick, true, '카메라 킥');
-  assert.equal(hit.canvases, 2, '캔버스는 그대로 2장(새 캔버스 없음)');
+  /* v9.31: 아크·충격파·스파크를 그리는 전용 캔버스 1장 추가 (v98 파티클 + v99 스미어 + v931 fx) */
+  assert.equal(hit.canvases, 3, '캔버스 3장(v98·v99·v931 fx)만');
+  assert.equal(hit.fxcv, true, 'v9.31 이펙트 캔버스 재사용');
 
   // 가드 손맛 — 막았을 때 파문이 뜨고 카운트가 오른다
   const g0 = await p.evaluate(() => V914.api.fx().block + V914.api.fx().guard);
