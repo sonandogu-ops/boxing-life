@@ -420,7 +420,7 @@ test('커스텀 저장: 고른 헤어·피부·눈매가 로비 SD와 좌상단 
     });
     assert.ok(r.miniHair && r.miniHair !== '', '작은 아바타도 헤어 파츠');
     assert.equal(r.miniHair, r.hairBg, '큰 캐릭터와 같은 머리 파츠');
-    assert.match(r.miniBase, /base-dk/, '구릿빛 피부(dk) 파츠');
+    assert.match(r.miniBase, /body-dk/, '구릿빛 피부(dk) 파츠 (v9.30 고정틀 body-dk)');
     assert.match(r.miniSkin, /assets\/v925\/skin2\.png/, '구릿빛 고정틀 두상(skin2)');
     assert.equal(r.miniHead, true, '작은 아바타도 v925 고정틀 머리 합성');
     assert.equal(r.miniEyes, 'round', '작은 아바타도 눈매(동그란 눈) 반영');
