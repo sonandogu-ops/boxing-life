@@ -13193,7 +13193,8 @@ function v7Lobby() {
   /* 무대 */
   html += '<div class="v7-stage">' +
     '<div class="v7-glow"></div>' +
-    '<div class="v7-hero" onclick="UI.v7Talk()"><div class="v7-bubble" id="v7bubble"></div>' +
+    '<div class="v7-bubble" id="v7bubble"></div>' +
+    '<div class="v7-hero" onclick="UI.v7Talk()">' +
     artOf({ src: 'assets/hero-sd.png', alt: S.name }) + '</div>' +
     '<div class="v7-floor"></div>' +
     '</div>';
@@ -16290,12 +16291,13 @@ function v93InjectLobby() {
     setTimeout(function () { toast(c2.t + ' · ' + c2.goal, 'CHAPTER ' + (ci + 1)); }, 520);
   }
 }
-/* 로비 말풍선이 HUD를 덮지 않게 무대 안으로 밀어 넣는다 */
+/* 로비 말풍선이 HUD를 덮지 않게 무대 안으로 밀어 넣는다 (v9.31 세로 로비는 자체 위치 사용) */
 function v93FixBubble() {
   var b = document.getElementById('v7bubble');
   var stage = document.querySelector('.v7-stage');
   if (!b || !stage) return;
   b.style.bottom = '';
+  if (document.querySelector('.v7-lobby[data-v931="1"]')) return;
   var sr = stage.getBoundingClientRect(), br = b.getBoundingClientRect();
   var d = Math.round((sr.top + 16) - br.top);
   if (d > 0) b.style.bottom = 'calc(100% - ' + (12 + d) + 'px)';
@@ -33405,21 +33407,25 @@ body.v7{overflow:hidden}
   box-shadow:0 8px 14px -10px rgba(220,110,70,.85); animation:v931gbtn 1.4s ease-in-out infinite}
 @keyframes v931gbtn{50%{filter:brightness(1.08)}}
 
-/* 무대 · 말풍선: 무대 위쪽에 말풍선 자리를 따로 둬 HUD 아래에 깔리지 않는다 */
-.v7-lobby[data-v930="1"] .v7-stage{flex:1 1 auto; min-height:0; padding-top:50px; overflow:visible; z-index:4}
+/* 무대 · 말풍선: 캐릭터 머리·얼굴을 가리지 않도록 무대 왼쪽 위 빈 하늘 영역에 띄운다.
+   무대는 HUD·거처 바·관장님·미션 칩 아래에서 시작하고, 말풍선은 캐릭터 박스 왼쪽 바깥에 머문다 */
+.v7-lobby[data-v930="1"] .v7-stage{flex:1 1 auto; min-height:0; padding-top:56px; overflow:visible; z-index:4}
 .v7-lobby[data-v930="1"] .v7-hero{height:100%; max-height:100%; margin-bottom:0; z-index:3}
 .v7-lobby[data-v930="1"] .v7-glow{left:50%; bottom:8px; width:min(88%,300px); height:74%;
   background:radial-gradient(46% 48% at 50% 64%, rgba(255,232,180,.62), rgba(255,196,120,.2) 54%, transparent 76%)}
 .v7-lobby[data-v930="1"] .v7-floor{bottom:6px; width:min(62%,200px); height:18px;
   background:radial-gradient(50% 50% at 50% 50%, rgba(70,40,15,.5), rgba(70,40,15,.14) 62%, transparent 78%)}
 .v7-lobby[data-v930="1"] .v7-bubble{
-  position:absolute; left:50%; top:2px; bottom:auto; z-index:12;
-  width:max-content; max-width:calc(100% - 26px); padding:7px 12px 8px; border-radius:14px 14px 14px 5px;
-  transform:translate(-50%,6px) scale(.95); background:linear-gradient(180deg,#fffaf0,#f3e5cb);
-  border:1px solid rgba(178,138,68,.6); box-shadow:0 12px 24px -14px rgba(60,36,16,.75); font-size:12px}
-.v7-lobby[data-v930="1"] .v7-bubble.on{opacity:1; transform:translate(-50%,0) scale(1)}
+  position:absolute; left:8px; right:auto; top:18px; bottom:auto; z-index:12;
+  width:max-content; max-width:100px; padding:7px 10px 8px; border-radius:14px 14px 14px 4px;
+  transform:translateY(6px) scale(.95); background:linear-gradient(180deg,#fffaf0,#f3e5cb);
+  border:1px solid rgba(178,138,68,.6); box-shadow:0 12px 24px -14px rgba(60,36,16,.75);
+  font-size:12px; line-height:1.45; word-break:keep-all; overflow-wrap:anywhere}
+.v7-lobby[data-v930="1"] .v7-bubble.on{opacity:1; transform:none}
 .v7-lobby[data-v930="1"] .v7-bubble b{color:#a67c32}
-.v7-lobby[data-v930="1"] .v7-bubble:after{display:block; left:50%; bottom:-6px; top:auto}
+.v7-lobby[data-v930="1"] .v7-bubble:after{display:block; left:auto; right:-5px; top:50%; bottom:auto;
+  width:10px; height:10px; margin:-5px 0 0; transform:rotate(45deg); background:#f3e5cb;
+  border-left:0; border-bottom:0; border-top:1px solid rgba(178,138,68,.6); border-right:1px solid rgba(178,138,68,.6)}
 
 /* 게이지 · 하단 독(세로) */
 .v7-lobby[data-v930="1"] .v7-gauges{flex:none; margin:2px 10px 4px; gap:4px}

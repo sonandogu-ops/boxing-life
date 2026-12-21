@@ -82,6 +82,57 @@ test('v9.31-1 390×844 세로 전용: 하단 6탭 고정·컴팩트 HUD·말풍�
   assert.ok(r.bubble.y >= r.stage.y - 2 && r.bubble.bottom <= r.stage.bottom, '말풍선이 무대 안: ' + JSON.stringify(r.bubble));
   assert.ok(r.sw <= r.iw + 1, '세로 가로 넘침 없음: ' + r.sw + '/' + r.iw);
 
+  /* 말풍선이 캐릭터 머리·얼굴과 HUD·거처 바·관장님·미션 칩을 0px도 가리지 않는다 — 짧은 대사·긴 대사(2~3줄) 모두 */
+  const bub = await p.evaluate(() => {
+    const q = s => document.querySelector(s);
+    const rect = e => { if (!e) return null; const b = e.getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height, right: b.right, bottom: b.bottom }; };
+    const b = q('.v7-bubble');
+    const ov = (a, c) => Math.max(0, Math.min(a.right, c.right) - Math.max(a.x, c.x)) * Math.max(0, Math.min(a.bottom, c.bottom) - Math.max(a.y, c.y));
+    const probe = (html) => {
+      b.style.transition = 'none';
+      if (html != null) b.innerHTML = html; else UI.v7Talk();
+      b.classList.add('on');
+      void b.offsetWidth;
+      const br = rect(b);
+      const tg = {
+        hud: rect(q('.v7-hud')), resbar: rect(q('.v931-resbar')), mb: rect(q('.v7-mb')),
+        hero: rect(q('.v7-hero')), rig: rect(q('.v7-hero .rig.art')), head: rect(q('.v7-hero .v925-head')),
+        lookbtn: rect(q('.v916-lookbtn')), gauges: rect(q('.v7-gauges'))
+      };
+      const hits = {};
+      for (const k of Object.keys(tg)) hits[k] = tg[k] ? Math.round(ov(br, tg[k]) * 100) / 100 : 0;
+      const cs = getComputedStyle(b);
+      const txtH = b.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - (q('.v7-bubble b') ? q('.v7-bubble b').offsetHeight + 2 : 0);
+      return { bubble: br, lines: Math.max(1, Math.round(txtH / parseFloat(cs.lineHeight))), hits,
+        stage: rect(q('.v7-stage')), iw: innerWidth, ih: innerHeight,
+        inView: br.x >= 0 && br.y >= 0 && br.right <= innerWidth && br.bottom <= innerHeight,
+        txt: b.innerText.trim() };
+    };
+    const out = {
+      defaultTalk: probe(null),
+      short: probe('<b>나</b>안녕'),
+      long: probe('<b>나</b>글러브 냄새, 이제 익숙해졌지?')
+    };
+    b.classList.remove('on');
+    return out;
+  });
+  for (const [name, m] of Object.entries(bub)) {
+    assert.ok(m.bubble.w > 0 && m.bubble.h > 0 && m.txt.length > 0, name + ' 말풍선 표시: ' + JSON.stringify(m.bubble));
+    assert.equal(m.inView, true, name + ' 말풍선이 화면 안: ' + JSON.stringify(m.bubble));
+    assert.equal(m.hits.hud, 0, name + ' 상단 HUD와 비겹침 0px: ' + m.hits.hud);
+    assert.equal(m.hits.resbar, 0, name + ' 거처 바와 비겹침 0px: ' + m.hits.resbar);
+    assert.equal(m.hits.mb, 0, name + ' 관장님·미션 칩과 비겹침 0px: ' + m.hits.mb);
+    assert.equal(m.hits.hero, 0, name + ' 캐릭터 히어로와 비겹침 0px: ' + m.hits.hero + ' ' + JSON.stringify(m.bubble));
+    assert.equal(m.hits.rig, 0, name + ' 캐릭터 아트와 비겹침 0px: ' + m.hits.rig);
+    assert.equal(m.hits.head, 0, name + ' 머리·얼굴 레이어와 비겹침 0px: ' + m.hits.head + ' ' + JSON.stringify(m.bubble));
+    assert.equal(m.hits.lookbtn, 0, name + ' 외형 커스텀 버튼과 비겹침 0px: ' + m.hits.lookbtn);
+    assert.equal(m.hits.gauges, 0, name + ' 게이지와 비겹침 0px: ' + m.hits.gauges);
+    assert.ok(m.bubble.y >= m.stage.y && m.bubble.bottom <= m.stage.bottom + 1, name + ' 말풍선이 무대 안: ' + JSON.stringify(m.bubble) + ' vs ' + JSON.stringify(m.stage));
+  }
+  assert.ok(bub.short.lines <= 2, '짧은 대사는 1~2줄: ' + bub.short.lines);
+  assert.ok(bub.long.lines >= 2 && bub.long.lines <= 3, '긴 대사는 2~3줄: ' + bub.long.lines);
+  assert.ok(bub.defaultTalk.lines <= 3, '기본 대사 3줄 이내: ' + bub.defaultTalk.lines);
+
   /* 하단 탭 이동 */
   await p.click('.v7-lobby .v930-navb[data-v930-tab="train"]'); await p.waitForTimeout(600);
   const sc = await p.evaluate(() => ({
