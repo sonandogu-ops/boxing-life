@@ -66,8 +66,8 @@ const PAGE_HELPERS = () => {
   };
 };
 
-/* ------------------------------------------------------------------ 1. 전신 고정틀 파츠 */
-test('v9.30-1 전신 고정틀 파츠: 공통 512×768 캔버스·(0,0) 원점·v925 팔레트 Δ0·머리 v925 그대로', async (t) => {
+/* ------------------------------------------------------------------ 1. 전신 완성 일러스트(v9.32) + 흉상 파츠(v9.30) */
+test('v9.30-1 v9.32 전신 완성 일러스트 스프라이트(로비) + 흉상용 v930 파츠 512×768·v925 팔레트 Δ0 유지', async (t) => {
   const g = await openGame({ ...LAND });
   t.after(() => g.close());
   const p = g.page;
@@ -75,10 +75,7 @@ test('v9.30-1 전신 고정틀 파츠: 공통 512×768 캔버스·(0,0) 원점·
   await p.evaluate(PAGE_HELPERS);
   const r = await p.evaluate(async () => {
     const rig = document.querySelector('.v7-hero .rig.art');
-    const layers = [...rig.querySelectorAll('.v930-lay')].map(e => ({
-      cls: e.className, bg: e.style.backgroundImage,
-      x: e.offsetLeft, y: e.offsetTop, w: e.offsetWidth, h: e.offsetHeight
-    }));
+    const fig = rig ? rig.querySelector('.v932-fig') : null;
     const H = window.__v930h;
     const sizes = {};
     for (const n of ['body-md', 'outfit-t5-md', 'glove-t1', 'shoe-t1', 'hand-md']) {
@@ -90,27 +87,26 @@ test('v9.30-1 전신 고정틀 파츠: 공통 512×768 캔버스·(0,0) 원점·
       const head = await H.img('assets/v925/' + sk + '.png');
       pal[tone] = { body: H.medianLit(body), head: H.medianLit(head) };
     }
+    const sp = await H.img(fig ? fig.getAttribute('src') : 'assets/v932/idle-t1-md.webp');
     return {
-      layers, sizes, pal,
-      head: !!rig.querySelector('.v925-head'),
-      hair: rig.querySelector('.v925-head .v925-hair') ? rig.querySelector('.v925-head .v925-hair').style.backgroundImage : '',
-      bareHead: rig.querySelectorAll('.lch,.headg').length,
-      rigHasRig: rig.className
+      cls: rig ? rig.className : '', outfit: rig ? rig.getAttribute('data-v932-outfit') : '',
+      pose: rig ? rig.getAttribute('data-v932-pose') : '', tone: rig ? rig.getAttribute('data-v932-tone') : '',
+      src: fig ? fig.getAttribute('src') : '',
+      oldLayers: rig ? rig.querySelectorAll('.v930-lay').length : -1,
+      oldHead: rig ? !!rig.querySelector('.v925-head') : null,
+      sprite: [sp.w, sp.h], sizes, pal,
+      bareHead: rig ? rig.querySelectorAll('.lch,.headg').length : -1
     };
   });
-  assert.equal(r.layers.length, 4, '전신 레이어 4장(몸·의상·글러브·신발)');
-  const byCls = Object.fromEntries(r.layers.map(l => [(l.cls.match(/\bl\d\b/) || [''])[0], l]));
-  assert.match(byCls.l0.bg, /assets\/v930\/parts\/body-md\.png/, '몸 레이어 v930 body-md');
-  assert.match(byCls.l1.bg, /assets\/v930\/parts\/outfit-t1-md\.png/, '의상 레이어 v930 outfit-t1-md');
-  assert.match(byCls.l2.bg, /assets\/v930\/parts\/glove-t1\.png/, '글러브 레이어 v930 glove-t1');
-  assert.match(byCls.l3.bg, /assets\/v930\/parts\/shoe-t1\.png/, '신발 레이어 v930 shoe-t1');
-  for (const k of ['l1', 'l2', 'l3']) {
-    assert.ok(Math.abs(byCls[k].x - byCls.l0.x) < 1 && Math.abs(byCls[k].y - byCls.l0.y) < 1 &&
-      Math.abs(byCls[k].w - byCls.l0.w) < 1 && Math.abs(byCls[k].h - byCls.l0.h) < 1, k + ' 는 l0 와 같은 고정틀 상자');
-  }
-  for (const n in r.sizes) assert.deepEqual(r.sizes[n], [512, 768], n + ' 512×768 표준 캔버스');
-  assert.equal(r.head, true, '머리는 v925 고정틀(.v925-head) 그대로');
-  assert.match(r.hair, /assets\/v925\/hair0\.png/);
+  assert.match(r.cls, /v932-rig/, '로비 전신은 v9.32 완성 일러스트 리그');
+  assert.equal(r.outfit, 't1', '기본 착장 = 회색 후드(t1)');
+  assert.equal(r.pose, 'idle', '로비는 기본 자세(idle)');
+  assert.equal(r.tone, 'md', '기본 피부톤 md');
+  assert.match(r.src, /assets\/v932\/idle-t1-md\.webp/, 'v9.32 스프라이트 경로');
+  assert.equal(r.oldLayers, 0, 'v9.31 파츠 레이어(.v930-lay)가 다시 보이지 않는다');
+  assert.equal(r.oldHead, false, '로비 전신에 옛 고정틀 머리(.v925-head) 없음 — 완성 일러스트 머리');
+  assert.deepEqual(r.sprite, [241, 600], 'v9.32 전신 스프라이트 241×600');
+  for (const n in r.sizes) assert.deepEqual(r.sizes[n], [512, 768], n + ' 흉상 파츠 512×768 표준 캔버스(대화창·증명사진용 유지)');
   assert.equal(r.bareHead, 0, '옛 턱 보정 레이어 없음');
   for (const tone of ['lt', 'md', 'dk']) {
     const d = r.pal[tone].body.map((v, i) => Math.abs(v - r.pal[tone].head[i]));
@@ -212,7 +208,7 @@ test('v9.31 세로 390×844 전용(3열 가로 그리드 없음)·하단 6탭·P
   assert.ok(Math.abs(port.navB - port.ih) <= 1, '하단 탭이 화면 맨 아래: ' + port.navB + '/' + port.ih);
   assert.deepEqual(port.navs, ['거점', '훈련', '선수', '지도', '시합', '상점'], '6탭 구성');
   assert.equal(port.active, 'home', '거점 활성');
-  assert.ok(/linear-gradient/.test(port.navBg) && /255, 25\d, 2\d\d|255, 2[34]\d, 2[0-3]\d/.test(port.navBg), '하단 바 밝은 크림 톤: ' + port.navBg);
+  assert.ok(/linear-gradient/.test(port.navBg) && /rgb\(125, 85, 48\)|rgb\(9\d, 6\d, 3\d\)/.test(port.navBg), 'v9.32 하단 바 나무 우드 톤: ' + port.navBg);
   assert.ok(/linear-gradient/.test(port.hudBg), '상단 HUD 크림 톤');
   assert.ok(port.hero && port.hero.h >= 180 && port.hero.w >= 100, '세로 히어로 정상: ' + JSON.stringify(port.hero));
   assert.match(port.bgImg, /bg-gym/, '기존 체육관 배경 일러스트 유지');

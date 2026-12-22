@@ -70,8 +70,8 @@ test('v9.31-1 390×844 세로 전용: 하단 6탭 고정·컴팩트 HUD·말풍�
   assert.deepEqual(r.navTabs, ['home', 'train', 'player', 'map', 'fight', 'shop'], '6탭 구성');
   assert.equal(r.navOn, 'home', '거점 활성');
   assert.ok(r.nav.y >= 780 && Math.abs(r.nav.bottom - r.ih) <= 1 && r.nav.w <= r.iw, '하단 탭이 화면 맨 아래: ' + JSON.stringify(r.nav));
-  assert.ok(r.hud && r.hud.h <= 48, '컴팩트 상단 HUD(<=48px): ' + (r.hud && r.hud.h));
-  assert.ok(r.resbar && r.resbar.y >= r.hud.bottom - 1 && r.resbar.bottom <= r.mb.y + 1, '거처 진행률 바가 HUD 아래: ' + JSON.stringify(r.resbar));
+  assert.ok(r.hud && r.hud.h <= 58, 'v9.32 클린 로비 상단 HUD(<=58px · 54px): ' + (r.hud && r.hud.h));
+  assert.ok(r.resbar && r.resbar.y >= r.hud.bottom - 1 && r.resbar.bottom <= r.stage.y + 1, '거처 진행률 한 줄 칩이 HUD 아래·무대 위: ' + JSON.stringify(r.resbar));
   assert.ok(r.stage && r.stage.h >= 300, '세로 로비 무대가 넓음(>=300px): ' + (r.stage && r.stage.h));
   assert.ok(r.hero && r.hero.h >= 200 && r.hero.w >= 110, '히어로 크기 정상: ' + JSON.stringify(r.hero));
   /* 말풍선 안 잘림 — HUD·거처 바 아래, 무대 안에서 온전히 보인다 */
@@ -588,7 +588,8 @@ test('v9.31-8 시합 모션·이펙트: 돌진/스텝/넉백 + 궤적 아크 + �
       V931.combo = 0; V931.comboDmg = 0; V931.lastHitAt = 0;
       popText(st, '-6', '', 64, 60); popText(st, '-9', '', 64, 60); popText(st, '-13', '', 64, 60);
       const pops = [...document.querySelectorAll('#stage .v931-cpop')];
-      const chip = document.querySelector('#stage .v931-combochip');
+      /* v9.32 — COMBO 칩은 무대 아래 도크(#v932dock)로 이동(결정적 순간 부위 버튼과 겹침 0px) */
+      const chip = document.querySelector('#v932dock .v931-combochip') || document.querySelector('.v931-combochip');
       return {
         n: pops.length, combos: pops.map(p => p.getAttribute('data-combo')),
         fs: pops.map(p => parseFloat(getComputedStyle(p).fontSize)),

@@ -399,15 +399,19 @@ test('P2-10 로비에서 외형 커스텀 버튼이 보이고 눌러서 들어�
   });
   await p.waitForTimeout(250);
   const before = await p.evaluate(() => {
-    var b = document.querySelector('.v7-lobby .v916-lookbtn');
+    /* v9.32 클린 로비 — 우측 원형 아이콘 '외형' (기존 .v916-lookbtn 은 로비에서 숨김) */
+    var b = document.querySelector('.v7-lobby .v932-fb[data-v932-fb="look"]');
     if (!b) return null;
     var r = b.getBoundingClientRect();
-    return { w: r.width, h: r.height, text: b.textContent, hasNew: !!b.querySelector('.v916-new') };
+    return { w: r.width, h: r.height, text: b.textContent, hasNew: !!b.querySelector('.v916-new'),
+      legacy: !!document.querySelector('.v7-lobby .v916-lookbtn'),
+      legacyDisp: document.querySelector('.v7-lobby .v916-lookbtn') ? getComputedStyle(document.querySelector('.v7-lobby .v916-lookbtn')).display : '' };
   });
-  assert.ok(before, '로비에 외형 커스텀 버튼이 있어야 함');
-  assert.ok(before.w > 60 && before.h > 30, '눈에 띄는 크기');
-  assert.match(before.text, /외형 커스텀/);
+  assert.ok(before, '로비에 외형 아이콘이 있어야 함');
+  assert.ok(before.w >= 44 && before.h >= 44, '눈에 띄는 크기(원형 50px): ' + before.w + '×' + before.h);
+  assert.match(before.text, /외형/);
   assert.ok(before.hasNew, '처음엔 NEW 배지');
+  assert.equal(before.legacyDisp, 'none', '옛 외형 커스텀 버튼은 로비에서 감춤');
 
   assert.ok(await press(p, 'UI.openLook()'), '버튼 클릭');
   await p.waitForTimeout(350);
@@ -415,13 +419,13 @@ test('P2-10 로비에서 외형 커스텀 버튼이 보이고 눌러서 들어�
     view: window.G2 ? G2.view : '',
     tab: window.UI ? UI.tab : '',
     seen: !!(S.flags.v916 && S.flags.v916.lookSeen),
-    screen: !!document.querySelector('.v916-lookbtn') && !document.querySelector('.v7-lobby')
+    screen: !!document.querySelector('.v932-lookcard') && !document.querySelector('.v7-lobby')
   }));
   assert.ok(after.view === 'look' || after.tab === 'look' || after.screen, '외형 화면으로 들어간다 (' + JSON.stringify(after) + ')');
   assert.ok(after.seen, '한 번 열면 NEW 배지를 지운다');
 
   await p.evaluate(() => { closeSheet(); if (window.v7CloseAllScenes) v7CloseAllScenes(); UI.tab = 'home'; renderHome(); });
   await p.waitForTimeout(250);
-  assert.equal(await p.evaluate(() => !!document.querySelector('.v7-lobby .v916-lookbtn .v916-new')), false, '다시 로비로 와도 NEW는 없다');
+  assert.equal(await p.evaluate(() => !!document.querySelector('.v7-lobby .v932-fb[data-v932-fb="look"] .v916-new')), false, '다시 로비로 와도 NEW는 없다');
   assert.deepEqual(G.errors, []);
 });

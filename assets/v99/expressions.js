@@ -73,18 +73,19 @@
     '</g>' +
     '</svg>';
 
-  /* .v925-head(고정틀 머리)가 있는 리그에만 — 내 캐릭터(시합·훈련·로비·허브). 상대 단일 그림·프로필 사진은 제외 */
+  /* .v925-head(고정틀 머리) 또는 v9.32 완성 일러스트(.v932-rig) 리그에만 — 내 캐릭터(시합·훈련·로비·허브). 상대 단일 그림·프로필 사진은 제외 */
+  function isMyRig(r) { return !!(r && (r.querySelector('.v925-head') || r.classList.contains('v932-rig'))); }
   function rigs() {
     var out = [];
     ['fme', 'mrig'].forEach(function (id) {
       var h = document.getElementById(id);
       var r = h && h.querySelector('.rig.art');
-      if (r && r.querySelector('.v925-head')) out.push(r);
+      if (isMyRig(r)) out.push(r);
     });
     var lobby = document.querySelector('.v7-hero .rig.art');
-    if (lobby && lobby.querySelector('.v925-head') && out.indexOf(lobby) < 0) out.push(lobby);
+    if (isMyRig(lobby) && out.indexOf(lobby) < 0) out.push(lobby);
     var player = document.querySelector('.show-art .rig.art');
-    if (player && player.querySelector('.v925-head') && out.indexOf(player) < 0) out.push(player);
+    if (isMyRig(player) && out.indexOf(player) < 0) out.push(player);
     return out;
   }
   /* v9.25 — 표정 기호에 맞춰 고정틀 머리 레이어(눈썹·입)도 바꾼다. 얼굴 위에 덧그리지 않는다.
@@ -105,6 +106,10 @@
          좌표는 리그 공통(300×520) 좌표다 — 고정틀 머리(.v925-head)도 같은 좌표계 위에 얹힌다. */
       var host = rig.querySelector('.art-anim') || rig;
       d = document.createElement('div'); d.className = 'v99-emo'; d.innerHTML = SVG; host.appendChild(d);
+      /* v9.32 — 완성 일러스트(얼굴이 한 장에 그려진 원화)는 머리 좌표가 달라 기호 SVG 의 viewBox 를
+         얼굴 중심(150,132)으로 옮기고 0.62 배로 맞춘다 (그래야 볼 홍조·땀·집중선이 얼굴 옆에 온다) */
+      var sv = d.querySelector('svg');
+      if (sv && rig.classList.contains('v932-rig') && !rig.querySelector('.v925-head')) sv.setAttribute('viewBox', '-92 -48 484 839');
     }
     rig.classList.add('v99-emo-on');
     return d;

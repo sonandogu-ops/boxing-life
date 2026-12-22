@@ -260,7 +260,7 @@ test('v9.25-3 얼굴 아이템 face1~5: 같은 고정틀 레이어로 얹히고 
   assert.deepEqual(G.errors, []);
 });
 
-test('v9.25-4 .v99-emo 표정 기호: 고정틀 머리(.v925-head) 리그에만 붙고, 표정에 맞게 눈썹·입 레이어도 바뀐다', async () => {
+test('v9.25-4 (v9.32) .v99-emo 표정 기호: 완성 일러스트 리그(.v932-rig)에도 .art-anim 안에 붙고 원화 얼굴 좌표(viewBox)로 맞춘다', async () => {
   const { page: p } = await game();
   await p.evaluate(() => { closeSheet(); if (window.v7CloseAllScenes) v7CloseAllScenes(); S.look = { face: 1, eyes: 0, nose: 1, hair: 4, skin: 2 }; S.gear.hair = 'hair4'; save(); renderHome(); });
   await p.waitForTimeout(450);
@@ -279,10 +279,12 @@ test('v9.25-4 .v99-emo 표정 기호: 고정틀 머리(.v925-head) 리그에만 
     return {
       emo: !!emo, inAnim: !!(rig && rig.querySelector('.art-anim > .v99-emo')),
       par: emo ? emo.querySelector('svg').getAttribute('preserveAspectRatio') : '',
+      viewBox: emo && emo.querySelector('svg') ? emo.querySelector('svg').getAttribute('viewBox') : '',
+      v932: !!(rig && rig.classList.contains('v932-rig')),
       fills: !!(er && ar && Math.abs(er.width - ar.width) < 1.5 && Math.abs(er.height - ar.height) < 1.5),
       d, xs, oldBars: d.indexOf('M116 112h34') >= 0 || d.indexOf('M154 112h34') >= 0,
-      brow: head ? head.getAttribute('data-brow') : '', expr: head ? head.getAttribute('data-expr') : '',
-      seriousBrowOn: vis('.v925-b-serious'), seriousMouthOn: vis('.v925-m-serious'), smileMouthOn: vis('.v925-m-smile')
+      head: !!head, emoSerious: !!(rig && rig.classList.contains('emo-serious')),
+      seriousOn: vis('.e-serious')
     };
   });
   assert.equal(lobby.emo, true, '로비 캐릭터에 표정 기호 레이어');
@@ -291,9 +293,11 @@ test('v9.25-4 .v99-emo 표정 기호: 고정틀 머리(.v925-head) 리그에만 
   assert.equal(lobby.fills, true, '기호 SVG 가 리그 박스 전체(같은 좌표계)를 쓴다');
   assert.equal(lobby.oldBars, false, '얼굴 위 가로 눈썹선(M116 112h34 …)은 제거됐다');
   assert.ok(lobby.xs.length >= 4 && lobby.xs.every(x => x < 75 || x > 225), '집중선은 머리 옆에만 있다: ' + lobby.d);
-  assert.equal(lobby.brow, 'serious', '진지 표정이면 눈썹도 brow-serious 레이어로 바뀐다');
-  assert.equal(lobby.expr, 'serious', '진지 표정이면 입도 mouth-serious 레이어로 바뀐다');
-  assert.equal(lobby.seriousBrowOn, true); assert.equal(lobby.seriousMouthOn, true); assert.equal(lobby.smileMouthOn, false);
+  assert.equal(lobby.v932, true, 'v9.32 완성 일러스트 리그');
+  assert.equal(lobby.viewBox, '-92 -48 484 839', 'v9.32 얼굴 중심(150,132)·0.62배로 맞춘 viewBox');
+  assert.equal(lobby.head, false, 'v9.32 전신에는 옛 고정틀 머리(.v925-head) 없음');
+  assert.equal(lobby.emoSerious, true, '진지 표정이면 리그에 emo-serious 클래스');
+  assert.equal(lobby.seriousOn, true, '진지 집중선 표시');
 
   await goToLiveMatch(p);
   await p.waitForTimeout(500);
@@ -309,7 +313,7 @@ test('v9.25-4 .v99-emo 표정 기호: 고정틀 머리(.v925-head) 리그에만 
       inAnim: !!(me && me.querySelector('.art-anim > .v99-emo')),
       fills: !!(er && ar && Math.abs(er.width - ar.width) < 1.5 && Math.abs(er.height - ar.height) < 1.5),
       par: emo ? emo.querySelector('svg').getAttribute('preserveAspectRatio') : '',
-      fmeHead: !!head, fmeBrow: head ? head.getAttribute('data-brow') : '',
+      fmeHead: !!head, fmeV932: !!(me && me.classList.contains('v932-rig')),
       foppHead: !!(op && op.querySelector('.v925-head')), foppEmo: !!(op && op.querySelector('.v99-emo'))
     };
   });
@@ -318,8 +322,8 @@ test('v9.25-4 .v99-emo 표정 기호: 고정틀 머리(.v925-head) 리그에만 
   assert.equal(match.inAnim, true);
   assert.equal(match.fills, true, '시합 박스(가로로 긴 비율)에서도 기호 레이어가 리그 박스와 일치');
   assert.equal(match.par, 'none');
-  assert.equal(match.fmeHead, true, '시합 내 캐릭터도 고정틀 머리(.v925-head)');
-  assert.equal(match.fmeBrow, 'serious', '시합 진지 표정 → 눈썹 레이어도 진지');
+  assert.equal(match.fmeHead, false, 'v9.32 시합 캐릭터는 완성 일러스트(.v932-rig) — 옛 .v925-head 없음');
+  assert.equal(match.fmeV932, true, '시합 fme 도 v9.32 완성 일러스트 리그');
   assert.equal(match.foppHead, false, '상대(opp-a/rival)는 단일 그림');
   assert.equal(match.foppEmo, false, '상대에게는 엉뚱한 좌표로 기호를 붙이지 않는다');
   assert.deepEqual(G.errors, []);
