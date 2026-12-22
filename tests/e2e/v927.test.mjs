@@ -104,25 +104,24 @@ test('v9.27-1 눈매 라벨↔파츠↔눈썹: 동그란 눈=eyes-round+부드�
   await p.evaluate(() => { closeSheet(); S.ap = 3; S.injury = 0; save(); renderHome(); });
   await p.waitForTimeout(500);
 
-  /* 로비: 동그란 눈이면 표정과 무관하게 기본 눈썹이 soft (표정 기호 faceSync 도 눈매를 따른다) */
+  /* 로비: v9.32 전신은 완성 일러스트(.v932-rig) · 동그란 눈 설정은 아바타(v925-head)에 반영 */
   const lobby = await p.evaluate(() => {
     const rig = document.querySelector('.v7-hero .rig.art');
-    const head = rig && rig.querySelector('.v925-head');
-    const r0 = { eyelook: head && head.getAttribute('data-eyelook'), brow: head && head.getAttribute('data-brow'), eyes: head && head.getAttribute('data-eyes') };
-    V99EMO.set('normal');
-    const r1 = { brow: head.getAttribute('data-brow'), expr: head.getAttribute('data-expr') };
+    const avHead = document.querySelector('.v7-av .v925-head');
+    const fig = rig && rig.querySelector('.v932-fig');
+    const r0 = { v932: !!(rig && rig.classList.contains('v932-rig')), fig: fig ? fig.getAttribute('src') : '',
+      avEyelook: avHead && avHead.getAttribute('data-eyelook'), avBrow: avHead && avHead.getAttribute('data-brow'), eyes: S.look.eyes };
     V99EMO.set('panic');
-    const r2 = { brow: head.getAttribute('data-brow'), expr: head.getAttribute('data-expr') };
-    V99EMO.set('serious');
-    const r3 = { brow: head.getAttribute('data-brow'), expr: head.getAttribute('data-expr') };
+    const clsPanic = !!(rig && rig.classList.contains('emo-panic'));
     V99EMO.set('normal');
-    return { r0, r1, r2, r3 };
+    return { r0, clsPanic };
   });
-  assert.equal(lobby.r0.eyelook, 'round');
-  assert.equal(lobby.r0.brow, 'soft', '로비 기본 표정에서도 동그란 눈은 부드러운 눈썹');
-  assert.equal(lobby.r1.brow, 'soft', 'V99EMO normal 도 동그란 눈이면 soft');
-  assert.equal(lobby.r2.brow, 'soft', '당황 표정도 동그란 눈이면 soft');
-  assert.equal(lobby.r3.brow, 'serious', '진지 표정은 brow-serious');
+  assert.equal(lobby.r0.v932, true, '로비 전신은 v9.32 완성 일러스트(.v932-rig)');
+  assert.match(lobby.r0.fig, /assets\/v932\/idle-t1-(lt|md|dk)\.webp/, '로비 스프라이트 src');
+  assert.equal(lobby.r0.eyes, 0, '저장된 눈매 = 동그란 눈');
+  assert.equal(lobby.r0.avEyelook, 'round', '좌상단 아바타(v925 머리)는 동그란 눈');
+  assert.equal(lobby.r0.avBrow, 'soft', '동그란 눈이면 아바타 기본 눈썹도 soft');
+  assert.equal(lobby.clsPanic, true, 'V99EMO 표정 기호는 v932 리그에도 붙는다');
 
   /* 대화창 흉상(P2.bust): 동그란 눈/매서운 눈 이 그대로 쓰인다 */
   const bust = await p.evaluate(() => {

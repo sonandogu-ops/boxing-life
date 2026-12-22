@@ -35143,6 +35143,533 @@ body.v7{overflow:hidden}
 </script>
 <!-- V931E -->
 
+<!-- V932S -->
+<style id="v932css">
+/* ============================================================================
+   v9.32 — 기본 바디(흰 나시 + 기본 반바지) + 완성 일러스트 의상·포즈 세트
+            · 우드/양피지 힐링 UI + 둥근 게임 폰트 마감 (Jua · NanumSquareRound · Gowun Dodum)
+   원칙: v9.31 레이아웃·치수 그대로(캐릭터 크기 유지). 색·질감·폰트·스프라이트만 바꾼다.
+   ========================================================================== */
+
+/* ---------- 0. 둥근 게임 폰트 (자체 호스팅 · 오프라인에서도 404 없음) ---------- */
+@font-face{font-family:'Jua'; font-style:normal; font-weight:400; font-display:swap;
+  src:url('assets/v932/fonts/jua-latin.woff2') format('woff2');
+  unicode-range:U+0000-024F,U+2000-206F,U+20A0-20CF,U+2190-21FF,U+2200-22FF}
+@font-face{font-family:'Jua'; font-style:normal; font-weight:400; font-display:swap;
+  src:url('assets/v932/fonts/jua-korean.woff2') format('woff2');
+  unicode-range:U+1100-11FF,U+3130-318F,U+A960-A97F,U+AC00-D7A3,U+D7B0-D7FF,U+F900-FAFF,U+FF00-FFEF}
+@font-face{font-family:'Gowun Dodum'; font-style:normal; font-weight:400; font-display:swap;
+  src:url('assets/v932/fonts/gowun-dodum-latin.woff2') format('woff2');
+  unicode-range:U+0000-024F,U+2000-206F,U+20A0-20CF,U+2190-21FF,U+2200-22FF}
+@font-face{font-family:'Gowun Dodum'; font-style:normal; font-weight:400; font-display:swap;
+  src:url('assets/v932/fonts/gowun-dodum-korean.woff2') format('woff2');
+  unicode-range:U+1100-11FF,U+3130-318F,U+A960-A97F,U+AC00-D7A3,U+D7B0-D7FF,U+F900-FAFF,U+FF00-FFEF}
+@font-face{font-family:'NanumSquareRound'; font-style:normal; font-weight:400; font-display:swap;
+  src:url('assets/v932/fonts/nanum-square-round-400.woff2') format('woff2')}
+@font-face{font-family:'NanumSquareRound'; font-style:normal; font-weight:700 900; font-display:swap;
+  src:url('assets/v932/fonts/nanum-square-round-700.woff2') format('woff2')}
+
+:root{
+  --display:"Jua","NanumSquareRound","Apple SD Gothic Neo",sans-serif;
+  --voice:"Jua","NanumSquareRound","Apple SD Gothic Neo",sans-serif;
+  --body:"Gowun Dodum","NanumSquareRound","Apple SD Gothic Neo",sans-serif;
+  --num:"NanumSquareRound","JetBrains Mono",ui-monospace,Menlo,monospace;
+  --v932-wood:#7a5230; --v932-wood-d:#4a2f17; --v932-wood-dd:#33200f; --v932-wood-l:#9a6c3d;
+  --v932-paper:#fff8ea; --v932-paper2:#f5e6c9; --v932-edge:#c08f52; --v932-ink:#3f3125;
+  --v932-gold:#f2c879; --v932-coral:#e8784a; --v932-coral2:#f2996b;
+}
+body, .v7-lobby, .v7-scene, .sheet, .overlay, .arena, button, input, select, textarea{font-family:var(--body)}
+.v7-lobby .voice, .v7-lobby h1, .v7-lobby h2, .v7-lobby h3, .v7-scene h2, .v7-scene h3, .sheet h3{font-family:var(--voice)}
+.v7-k, .v931-resbar, .v930-navb, .v7-b, .v7-s, .v931-gcard, .v96-c, .v96-cap, .v7-gauge{font-family:"Gowun Dodum",var(--body)}
+
+/* ---------- 1. v9.32 완성 일러스트 스프라이트 (rig 상자 그대로) ---------- */
+.rig.art.v932-rig{position:absolute; inset:0; overflow:visible}
+.rig.art.v932-rig .art-anim{position:absolute; inset:0; display:flex; align-items:flex-end; justify-content:center}
+.rig.art.v932-rig .v932-fig{display:block; width:100%; height:100%; object-fit:contain; object-position:50% 100%;
+  pointer-events:none; user-select:none; -webkit-user-select:none; -webkit-user-drag:none;
+  filter:drop-shadow(0 3px 4px rgba(50,28,10,.22))}
+.rig.art.v932-rig .art-shadow{width:72%; height:11%; bottom:-1%; opacity:.75}
+/* 세로 로비 무대: v9.31 히어로 상자(300:520) 그대로 — 완성 일러스트가 상자 높이를 꽉 채운다
+   (상자 자체는 그대로 두고 그림만 살짝 키워 v9.31 캐릭터보다 작아 보이지 않게) */
+.v7-lobby[data-v930="1"] .v7-hero .v932-fig{object-position:50% 100%; transform:scale(1.08); transform-origin:50% 100%}
+/* 선수 화면 큰 컷 — 이름판에 발이 걸리지 않게 살짝 위로 */
+.v930-p-rig .v932-fig{object-position:50% 100%; transform:translateY(-10px)}
+/* 시합 무대 — 포즈 공통 캔버스(세로로 긴 원화)를 파이터 상자에 맞춘다 (상대 그림과 키 맞춤) */
+.arena.v96-fight .stage .fighter .v932-rig .v932-fig{
+  object-fit:contain; transform:scale(1.48); transform-origin:50% 100%}
+.arena.v96-fight .stage .fighter .v932-rig .art-shadow{display:none}
+/* 자세 전환은 이미지 스왑이라 즉시 — 살짝 튀는 느낌만 준다 */
+.arena.v96-fight .stage .fighter .v932-rig.pose-pop .v932-fig{animation:v932pose .18s ease-out}
+@keyframes v932pose{0%{transform:scale(1.48) translateY(0)} 40%{transform:scale(1.53) translateY(-2px)} 100%{transform:scale(1.48) translateY(0)}}
+@media (prefers-reduced-motion: reduce){.arena.v96-fight .stage .fighter .v932-rig.pose-pop .v932-fig{animation:none}}
+
+/* 외형(증명사진) 화면 — 전신 미리보기 카드 */
+.v932-lookcard{margin:8px 10px 0; border-radius:16px; overflow:hidden;
+  background:linear-gradient(180deg,#fffaf0,#f5e4c6); border:2px solid var(--v932-wood);
+  box-shadow:0 14px 28px -20px rgba(50,28,10,.7), inset 0 0 0 2px rgba(255,255,255,.55)}
+.v932-lookcard-t{display:flex; align-items:center; gap:6px; padding:6px 11px 4px;
+  background:linear-gradient(180deg,var(--v932-wood),var(--v932-wood-d)); color:#fff4df}
+.v932-lookcard-t b{font-family:var(--voice); font-size:14px; font-weight:400; letter-spacing:-.01em}
+.v932-lookcard-t span{margin-left:auto; font-size:9.5px; font-weight:700; color:#f3d7a8}
+.v932-lookcard-rig{position:relative; height:232px; margin:2px auto 0; width:150px}
+.v932-lookcard-rig .rig.art.v932-rig{position:absolute; inset:0}
+
+/* ---------- 2. 우드 + 양피지 로비 (치수는 v9.31 그대로) ---------- */
+.v7-lobby[data-v930="1"] .v7-hud{
+  background:
+    repeating-linear-gradient(92deg, rgba(255,220,170,.045) 0 2px, rgba(0,0,0,0) 2px 7px),
+    linear-gradient(180deg, #82592f 0%, #6a4423 46%, #52351b 100%);
+  border:1px solid var(--v932-wood-dd); color:#fff4df;
+  box-shadow:0 10px 22px -16px rgba(30,15,4,.85), inset 0 1px 0 rgba(255,220,170,.4), inset 0 0 0 2px rgba(255,214,150,.12)}
+.v7-lobby[data-v930="1"] .v7-me-t b{color:#fff6e6; text-shadow:0 1px 0 rgba(50,28,10,.6)}
+.v7-lobby[data-v930="1"] .v7-me-t i{color:#f0cf9a}
+.v7-lobby[data-v930="1"] .v7-me-t i em{color:#ffd76a}
+.v7-lobby[data-v930="1"] .v7-av{border-color:rgba(255,214,150,.85); background:#f6e6cc;
+  box-shadow:0 0 0 2px rgba(74,47,23,.9), 0 0 0 4px rgba(255,226,170,.55)}
+.v7-lobby[data-v930="1"] .v7-k{
+  background:linear-gradient(180deg,#fff8ea,#f0dcba); border-color:var(--v932-wood-dd); color:#5a3d20;
+  box-shadow:inset 0 1px 0 #fff, 0 2px 0 rgba(40,20,5,.35)}
+.v7-lobby[data-v930="1"] .v7-k.date{background:linear-gradient(180deg,#fffaef,#f4e3c5); color:#6b4a28}
+.v7-lobby[data-v930="1"] .v7-k svg{stroke:#a06a30}
+.v7-lobby[data-v930="1"] .v7-menu-b, .v7-lobby[data-v930="1"] .v9-snd, .v7-lobby[data-v930="1"] .icon-btn{
+  border-color:var(--v932-wood-dd); background:linear-gradient(180deg,#fff8ea,#efd8b4);
+  box-shadow:inset 0 1px 0 #fff, 0 2px 0 rgba(40,20,5,.35)}
+.v7-lobby[data-v930="1"] .v7-menu-b i{background:#6b4a28}
+.v7-lobby[data-v930="1"] .v9-snd svg{stroke:#6b4a28}
+
+/* 거처 진행 바 — 양피지 카드 + 나무 테두리 */
+.v7-lobby[data-v930="1"] .v931-resbar{
+  background:
+    linear-gradient(180deg, rgba(255,250,240,.97), rgba(246,231,204,.95));
+  border:1.5px solid rgba(122,82,48,.55);
+  box-shadow:0 8px 16px -14px rgba(60,36,16,.6), inset 0 0 0 1px rgba(255,255,255,.55)}
+.v931-res-track{background:rgba(122,82,48,.22)}
+.v931-res-track i{background:linear-gradient(90deg,#ffd88a,#e8784a)}
+
+/* 말풍선 — 양피지 (위치·크기는 v9.31 그대로) */
+.v7-lobby[data-v930="1"] .v7-bubble{
+  background:linear-gradient(180deg,#fffaf0,#f4e4c4);
+  border:1.5px solid rgba(160,116,64,.75);
+  box-shadow:0 12px 24px -14px rgba(50,28,10,.8), inset 0 1px 0 #fff}
+.v7-lobby[data-v930="1"] .v7-bubble b{color:#b5652a}
+
+/* 게이지 · 카드 */
+.v7-lobby[data-v930="1"] .v7-g{background:linear-gradient(180deg,rgba(255,250,240,.95),rgba(246,232,205,.9)); border-color:rgba(122,82,48,.45)}
+.v7-lobby[data-v930="1"] .v7-g .gk{color:#7a6552}
+.v7-lobby[data-v930="1"] .v7-nx, .v7-lobby[data-v930="1"] .v7-ms, .v7-lobby[data-v930="1"] .v7-coach{
+  border-color:rgba(122,82,48,.42); box-shadow:0 10px 20px -18px rgba(50,28,10,.7), inset 0 1px 0 #fff}
+.v7-lobby[data-v930="1"] .v7-b{
+  border:1.5px solid rgba(122,82,48,.45); background:linear-gradient(180deg,#fff9ec,#f0ddbd); color:#3f3125}
+.v7-lobby[data-v930="1"] .v7-b.hot{border-color:#b9542d; color:#fff;
+  background:linear-gradient(180deg,#f79a64,#e0683c); box-shadow:0 12px 22px -14px rgba(200,90,50,.9), inset 0 -2px 0 rgba(120,50,20,.35)}
+.v7-lobby[data-v930="1"] .v7-b.fight.hot{background:linear-gradient(180deg,#8ed09a,#2f9e5f); border-color:#1f6e41}
+.v7-lobby[data-v930="1"] .v7-s{background:linear-gradient(180deg,#fff9ec,#f2e1c3); border-color:rgba(122,82,48,.42); color:#5b4330}
+
+/* 하단 6탭 — 나무 바 + 활성 탭은 양피지 알약 */
+.v930-nav{
+  background:
+    repeating-linear-gradient(91deg, rgba(255,220,170,.05) 0 2px, rgba(0,0,0,0) 2px 8px),
+    linear-gradient(180deg, #7d5530 0%, #5e3d1f 55%, #442a13 100%) !important;
+  border:1px solid #2b1a0c !important; border-bottom:0 !important;
+  box-shadow:0 -10px 24px -14px rgba(20,10,3,.85), inset 0 1px 0 rgba(255,220,170,.35) !important}
+.v930-navb{color:#e9d3ae !important; text-shadow:0 1px 0 rgba(40,20,5,.5)}
+.v930-navb svg{stroke:currentColor}
+.v930-navb.on{
+  background:linear-gradient(180deg,#fff8e8 0%, #f3ddb8 100%) !important; color:#c2603a !important; text-shadow:none;
+  box-shadow:0 6px 14px -8px rgba(20,10,3,.8), inset 0 -2px 0 rgba(180,120,60,.35) !important}
+.v930-navb .dot{background:#ffd76a; box-shadow:0 0 0 2px rgba(60,36,16,.4)}
+
+/* ---------- 3. 씬 공통 — 나무 헤더 + 양피지 본문 ---------- */
+.v7-scene .v7-scene-head{
+  background:
+    repeating-linear-gradient(92deg, rgba(255,220,170,.05) 0 2px, rgba(0,0,0,0) 2px 8px),
+    linear-gradient(180deg, #7d5530 0%, #5c3b1e 100%) !important;
+  border-bottom:1px solid #2b1a0c !important;
+  box-shadow:0 6px 14px -12px rgba(20,10,3,.8)}
+.v7-scene .v7-scene-head .v7-scene-t b, .v7-scene .v7-scene-head b{color:#fff4df !important}
+.v7-scene .v7-scene-head .v7-scene-t span, .v7-scene .v7-scene-head span{color:#f0cf9a !important}
+.v7-scene .v7-back{
+  background:linear-gradient(180deg,#fff8ea,#f0dcba) !important; border:1px solid var(--v932-wood-dd) !important;
+  color:#5a3d20 !important; box-shadow:inset 0 1px 0 #fff, 0 2px 0 rgba(40,20,5,.3)}
+.v7-scene .v7-scene-head svg{stroke:#6b4a28 !important}
+.v7-scene .v7-scene-x button, .v7-scene .v7-scene-x .v9-snd, .v7-scene .v7-scene-x .icon-btn{
+  background:linear-gradient(180deg,#fff8ea,#f0dcba) !important; border:1px solid var(--v932-wood-dd) !important;
+  color:#5a3d20 !important; box-shadow:inset 0 1px 0 #fff, 0 2px 0 rgba(40,20,5,.3)}
+.v7-scene .v7-scene-x svg{stroke:#5a3d20 !important; fill:none}
+.v7-scene .muted, .v7-scene .xs.muted, .v7-scene .hub-note{color:#7a5f42 !important}
+.v7-scene[data-v930="player"], .v7-scene[data-v930="map"]{
+  background:
+    radial-gradient(120% 60% at 50% 0%, rgba(255,255,255,.55), rgba(255,255,255,0) 60%),
+    linear-gradient(180deg,#fbf2e0 0%, #f5e6cb 58%, #efdcbc 100%) !important; color:var(--v932-ink)}
+.v7-scene .v930-nav{box-shadow:0 -10px 24px -14px rgba(20,10,3,.85) !important}
+
+/* 카드·패널 공통 양피지 */
+.v930-player .v930-panel, .v930-gear-foot, .v931-rescard, .v931-career-card, .v931-growth,
+.v7-scene .v8-tr, .v7-scene .v8-rm, .v7-card, .v7-coach, .v7-scene .v7-sec + .v7-grid .v7-card{
+  border-color:rgba(122,82,48,.42) !important;
+  box-shadow:0 10px 22px -20px rgba(60,36,16,.6), inset 0 1px 0 rgba(255,255,255,.6)}
+
+/* 외형(증명사진) 화면 — 어두운 화면에서 양피지로 */
+.v7-scene .look-hero, .v7-scene .pcard{background:linear-gradient(180deg,#fffaf0,#f5e4c6) !important; color:var(--v932-ink) !important;
+  border:1.5px solid rgba(122,82,48,.5) !important; box-shadow:0 12px 26px -20px rgba(50,28,10,.7), inset 0 1px 0 #fff}
+.v7-scene .look-row{border-color:rgba(122,82,48,.3) !important; color:var(--v932-ink)}
+.v7-scene .look-row .lk{color:#7a5632 !important}
+.v7-scene .look-row .lv{color:#3f3125 !important}
+.v7-scene .look-row .lv span{color:#9a7a55 !important}
+.v7-scene .look-arrow{background:linear-gradient(180deg,#fff8ea,#eed7b4) !important; border-color:rgba(122,82,48,.5) !important; color:#5a3d20 !important}
+.v7-scene .pcard-h b{color:#5a3a1c !important}
+.v7-scene .pcard-h span{color:#b08a5c !important}
+.v7-scene .look-hint{color:#7a5a38 !important}
+.v7-scene .hub-note{color:#7a5a38 !important}
+.v7-scene .look-ctrl .btn-go.wait{background:linear-gradient(180deg,#f3e2c4,#e3caa2) !important; color:#5a3d20 !important; border-color:rgba(122,82,48,.5) !important}
+.v7-scene .look-ctrl .btn-go{background:linear-gradient(180deg,#f79a64,#e0683c) !important; color:#fff !important; border-color:#b9542d !important}
+
+/* 시트/모달 — 양피지 + 나무 테두리 */
+.overlay.dark5 .sheet, .sheet.v931-growth, .sheet.v931-idle{
+  border:2px solid var(--v932-wood) !important; border-radius:18px !important;
+  box-shadow:0 24px 50px -22px rgba(20,10,3,.8), inset 0 0 0 2px rgba(255,255,255,.55) !important}
+
+/* ---------- 4. 시합 — 나무 상단 패널 + 양피지 결정적 순간 + 도크 ---------- */
+.arena.v96-fight{background:
+  radial-gradient(120% 60% at 50% 0%, #4a321d 0%, #241a11 46%, #120d08 100%) !important}
+.arena.v96-fight .arena-top{
+  margin:calc(4px + env(safe-area-inset-top)) 6px 0; padding:5px 8px 6px; border-radius:14px;
+  background:
+    repeating-linear-gradient(92deg, rgba(255,220,170,.05) 0 2px, rgba(0,0,0,0) 2px 8px),
+    linear-gradient(180deg, #7d5530 0%, #5c3b1e 100%);
+  border:1px solid #2b1a0c; box-shadow:0 10px 22px -16px rgba(10,5,2,.9), inset 0 1px 0 rgba(255,220,170,.35)}
+.arena.v96-fight .arena-top .arena-comp, .arena.v96-fight .arena-meta, .arena.v96-fight .arena-top .vs-hud{color:#fff4df !important}
+.arena.v96-fight .arena-top .arena-meta{color:#f0cf9a !important}
+.arena.v96-fight .vs-hud b, .arena.v96-fight .vs-hud span, .arena.v96-fight .vs-hud em{color:#fff4df !important}
+.arena.v96-fight .vs-hud .bar, .arena.v96-fight .hpbar{background:rgba(20,10,4,.55) !important}
+.arena.v96-fight #hpwrap{margin:2px 0 0}
+.arena.v96-fight .stage{border-top:2px solid rgba(240,207,154,.28); border-radius:0 0 14px 14px}
+.arena.v96-fight .v96-clock{
+  background:linear-gradient(180deg,#fff8ea,#f0dcba); color:#5a3a1c; border:1.5px solid var(--v932-wood-dd);
+  box-shadow:0 6px 16px -8px rgba(10,5,2,.8)}
+.arena.v96-fight .v96-clock.low{color:#c2401b; border-color:#c2401b}
+.arena.v96-fight .v96-warn{background:linear-gradient(180deg,#fff6df,#f3d9a6); color:#4a2f14; border:1px solid rgba(122,82,48,.6)}
+.arena.v96-fight .v96-warn.danger{background:linear-gradient(180deg,#f0653f,#c23c1c); color:#fff; border-color:#7a1f0a}
+/* 결정적 순간 패널이 열려 있는 동안 라운드 시계·경고는 숨긴다(패널과 겹침 0) */
+.stage:has(.v931-decide) .v96-clock, .stage:has(.v931-decide) .v96-warn{display:none !important}
+
+/* 결정적 순간 — 양피지 패널 + 나무 테두리 부위 버튼 */
+.v931-decide-h{
+  background:linear-gradient(180deg,#fffaf0,#f4e3c3) !important; border:1.5px solid rgba(122,82,48,.65) !important;
+  box-shadow:0 12px 26px -14px rgba(20,10,3,.8), inset 0 1px 0 #fff !important}
+.v931-decide-h b{color:#b5652a !important}
+.v931-decide-h span{color:#7a5a3a !important}
+.v931-decide-bar{background:rgba(122,82,48,.22) !important}
+.v931-zone{
+  background:linear-gradient(180deg,#fff8ea,#eed9b6) !important; color:#4a2f14 !important;
+  border:1.5px solid rgba(122,82,48,.7) !important; box-shadow:0 8px 16px -8px rgba(20,10,3,.75), inset 0 1px 0 #fff !important}
+.v931-zone small{color:#8a6a45 !important}
+.v931-zone.weak{
+  background:linear-gradient(180deg,#ffd98a,#f2a34c) !important; color:#3a1e08 !important;
+  border-color:#c2401b !important; box-shadow:0 0 18px rgba(255,190,90,.75), inset 0 1px 0 rgba(255,255,255,.7) !important}
+.v931-decide-res{color:#fff1c6 !important; text-shadow:0 3px 0 rgba(60,30,10,.75), 0 8px 20px rgba(0,0,0,.6) !important}
+.v931-decide-res.bad{color:#ffd0bd !important; text-shadow:0 3px 0 rgba(90,30,10,.75), 0 8px 20px rgba(0,0,0,.6) !important}
+
+/* 무대 아래 도크 — COMBO ×N 칩을 무대 밖으로 꺼내 '턱' 버튼과 겹침 0px */
+.v932-dock{position:relative; z-index:16; flex:none; height:26px; margin:2px 10px 0;
+  display:flex; align-items:center; justify-content:flex-end; pointer-events:none}
+.v932-dock .v931-combochip{
+  position:static !important; right:auto !important; top:auto !important; opacity:0; transform:translateY(4px);
+  display:flex; align-items:baseline; gap:7px; padding:3px 10px 3px 12px; border-radius:999px;
+  background:linear-gradient(180deg,#fff6e2,#f2d9ad); border:1.5px solid var(--v932-wood-dd);
+  box-shadow:0 6px 14px -8px rgba(10,5,2,.8), inset 0 1px 0 #fff;
+  transition:opacity .16s ease-out, transform .16s ease-out}
+.v932-dock .v931-combochip.on{opacity:1; transform:none}
+.v932-dock .v931-combochip b{display:inline; font-family:var(--display); font-size:17px; font-weight:400; color:#c2401b;
+  text-shadow:0 1px 0 rgba(255,255,255,.7); margin:0}
+.v932-dock .v931-combochip.big b{font-size:20px; color:#d7441c}
+.v932-dock .v931-combochip span{display:inline; margin:0; font-family:"NanumSquareRound",var(--num); font-size:9.5px; font-weight:700;
+  color:#5a3a1c; background:rgba(122,82,48,.14); padding:1px 6px; border-radius:999px}
+.v932-dock .v931-combochip:empty{display:none}
+
+/* 하단 조작 버튼 — 나무 테두리 + 둥근 게임 폰트 */
+.arena.v96-fight .v96-panel{
+  background:linear-gradient(180deg, rgba(34,22,12,0) 0%, rgba(34,22,12,.82) 34%, rgba(26,16,8,.97) 100%) !important}
+.arena.v96-fight .v96-cap{color:#f0d9b6 !important}
+.arena.v96-fight .v96-c{box-shadow:0 7px 18px -9px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,235,200,.25), 0 0 0 1.5px rgba(66,42,20,.9)}
+.arena.v96-fight .v96-c b{font-family:"Gowun Dodum",var(--body); color:#fff3dd}
+.arena.v96-fight .v96-stick{border-color:rgba(255,224,170,.28); background:
+  radial-gradient(circle at 50% 46%, rgba(255,236,200,.12), rgba(255,220,170,.03) 56%, rgba(20,10,4,.35) 100%)}
+.arena.v96-fight .v96-knob{background:radial-gradient(circle at 40% 32%, #fff3d6, #e0b166 62%, #a97c33)}
+
+/* ---------- 5. 작은 보정 ---------- */
+.overlay .sheet .btn-go, .overlay .sheet .btn{font-family:"Gowun Dodum",var(--body)}
+.toast{font-family:"Gowun Dodum",var(--body)}
+@media (prefers-reduced-motion: reduce){.v932-dock .v931-combochip{transition:none}}
+
+</style>
+<script id="v932js">
+/* ============================================================================
+   v9.32 — 기본 바디(흰 나시 + 기본 반바지) + 완성 일러스트 의상·포즈 세트
+   ① 전신 캐릭터를 assets/v932/*.webp 완성 일러스트 한 장으로 렌더(로비·선수·외형·시합)
+      - 의상 10종: base(흰 나시 기본 바디) · t1~t5 · s1~s4  × 피부톤 3종(lt·md·dk)
+      - 포즈 4종(guard · jab · cross · weave): base · t1 · t2 × 피부톤 3종
+   ② 시합 중 공격/회피/피격/대기 상태에 따라 guard ↔ jab ↔ cross ↔ weave 실제 전환
+   ③ 결정적 순간 '턱' 버튼과 겹치던 COMBO ×N 칩을 무대 아래 도크(#v932dock)로 이동
+   ④ 외형(증명사진) 화면에 전신 미리보기 카드 추가
+   원칙: 세이브·BOX96·S.v931 그대로(새 저장 키·새 세이브 필드 없음). 표시 전용 레이어.
+   ========================================================================== */
+(function () {
+  'use strict';
+  if (window.__v932) return;
+  window.__v932 = true;
+
+  var V = window.V932 = window.V932 || { ver: '9.32.0', poseLog: [], mePose: 'idle', hold: null };
+  var U = window.V932U = window.V932U || { version: '9.32.0' };
+  V.ver = '9.32.0'; U.version = '9.32.0';
+
+  var TONES = ['lt', 'md', 'dk'];
+  var OUTFITS = ['base', 't1', 't2', 't3', 't4', 't5', 's1', 's2', 's3', 's4'];
+  var POSE_OUTFITS = { base: 1, t1: 1, t2: 1 };          /* 포즈 원화가 준비된 의상 */
+  var POSE_LIST = ['guard', 'jab', 'cross', 'weave'];
+  V.DIR = 'assets/v932/';
+  V.TONES = TONES; V.OUTFITS = OUTFITS; V.POSE_OUTFITS = POSE_OUTFITS; V.POSE_LIST = POSE_LIST;
+
+  function $(s, r) { try { return (r || document).querySelector(s); } catch (e) { return null; } }
+  function num(v) { return (typeof v === 'number' && isFinite(v)) ? v : 0; }
+  function cl(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function nowMs() { return Date.now(); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+  function toneOf(look) {
+    var sk = look && typeof look.skin === 'number' ? look.skin : 1;
+    return TONES[cl(sk | 0, 0, 2)];
+  }
+  function outfitOf(robeId) {
+    var k = (window.W92_ART && W92_ART[robeId]) || '';
+    return OUTFITS.indexOf(k) >= 0 ? k : 't1';
+  }
+  function hasPose(pose, outfit) {
+    return pose === 'idle' || (POSE_OUTFITS[outfit] === 1 && POSE_LIST.indexOf(pose) >= 0);
+  }
+  function fileUrl(name) { return V.DIR + name; }   /* miniapp-sync: fileUrl */
+  function spriteUrl(pose, outfit, tone) {
+    if (OUTFITS.indexOf(outfit) < 0) outfit = 't1';
+    if (!hasPose(pose, outfit)) pose = 'idle';
+    if (TONES.indexOf(tone) < 0) tone = 'md';
+    return fileUrl(pose + '-' + outfit + '-' + tone + '.webp');
+  }
+  U.fileUrl = fileUrl;
+  U.url = spriteUrl;
+  U.outfitOf = outfitOf;
+  U.toneOf = toneOf;
+  U.hasPose = hasPose;
+
+  /* ---------------------------------------------------------------- 스프라이트 */
+  function spriteHTML(o) {
+    o = o || {};
+    var look = o.look || (window.S && S.look) || { skin: 1 };
+    var g = o.gear || (window.S && S.gear) || {};
+    var tone = toneOf(o.skin != null ? { skin: o.skin } : look);
+    var outfit = (o.outfit && OUTFITS.indexOf(o.outfit) >= 0) ? o.outfit : outfitOf(g.robe || 'robe0');
+    var pose = o.pose || 'idle';
+    var src = spriteUrl(pose, outfit, tone);
+    var styleId = g.style || 'style0';
+    var st = {}; try { st = (typeof gearById === 'function' && gearById(styleId)) || {}; } catch (e) { }
+    var auraOn = !!st.aura;
+    var cls = 'rig art w2 v932-rig' + (auraOn ? ' aura-on' : '') + (o.cls ? ' ' + o.cls : '');
+    return '<div class="' + cls + '" data-v932="1" data-v932-outfit="' + outfit + '" data-v932-pose="' + pose +
+      '" data-v932-tone="' + tone + '" style="--aura:' + (st.aura || '#ffc963') + '">' +
+      '<div class="art-back"><i class="aura-fill"></i><i class="aura-ring"></i><i class="aura-dust"></i></div>' +
+      '<div class="art-anim"><img class="v932-fig" src="' + src + '" alt="' + esc(o.alt || '') + '" draggable="false"></div>' +
+      (o.shadow === false ? '' : '<span class="art-shadow"></span>') + '</div>';
+  }
+  U.sprite = spriteHTML;
+
+  /* artOf 래퍼 — 주인공 전신(assets/hero-sd.png)만 v9.32 완성 일러스트로 교체.
+     상대(opp-a·rival) 단일 그림은 원래 artOf 그대로 둔다. */
+  if (typeof window.artOf === 'function' && !window.artOf.__v932) {
+    var _artOf = window.artOf;
+    var art932 = function (o) {
+      o = o || {};
+      var src = o.src || 'assets/hero-sd.png';
+      if (src === 'assets/hero-sd.png' && !o.noWear) {
+        return spriteHTML({ look: o.look, gear: o.gear, pose: o.pose, alt: o.alt, cls: o.cls, shadow: o.shadow, skin: o.skin });
+      }
+      return _artOf.apply(this, arguments);
+    };
+    art932.__v932 = true;
+    window.artOf = art932;
+    /* 첫 로드 때 이미 그려진 타이틀 화면도 새 일러스트로 다시 그린다(이후 호출과 동일) */
+    try { if (window.G2 && G2.view === 'title' && typeof window.renderTitle === 'function') window.renderTitle(); } catch (e) { }
+  }
+
+  /* ---------------------------------------------------------------- 외형 화면 전신 미리보기 */
+  if (typeof window.lookEditorHTML === 'function' && !window.lookEditorHTML.__v932) {
+    var _le = window.lookEditorHTML;
+    var le932 = function (opts) {
+      var h = _le.apply(this, arguments);
+      try {
+        var t = (typeof lookTarget === 'function' ? lookTarget() : null) || {};
+        var lk = t.look || (window.S && S.look) || { skin: 1 };
+        var g = (window.S && S.gear) || {};
+        h += '<div class="v932-lookcard" data-v932-lookcard="1">' +
+          '<div class="v932-lookcard-t"><b>전신 미리보기</b><span>v9.32 일러스트 · 피부톤 반영</span></div>' +
+          '<div class="v932-lookcard-rig">' + spriteHTML({ look: lk, gear: g, alt: '전신 미리보기' }) + '</div>' +
+          '</div>';
+      } catch (e) { }
+      return h;
+    };
+    le932.__v932 = true;
+    window.lookEditorHTML = le932;
+  }
+
+  /* ---------------------------------------------------------------- 시합 포즈 전환 */
+  function meRig() { var f = document.getElementById('fme'); return f ? f.querySelector('.v932-rig') : null; }
+  V.meRig = meRig;
+
+  function setMeSprite(pose) {
+    var rig = meRig(); if (!rig) return false;
+    var outfit = rig.getAttribute('data-v932-outfit') || 't1';
+    var tone = rig.getAttribute('data-v932-tone') || 'md';
+    var eff = hasPose(pose, outfit) ? pose : 'idle';
+    var img = rig.querySelector('.v932-fig'); if (!img) return false;
+    var url = spriteUrl(eff, outfit, tone);
+    var prev = rig.getAttribute('data-v932-pose');
+    if (prev !== eff || img.getAttribute('src') !== url) {
+      rig.setAttribute('data-v932-pose', eff);
+      img.setAttribute('src', url);
+      if (prev && prev !== eff) {
+        rig.classList.remove('pose-pop'); void rig.offsetWidth; rig.classList.add('pose-pop');
+      }
+      V.poseLog.push({ pose: eff, want: pose, at: nowMs() });
+      if (V.poseLog.length > 80) V.poseLog.shift();
+    }
+    V.mePose = eff;
+    return true;
+  }
+  V.setMeSprite = setMeSprite;
+
+  function currentPose() {
+    var t = nowMs();
+    if (V.hold && V.hold.until > t) return V.hold.pose;
+    var R = window.V96 && V96.R;
+    if (window.V96 && V96.live && R && !R.over) {
+      if (V96.duckOn || (R.me && R.me.weaveT > R.w)) return 'weave';
+      var p = R.me && R.me.punch;
+      if (p && !p.done) return p.cmd === 'jab' ? 'jab' : 'cross';
+      return 'guard';
+    }
+    return 'guard';
+  }
+  U.currentPose = currentPose;
+
+  /* v8Move 래퍼 — 주먹·스텝 즉시 포즈 스프라이트 교체 + 기록 */
+  if (typeof window.v8Move === 'function' && !window.v8Move.__v932) {
+    var _mv = window.v8Move;
+    var mv932 = function (hostId, act, ms) {
+      var r = _mv.apply(this, arguments);
+      try {
+        if (hostId === 'fme' && document.getElementById('fme')) {
+          var t = nowMs(), dur = Math.max(120, num(ms) || 0);
+          if (act === 'jab') { V.hold = { pose: 'jab', until: t + Math.min(520, Math.max(260, dur)) }; setMeSprite('jab'); }
+          else if (act === 'hook' || act === 'upper' || act === 'counter') { V.hold = { pose: 'cross', until: t + Math.min(560, Math.max(300, dur)) }; setMeSprite('cross'); }
+          else if (act === 'step' || act === 'weave') { V.hold = { pose: 'weave', until: t + 300 }; setMeSprite('weave'); }
+          else if (act === 'guard' || act === 'hurt' || act === 'block') { V.hold = null; setMeSprite('guard'); }
+          V.lastMove = { host: hostId, act: act, at: t };
+        }
+      } catch (e) { }
+      return r;
+    };
+    mv932.__v932 = true;
+    window.v8Move = mv932;
+  }
+
+  /* 포즈 폴러 — 상태(가드·잽·크로스·위빙)에 맞춰 50ms 마다 확인 (변할 때만 DOM 갱신) */
+  var lastPre = '';
+  function preloadPoses(rig) {
+    var outfit = rig.getAttribute('data-v932-outfit') || 't1';
+    var tone = rig.getAttribute('data-v932-tone') || 'md';
+    var key = outfit + ':' + tone;
+    if (key === lastPre) return;
+    lastPre = key;
+    POSE_LIST.forEach(function (p) {
+      if (!hasPose(p, outfit)) return;
+      try { var im = new Image(); im.src = spriteUrl(p, outfit, tone); } catch (e) { }
+    });
+  }
+  function tick() {
+    try {
+      var rig = meRig(); if (!rig) return;
+      preloadPoses(rig);
+      var want = currentPose();
+      if (rig.getAttribute('data-v932-pose') !== want || V.mePose !== want) setMeSprite(want);
+    } catch (e) { }
+  }
+  try { setInterval(tick, 50); } catch (e) { }
+  U.tick = tick;
+
+  /* ---------------------------------------------------------------- COMBO 칩 → 무대 아래 도크 */
+  function dockEl() {
+    var st = document.getElementById('stage'); if (!st || !st.parentNode) return null;
+    var d = document.getElementById('v932dock');
+    if (!d) {
+      d = document.createElement('div');
+      d.id = 'v932dock'; d.className = 'v932-dock'; d.setAttribute('data-v932-dock', '1');
+    }
+    if (d.previousElementSibling !== st) st.parentNode.insertBefore(d, st.nextSibling);
+    return d;
+  }
+  U.dockEl = dockEl;
+
+  if (window.V931 && typeof V931.popCombo === 'function' && !V931.popCombo.__v932) {
+    var pop932 = function (stage, dmg, combo, total) {
+      if (!stage) return;
+      var el = document.createElement('div');
+      var c = Math.min(5, Math.max(1, combo || 1));
+      el.className = 'v931-cpop c' + c;
+      el.setAttribute('data-v931-cpop', String(c));
+      el.setAttribute('data-combo', String(combo));
+      el.style.left = (54 + Math.random() * 14) + '%';
+      el.style.top = (36 + (combo % 3) * 9 - Math.min(combo, 5) * 2) + '%';
+      el.style.fontSize = (20 + Math.min(combo, 6) * 6) + 'px';
+      el.style.setProperty('--r', (Math.random() * 14 - 7).toFixed(1) + 'deg');
+      el.innerHTML = '-' + dmg + (combo >= 2 ? '<small> ×' + combo + '</small>' : '');
+      stage.appendChild(el);
+      setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 700);
+      /* v9.32 — 칩은 무대 밖 도크에 둔다(결정적 순간 부위 버튼과 겹침 0px) */
+      var dock = dockEl();
+      var chip = dock ? dock.querySelector('.v931-combochip') : null;
+      if (!chip && dock) {
+        chip = document.createElement('div'); chip.className = 'v931-combochip';
+        chip.setAttribute('data-v931-combochip', '1'); dock.appendChild(chip);
+      }
+      if (chip) {
+        chip.innerHTML = '<b>COMBO ×' + combo + '</b><span>누적 ' + total + ' DMG</span>';
+        chip.classList.add('on'); chip.classList.toggle('big', combo >= 4);
+        clearTimeout(V.comboChipTimer);
+        V.comboChipTimer = setTimeout(function () { chip.classList.remove('on'); }, 1800);
+      }
+      try {
+        if (Array.isArray(V931.fxLog)) {
+          V931.fxLog.push({ k: 'cpop', dmg: dmg, combo: combo, total: total, at: nowMs() });
+          if (V931.fxLog.length > 120) V931.fxLog.shift();
+        }
+      } catch (e) { }
+    };
+    pop932.__v932 = true;
+    V931.popCombo = pop932;
+    V.popCombo = pop932;
+  }
+
+  /* 디버그·테스트용 */
+  U.poseLog = function () { return V.poseLog.slice(); };
+  U.resetPoseLog = function () { V.poseLog.length = 0; };
+  U.state = function () {
+    var rig = meRig();
+    return rig ? { pose: rig.getAttribute('data-v932-pose'), outfit: rig.getAttribute('data-v932-outfit'), tone: rig.getAttribute('data-v932-tone'),
+      src: (rig.querySelector('.v932-fig') || {}).getAttribute ? rig.querySelector('.v932-fig').getAttribute('src') : '' } : null;
+  };
+})();
+
+</script>
+<!-- V932E -->
+
 <!-- V993DE -->
 
 </body>

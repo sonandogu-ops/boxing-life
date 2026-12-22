@@ -588,7 +588,8 @@ test('v9.31-8 시합 모션·이펙트: 돌진/스텝/넉백 + 궤적 아크 + �
       V931.combo = 0; V931.comboDmg = 0; V931.lastHitAt = 0;
       popText(st, '-6', '', 64, 60); popText(st, '-9', '', 64, 60); popText(st, '-13', '', 64, 60);
       const pops = [...document.querySelectorAll('#stage .v931-cpop')];
-      const chip = document.querySelector('#stage .v931-combochip');
+      /* v9.32 — COMBO 칩은 무대 아래 도크(#v932dock)로 이동(결정적 순간 부위 버튼과 겹침 0px) */
+      const chip = document.querySelector('#v932dock .v931-combochip') || document.querySelector('.v931-combochip');
       return {
         n: pops.length, combos: pops.map(p => p.getAttribute('data-combo')),
         fs: pops.map(p => parseFloat(getComputedStyle(p).fontSize)),
