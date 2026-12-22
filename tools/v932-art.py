@@ -1,9 +1,15 @@
 #!/usr/bin/env python3
 """v9.32 — 기본 바디·의상·포즈 완성 일러스트 → assets/v932/*.webp 스프라이트 빌드.
 
-원본(864×1152 크림 배경 PNG)을 지우고(테두리 플러드필 + 가장자리 디프린지),
+원본(864×1152 크림 배경 PNG)을 지우고(테두리 플러드필 + 닫힌 배경 구멍 시드 제거 + 가장자리 디프린지),
 고정 캔버스로 잘라 600px 높이 WebP 로 줄인다. 피부톤 lt·dk 는 기본 3종
 (gen-base-lt/md/dk)에서 얻은 피부 팔레트 변환으로 md 원화에서 만든다.
+
+닫힌 배경 구멍(겨드랑이~옆구리 팔-몸통 사이, 뻗은 팔 안쪽, 다리 사이, 로브 슬릿, 왕관 틈)은
+원화별 좌표 시드(HOLE_SEEDS, 원본 864×1152 좌표)로만 뚫는다 — 시드가 없는 흰 나시·양말·신발·
+유니폼·흰 줄무늬·눈 흰자·후드끈은 절대 지워지지 않는다(오탐 0). 시드에서 시작한 영역 성장은
+TGROW 색 문턱까지 넓히되, 다른 투명/불투명 구성요소(흰 옷·눈·피부)와 테두리에 닿은 배경은
+건드리지 못하게 막아 원화가 바뀌어도 흰 옷으로 번지지 않는다.
 
 사용:
   python3 tools/v932-art.py --raw-lt downloads/boxing-v932-base-body/raw \
@@ -35,9 +41,62 @@ def dilate(mask, n=1):
     return m
 
 
-def key_bg(path, T=22, FEATHER=2):
+# 닫힌 배경 구멍 시드 (원본 864×1152 좌표). 각 점이 속한 '테두리와 안 닿은 배경색 연결요소'만 뚫는다.
+# 절대 시드하지 말 것: 흰 민소매 나시(몸통·어깨끈), 흰 양말, 흰 신발·끈, 흰 반바지·유니폼(t3·s1),
+#   흰 줄무늬(t2·s1·t3 몸판·반바지 옆선), 눈 흰자, 후드 끈.
+HOLE_SEEDS = {
+    # 기본 바디(흰 나시 + 반바지) — 좌우 팔-몸통 사이
+    'gen-base-lt-v1.png': [(333, 663), (548, 708)],
+    'gen-base-md-v1.png': [(333, 663), (548, 708)],
+    'gen-base-dk-v1.png': [(333, 663), (548, 708)],
+    # 회색 후드 t1 — 왼쪽 겨드랑이(위 가는 틈 + 아래 구멍), 오른쪽 팔-몸통
+    'gen-outfit-t1-v1.png': [(335, 630), (330, 690), (551, 710)],
+    # 네이비 탱크 t2 — 왼쪽 겨드랑이, 오른쪽 팔-몸통(위·아래)
+    'gen-outfit-t2-v1.png': [(338, 649), (536, 664), (549, 715)],
+    # 아마추어 유니폼 t3 — 좌우 팔-몸통
+    'gen-outfit-t3-v1.png': [(337, 651), (545, 698)],
+    # 블랙 로브 t4 — 닫힌 틈 없음
+    'gen-outfit-t4-v1.png': [],
+    # 챔피언 골드 로브 t5 — 좌우 팔-몸통 + 왕관 왼쪽 뾰족이와 머리 사이 틈
+    'gen-outfit-t5-v1.png': [(334, 652), (550, 704), (372, 112)],
+    # 태극 국가대표 s1 — 좌우 팔-몸통(위·아래)
+    'gen-outfit-s1-v1.png': [(337, 651), (536, 664), (549, 715)],
+    # 네온 사이버 s2 — 왼쪽 겨드랑이(위 틈 + 아래 구멍), 오른쪽 팔-몸통
+    'gen-outfit-s2-v1.png': [(334, 688), (340, 625), (548, 714)],
+    # 스트릿 카모 s3 — 왼쪽 겨드랑이(위 틈 + 아래 구멍), 오른쪽 팔-몸통
+    'gen-outfit-s3-v1.png': [(328, 696), (338, 624), (552, 723)],
+    # 다크 레전드 s4 — 로브 소매와 몸판 사이 슬릿(위·아래) + 왼쪽 머리카락·모피 깃 사이 틈
+    'gen-outfit-s4-v1.png': [(324, 680), (337, 636), (357, 398)],
+    # 포즈 base — 가드(주먹-머리 사이), 잽(다리 사이), 크로스(뻗은 팔 아래 겨드랑이)
+    'gen-pose-guard-v2.png': [(525, 451)],
+    'gen-pose-jab-v1.png': [(420, 945)],
+    'gen-pose-weave-v1.png': [],
+    'gen-pose-cross-v1.png': [(334, 502)],
+    # 포즈 t1 — 위빙 왼쪽 글러브와 얼굴·옷깃 사이
+    'gen-pose-t1-guard-v1.png': [],
+    'gen-pose-t1-jab-v1.png': [],
+    'gen-pose-t1-cross-v1.png': [],
+    'gen-pose-t1-weave-v1.png': [(296, 545)],
+    # 포즈 t2 — 위빙 턱·오른쪽 글러브 사이
+    'gen-pose-t2-guard-v1.png': [],
+    'gen-pose-t2-jab-v1.png': [],
+    'gen-pose-t2-cross-v1.png': [],
+    'gen-pose-t2-weave-v1.png': [(588, 562)],
+}
+
+
+# 포즈 jab 은 발밑에 그림자를 그린 원화라, 다리 사이 배경을 뚫을 때 그 그림자(연회색 그라데이션)까지
+# 같이 걷어낸다(다른 포즈·로비에는 그림자가 없어 같은 규칙으로는 안 넓힌다).
+TGROW_BY_IMAGE = {
+    'gen-pose-jab-v1.png': 180,
+}
+
+
+def key_bg(path, T=22, FEATHER=2, TGROW=44, apply_holes=True):
     """크림 배경 → 투명 RGBA. 테두리에서 플러드필(닫힌 흰 나시·양말은 안 들어간다),
+    원화별 HOLE_SEEDS 가 있으면 그 연결요소(닫힌 배경 구멍)만 뚫는다.
     가장자리 띠는 가까운 '핵심' 픽셀 색과의 비율로 알파를 정하고 배경색을 빼서 디프린지."""
+    TGROW = TGROW_BY_IMAGE.get(os.path.basename(path), TGROW)
     a = np.asarray(Image.open(path).convert('RGB')).astype(np.float32)
     h, w, _ = a.shape
     border = np.concatenate([a[:8].reshape(-1, 3), a[-8:].reshape(-1, 3), a[:, :8].reshape(-1, 3), a[:, -8:].reshape(-1, 3)])
@@ -60,6 +119,31 @@ def key_bg(path, T=22, FEATHER=2):
         if y < h - 1 and passable[y + 1, x] and not bgmask[y + 1, x]: bgmask[y + 1, x] = True; dq.append((y + 1, x))
         if x > 0 and passable[y, x - 1] and not bgmask[y, x - 1]: bgmask[y, x - 1] = True; dq.append((y, x - 1))
         if x < w - 1 and passable[y, x + 1] and not bgmask[y, x + 1]: bgmask[y, x + 1] = True; dq.append((y, x + 1))
+    # 닫힌 배경 구멍: 시드가 속한 '테두리와 안 닿은 배경색 연결요소'만 TGROW 문턱까지 넓혀 뚫는다.
+    # 번짐 방지: 테두리 배경과 시드하지 않은 구성요소(흰 옷·눈·피부 등) 픽셀은 통과 금지.
+    seeds = HOLE_SEEDS.get(os.path.basename(path), []) if apply_holes else []
+    if seeds:
+        lbl, n = ndi.label(passable, np.ones((3, 3)))
+        border_labels = set(np.unique(lbl[bgmask]).tolist()) - {0}
+        seed_labels = set()
+        for sx, sy in seeds:
+            l = int(lbl[sy, sx])
+            if l == 0 or l in border_labels:
+                raise RuntimeError('hole seed %s(%d,%d) must sit inside an enclosed bg-colored component' % (os.path.basename(path), sx, sy))
+            seed_labels.add(l)
+        pass_lbl = lbl > 0
+        forbidden = pass_lbl & ~np.isin(lbl, list(seed_labels))
+        allowed = (dist < TGROW) & ~forbidden
+        dq = deque()
+        for sx, sy in seeds:
+            if allowed[sy, sx] and not bgmask[sy, sx]:
+                bgmask[sy, sx] = True; dq.append((sy, sx))
+        while dq:
+            y, x = dq.popleft()
+            if y > 0 and allowed[y - 1, x] and not bgmask[y - 1, x]: bgmask[y - 1, x] = True; dq.append((y - 1, x))
+            if y < h - 1 and allowed[y + 1, x] and not bgmask[y + 1, x]: bgmask[y + 1, x] = True; dq.append((y + 1, x))
+            if x > 0 and allowed[y, x - 1] and not bgmask[y, x - 1]: bgmask[y, x - 1] = True; dq.append((y, x - 1))
+            if x < w - 1 and allowed[y, x + 1] and not bgmask[y, x + 1]: bgmask[y, x + 1] = True; dq.append((y, x + 1))
     band = dilate(bgmask, FEATHER) & ~bgmask
     core = ~bgmask & ~band
     ind = ndi.distance_transform_edt(~core, return_distances=False, return_indices=True)
@@ -107,13 +191,20 @@ def main():
     base_dk = load(os.path.join(raw, 'gen-base-dk-v1.png'))
 
     # 피부 마스크 = lt 편집본에서 색이 바뀐 픽셀 (기본 3종은 실루엣·프레임 동일)
-    diff = np.abs(base_md[..., :3] - base_lt[..., :3]).sum(2)
-    skin_geo = (base_md[..., 3] > 128) & (diff > 18)
+    # 팔레트/마스크는 '닫힌 구멍을 뚫기 전' 키잉에서 뽑는다 — 승인된 기존 lt·dk 톤 변환과 픽셀 단위로 같게 유지.
+    p_md = os.path.join(raw, 'gen-base-md-v1.png')
+    p_lt = os.path.join(raw, 'gen-base-lt-v1.png')
+    p_dk = os.path.join(raw, 'gen-base-dk-v1.png')
+    nh_md = key_bg(p_md, apply_holes=False)
+    nh_lt = key_bg(p_lt, apply_holes=False)
+    nh_dk = key_bg(p_dk, apply_holes=False)
+    diff = np.abs(nh_md[..., :3] - nh_lt[..., :3]).sum(2)
+    skin_geo = (nh_md[..., 3] > 128) & (diff > 18)
 
     # 피부 팔레트(md→lt / md→dk 색 델타) — KD-tree 최근접
-    col = base_md[skin_geo][:, :3].round().astype(np.int32)
-    dl = base_lt[skin_geo][:, :3] - base_md[skin_geo][:, :3]
-    dd = base_dk[skin_geo][:, :3] - base_md[skin_geo][:, :3]
+    col = nh_md[skin_geo][:, :3].round().astype(np.int32)
+    dl = nh_lt[skin_geo][:, :3] - nh_md[skin_geo][:, :3]
+    dd = nh_dk[skin_geo][:, :3] - nh_md[skin_geo][:, :3]
     key = (col[:, 0] // 2) * 65536 + (col[:, 1] // 2) * 256 + (col[:, 2] // 2)
     uniq, inv = np.unique(key, return_inverse=True)
     n = len(uniq)
