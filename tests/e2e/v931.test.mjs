@@ -211,17 +211,16 @@ test('v9.31-2 거처 업그레이드: 고시원→반지하→원룸→아파트
     assert.equal(room.legacyHidden, 'none', '옛 방 카드는 거처 카드로 대체');
     await p.evaluate(() => { v7Back(); }); await p.waitForTimeout(500);
 
-    /* 진행률 100% + 이사비 충분 → 달 마감에서 자동 승급 */
+    /* v9.37: 집은 부동산 화면 하나로 통일 — 달이 넘어가도 이사비가 저절로 빠지지 않는다 */
     const c = await p.evaluate(() => {
       S.money = 600000; S.v931.resProg = 80; S.v931.res = 1; S.v910 = S.v910 || {}; S.v910.idle = 0;
       S.ap = 0; S.flags.confirmEnd = true; endMonth(); closeSheet();
       return { res: S.v931.res, name: V931U.resInfo().cur.name, prog: S.v931.resProg, money: S.money };
     });
-    assert.equal(c.res, 2, '진행률 100% + 이사비 충분 → 자동 승급');
-    assert.equal(c.name, '원룸');
-    assert.equal(c.prog, 0, '승급 후 진행률 초기화');
-    /* 이사비 450,000 차감 + 그 달 살림(수입−지출) 반영 */
-    assert.ok(c.money <= 600000 - 450000 + 40000 && c.money >= 600000 - 450000 - 40000, '원룸 이사비 450,000 차감: ' + c.money);
+    assert.equal(c.res, 1, '자동 승급 없음 · 올려 둔 단계는 그대로');
+    assert.equal(c.name, '반지하');
+    /* 그 달 살림(수입−지출)만 반영 */
+    assert.ok(c.money <= 600000 + 40000 && c.money >= 600000 - 40000, '이사비 자동 차감 없음: ' + c.money);
     assert.deepEqual(g.errors, []);
   });
 });

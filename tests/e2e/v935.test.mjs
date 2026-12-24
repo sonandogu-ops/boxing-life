@@ -208,6 +208,7 @@ test('v9.35-5 매달 동기: 곁에 두기 파트너 등급×호감도로 기존
   const r = await p.evaluate(() => {
     const o = {};
     S.age = 22; S.v933.style = ''; S.love = null; S.married = false; S.injury = 0; S.ended = false; S.v933.partner = ''; S.v933.owned = {};
+    S.v937.home = { tier: 1, region: 'local', kind: '월세', own: 0, rent: 0, paid: 0, at: 0 };   /* v9.37: 집의 월 동기(원룸 +2)를 빼고 파트너 몫만 잰다 */
     const run = fn => { S.motiv = 50; S.fatigue = 10; S.ap = 0; fn(); const m = S.months; endMonth(); return { dm: S.months - m, motiv: S.motiv }; };
     o.base = run(() => { });
     S.v933.owned['s-01'] = { n: 1, aff: 0, at: 0 }; S.v933.partner = 's-01'; o.s0 = run(() => { });

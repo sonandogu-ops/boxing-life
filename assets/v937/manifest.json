@@ -1,0 +1,170 @@
+{
+ "version": "v9.37",
+ "schema": 1,
+ "generatedAt": "2026-12-24",
+ "basePath": "assets/v937/",
+ "note": "v9.37 집안·부동산(월세/보증금/전세/매매 + 지역별 집값 배율) — 집 안 실내 5단계·건물 밖 외관 5단계 일러스트. 이 manifest가 기준이며 파일명·경로 변경 금지. 무문자·인물 없음, 실내는 하단 1/3이 캐릭터 자리. 시안 시트: downloads/boxing-v937-housing-art/01-interiors-5tiers.png, 02-exteriors-5tiers.png",
+ "designWidth": 390,
+ "designHeight": 844,
+ "references": {
+  "interiorSheet": "downloads/boxing-v937-housing-art/01-interiors-5tiers.png",
+  "exteriorSheet": "downloads/boxing-v937-housing-art/02-exteriors-5tiers.png"
+ },
+ "interiors": [
+  {
+   "tier": 1,
+   "id": "banjiha",
+   "name": "반지하",
+   "file": "interior-1-banjiha.webp",
+   "size": [
+    540,
+    960
+   ],
+   "bytes": 68768,
+   "format": "webp",
+   "ratio": "9:16",
+   "role": "반지하 — 반쯤 올라간 작은 창, 장판·이불·낡은 샌드백·빨간 글러브. 하단 1/3은 캐릭터가 설 수 있게 비워 둔 구도"
+  },
+  {
+   "tier": 2,
+   "id": "oneroom",
+   "name": "원룸",
+   "file": "interior-2-oneroom.webp",
+   "size": [
+    540,
+    960
+   ],
+   "bytes": 66230,
+   "format": "webp",
+   "ratio": "9:16",
+   "role": "원룸 — 화이트·우드, 햇살 드는 창, 침대·책상(빈 화면 노트북)·글러브"
+  },
+  {
+   "tier": 3,
+   "id": "officetel",
+   "name": "오피스텔",
+   "file": "interior-3-officetel.webp",
+   "size": [
+    540,
+    960
+   ],
+   "bytes": 69376,
+   "format": "webp",
+   "ratio": "9:16",
+   "role": "오피스텔 — 도심 노을 통창, 간접조명, 트레이닝 매트·줄넘기·덤벨"
+  },
+  {
+   "tier": 4,
+   "id": "apartment",
+   "name": "아파트",
+   "file": "interior-4-apartment.webp",
+   "size": [
+    540,
+    960
+   ],
+   "bytes": 66976,
+   "format": "webp",
+   "ratio": "9:16",
+   "role": "아파트 — 우드 마루 거실, 발코니로 강·공원, 트로피 선반"
+  },
+  {
+   "tier": 5,
+   "id": "penthouse",
+   "name": "펜트하우스",
+   "file": "interior-5-penthouse.webp",
+   "size": [
+    540,
+    960
+   ],
+   "bytes": 70514,
+   "format": "webp",
+   "ratio": "9:16",
+   "role": "펜트하우스 — 한강뷰 파노라마 통창, 대리석·다크 우드·샹들리에, 챔피언 벨트 진열대"
+  }
+ ],
+ "exteriors": [
+  {
+   "tier": 1,
+   "id": "banjiha",
+   "name": "반지하",
+   "file": "exterior-1-banjiha.webp",
+   "size": [
+    512,
+    512
+   ],
+   "bytes": 29908,
+   "format": "webp",
+   "ratio": "1:1",
+   "role": "골목길 낡은 벽돌 다세대 반지하 입구(노을빛)"
+  },
+  {
+   "tier": 2,
+   "id": "oneroom",
+   "name": "원룸",
+   "file": "exterior-2-oneroom.webp",
+   "size": [
+    512,
+    512
+   ],
+   "bytes": 29238,
+   "format": "webp",
+   "ratio": "1:1",
+   "role": "깔끔한 동네 3층 소형 원룸 빌라"
+  },
+  {
+   "tier": 3,
+   "id": "officetel",
+   "name": "오피스텔",
+   "file": "exterior-3-officetel.webp",
+   "size": [
+    512,
+    512
+   ],
+   "bytes": 29408,
+   "format": "webp",
+   "ratio": "1:1",
+   "role": "유리 외벽 모던 오피스텔 빌딩(도심 노을)"
+  },
+  {
+   "tier": 4,
+   "id": "apartment",
+   "name": "아파트",
+   "file": "exterior-4-apartment.webp",
+   "size": [
+    512,
+    512
+   ],
+   "bytes": 29680,
+   "format": "webp",
+   "ratio": "1:1",
+   "role": "공원·연못·놀이터가 어우러진 고층 아파트 단지"
+  },
+  {
+   "tier": 5,
+   "id": "penthouse",
+   "name": "펜트하우스",
+   "file": "exterior-5-penthouse.webp",
+   "size": [
+    512,
+    512
+   ],
+   "bytes": 28158,
+   "format": "webp",
+   "ratio": "1:1",
+   "role": "한강·도시 야경·다리, 금빛 왕관의 랜드마크 초고층 타워"
+  }
+ ],
+ "totalBytes": 488256,
+ "files": {
+  "exterior-1-banjiha.webp": 29908,
+  "exterior-2-oneroom.webp": 29238,
+  "exterior-3-officetel.webp": 29408,
+  "exterior-4-apartment.webp": 29680,
+  "exterior-5-penthouse.webp": 28158,
+  "interior-1-banjiha.webp": 68768,
+  "interior-2-oneroom.webp": 66230,
+  "interior-3-officetel.webp": 69376,
+  "interior-4-apartment.webp": 66976,
+  "interior-5-penthouse.webp": 70514
+ }
+}
