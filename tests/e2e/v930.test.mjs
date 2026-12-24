@@ -293,13 +293,14 @@ test('v9.30-4 선수 화면: 장비/스킬/스킨 3탭 + 기본 능력치·초�
     assert.equal(base.panel, 'gear');
     assert.equal(base.rows.length, 5, '능력치 5종');
     assert.deepEqual(base.rows.map(r => r.k), ['pow', 'spd', 'sta', 'tec', 'def']);
-    assert.equal(base.rows[0].v, '18'); assert.equal(base.rows[0].t, '18');
+    /* v9.38 — 새 인생은 싸우는 방식 보정으로 시작한다(기본값 올라운더: 다섯 능력치 +1) */
+    assert.equal(base.rows[0].v, '19'); assert.equal(base.rows[0].t, '19');
     assert.ok(base.rows.every(r => Number(r.t) === Number(r.v)), '장비 보너스 0이면 기본=합계');
     assert.equal(base.radar, true, '레이더 차트');
     assert.ok(base.polys >= 4 && base.labels.includes('파워') && base.labels.length === 5, '레이더 5축');
     assert.ok(base.legacyExists, '기존 선수 카드 DOM(.v9p·.v922-card·.v9p-photo) 유지');
     assert.ok(base.legacyCase > 5, '숨긴 상세 카드도 innerText 로 읽힌다(기존 테스트 호환): ' + base.legacyCase);
-    assert.match(base.sum, /기본.*71.*장비.*0.*합계.*71/s, '기본/장비/합계 분리 표기: ' + base.sum.replace(/\n/g, ' '));
+    assert.match(base.sum, /기본.*76.*장비.*0.*합계.*76/s, '기본/장비/합계 분리 표기: ' + base.sum.replace(/\n/g, ' '));
 
     // 장비 장착 → 초록색 장비 보너스 분리 표기
     await p.evaluate(() => {
@@ -320,11 +321,11 @@ test('v9.30-4 선수 화면: 장비/스킬/스킨 3탭 + 기본 능력치·초�
       };
     });
     assert.equal(eq.tot.pow, 5); assert.equal(eq.tot.tec, 5); assert.equal(eq.tot.spd, 4); assert.equal(eq.tot.sta, 3); assert.equal(eq.tot.def, 2);
-    assert.equal(eq.pow.v, '18'); assert.equal(eq.pow.gr, '+5'); assert.equal(eq.pow.t, '23');
+    assert.equal(eq.pow.v, '19'); assert.equal(eq.pow.gr, '+5'); assert.equal(eq.pow.t, '24');
     assert.equal(eq.pow.grColor.replace(/\s/g, ''), 'rgb(47,158,95)', '장비 보너스 초록색');
     assert.notEqual(eq.pow.grDisp, 'none', '장비 보너스 표시');
-    assert.equal(eq.tec.t, '20'); assert.equal(eq.spd.t, '18'); assert.equal(eq.sta.t, '15'); assert.equal(eq.def.t, '14');
-    assert.match(eq.sum, /기본.*71.*장비.*19.*합계.*90/s, '합계 = 기본 71 + 장비 19 = 90: ' + eq.sum.replace(/\n/g, ' '));
+    assert.equal(eq.tec.t, '21'); assert.equal(eq.spd.t, '19'); assert.equal(eq.sta.t, '16'); assert.equal(eq.def.t, '15');
+    assert.match(eq.sum, /기본.*76.*장비.*19.*합계.*95/s, '합계 = 기본 76 + 장비 19 = 95: ' + eq.sum.replace(/\n/g, ' '));
     assert.ok(eq.chips.length >= 4 && eq.chips.some(c => /파워 \+5/.test(c)), '장비 보너스 합계 칩: ' + eq.chips.join(','));
     assert.ok(eq.slotChips.some(c => /파워 \+3/.test(c)), '글러브 칸 초록 보너스: ' + eq.slotChips.join(','));
 
