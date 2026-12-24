@@ -1,0 +1,101 @@
+/* v9.37 — 집안 · 부동산: v9.36 다크 우드 + 브라스 위에 외관 그림을 얹는다 */
+
+/* ---------- 로비: 지금 사는 집의 실내 ---------- */
+.v7-lobby .v937-in{position:absolute; inset:0; z-index:0; overflow:hidden; background:#1c130c; pointer-events:none}
+.v7-lobby .v937-in img{width:100%; height:100%; object-fit:cover; object-position:50% 100%; display:block; filter:brightness(.86) saturate(1.02)}
+/* 위(HUD) · 왼쪽 위(말풍선) · 아래(독)는 어둡게, 인물이 서는 가운데는 밝게 */
+.v7-lobby[data-v937][data-v932l="1"] .v7-vig{background:
+  linear-gradient(180deg,rgba(14,9,5,.72) 0%,rgba(14,9,5,.36) 15%,rgba(14,9,5,.06) 32%,rgba(14,9,5,0) 54%,rgba(14,9,5,.3) 68%,rgba(12,8,4,.86) 86%,rgba(10,6,2,.96) 100%),
+  radial-gradient(110% 74% at 50% 48%,rgba(0,0,0,0) 48%,rgba(8,5,2,.5) 100%)}
+.v7-lobby[data-v937][data-v932l="1"] .v7-glow{opacity:.55}
+.v7-lobby[data-v937][data-v932l="1"] .v7-floor{height:24px; transform:translateX(-50%); margin-left:19px}
+
+/* 거처 칩: 집 이름 · 지역 · 계약. 자동 승급 진행률은 더 쓰지 않는다 */
+.v7-lobby[data-v937] .v931-resbar .v931-res-track, .v7-lobby[data-v937] .v931-resbar .v931-res-pct{display:none !important}
+.v7-lobby[data-v937] .v937-chip{order:3; flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:11px; line-height:1.3; color:#6b4a28}
+.v7-lobby[data-v937] .v937-go{order:6; flex:none; font-style:normal; font-size:11px; line-height:1; color:#a03a10}
+
+/* ---------- 공통 조각 ---------- */
+.v937, .v937-sheet{color:#fff4e0}
+.v937{display:grid; gap:9px}
+.v937-h{display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin-top:5px}
+.v937-h b{font-family:var(--display); font-weight:400; font-size:16px; color:#fff6e4}
+.v937-h span{font-size:12px; color:#ffd48a}
+.v937-note{margin:0; font-size:11.5px; line-height:1.5; color:#d8c6ab}
+.v937-k{flex:none; display:inline-block; padding:2px 7px; border-radius:7px; font-style:normal; font-size:11px; line-height:1.35; color:#fff; background:#5a4636}
+.v937-k[data-k="보증금"]{background:#7a5414} .v937-k[data-k="전세"]{background:#2c5d6b} .v937-k[data-k="매매"]{background:#a8430f}
+.v937-bf{display:flex; flex-wrap:wrap; gap:4px}
+.v937-bf i{padding:2px 6px; border-radius:6px; font-style:normal; font-size:10.5px; line-height:1.35; color:#a9ecae; background:rgba(108,214,128,.14)}
+.v937 .v933-btn, .v937-sheet .v933-btn{min-height:42px}
+.v937 .v933-btn.big, .v937-sheet .v933-btn.big{width:100%; min-height:48px}
+
+/* ---------- 지금 사는 집 ---------- */
+.v937-now{display:grid; grid-template-columns:104px minmax(0,1fr); gap:9px 12px; padding:10px; border-radius:15px; border:1px solid #c9964a;
+  background:linear-gradient(160deg,rgba(74,49,31,.96),rgba(26,17,11,.97)); box-shadow:inset 0 1px 0 rgba(255,225,180,.16)}
+.v937-now > img{width:104px; height:104px; border-radius:11px; object-fit:cover; border:1px solid rgba(214,160,88,.6)}
+.v937-now .tx{display:flex; flex-direction:column; justify-content:center; gap:4px; min-width:0}
+.v937-now .tx small{font-size:11px; color:#ecc48c}
+.v937-now .tx > b{font-family:var(--display); font-weight:400; font-size:22px; line-height:1.1; color:#fff6e4}
+.v937-now .ln{font-size:12px; line-height:1.4; color:#e6d5ba} .v937-now .ln .v937-k{margin-right:6px}
+.v937-now > .v937-bf, .v937-now > .v937-row, .v937-now > .v937-late{grid-column:1 / -1}
+.v937-row{display:flex; gap:8px} .v937-row .v933-btn{flex:1 1 0}
+.v937-late{margin:0; padding:8px 10px; border-radius:9px; font-size:12px; line-height:1.45; color:#ffd9ce; background:rgba(120,32,14,.55); border:1px solid #ff9d86}
+
+/* ---------- 지역 ---------- */
+.v937-reg{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:3px; padding:3px; border-radius:13px; background:rgba(16,10,6,.88); border:1px solid rgba(214,160,88,.5)}
+.v937-reg button{min-height:46px; padding:4px 2px; border:0; border-radius:10px; background:none; color:#e9d3ae; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px}
+.v937-reg b{font-family:var(--body); font-weight:700; font-size:12px; white-space:nowrap; letter-spacing:-.02em} .v937-reg span{font-family:var(--num); font-size:12px; color:#ffc862}
+.v937-reg .on{background:linear-gradient(180deg,#ffe3a0,#eda640); color:#3d2004} .v937-reg .on span{color:#7a2c05}
+
+/* ---------- 매물 카드 ---------- */
+.v937-card{display:grid; grid-template-columns:94px minmax(0,1fr); gap:11px; width:100%; padding:8px; text-align:left; border-radius:14px; border:1px solid rgba(214,160,88,.42); color:#fff4e0;
+  background:linear-gradient(160deg,rgba(64,43,28,.95),rgba(26,17,11,.96)); box-shadow:inset 0 1px 0 rgba(255,225,180,.1)}
+.v937-card:not(:disabled):active{transform:scale(.985)}
+.v937-card:disabled{opacity:1; cursor:default}
+.v937-card.on{border-color:#e2b765; background:linear-gradient(160deg,rgba(104,66,34,.96),rgba(46,27,14,.96))}
+.v937-card > img{width:94px; height:100%; min-height:94px; object-fit:cover; border-radius:10px; border:1px solid rgba(214,160,88,.5)}
+.v937-card .tx{display:flex; flex-direction:column; justify-content:center; gap:5px; min-width:0}
+.v937-card .nm{display:flex; align-items:center; gap:6px} .v937-card .nm b{font-family:var(--display); font-weight:400; font-size:16px; color:#fff6e4; white-space:nowrap}
+.v937-card .nm em{margin-left:auto; font-style:normal; font-size:11px; color:#d8c6ab; white-space:nowrap}
+.v937-card .pr{font-size:12.5px; color:#e6d5ba} .v937-card .pr b{font-weight:700; font-size:14px; color:#ffd889}
+.v937-card .st{font-size:11.5px; color:#ffc862} .v937-card .st.no{color:#ff9d86} .v937-card .st.me{color:#a9ecae}
+
+/* ---------- 수익형 투자 ---------- */
+.v937-box{display:grid; gap:8px; padding:10px 12px 12px; border-radius:14px; border:1px solid rgba(214,160,88,.42); background:linear-gradient(160deg,rgba(64,43,28,.95),rgba(26,17,11,.96))}
+.v937-box .v937-h{margin:0}
+.v937-iv{display:flex; align-items:center; justify-content:space-between; gap:10px} .v937-iv > span{min-width:0}
+.v937-iv b{display:block; font-weight:700; font-size:13px; color:#fff6e4} .v937-iv span small{font-size:11.5px; color:#a9ecae}
+.v937-iv .v933-btn{flex:none; min-width:104px}
+
+/* ---------- 계약서 ---------- */
+.v937-sheet .v937-top{position:relative; margin:-4px 0 12px}
+.v937-sheet .v937-top img{display:block; width:100%; height:190px; object-fit:cover; object-position:50% 40%; border-radius:13px; border:1px solid #c9964a}
+.v937-sheet .v937-top span{position:absolute; left:9px; bottom:9px; display:flex; align-items:center; gap:7px; padding:4px 10px 4px 5px; border-radius:10px; font-size:12px; color:#fff0d8; background:rgba(18,11,6,.88)}
+.v937-kv{display:grid; margin:12px 0 10px; border-radius:12px; border:1px solid rgba(214,160,88,.42); background:rgba(18,11,6,.6)}
+.v937-kv div{display:flex; justify-content:space-between; gap:12px; padding:9px 12px; font-size:13px; color:#e6d5ba}
+.v937-kv b{font-weight:700; font-size:14px; color:#fff6e4; white-space:nowrap} .v937-kv .up b{color:#a9ecae} .v937-kv .no b{color:#ff9d86} .v937-kv .sum b{color:#ffd889}
+.v937-kv .sum, .v937-kv .no{border-top:1px solid rgba(214,160,88,.42)}
+.v937-sheet .v937-note{margin:9px 0 12px}
+.v937-sheet .v933-btn + .v933-btn{margin-top:8px}
+
+/* ---------- 지도 카드 · 내 방 링크 ---------- */
+.v937-map{margin-top:10px; padding:10px 12px 12px; border-radius:15px; border:1px solid rgba(214,160,88,.5); background:linear-gradient(160deg,rgba(64,43,28,.95),rgba(26,17,11,.96))}
+.v937-map .v937-h{margin:0}
+.v937-strip{display:flex; gap:8px; margin:0 -12px; padding:0 12px 2px; overflow-x:auto; scroll-padding:0 12px; scrollbar-width:none; scroll-snap-type:x proximity} .v937-strip::-webkit-scrollbar{display:none}
+.v937-strip button{flex:none; width:98px; padding:5px 5px 8px; display:flex; flex-direction:column; align-items:center; gap:4px; border-radius:12px; border:1px solid rgba(214,160,88,.36); background:rgba(18,11,6,.6); color:#fff0d8; scroll-snap-align:start}
+.v937-strip .on{border-color:#ffb04e; background:linear-gradient(160deg,rgba(116,70,34,.97),rgba(56,29,12,.97))}
+.v937-strip img{width:86px; height:78px; object-fit:cover; border-radius:8px} .v937-strip b{font-weight:700; font-size:12.5px} .v937-strip span{font-size:11.5px; color:#ffd889}
+.v937-to{display:flex; align-items:center; gap:11px; width:100%; margin:0 0 10px; padding:8px 12px 8px 8px; text-align:left; border-radius:14px; border:1px solid #c9964a; background:linear-gradient(160deg,#4a311f,#1c120b); color:#fff4e0}
+.v937-to img{width:52px; height:52px; border-radius:9px; object-fit:cover} .v937-to span{flex:1; min-width:0} .v937-to b{display:block; font-family:var(--display); font-weight:400; font-size:16px} .v937-to small{font-size:11.5px; color:#d8c6ab} .v937-to em{font-style:normal; font-size:12px; color:#ffc862}
+.v931-rescard.v937-liv .v931-rescard-bar{display:none}
+.v7-scene .v8-kv .k{white-space:nowrap} .v7-scene .v8-kv .v{min-width:0; max-width:none; word-break:keep-all}
+
+/* ---------- 출발 집안 ---------- */
+.v937-org{margin:12px 0 0}
+.v937-org .v937-h{margin:0 2px 8px; align-items:center} .v937-org .v937-h button{min-height:32px; padding:0 12px; border-radius:16px; border:1px solid rgba(195,166,116,.55); background:rgba(195,166,116,.12); color:#f0dcae; font-size:12px}
+.v937-org .g{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px}
+.v937-org .g button{display:flex; flex-direction:column; align-items:center; gap:4px; padding:6px 5px 9px; text-align:center; border-radius:14px; border:1px solid rgba(214,160,88,.36); background:linear-gradient(170deg,#3a281b,#170f0a); color:#fff4e0}
+.v937-org .g button.on{border-color:#ffc862; box-shadow:0 0 0 1px #ffc862; background:linear-gradient(170deg,#6a4424,#2a190d)}
+.v937-org .g img{width:100%; aspect-ratio:1.25; object-fit:cover; border-radius:9px}
+.v937-org .g b{font-family:var(--display); font-weight:400; font-size:16px; margin-top:2px} .v937-org .g span{font-size:11.5px; color:#ffd889; white-space:nowrap; letter-spacing:-.02em}
+.v937-org .g small{font-size:10.5px; line-height:1.35; color:#d8c6ab} .v937-org .g em{margin-top:auto; font-style:normal; font-size:10.5px; line-height:1.35; color:#a9ecae}

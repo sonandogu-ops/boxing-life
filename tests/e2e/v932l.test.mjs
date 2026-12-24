@@ -70,7 +70,7 @@ test('v9.32L-1 클린 로비: HUD 1줄(54) · 거처 1줄 칩(26) · 무대 56% 
     assert.ok(r.res && r.res.h === 26 && Math.abs(r.res.y - (r.hud.bottom + 5)) <= 1, '초슬림 거처 1줄 칩(26px): ' + JSON.stringify(r.res));
     assert.equal(r.resNextDisp, 'none', '거처 아래 2줄 설명(다음·이사비) 감춤');
     assert.ok(!/반지하까지|이사비/.test(r.resTxt), '거처 칩에 2줄 설명 문구 없음: ' + r.resTxt);
-    assert.match(r.resTxt, /고시원/, '거처 이름: ' + r.resTxt);
+    assert.match(r.resTxt, /원룸/, '거처 이름(v9.37: 지금 사는 집): ' + r.resTxt);
     /* ② 무대 */
     assert.ok(r.stagePct >= 54 && r.stagePct <= 58, '무대가 화면의 약 55~56%: ' + r.stagePct + '%');
     assert.ok(r.heroBox && r.heroBox.h === 356 && r.heroBox.w === 143, '캐릭터 상자 143×356: ' + JSON.stringify(r.heroBox));
@@ -156,13 +156,15 @@ test('v9.32L-2 우측 아이콘: 외형(외형 화면·NEW 제거) / 랭킹(랭�
     assert.equal(talk.ov, true, '톡방 시트가 열린다');
     await p.evaluate(() => closeSheet()); await p.waitForTimeout(250);
 
-    /* 거처 1줄 칩 → 거처 화면(방) */
+    /* 거처 1줄 칩 → 부동산(v9.37) → 내 방 */
     await p.click('.v931-resbar'); await p.waitForTimeout(650);
+    assert.equal(await p.locator('.v7-scene:not(.out) [data-v937-market]').count(), 1, '거처 칩을 누르면 부동산 화면');
+    await p.click('[data-v937-room]'); await p.waitForTimeout(650);
     const room = await p.evaluate(() => {
-      const sc = document.querySelector('.v7-scene:not(.out)');
+      const sc = [...document.querySelectorAll('.v7-scene:not(.out)')].pop();
       return { kind: sc ? sc.getAttribute('data-v930') : '', card: !!document.querySelector('.v931-rescard') };
     });
-    assert.equal(room.kind, 'room', '거처 칩을 누르면 거처 화면: ' + JSON.stringify(room));
+    assert.equal(room.kind, 'room', '부동산에서 내 방으로: ' + JSON.stringify(room));
     assert.equal(room.card, true, '거처 카드 표시');
     assert.deepEqual(g.errors, []); assert.deepEqual(g.bad, []);
   });
