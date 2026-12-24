@@ -1,0 +1,306 @@
+{
+ "version": "v9.34",
+ "schema": 1,
+ "generatedAt": "2026-12-24",
+ "basePath": "assets/v934/",
+ "note": "v9.34 스토어급 UI v2 확정 에셋. 이 manifest가 기준이며 파일명·경로 변경 금지. 시안: 01-coach-talk-v934-v2.png · 02-rhythm-v934-v2.png · 03-custom-icons-sheet.png",
+ "designWidth": 390,
+ "designHeight": 844,
+ "references": {
+  "coachTalk": "downloads/boxing-v934-store-ui/01-coach-talk-v934-v2.png",
+  "mittTiming": "downloads/boxing-v934-store-ui/02-rhythm-v934-v2.png",
+  "iconSheet": "downloads/boxing-v934-store-ui/03-custom-icons-sheet.png"
+ },
+ "backgrounds": [
+  {
+   "id": "bg-coach-office",
+   "file": "bg-coach-office.webp",
+   "size": [
+    756,
+    1344
+   ],
+   "bytes": 102704,
+   "role": "관장 면담 화면 풀블리드 9:16 배경 — 따뜻한 관장 사무실(트로피·화이트보드 전술판·창가)"
+  },
+  {
+   "id": "bg-mitt-gym",
+   "file": "bg-mitt-gym.webp",
+   "size": [
+    756,
+    1344
+   ],
+   "bytes": 103320,
+   "role": "미트치기 · 콤보 타이밍 화면 풀블리드 9:16 1인칭 배경 — 복싱 체육관 관장 미트"
+  }
+ ],
+ "coachFace": {
+  "id": "coach-face",
+  "file": "coach-face.webp",
+  "size": [
+   300,
+   300
+  ],
+  "bytes": 19510,
+  "alpha": true,
+  "crop": "circle",
+  "role": "관장 면담·미트치기 공통 반실사 관장님 정면 원형 아바타"
+ },
+ "styles": [
+  {
+   "id": "infighter",
+   "file": "styles/infighter.webp",
+   "name": "인파이터",
+   "desc": "파고들어 몰아친다",
+   "size": [
+    256,
+    256
+   ],
+   "bytes": 5010,
+   "alpha": true,
+   "color": "#ffffff",
+   "role": "관장 면담 복싱 스타일 2×2 카드 실루엣 (선택 시 골드/오렌지 글로우·선택 배지)"
+  },
+  {
+   "id": "outboxer",
+   "file": "styles/outboxer.webp",
+   "name": "아웃복서",
+   "desc": "거리로 싸운다",
+   "size": [
+    256,
+    256
+   ],
+   "bytes": 4472,
+   "alpha": true,
+   "color": "#ffffff",
+   "role": "관장 면담 복싱 스타일 2×2 카드 실루엣 (선택 시 골드/오렌지 글로우·선택 배지)"
+  },
+  {
+   "id": "counter",
+   "file": "styles/counter.webp",
+   "name": "카운터",
+   "desc": "받아치고 돌려세운다",
+   "size": [
+    256,
+    256
+   ],
+   "bytes": 5774,
+   "alpha": true,
+   "color": "#ffffff",
+   "role": "관장 면담 복싱 스타일 2×2 카드 실루엣 (선택 시 골드/오렌지 글로우·선택 배지)"
+  },
+  {
+   "id": "switch",
+   "file": "styles/switch.webp",
+   "name": "스위치",
+   "desc": "양쪽 자세를 다 쓴다",
+   "size": [
+    256,
+    256
+   ],
+   "bytes": 4192,
+   "alpha": true,
+   "color": "#ffffff",
+   "role": "관장 면담 복싱 스타일 2×2 카드 실루엣 (선택 시 골드/오렌지 글로우·선택 배지)"
+  }
+ ],
+ "icons": [
+  {
+   "id": "train",
+   "file": "icons/train.webp",
+   "name": "글러브 훈련",
+   "en": "TRAIN",
+   "emoji": "🔥",
+   "size": [
+    256,
+    256
+   ],
+   "bytes": 12564,
+   "alpha": true,
+   "radius": 0.2,
+   "role": "오늘 하루 훈련 · 훈련 진입점 — 기존 시스템 이모지 대체, 공통 라운드 프레임 CSS로 테두리 균일화"
+  },
+  {
+   "id": "rest",
+   "file": "icons/rest.webp",
+   "name": "휴식",
+   "en": "REST",
+   "emoji": "😴",
+   "size": [
+    256,
+    256
+   ],
+   "bytes": 10526,
+   "alpha": true,
+   "radius": 0.2,
+   "role": "오늘 하루 휴식 — 기존 시스템 이모지 대체, 공통 라운드 프레임 CSS로 테두리 균일화"
+  },
+  {
+   "id": "bond",
+   "file": "icons/bond.webp",
+   "name": "인연",
+   "en": "BOND",
+   "emoji": "🤝",
+   "size": [
+    256,
+    256
+   ],
+   "bytes": 11106,
+   "alpha": true,
+   "radius": 0.2,
+   "role": "오늘 하루 사람 · 인연 메뉴 — 기존 시스템 이모지 대체, 공통 라운드 프레임 CSS로 테두리 균일화"
+  },
+  {
+   "id": "wardrobe",
+   "file": "icons/wardrobe.webp",
+   "name": "외형 · 옷장",
+   "en": "WARDROBE",
+   "emoji": "👔",
+   "size": [
+    256,
+    256
+   ],
+   "bytes": 10658,
+   "alpha": true,
+   "radius": 0.2,
+   "role": "외형/커스텀 · 옷장 메뉴 — 기존 시스템 이모지 대체, 공통 라운드 프레임 CSS로 테두리 균일화"
+  },
+  {
+   "id": "ranking",
+   "file": "icons/ranking.webp",
+   "name": "랭킹",
+   "en": "RANKING",
+   "emoji": "🏆",
+   "size": [
+    256,
+    256
+   ],
+   "bytes": 12960,
+   "alpha": true,
+   "radius": 0.2,
+   "role": "랭킹 · 트로피 메뉴 — 기존 시스템 이모지 대체, 공통 라운드 프레임 CSS로 테두리 균일화"
+  },
+  {
+   "id": "chat",
+   "file": "icons/chat.webp",
+   "name": "톡방",
+   "en": "CHAT",
+   "emoji": "💬",
+   "size": [
+    256,
+    256
+   ],
+   "bytes": 8696,
+   "alpha": true,
+   "radius": 0.2,
+   "role": "톡방 · 대화 메뉴 — 기존 시스템 이모지 대체, 공통 라운드 프레임 CSS로 테두리 균일화"
+  },
+  {
+   "id": "shop",
+   "file": "icons/shop.webp",
+   "name": "상점",
+   "en": "SHOP",
+   "emoji": "🛍️",
+   "size": [
+    256,
+    256
+   ],
+   "bytes": 10154,
+   "alpha": true,
+   "radius": 0.2,
+   "role": "상점 메뉴 — 기존 시스템 이모지 대체, 공통 라운드 프레임 CSS로 테두리 균일화"
+  },
+  {
+   "id": "income",
+   "file": "icons/income.webp",
+   "name": "알바 · 수입",
+   "en": "INCOME",
+   "emoji": "💰",
+   "size": [
+    256,
+    256
+   ],
+   "bytes": 13370,
+   "alpha": true,
+   "radius": 0.2,
+   "role": "알바 · 수입 메뉴 — 기존 시스템 이모지 대체, 공통 라운드 프레임 CSS로 테두리 균일화"
+  },
+  {
+   "id": "quest",
+   "file": "icons/quest.webp",
+   "name": "퀘스트",
+   "en": "QUEST",
+   "emoji": "📜",
+   "size": [
+    256,
+    256
+   ],
+   "bytes": 11430,
+   "alpha": true,
+   "radius": 0.2,
+   "role": "퀘스트 · 미션 메뉴 — 기존 시스템 이모지 대체, 공통 라운드 프레임 CSS로 테두리 균일화"
+  },
+  {
+   "id": "map",
+   "file": "icons/map.webp",
+   "name": "지도",
+   "en": "MAP",
+   "emoji": "🗺️",
+   "size": [
+    256,
+    256
+   ],
+   "bytes": 14880,
+   "alpha": true,
+   "radius": 0.2,
+   "role": "지도 메뉴 — 기존 시스템 이모지 대체, 공통 라운드 프레임 CSS로 테두리 균일화"
+  }
+ ],
+ "glyphs": [
+  {
+   "id": "glove",
+   "file": "glyphs/glove.webp",
+   "name": "흰 글러브",
+   "size": [
+    256,
+    256
+   ],
+   "bytes": 2968,
+   "alpha": true,
+   "role": "미트치기 하단 버튼 — 왼손 잽 · 오른손 스트레이트"
+  },
+  {
+   "id": "guard",
+   "file": "glyphs/guard.webp",
+   "name": "가드/회피",
+   "size": [
+    256,
+    256
+   ],
+   "bytes": 3602,
+   "alpha": true,
+   "role": "미트치기 하단 버튼 — 가드/회피"
+  }
+ ],
+ "totalBytes": 367896,
+ "files": {
+  "bg-coach-office.webp": 102704,
+  "bg-mitt-gym.webp": 103320,
+  "coach-face.webp": 19510,
+  "styles/infighter.webp": 5010,
+  "styles/outboxer.webp": 4472,
+  "styles/counter.webp": 5774,
+  "styles/switch.webp": 4192,
+  "icons/train.webp": 12564,
+  "icons/rest.webp": 10526,
+  "icons/bond.webp": 11106,
+  "icons/wardrobe.webp": 10658,
+  "icons/ranking.webp": 12960,
+  "icons/chat.webp": 8696,
+  "icons/shop.webp": 10154,
+  "icons/income.webp": 13370,
+  "icons/quest.webp": 11430,
+  "icons/map.webp": 14880,
+  "glyphs/glove.webp": 2968,
+  "glyphs/guard.webp": 3602
+ }
+}

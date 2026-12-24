@@ -36329,5 +36329,1875 @@ body, .v7-lobby, .v7-scene, .sheet, .overlay, .arena, button, input, select, tex
 </script>
 <!-- V932LE -->
 
+<!-- V933S -->
+<style id="v933css">
+/* ============================================================================
+   v9.33 — 프로필 · 인연 룰렛/도감 · 관장 면담 · 능력치/패시브 · 리듬 · 승급 · 코치
+   v9.32 우드·양피지 변수(--v932-*)와 글꼴(--display/--body/--num)을 그대로 쓴다.
+   ========================================================================== */
+.v933, .v933-sheet, .v933-quick{--w:#7a5230; --wd:#5a3a1c; --ink:#3f2f20; --sub:#7d6246; --pa:#fff8e8; --pa2:#f6e6c8; --line:#d9bd90; --hot:#d9683a; --ok:#4c8a4a;
+  color:var(--ink); font-family:var(--body, sans-serif); letter-spacing:-.01em; box-sizing:border-box}
+.v933 *, .v933-sheet *, .v933-quick *{box-sizing:border-box}
+.v933{display:flex; flex-direction:column; gap:12px; padding:2px 0 14px}
+.v933 b, .v933-sheet b, .v933-sheet h3{font-family:var(--display, sans-serif); font-weight:400}
+.v933 button, .v933-sheet button, .v933-quick button{font-family:inherit; color:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:manipulation; text-align:center}
+.v7-scene[data-v930^="v933"]{background:linear-gradient(180deg,#fbf2e0 0%, #f5e6cb 58%, #efdcbc 100%) !important}
+.v7-scene[data-v930^="v933"]:before{display:none !important}
+.v933 button:focus-visible, .v933-sheet button:focus-visible, .v933-quick button:focus-visible{outline:3px solid #2f7fb8; outline-offset:2px}
+.v933-lock{width:26px; height:26px; flex:none; filter:drop-shadow(0 2px 3px rgba(40,20,5,.55))}
+
+.v933-card{padding:12px; border-radius:16px; background:var(--pa); border:1.5px solid var(--line); display:flex; flex-direction:column; gap:9px}
+.v933-sec{display:flex; align-items:baseline; gap:8px; min-height:20px}
+.v933-sec b{font-size:16px; color:var(--ink)}
+.v933-sec > span:last-child{margin-left:auto; font-size:12px; color:var(--sub); font-family:var(--num)}
+.v933-sec strong{font-size:17px; color:var(--hot)}
+.v933-note{margin:0; font-size:12px; line-height:1.6; color:var(--sub); word-break:keep-all}
+.v933 .bar, .v933-sheet .bar{display:block; flex:1; height:8px; border-radius:6px; background:rgba(122,82,48,.2); overflow:hidden}
+.v933 .bar em, .v933-sheet .bar em{display:block; height:100%; border-radius:6px; background:linear-gradient(90deg,#f0b25a,#d9683a)}
+
+/* 버튼 */
+.v933-btn{min-height:46px; padding:7px 12px; border-radius:13px; border:1.5px solid var(--w); background:linear-gradient(180deg,#fffaf0,#f3dfb9); box-shadow:0 3px 0 #b98f5c; font-size:15px; line-height:1.25; flex:1; min-width:0; text-align:center}
+.v933-btn{font-family:var(--display, sans-serif) !important}
+.v933-btn small{display:block; margin-top:2px; font-size:11px; font-family:var(--num); color:var(--sub); word-break:keep-all}
+.v933-btn.hot{background:linear-gradient(180deg,#ee8a52,#cf5c2f); border-color:#8f3d1b; box-shadow:0 3px 0 #8f3d1b; color:#fff}
+.v933-btn.hot small{color:#ffe9d6}
+.v933-btn:active:not(:disabled){transform:translateY(2px); box-shadow:0 1px 0 #8f6a3e}
+.v933-btn:disabled{opacity:.55; cursor:default; box-shadow:none; filter:grayscale(.5)}
+.v933-btn.wide{width:100%; flex:none}
+.v933-row{display:flex; gap:9px}
+
+/* 탭 */
+.v933-tabs{display:flex; gap:5px; padding:5px; border-radius:16px; background:linear-gradient(180deg,#8a6038,#6d4727); box-shadow:inset 0 2px 5px rgba(40,20,5,.4)}
+.v933-tabs button{flex:1; min-height:42px; border:0; border-radius:12px; background:transparent; color:#f7e3bd; font-size:15px; font-family:var(--display, sans-serif)}
+.v933-tabs button.on{background:var(--pa); color:var(--ink); box-shadow:0 2px 5px rgba(40,20,5,.3)}
+
+/* ---------- 1. 프로필 ---------- */
+.v933-pic{position:relative; display:block; width:100%; aspect-ratio:1}
+.v933-pic img{display:block; width:100%; height:100%}
+.v933-pic .av{position:absolute; inset:14.5%; border-radius:16%; overflow:hidden; background:#ead6b2}
+.v933-pic.plain .av{inset:0; border-radius:13px}
+.v933-pic .av img{object-fit:cover; object-position:50% 26%}
+.v933-pic .fr{position:absolute; inset:0; object-fit:contain; pointer-events:none}
+.v933-preview{position:relative; display:flex; align-items:center; gap:13px; padding:11px; border-radius:18px; background:linear-gradient(180deg,#fffaf0,#f3e0bb); border:2px solid var(--w); box-shadow:inset 0 0 0 3px #fff4dc}
+.v933-preview .big{width:122px; flex:none}
+.v933-preview .plock{position:absolute; left:72px; top:50%; transform:translate(-50%,-50%); pointer-events:none}
+.v933-preview .plock .v933-lock{width:40px; height:40px; display:block}
+.v933-preview .tx{flex:1; min-width:0}
+.v933-preview small{font-size:12px; color:var(--sub)}
+.v933-preview .tx b{display:block; margin:2px 0 4px; font-size:21px; line-height:1.15}
+.v933-preview p{margin:0 0 8px; font-size:12.5px; line-height:1.5; color:var(--sub); word-break:keep-all}
+.v933-preview .st{display:inline-block; padding:3px 10px; border-radius:20px; background:var(--ok); color:#fff; font-size:12px}
+.v933-preview .st.no{background:#7d6246}
+.v933-pic.dim .av img, .v933-pic.dimav .av img, .v933-tile.locked .av img{filter:brightness(.4) saturate(.5)}
+.v933-grid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px 10px; padding:0 3px}
+.v933-tile{display:flex; flex-direction:column; align-items:center; padding:0; border:0; background:none; min-width:0}
+.v933-tile .box{position:relative; display:block; width:100%; border-radius:15px; background:linear-gradient(180deg,#fff6e0,#ecd5a9); border:1.5px solid var(--line)}
+.v933-tile.isf .box{padding:3px}
+/* 선택 링은 이미지 상자에만 3px. 이름은 링 바깥에서 7px 더 내려 시작한다 */
+.v933-tile.sel .box{border-color:transparent; box-shadow:0 0 0 3px #ee7a35}
+.v933-tile .nm{display:block; width:100%; margin-top:10px; font-size:12.5px; line-height:1.3; text-align:center; color:var(--ink); word-break:keep-all}
+.v933-tile.locked .nm{color:var(--sub)}
+.v933-tile .box > .v933-lock{position:absolute; left:50%; top:50%; width:34px; height:34px; transform:translate(-50%,-50%)}
+.v933-tile .on{position:absolute; left:50%; top:5px; transform:translateX(-50%); padding:2px 8px; border-radius:10px; background:var(--ok); color:#fff; font-size:11px; font-style:normal; white-space:nowrap; box-shadow:0 1px 3px rgba(30,20,5,.4)}
+.v933-cond{position:sticky; bottom:4px; z-index:5; display:flex; align-items:center; gap:10px; padding:10px 13px; border-radius:15px; background:linear-gradient(180deg,#76502d,#553619); color:#fff3d8; box-shadow:0 6px 16px rgba(40,20,5,.45)}
+.v933-cond .ct{flex:1; min-width:0}
+.v933-cond .ct b{font-size:14px; margin-right:7px}
+.v933-cond .ct span{font-size:12.5px; color:#f3d9ac}
+.v933-cond .bar{margin-top:6px; background:rgba(255,240,210,.22)}
+.v933-cond strong{font-family:var(--num); font-size:12.5px; text-align:right; max-width:112px; word-break:keep-all}
+
+/* HUD 원형 프로필 */
+.v7-lobby .v7-hud .v7-av.v933-avh{position:relative; overflow:visible !important; border-color:transparent !important; background:none !important; box-shadow:none !important}
+.v7-lobby .v7-av.v933-avh > .v910-mr{visibility:hidden}
+.v933-hud{position:absolute; left:50%; top:50%; width:38px; height:38px; transform:translate(-50%,-50%); z-index:2; cursor:pointer}
+.v933-hud .av{position:absolute; inset:0; border-radius:50%; overflow:hidden; background:#ead6b2}
+.v933-hud .av img{display:block; width:100%; height:100%; object-fit:cover; object-position:50% 26%}
+.v933-hud .fr{position:absolute; left:50%; top:50%; width:52px; height:52px; max-width:none; transform:translate(-50%,-50%); object-fit:contain; pointer-events:none}
+
+/* ---------- 2. 인연 룰렛 · 도감 ---------- */
+[data-tier=S]{--t:#E8B84B; --tk:#5a3a00} [data-tier=A]{--t:#D9C2E8; --tk:#4d2f63} [data-tier=B]{--t:#9CC4F5; --tk:#1d426f} [data-tier=C]{--t:#9BE0C4; --tk:#17523b}
+[data-tier=D]{--t:#C4B5A5; --tk:#4a3a2a} [data-tier=E]{--t:#C99A6B; --tk:#442507} [data-tier=F]{--t:#B58BE0; --tk:#341357}
+.v933-tier{display:inline-flex; align-items:center; justify-content:center; min-width:26px; height:24px; padding:0 7px; border-radius:8px; background:var(--t); color:var(--tk); font-family:var(--display); font-size:15px; font-style:normal; box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55), 0 0 0 1px rgba(80,50,20,.35)}
+.v933-stagew{display:flex; flex-direction:column; align-items:center; gap:10px}
+.v933-wheelbox{position:relative; margin-top:8px; width:250px; height:250px; filter:drop-shadow(0 8px 12px rgba(60,35,10,.35))}
+.v933-wheel{display:block; width:100%; height:100%}
+.v933-wheel text{font-family:var(--display, sans-serif)}
+.v933-wheelbox .needle{position:absolute; z-index:2; left:50%; top:-9px; width:0; height:0; margin-left:-12px; border:12px solid transparent; border-top:23px solid #cf4a2a; border-bottom:0; filter:drop-shadow(0 2px 2px rgba(40,20,5,.5))}
+.v933-wheelbox.spin{cursor:pointer}
+.v933-wheelbox.spin .v933-wheel{transition:transform 2.5s cubic-bezier(.12,.72,.12,1)}
+.v933-pity{display:flex; align-items:center; gap:9px; width:100%; font-size:13px}
+.v933-pity b{color:#b8431d; font-size:15px}
+.v933-pity small{font-family:var(--num); font-size:12px; color:var(--sub)}
+.v933-pulls{display:flex; flex-wrap:wrap; gap:9px 7px}
+.v933-pulls .v933-btn{padding:7px 4px}
+.v933-pulls .wide{flex:1 0 100%}
+.v933-odds{display:grid; grid-template-columns:repeat(7,1fr); gap:4px}
+.v933-odds div{display:flex; flex-direction:column; align-items:center; gap:4px}
+.v933-odds b{font-size:15px}
+.v933-odds small{font-size:11px; line-height:1.3; color:var(--sub); text-align:center; font-family:var(--num)}
+.v933-filter{display:flex; gap:4px}
+.v933-filter button{flex:1; min-width:0; min-height:44px; padding:3px 0; border-radius:11px; border:1.5px solid var(--line); background:var(--pa)}
+.v933-filter b{display:block; font-size:14px}
+.v933-filter small{font-size:11px; font-family:var(--num); color:var(--sub)}
+.v933-filter .on{background:var(--w); border-color:var(--wd); color:#fff3d8}
+.v933-filter .on small{color:#f3d9ac}
+.v933-dex{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px 8px}
+.v933-dx{padding:0; border:0; background:none; text-align:center; min-width:0}
+.v933-dx .ph{position:relative; display:block; aspect-ratio:1; border-radius:13px; overflow:hidden; border:2.5px solid rgba(122,82,48,.45); background:#cdb48c}
+.v933-dx .ph img{display:block; width:100%; height:100%; object-fit:cover; object-position:50% 26%}
+.v933-dx:not(.own) .ph img{filter:grayscale(1) contrast(2.2) brightness(.42) blur(2.5px); transform:scale(1.06)}
+.v933-dx .ph .v933-lock{position:absolute; left:50%; top:50%; transform:translate(-50%,-50%)}
+.v933-dx.own .ph{border-color:var(--t); box-shadow:0 0 9px 1px var(--t)}
+.v933-dx.own[data-tier=S] .ph{border-width:3px; box-shadow:0 0 14px 3px var(--t)}
+.v933-dx > b{display:block; margin-top:6px; font-size:13px}
+.v933-dx:not(.own) > b{color:var(--sub)}
+.v933-dx .with{position:absolute; right:3px; top:3px; padding:1px 5px; border-radius:7px; background:#cf4a2a; color:#fff; font-size:11px; font-style:normal}
+.v933-dx .ph .v933-tier{position:absolute; left:3px; bottom:3px; height:20px; min-width:20px; padding:0 4px; font-size:13px}
+
+/* ---------- 공통 시트 ---------- */
+.overlay.dark5 .sheet.v933-sheet{background:linear-gradient(180deg,#fffaf0,#f5e4c4) !important; color:var(--ink) !important; border:2px solid var(--w); border-radius:22px; padding:16px 14px; display:flex; flex-direction:column; gap:12px; max-height:calc(100dvh - 24px); overflow:hidden auto; box-shadow:0 18px 40px rgba(30,15,5,.55)}
+.v933-sheet::before, .v933-sheet::after{display:none !important}
+.v933-sheet > *{flex:none}
+.overlay.dark5 .sheet.v933-sheet h3{margin:0; font-size:20px; text-align:center; color:var(--ink) !important}
+.v933-sheet .gain{margin:0; font-size:13.5px; line-height:1.5; text-align:center; color:#a3431c; word-break:keep-all}
+.v933-result{position:relative; display:flex; flex-direction:column; align-items:center; gap:10px; padding:14px 6px 2px}
+.v933-result .ph{position:relative; width:206px; height:206px; border-radius:24px; border:5px solid var(--t); box-shadow:0 0 0 2px rgba(80,50,20,.4), 0 0 22px 5px var(--t); background:#ead6b2; animation:v933pop .5s cubic-bezier(.2,1.5,.4,1) both}
+.v933-result .ph img{display:block; width:100%; height:100%; object-fit:cover; object-position:50% 26%; border-radius:18px}
+.v933-result.still .ph{width:168px; height:168px; animation:none}
+.v933-result .flag{position:absolute; left:50%; bottom:-13px; transform:translateX(-50%); padding:3px 13px; border-radius:20px; white-space:nowrap; font-family:var(--display); font-size:14px; color:#fff; background:#cf4a2a}
+.v933-result .flag.dup{background:#7a5230}
+.v933-result .ray{position:absolute; left:50%; top:117px; width:520px; height:520px; margin:-260px 0 0 -260px; border-radius:50%; pointer-events:none; opacity:0}
+.v933-res.isS .v933-result .ray{opacity:.5; background:repeating-conic-gradient(#f4c64e 0 9deg, transparent 9deg 20deg); -webkit-mask:radial-gradient(circle,#000 18%,transparent 62%); mask:radial-gradient(circle,#000 18%,transparent 62%); animation:v933spin 14s linear infinite}
+.v933-res.isS .v933-result .ph{box-shadow:0 0 0 3px #fff3c4, 0 0 0 5px #8a5a10, 0 0 44px 14px #f4c64e}
+.overlay.dark5 .sheet.v933-res.isS{background:linear-gradient(180deg,#fff6cf,#f3d68c) !important; border-color:#a9771c}
+@keyframes v933pop{from{transform:scale(.4) rotate(-7deg); opacity:0}}
+@keyframes v933spin{to{transform:rotate(360deg)}}
+.v933-sheet .bio{position:relative; width:100%; text-align:center; margin-top:8px}
+.v933-sheet .hd{display:flex; align-items:center; justify-content:center; gap:8px; font-size:23px}
+.v933-sheet .job{margin-top:5px; font-size:14px; color:var(--sub)}
+.v933-sheet .bio p{margin:8px 0; font-size:15px; line-height:1.5; word-break:keep-all}
+.v933-sheet .tags{display:flex; flex-wrap:wrap; justify-content:center; gap:5px}
+.v933-sheet .tags i{padding:3px 10px; border-radius:20px; font-size:12px; font-style:normal; background:rgba(122,82,48,.13); color:#5d4227}
+.v933-stars{font-size:14px; letter-spacing:-1px; color:rgba(122,82,48,.25)}
+.v933-stars i{font-style:normal}
+.v933-stars .on{color:#d78b16}
+.v933-result .aff{display:flex; align-items:center; gap:9px; width:100%; padding:0 8px; font-size:13px}
+.v933-result .aff b{font-size:13px; font-family:var(--num)}
+.v933-ten{display:grid; grid-template-columns:repeat(4,1fr); gap:10px 8px}
+
+/* ---------- 3-1. 관장 면담 ---------- */
+.v933 .v933-sty, .v933-day{padding:10px; border-radius:14px; border:2px solid var(--line); background:var(--pa); text-align:left; min-width:0}
+.v933-sty small, .v933-day small{display:block; margin:3px 0 6px; font-size:12px; line-height:1.4; color:var(--sub); word-break:keep-all}
+.v933 .v933-sty.on, .v933-day.on{border-color:#d9683a; background:#fff1dc; box-shadow:0 0 0 1px #d9683a}
+.v933 .fx, .v933-sheet .fx{display:flex; flex-wrap:wrap; gap:3px 7px}
+.v933 .fx i, .v933-sheet .fx i{font-size:12px; font-style:normal; font-family:var(--num); white-space:nowrap}
+.v933 .up{color:#33733a} .v933 .dn{color:#b23a22}
+.v933-days{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px}
+.v933-days.two{grid-template-columns:1fr 1fr}
+.v933 .v933-day, .v933-sheet .v933-day{text-align:center}
+.v933-day .em{display:block; font-size:27px; line-height:1.25}
+.v933-day b{font-size:16px}
+.v933-day .fx{flex-direction:column; align-items:center}
+.v933-day:disabled{cursor:default; opacity:.6}
+.v933-day.on:disabled{opacity:1}
+
+/* ---------- 3-2. 능력치 막대 · 패시브 (선수 화면 탭) ---------- */
+.v933-ptab{border:0; background:transparent; color:#7a6552; font-family:inherit; font-weight:900; font-size:12px; min-height:30px; padding:0 12px; border-radius:10px; cursor:pointer; white-space:nowrap}
+.v933-ptab.on{background:linear-gradient(180deg,#f89a6b,#e27148); color:#fff}
+.v933-abil .v933-card{padding:0; border:0; background:none}
+.v933-bar{display:flex; align-items:center; gap:7px; font-size:13px}
+.v933-bar .k{width:46px; white-space:nowrap}
+.v933-bar .tr{position:relative; flex:1; height:15px; border-radius:8px; overflow:hidden; background:rgba(122,82,48,.17)}
+.v933-bar .tr i{position:absolute; left:0; top:0; bottom:0; background:linear-gradient(180deg,#e58a4e,#c95f2e)}
+.v933-bar .tr .p{background:#f3c057}
+.v933-bar .tr .m{background:repeating-linear-gradient(45deg,#b9a58c 0 4px,#d8c6ab 4px 8px)}
+.v933-bar b{width:36px; text-align:right; font-family:var(--num) !important; font-weight:800 !important}
+.v933-bar em{width:36px; font-style:normal; font-size:12px; font-family:var(--num); color:var(--sub)}
+.v933-bar .g{width:26px; height:22px; border-radius:7px; background:var(--w); color:#fff3d8; font-family:var(--display); font-size:13px; display:flex; align-items:center; justify-content:center}
+.v933-pass{display:grid; grid-template-columns:1fr 1fr; gap:7px}
+.v933-ps.wide{grid-column:span 2}
+.v933-ps{display:flex; gap:7px; align-items:flex-start; padding:8px; border-radius:12px; background:rgba(122,82,48,.1); border:1.5px dashed rgba(122,82,48,.35); min-width:0}
+.v933-ps.on{background:#fff1d2; border:1.5px solid #dba64a}
+.v933-ps .em{font-size:19px; line-height:1.1; width:24px; flex:none; text-align:center}
+.v933-ps .v933-lock{width:20px; height:20px}
+.v933-ps div{min-width:0}
+.v933-ps b{display:block; font-size:13.5px; line-height:1.25; word-break:keep-all}
+.v933-ps small{display:block; margin-top:3px; font-size:11.5px; line-height:1.4; color:var(--sub); word-break:keep-all}
+
+/* ---------- 3-3·3-4. 미니게임 ---------- */
+.v933-game{user-select:none; -webkit-user-select:none; touch-action:none}
+.v933-game .top{display:flex; justify-content:space-between; align-items:center; font-size:18px; margin-bottom:9px}
+.v933-game .top span{font-family:var(--num); font-size:20px; font-weight:800; color:#b8431d}
+.v933-game .q{min-height:36px; padding:0 12px; border-radius:10px; border:1.5px solid var(--line); background:var(--pa); font-size:13px}
+@keyframes v933up{0%{opacity:1; transform:scale(1.25)} 60%{opacity:1} 100%{opacity:0; transform:translateY(-22px)}}
+.v933-game .prog{height:9px; margin:10px 0; border-radius:6px; overflow:hidden; background:rgba(122,82,48,.22)}
+.v933-game .prog em{display:block; height:100%; width:0; background:linear-gradient(90deg,#f0b25a,#d9683a)}
+.v933-game .prog.time em{background:linear-gradient(90deg,#cf4a2a,#7fae5a)}
+.v933-game .bag{position:relative; display:block; width:100%; height:min(400px,46dvh); border-radius:18px; border:3px solid var(--wd); background:radial-gradient(circle at 50% 40%,#a5764a,#4c321c); overflow:hidden; touch-action:none}
+.v933-game .bag .rope{position:absolute; left:50%; top:0; width:6px; height:64px; margin-left:-3px; background:#e8d2a4}
+.v933-game .bag .body{position:absolute; left:50%; top:60px; width:128px; height:min(230px,28dvh); margin-left:-64px; border-radius:36px; transform-origin:50% -60px; transition:transform .07s; background:linear-gradient(90deg,#8f2f1c,#d25a37 45%,#8f2f1c); border:3px solid #4a160a; display:flex; align-items:center; justify-content:center; font-size:60px}
+.v933-game .bag .cnt{position:absolute; left:0; right:0; bottom:8px; text-align:center; font-size:20px; color:#fff3d8; font-family:var(--display); text-shadow:0 2px 4px #000}
+.v933-game .bag .cnt b{font-size:33px; color:#ffdf7a}
+.v933-game .v933-note{text-align:center; font-size:13px}
+.v933-fin{display:flex; flex-direction:column; align-items:center; gap:11px}
+.v933-fin .rk{min-width:78px; height:78px; padding:0 14px; border-radius:26px; display:flex; align-items:center; justify-content:center; font-family:var(--display); font-size:42px; color:#fff; background:linear-gradient(180deg,#f0b84c,#cf6a2f); box-shadow:0 4px 0 #8f3d1b}
+.v933-kv{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; width:100%}
+.v933-kv div{padding:7px 2px; border-radius:11px; text-align:center; background:rgba(122,82,48,.11); min-width:0}
+.v933-kv small{display:block; font-size:11px; color:var(--sub)}
+.v933-kv b{font-size:14px; font-family:var(--num) !important; font-weight:800 !important; letter-spacing:-.03em}
+.v933-reqs{display:flex; flex-wrap:wrap; justify-content:center; gap:5px}
+.v933-reqs span{padding:4px 10px; border-radius:20px; font-size:12px; background:rgba(122,82,48,.13)}
+.v933-reqs .ok{background:#dcebcf; color:#2f6535}
+.v933-fin .ko{position:relative; width:100%; height:150px}
+.v933-fin .who{position:absolute; left:50%; bottom:2px; width:116px; height:116px; margin-left:-58px; transform:rotate(-78deg)}
+.v933-fin .who img{width:100%; height:100%; border-radius:24px; object-fit:cover; object-position:50% 26%; filter:grayscale(.55) brightness(.92); border:3px solid var(--w)}
+.v933-fin .who i{position:absolute; font-style:normal; font-size:25px; animation:v933drop 1s ease-in infinite}
+.v933-fin .s1{left:-20px; top:12px} .v933-fin .s2{right:-18px; top:42px; animation-delay:.45s !important} .v933-fin .dz{left:42px; top:-24px; animation:v933spin 2s linear infinite !important}
+.v933-fin .soul{position:absolute; left:calc(50% + 62px); top:0; font-size:44px; animation:v933soul 2.4s ease-in-out infinite}
+@keyframes v933drop{0%{transform:translateY(0);opacity:1}100%{transform:translateY(24px);opacity:0}}
+@keyframes v933soul{50%{transform:translateY(-10px) rotate(8deg)}}
+.v933-fin .hpx{display:flex; align-items:center; gap:9px; width:100%; font-size:13px}
+
+/* ---------- 3-5. 지도 요약 ---------- */
+.v933-region{gap:8px; padding:12px; margin-bottom:10px; border-radius:16px; background:linear-gradient(180deg,#fffaf0,#f5e4c4); border:2px solid var(--w)}
+.v933-region .hd{display:flex; align-items:center; justify-content:space-between}
+.v933-region .hd b{font-size:19px}
+.v933-region .df{display:flex; align-items:center; gap:6px; font-size:13px}
+.v933-region .df em{display:flex; gap:3px}
+.v933-region .df i{width:9px; height:9px; border-radius:50%; background:rgba(122,82,48,.25)}
+.v933-region .df i.on{background:#d9683a}
+.v933-region ul{margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:5px}
+.v933-region li{display:flex; justify-content:space-between; gap:8px; font-size:13px; color:var(--sub)}
+.v933-region li b{font-size:13px; font-family:var(--num) !important; white-space:nowrap}
+.v933-region li.ok{color:#2f6535}
+.v933-region li.cap{font-family:var(--display); font-size:14px; color:var(--ink)}
+
+/* ---------- 3-6. 코치 영입 ---------- */
+.v933-staff .top > b{font-size:16px; line-height:1.35; word-break:keep-all}
+.v933-staff .top p{margin:0; font-size:12.5px; line-height:1.5; color:var(--sub); word-break:keep-all}
+.v933-staff .top .gain{color:#a3431c}
+.v933-staff .top .v933-btn{min-height:42px; font-size:14px}
+.v933-st{display:flex; align-items:center; gap:10px; padding:11px; border-radius:15px; background:var(--pa); border:1.5px solid var(--line)}
+.v933-st.on{border-color:#dba64a; background:#fff1d2}
+.v933-st.lock{background:#eadbbf}
+.v933-st .em{width:40px; font-size:30px; text-align:center; flex:none}
+.v933-st .tx{flex:1; min-width:0}
+.v933-st .tx b{font-size:15.5px}
+.v933-st .tx b i{font-style:normal; color:#b8431d}
+.v933-st .tx small{display:block; margin:3px 0; font-size:12px; line-height:1.4; color:var(--sub); word-break:keep-all}
+.v933-st .tx em{font-size:12px; font-style:normal; font-family:var(--num); color:#33733a}
+.v933-st .v933-btn{flex:none; width:98px; padding:6px 4px; font-size:14px}
+
+/* ---------- 입구 ---------- */
+.v933-quick{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:7px; margin:8px 0}
+.v933-quick button{min-height:56px; padding:5px 2px; border-radius:13px; border:1.5px solid var(--w); background:linear-gradient(180deg,#fffaf0,#f3dfb9); color:var(--ink); font-size:12px; font-family:var(--display, sans-serif); box-shadow:0 2px 0 #b98f5c; white-space:nowrap; letter-spacing:-.04em}
+.v933-quick span{display:block; font-size:20px; line-height:1.3}
+.v933-me{display:inline-block; width:20px; margin-right:6px; text-align:center}
+
+@media (prefers-reduced-motion:reduce){
+  .v933-sheet *, .v933 *{animation:none !important; transition:none !important}
+}
+
+/* 지도: 요약 패널에 같은 내용(별·게이지·상금·승률)이 있으므로 예전 블록은 접는다 */
+.v933-region ~ .v930-md-gauge, .v933-region ~ .v930-md-rewards{display:none}
+</style>
+<script id="v933data">window.V933DATA={"version":"v9.33","schema":1,"generatedAt":"2026-12-23","basePath":"assets/v933/","note":"v9.33 확정 에셋. 이 manifest가 유일한 기준이며 파일명·경로 변경 금지.","avatars":{"base":[{"id":"base-01-boyish","file":"avatars/base-01-boyish.webp","name":"소년미 · 기본형","description":"단정한 흑발 스파이크 · 따뜻하고 당찬 미소 · 흰 티 + 회색 후드","default":true,"unlockCondition":null,"hudCrop":"object-fit:cover;object-position:50% 26%"},{"id":"base-02-cool","file":"avatars/base-02-cool.webp","name":"쿨한 눈매 · 샤프형","description":"시크한 슬림 눈매 · 애쉬 차콜 댄디컷 · 네이비 트레이닝 집업","default":true,"unlockCondition":null,"hudCrop":"object-fit:cover;object-position:50% 26%"},{"id":"base-03-fiery","file":"avatars/base-03-fiery.webp","name":"열혈 · 스포츠형","description":"짧은 브라운 스포츠컷 · 자신감 넘치는 입꼬리 · 블랙 나시 + 흰 수건","default":true,"unlockCondition":null,"hudCrop":"object-fit:cover;object-position:50% 26%"},{"id":"base-04-soft-perm","file":"avatars/base-04-soft-perm.webp","name":"부드러운 펌 · 훈남형","description":"자연스러운 갈색 웨이브 펌 · 다정한 눈웃음 · 베이지 니트 후드","default":true,"unlockCondition":null,"hudCrop":"object-fit:cover;object-position:50% 26%"},{"id":"base-05-glasses","file":"avatars/base-05-glasses.webp","name":"안경 · 지적형","description":"얇은 둥근 안경 · 차분하고 스마트한 미소 · 짙은 카키 셔츠","default":true,"unlockCondition":null,"hudCrop":"object-fit:cover;object-position:50% 26%"},{"id":"base-06-tanned","file":"avatars/base-06-tanned.webp","name":"건강미 · 태닝형","description":"따뜻한 구릿빛 피부 · 흑갈색 짧은 크롭컷 · 시원한 미소 · 화이트·레드 저지","default":true,"unlockCondition":null,"hudCrop":"object-fit:cover;object-position:50% 26%"}],"locked":[{"id":"lock-01-rookie-king","file":"avatars/lock-01-rookie-king.webp","name":"신인왕","rank":"에픽","description":"금테 레드 헤드밴드 · 붉은 밴디지 · 도전적인 눈빛 · 흰 나시","default":false,"unlockCondition":"시·도 신인 복싱대회 우승","hudCrop":"object-fit:cover;object-position:50% 26%"},{"id":"lock-02-flame-ace","file":"avatars/lock-02-flame-ace.webp","name":"불꽃 에이스","rank":"에픽","description":"불꽃 오라 · 오렌지 팁 스파이크 · 블랙 나시 · 터프한 미소","default":false,"unlockCondition":"5연승 달성","hudCrop":"object-fit:cover;object-position:50% 26%"},{"id":"lock-03-cold-champion","file":"avatars/lock-03-cold-champion.webp","name":"냉철한 챔피언","rank":"레전드","description":"실버 애쉬 헤어 · 차콜 슈트 · 차가운 눈빛 · 실버 밴디지","default":false,"unlockCondition":"챔피언 벨트 획득","hudCrop":"object-fit:cover;object-position:50% 26%"},{"id":"lock-04-lightning-footwork","file":"avatars/lock-04-lightning-footwork.webp","name":"번개 풋워크","rank":"에픽","description":"블루 헤드기어 · 블루 밴디지 · 번개 아우라 · 흰·파랑 저지","default":false,"unlockCondition":"통산 20승 달성","hudCrop":"object-fit:cover;object-position:50% 26%"},{"id":"lock-05-gold-tiger","file":"avatars/lock-05-gold-tiger.webp","name":"골드 타이거","rank":"레전드","description":"레트로 골드 자켓(호랑이 문장) · 챔피언 벨트 · 금발 오라","default":false,"unlockCondition":"통산 상금 ₩100만 돌파","hudCrop":"object-fit:cover;object-position:50% 26%"},{"id":"lock-06-legend-king","file":"avatars/lock-06-legend-king.webp","name":"전설의 왕","rank":"신화","description":"황금 왕관 · 흰·골드 로열 로브 · 벨트 · 베테랑 얼굴","default":false,"unlockCondition":"은퇴 후 명예의 전당 입성","hudCrop":"object-fit:cover;object-position:50% 26%"}],"hudCrop":"object-fit:cover;object-position:50% 26%","tabHint":"기본 6종은 즉시 착용 가능, 잠금 6종은 자물쇠 + 하단 획득 조건 안내 바 + 진행도 표시"},"frames":[{"id":"f01-wood","file":"frames/f01-wood.webp","name":"기본 우드","default":true,"unlockCondition":null,"description":"따뜻한 우드 그레인 링 + 황동 코너 리벳","transparentCenter":true,"size":[240,240]},{"id":"f02-bronze","file":"frames/f02-bronze.webp","name":"루키 브론즈","default":false,"unlockCondition":"첫 시합 승리 달성","description":"브론즈 베벨 링 + 코너 리벳 + 상·하단 플레이트","transparentCenter":true,"size":[240,240]},{"id":"f03-silver","file":"frames/f03-silver.webp","name":"실버 글러브","default":false,"unlockCondition":"통산 10승 달성","description":"크롬 실버 링 + 블루 다이아 + 하단 실버 글러브 배지","transparentCenter":true,"size":[240,240]},{"id":"f04-goldring","file":"frames/f04-goldring.webp","name":"골드 링","default":false,"unlockCondition":"통산 30승 달성","description":"골드 로프(점선 트위스트) 링 + 레드 보석 + 코너 포스트","transparentCenter":true,"size":[240,240]},{"id":"f05-flame","file":"frames/f05-flame.webp","name":"불꽃 챔피언","default":false,"unlockCondition":"10연승 달성","description":"다크레드 링 + 상단·하단·코너 불꽃 + 엠버 다이아","transparentCenter":true,"size":[240,240]},{"id":"f06-emerald","file":"frames/f06-emerald.webp","name":"에메랄드 위너","default":false,"unlockCondition":"KO 20승 달성","description":"에메랄드 링 + 양옆 월계수 잎 + 금 왕관 크레스트 + 에메랄드 젬","transparentCenter":true,"size":[240,240]},{"id":"f07-sapphire","file":"frames/f07-sapphire.webp","name":"사파이어 스타","default":false,"unlockCondition":"랭킹 TOP 100 진입","description":"네이비/사파이어 링 + 별 점 + 4각 골드 스타 + 초승달","transparentCenter":true,"size":[240,240]},{"id":"f08-royal","file":"frames/f08-royal.webp","name":"로얄 벨트","default":false,"unlockCondition":"챔피언 벨트 2개 획득","description":"로열 퍼플/골드 링 + 하단 챔피언 벨트 플레이트 + 상단 클래스프","transparentCenter":true,"size":[240,240]},{"id":"f09-cherry","file":"frames/f09-cherry.webp","name":"체리블라썸 연애","default":false,"unlockCondition":"연인 호감도 MAX 달성","description":"핑크 링 + 벚꽃 코너 장식 + 흩날리는 petals + 하트","transparentCenter":true,"size":[240,240]},{"id":"f10-legend","file":"frames/f10-legend.webp","name":"전설의 왕관","default":false,"unlockCondition":"은퇴 후 명예의 전당 입성","description":"다크골드 링 + 대형 왕관 + 루비 + 하단 날개 장식","transparentCenter":true,"size":[240,240]}],"frameNote":"모든 프레임은 240×240 RGBA webp, 중앙 창(투명) 안에 아바타를 겹쳐 사용. 기본 우드 1종 외 9종 잠금.","lovers":{"total":65,"tiers":[{"tier":"S","label":"S급","count":5,"probability":0.02,"percent":2.0,"stars":5,"accent":"#E8B84B"},{"tier":"A","label":"A급","count":10,"probability":0.05,"percent":5.0,"stars":4,"accent":"#D9C2E8"},{"tier":"B","label":"B급","count":10,"probability":0.1,"percent":10.0,"stars":3,"accent":"#9CC4F5"},{"tier":"C","label":"C급","count":10,"probability":0.14,"percent":14.0,"stars":2,"accent":"#9BE0C4"},{"tier":"D","label":"D급","count":10,"probability":0.18,"percent":18.0,"stars":2,"accent":"#C4B5A5"},{"tier":"E","label":"E급","count":10,"probability":0.23,"percent":23.0,"stars":1,"accent":"#C99A6B"},{"tier":"F","label":"F급","count":10,"probability":0.28,"percent":28.0,"stars":1,"accent":"#B58BE0"}],"gacha":{"hardPityPulls":50,"hardPityTier":"S","note":"50뽑 천장: 50회째에는 S급 1명 확정. 확률표는 S급으로 갈수록 낮아지는 단조 감소(합계 100%)."},"probabilityTable":{"S":0.02,"A":0.05,"B":0.1,"C":0.14,"D":0.18,"E":0.23,"F":0.28},"items":[{"id":"s-01","tier":"S","tierLabel":"S급","no":1,"name":"백하영","age":21,"ageLabel":"21세","fixed":false,"job":"재벌가 막내딸 · 구단 후원가","tagline":"도도한 골드 버튼 트위드, 살짝 수줍은 그 눈빛.","tags":"플래티넘 웨이브 · 와인 트위드 · 진주 드롭 이어링","stars":5,"probability":0.004,"file":"lovers/s-01.webp"},{"id":"s-02","tier":"S","tierLabel":"S급","no":2,"name":"한설하","age":20,"ageLabel":"20세","fixed":false,"job":"프로게이머 · 스트리머","tagline":"고양이 눈매 씩 웃음, 라벤더 조명의 겜방 여신.","tags":"블루블랙 투톤 · 라벤더 이너컬러 · 헤드셋","stars":5,"probability":0.004,"file":"lovers/s-02.webp"},{"id":"s-03","tier":"S","tierLabel":"S급","no":3,"name":"정유나","age":23,"ageLabel":"23세","fixed":false,"job":"신예 배우 · 패션 아이콘","tagline":"노을보다 고혹적인, 가을 길 위의 스크린 신예.","tags":"마호가니 롱웨이브 · 트렌치 코트 · 실크 스카프","stars":5,"probability":0.004,"file":"lovers/s-03.webp"},{"id":"s-04","tier":"S","tierLabel":"S급","no":4,"name":"강세이라","age":21,"ageLabel":"21세","fixed":false,"job":"글로벌 톱 아이돌 센터","tagline":"무대 위 별빛을 한 몸에, 눈부신 센터의 아우라.","tags":"로즈골드→체리핑크 웨이브 · 블랙골드 스팽글 무대 재킷 · 크리스탈 드롭 이어링","stars":5,"probability":0.004,"file":"lovers/s-04.webp"},{"id":"s-05","tier":"S","tierLabel":"S급","no":5,"name":"차로아","age":22,"ageLabel":"22세","fixed":false,"job":"럭셔리 주얼리 디자이너 · 밤의 뮤즈","tagline":"밤의 샹들리에보다 빛나는, 신비로운 뮤즈.","tags":"미드나잇 퍼플 웨이브 · 에메랄드 벨벳 드레스 · 진주 헤어핀","stars":5,"probability":0.004,"file":"lovers/s-05.webp"},{"id":"a-01","tier":"A","tierLabel":"A급","no":1,"name":"문아린","age":18,"ageLabel":"18세","fixed":false,"job":"대회 · 링 닥터 보조","tagline":"차가운 링사이드, 누구보다 다정한 손끝.","tags":"검은 낮은 포니테일 · 남색 헤드밴드 · 메디컬 트랙 재킷","stars":4,"probability":0.005,"file":"lovers/a-01.webp"},{"id":"a-02","tier":"A","tierLabel":"A급","no":2,"name":"서지윤","age":22,"ageLabel":"22세","fixed":false,"job":"스포츠 아나운서","tagline":"우아한 미소로 링의 순간을 전하는 목소리.","tags":"다크 브라운 웨이브 · 아이보리 재킷 · 마이크","stars":4,"probability":0.005,"file":"lovers/a-02.webp"},{"id":"a-03","tier":"A","tierLabel":"A급","no":3,"name":"강채원","age":20,"ageLabel":"20세","fixed":false,"job":"스포츠웨어 모델 · 헬스 인플루언서","tagline":"햇살보다 눈부신, 트랙 위의 당당한 미소.","tags":"앰버 포니테일 · 세이지 집업 · 골드 링 이어링","stars":4,"probability":0.005,"file":"lovers/a-03.webp"},{"id":"a-04","tier":"A","tierLabel":"A급","no":4,"name":"이소연","age":19,"ageLabel":"19세","fixed":false,"job":"천재 피아니스트 · 음대생","tagline":"건반 위에 번지는 청초하고 몽환적인 선율.","tags":"검은 생머리 · 사파이어 헤어핀 · 레이스 블라우스","stars":4,"probability":0.005,"file":"lovers/a-04.webp"},{"id":"a-05","tier":"A","tierLabel":"A급","no":5,"name":"윤다미","age":21,"ageLabel":"21세","fixed":false,"job":"스타 파티시에 · 카페 오너","tagline":"윙크 한 번에 딸기 케이크보다 달콤한 하루.","tags":"코랄 피치 보브 · 베레모 · 파스텔 앞치마","stars":4,"probability":0.005,"file":"lovers/a-05.webp"},{"id":"a-06","tier":"A","tierLabel":"A급","no":6,"name":"오태리","age":24,"ageLabel":"24세","fixed":false,"job":"월드클래스 스포츠 에이전트","tagline":"안경 너머 여유롭게, 승부를 읽는 지적인 눈빛.","tags":"블랙 칼단발 · 골드 프레임 안경 · 네이비 슈트","stars":4,"probability":0.005,"file":"lovers/a-06.webp"},{"id":"a-07","tier":"A","tierLabel":"A급","no":7,"name":"송하루","age":22,"ageLabel":"22세","fixed":false,"job":"수의사 · 유기견 보호소 봉사자","tagline":"강아지를 품에 안고 해맑게 웃는 힐링 그 자체.","tags":"허니브라운 반묶음 · 올리브 가디건 · 청진기","stars":4,"probability":0.005,"file":"lovers/a-07.webp"},{"id":"a-08","tier":"A","tierLabel":"A급","no":8,"name":"최민서","age":23,"ageLabel":"23세","fixed":false,"job":"병원 간호조무사","tagline":"무뚝뚝한데 은근히 다정한, 커피 향의 미소.","tags":"붉은 갈색 로우 번 · 민트 스크럽 · 크림 가디건","stars":4,"probability":0.005,"file":"lovers/a-08.webp"},{"id":"a-09","tier":"A","tierLabel":"A급","no":9,"name":"하나라","age":18,"ageLabel":"18세","fixed":false,"job":"체육관 훈련생 · 분석가","tagline":"말수는 적고 눈은 빠른, 냉정한 전술가.","tags":"검은 단발 · 청록 헤드밴드 · 태블릿과 스타일러스","stars":4,"probability":0.005,"file":"lovers/a-09.webp"},{"id":"a-10","tier":"A","tierLabel":"A급","no":10,"name":"민하늬","age":20,"ageLabel":"20세","fixed":false,"job":"체육관 훈련생 · 승부사","tagline":"지는 걸 못 견디는, 승부욕 가득한 씩 웃음.","tags":"애쉬 브라운 숏보브 · 블랙 크루넥 · 핸드랩","stars":4,"probability":0.005,"file":"lovers/a-10.webp"},{"id":"b-01","tier":"B","tierLabel":"B급","no":1,"name":"최가영","age":24,"ageLabel":"24세","fixed":false,"job":"동네 약국 직원","tagline":"약국 창가의 산뜻한 맏언니, 다정하고 꼼꼼한 미소.","tags":"갈색 로우 번 · 흰 가운 · 무지 약 상자","stars":3,"probability":0.01,"file":"lovers/b-01.webp"},{"id":"b-02","tier":"B","tierLabel":"B급","no":2,"name":"윤서아","age":null,"ageLabel":"고정","fixed":true,"job":"체육관 매니저 · 조용한 응원","tagline":"라운드마다 조용히 물을 건네는, 체육관의 응원.","tags":"갈색 옆 땋기 · 남색 교복 블레이저 · 투명 물병","stars":3,"probability":0.01,"file":"lovers/b-02.webp"},{"id":"b-03","tier":"B","tierLabel":"B급","no":3,"name":"길노을","age":17,"ageLabel":"17세","fixed":false,"job":"학교 · 도서부","tagline":"말수는 적지만 눈은 빠른, 도서부의 조용한 미소.","tags":"애쉬 브라운 긴 생머리 · 베이지 가디건 · 버건디 양장본","stars":3,"probability":0.01,"file":"lovers/b-03.webp"},{"id":"b-04","tier":"B","tierLabel":"B급","no":4,"name":"박지수","age":20,"ageLabel":"20세","fixed":false,"job":"체대 배구부 에이스","tagline":"코트를 가르는 시원한 미소, 배구부 에이스의 자신감.","tags":"흑발 로우 포니테일 · 화이트·네이비 저지 · 배구공","stars":3,"probability":0.01,"file":"lovers/b-04.webp"},{"id":"b-05","tier":"B","tierLabel":"B급","no":5,"name":"조하은","age":21,"ageLabel":"21세","fixed":false,"job":"인디밴드 보컬 · 기타리스트","tagline":"노을 진 골목에서 들려오는, 담백하고 매력적인 목소리.","tags":"다크 체리 단발 · 블랙 데님 재킷 · 은 귀걸이","stars":3,"probability":0.01,"file":"lovers/b-05.webp"},{"id":"b-06","tier":"B","tierLabel":"B급","no":6,"name":"이수민","age":22,"ageLabel":"22세","fixed":false,"job":"플로리스트","tagline":"꽃집 창가에서 건네는, 봄햇살 같은 꽃다발.","tags":"갈색 웨이브 미디엄 · 연두 앞치마 · 작은 꽃다발","stars":3,"probability":0.01,"file":"lovers/b-06.webp"},{"id":"b-07","tier":"B","tierLabel":"B급","no":7,"name":"정예빈","age":19,"ageLabel":"19세","fixed":false,"job":"사진동아리 부장","tagline":"렌즈 너머 세상을 모으는, 호기심 많은 사진부장.","tags":"검은 생머리+네이비 베레모 · 베이지 가디건 · 빈티지 카메라","stars":3,"probability":0.01,"file":"lovers/b-07.webp"},{"id":"b-08","tier":"B","tierLabel":"B급","no":8,"name":"서나리","age":23,"ageLabel":"23세","fixed":false,"job":"동네 헬스장 트레이너","tagline":"햇살 가득한 헬스장, 에너지 넘치는 트레이너.","tags":"갈색 하이 포니테일 · 민트·그레이 집업 · 밝은 미소","stars":3,"probability":0.01,"file":"lovers/b-08.webp"},{"id":"b-09","tier":"B","tierLabel":"B급","no":9,"name":"김은서","age":20,"ageLabel":"20세","fixed":false,"job":"도서관 알바생 · 문학 소녀","tagline":"도서관 구석, 노트에 마음을 적는 조용한 문학 소녀.","tags":"애쉬 그레이 긴 웨이브 · 둥근 안경 · 연보라 가디건","stars":3,"probability":0.01,"file":"lovers/b-09.webp"},{"id":"b-10","tier":"B","tierLabel":"B급","no":10,"name":"한해주","age":21,"ageLabel":"21세","fixed":false,"job":"방송연예과 대학생","tagline":"캠퍼스 벤치의 장난기 가득한 상큼한 미소.","tags":"밝은 브라운 사이드 파트 · 파스텔 셔츠 · 캠퍼스 벤치","stars":3,"probability":0.01,"file":"lovers/b-10.webp"},{"id":"c-01","tier":"C","tierLabel":"C급","no":1,"name":"강미나","age":19,"ageLabel":"19세","fixed":false,"job":"편의점 야간 알바생","tagline":"야간 근무 끝에 건네는, 살짝 피곤하지만 다정한 미소.","tags":"묶은 검은 머리 · 하늘색 조끼 · 무지 컵라면","stars":2,"probability":0.014,"file":"lovers/c-01.webp"},{"id":"c-02","tier":"C","tierLabel":"C급","no":2,"name":"윤효진","age":20,"ageLabel":"20세","fixed":false,"job":"분식집 딸","tagline":"떡볶이 냄새 가득한 가게의, 털털하고 밝은 웃음.","tags":"짧은 갈색 단발 · 붉은 앞치마 · 분식 한 접시","stars":2,"probability":0.014,"file":"lovers/c-02.webp"},{"id":"c-03","tier":"C","tierLabel":"C급","no":3,"name":"배소미","age":18,"ageLabel":"18세","fixed":false,"job":"같은 동네 고딩 · 러닝 메이트","tagline":"천변 산책길에서 마주치는, 수줍고 귀여운 미소.","tags":"검은 양갈래 낮은 묶음 · 회색 후드 · 천변 산책로","stars":2,"probability":0.014,"file":"lovers/c-03.webp"},{"id":"c-04","tier":"C","tierLabel":"C급","no":4,"name":"임지연","age":22,"ageLabel":"22세","fixed":false,"job":"카페 알바생","tagline":"작은 카페 카운터의 차분한 미소, 따뜻한 종이컵.","tags":"브라운 미디엄 헤어 · 갈색 앞치마 · 무지 종이컵","stars":2,"probability":0.014,"file":"lovers/c-04.webp"},{"id":"c-05","tier":"C","tierLabel":"C급","no":5,"name":"송유리","age":21,"ageLabel":"21세","fixed":false,"job":"미대생","tagline":"물감 묻은 앞치마의, 엉뚱하고 밝은 작업실 요정.","tags":"다크 브라운 똥머리 · 크림 앞치마 · 붓","stars":2,"probability":0.014,"file":"lovers/c-05.webp"},{"id":"c-06","tier":"C","tierLabel":"C급","no":6,"name":"오다희","age":20,"ageLabel":"20세","fixed":false,"job":"독서실 총무","tagline":"데스크 너머 조용한 눈웃음, 반듯한 독서실 총무.","tags":"검은 단발 · 둥근 안경 · 네이비 니트 조끼","stars":2,"probability":0.014,"file":"lovers/c-06.webp"},{"id":"c-07","tier":"C","tierLabel":"C급","no":7,"name":"신지아","age":23,"ageLabel":"23세","fixed":false,"job":"동네 빵집 직원","tagline":"갓 구운 크루아상보다 해맑은, 동네 빵집의 아침.","tags":"오렌지 브라운 포니테일 · 베이지 앞치마 · 크루아상 쟁반","stars":2,"probability":0.014,"file":"lovers/c-07.webp"},{"id":"c-08","tier":"C","tierLabel":"C급","no":8,"name":"황슬기","age":22,"ageLabel":"22세","fixed":false,"job":"사회복지학과 대학생","tagline":"캠퍼스 잔디 위, 포근하고 성실한 미소.","tags":"흑발 스트레이트 · 아이보리 맨투맨 · 캠퍼스 잔디","stars":2,"probability":0.014,"file":"lovers/c-08.webp"},{"id":"c-09","tier":"C","tierLabel":"C급","no":9,"name":"문루리","age":19,"ageLabel":"19세","fixed":false,"job":"코인노래방 알바생","tagline":"은은한 네온 로비의, 마이크 든 발랄한 에너지.","tags":"와인빛 숏컷 · 체크 셔츠 · 무지 마이크","stars":2,"probability":0.014,"file":"lovers/c-09.webp"},{"id":"c-10","tier":"C","tierLabel":"C급","no":10,"name":"권주현","age":20,"ageLabel":"20세","fixed":false,"job":"꽃가판 알바","tagline":"꽃향 가득한 가판 앞, 작은 화분에 담은 수줍은 미소.","tags":"갈색 웨이브 · 데님 앞치마 · 작은 화분","stars":2,"probability":0.014,"file":"lovers/c-10.webp"},{"id":"d-01","tier":"D","tierLabel":"D급","no":1,"name":"김보라","age":null,"ageLabel":"고정","fixed":true,"job":"같은 반 · 웃음이 큰 아이","tagline":"쉬는 시간마다 과자 봉지를 든, 웃음이 제일 큰 같은 반 친구.","tags":"검은 단발+둥근 안경 · 회색 후드 가디건 · 별 크래커","stars":2,"probability":0.018,"file":"lovers/d-01.webp"},{"id":"d-02","tier":"D","tierLabel":"D급","no":2,"name":"이선희","age":21,"ageLabel":"21세","fixed":false,"job":"문구점 알바생","tagline":"살짝 통통한 볼에 부스스한 단발, 이마엔 옅은 여드름 몇 점.","tags":"부스스한 검은 단발 · 촌스러운 겨자색 가디건 · 무지 연필","stars":2,"probability":0.018,"file":"lovers/d-02.webp"},{"id":"d-03","tier":"D","tierLabel":"D급","no":3,"name":"박혜진","age":22,"ageLabel":"22세","fixed":false,"job":"동네 PC방 카운터","tagline":"눈 밑 다크서클에 두꺼운 뿔테, 잔머리 삐져나온 무덤덤 카운터.","tags":"대충 질끈 묶은 머리 · 두꺼운 뿔테 안경 · 헐렁한 네이비 맨투맨","stars":2,"probability":0.018,"file":"lovers/d-03.webp"},{"id":"d-04","tier":"D","tierLabel":"D급","no":4,"name":"김민지","age":19,"ageLabel":"19세","fixed":false,"job":"급식실 보조 알바","tagline":"작고 동글통통, 위생모 아래 소박하고 둥글둥글한 미소.","tags":"작고 동글통통 · 위생모+연두 앞치마 · 따뜻한 밥그릇","stars":2,"probability":0.018,"file":"lovers/d-04.webp"},{"id":"d-05","tier":"D","tierLabel":"D급","no":5,"name":"정아름","age":23,"ageLabel":"23세","fixed":false,"job":"동네 세탁소 딸","tagline":"화장기 전혀 없는 민낯에 두꺼운 눈썹, 꾸밈없이 수수한 성실.","tags":"대충 묶은 갈색 머리 · 낡은 회색 집업 · 흰 셔츠 걸이","stars":2,"probability":0.018,"file":"lovers/d-05.webp"},{"id":"d-06","tier":"D","tierLabel":"D급","no":6,"name":"장예린","age":20,"ageLabel":"20세","fixed":false,"job":"학원 조교","tagline":"큰 뿔테 안경에 살짝 굽은 어깨, 삐뚠 뱅 앞머리 얌전 조교.","tags":"삐뚤빼뚤 뱅 앞머리 · 큰 뿔테 안경 · 짙은 초록 스웨터","stars":2,"probability":0.018,"file":"lovers/d-06.webp"},{"id":"d-07","tier":"D","tierLabel":"D급","no":7,"name":"윤소진","age":24,"ageLabel":"24세","fixed":false,"job":"편의점 물류 담당","tagline":"다부지고 통통한 어깨에 땀 맺힌 민낯, 볼엔 작은 반창고.","tags":"짧은 스포츠 묶음 · 작은 반창고 · 카키 작업복","stars":2,"probability":0.018,"file":"lovers/d-07.webp"},{"id":"d-08","tier":"D","tierLabel":"D급","no":8,"name":"홍나연","age":21,"ageLabel":"21세","fixed":false,"job":"만화카페 직원","tagline":"볼살 통통 졸린 반감은 눈, 삐죽거리는 갈색 단발의 나른함.","tags":"삐죽거리는 갈색 단발 · 후줄근한 베이지 앞치마 · 무지 만화책","stars":2,"probability":0.018,"file":"lovers/d-08.webp"},{"id":"d-09","tier":"D","tierLabel":"D급","no":9,"name":"유규리","age":22,"ageLabel":"22세","fixed":false,"job":"동네 떡볶이집 알바","tagline":"아담하고 둥근 통통 체형, 이중턱 살짝 보이는 환한 웃음.","tags":"검은 묶음 머리 · 검정 앞치마 · 빈 그릇","stars":2,"probability":0.018,"file":"lovers/d-09.webp"},{"id":"d-10","tier":"D","tierLabel":"D급","no":10,"name":"서현주","age":25,"ageLabel":"25세","fixed":false,"job":"구청 민원실 인턴","tagline":"각진 턱선에 다크서클, 화장기 없는 구겨진 셔츠의 지친 진지함.","tags":"얇은 안경 · 구겨진 회색 셔츠 · 무지 사원증","stars":2,"probability":0.018,"file":"lovers/d-10.webp"},{"id":"e-01","tier":"E","tierLabel":"E급","no":1,"name":"정수현","age":22,"ageLabel":"22세","fixed":false,"job":"셀프 주유소 알바생","tagline":"야간 교대 끝, 영수증 한 장 쥔 채 건네는 피곤한 미소.","tags":"부스스한 포니테일 · 청록 조끼 · 무지 영수증","stars":1,"probability":0.023,"file":"lovers/e-01.webp"},{"id":"e-02","tier":"E","tierLabel":"E급","no":2,"name":"곽다은","age":21,"ageLabel":"21세","fixed":false,"job":"동네 당구장 카운터","tagline":"당구공 하나 굴리며 반쯤 졸다 깬, 느긋한 카운터.","tags":"두꺼운 뿔테 안경 · 초록 트레이닝복 · 무지 당구공","stars":1,"probability":0.023,"file":"lovers/e-02.webp"},{"id":"e-03","tier":"E","tierLabel":"E급","no":3,"name":"남가희","age":24,"ageLabel":"24세","fixed":false,"job":"부동산 사무실 보조","tagline":"서류철 안고 창가에 선, 지친 듯 예의 바른 사무실 막내.","tags":"뭉툭 앞머리 단발 · 금테 안경 · 무지 서류철","stars":1,"probability":0.023,"file":"lovers/e-03.webp"},{"id":"e-04","tier":"E","tierLabel":"E급","no":4,"name":"최윤아","age":20,"ageLabel":"20세","fixed":false,"job":"키즈카페 알바생","tagline":"볼풀 옆에서 장난감 블록 쥐고 웃는, 순한 언니.","tags":"삐죽 양갈래 · 올리브 앞치마 · 무지 노랑 블록","stars":1,"probability":0.023,"file":"lovers/e-04.webp"},{"id":"e-05","tier":"E","tierLabel":"E급","no":5,"name":"오수련","age":23,"ageLabel":"23세","fixed":false,"job":"시장 반찬가게 알바생","tagline":"머리띠 누르고 반찬 그릇 내미는, 시장바닥의 털털한 웃음.","tags":"넓은 머리띠 · 분홍 앞치마 · 무지 스테인리스 그릇","stars":1,"probability":0.023,"file":"lovers/e-05.webp"},{"id":"e-06","tier":"E","tierLabel":"E급","no":6,"name":"임도아","age":25,"ageLabel":"25세","fixed":false,"job":"택배 분류 알바","tagline":"상자 안고 한숨 쉬는, 야간 분류실의 지친 맏언니.","tags":"헐거운 똥머리 · 남색 작업 조끼 · 무지 택배 상자","stars":1,"probability":0.023,"file":"lovers/e-06.webp"},{"id":"e-07","tier":"E","tierLabel":"E급","no":7,"name":"한예솔","age":19,"ageLabel":"19세","fixed":false,"job":"수제버거 가게 알바생","tagline":"노란 모자 푹 눌러쓰고 종이봉투 쥔, 수줍은 막내.","tags":"무지 노란 모자 · 빨간 앞치마 · 무지 종이봉투","stars":1,"probability":0.023,"file":"lovers/e-07.webp"},{"id":"e-08","tier":"E","tierLabel":"E급","no":8,"name":"양세빈","age":21,"ageLabel":"21세","fixed":false,"job":"동네 사진관 보조","tagline":"카메라 목에 걸고 백배경 앞에 선, 무표정한 사진관 보조.","tags":"짧은 갈색 단발 · 갈색 후드 · 무지 카메라","stars":1,"probability":0.023,"file":"lovers/e-08.webp"},{"id":"e-09","tier":"E","tierLabel":"E급","no":9,"name":"서하람","age":22,"ageLabel":"22세","fixed":false,"job":"동네 과일가게 알바생","tagline":"사과 두 알 담은 종이봉투 안고 선, 수수한 과일가게 알바생.","tags":"뭉툭 단발 · 주황 앞치마 · 사과 종이봉투","stars":1,"probability":0.023,"file":"lovers/e-09.webp"},{"id":"e-10","tier":"E","tierLabel":"E급","no":10,"name":"조미경","age":24,"ageLabel":"24세","fixed":false,"job":"동네 치과 데스크","tagline":"진료 파일 안고 살짝 지친 듯 웃는, 치과 접수 데스크.","tags":"축 처진 갈색 반묶음 · 세이지 가디건 · 무지 파일","stars":1,"probability":0.023,"file":"lovers/e-10.webp"},{"id":"f-01","tier":"F","tierLabel":"F급","no":1,"name":"고덕심","age":22,"ageLabel":"22세","fixed":false,"job":"만성 수면 부족 대학생","tagline":"떡진 까치집 폭탄 머리, 짙은 다크서클, 이마·볼 여드름, 크게 하품.","tags":"까치집 머리 · 짙은 다크서클 · 늘어난 목티 파자마","stars":1,"probability":0.028,"file":"lovers/f-01.webp"},{"id":"f-02","tier":"F","tierLabel":"F급","no":2,"name":"봉떡순","age":21,"ageLabel":"21세","fixed":false,"job":"프로 집순이 · 감자칩 애호가","tagline":"이중턱·통통 팔 체형에 집게핀 머리, 과자 봉지 안고 해맑은 바보 웃음.","tags":"집게핀 올림머리 · 두꺼운 뿔테 · 주황 트레이닝복","stars":1,"probability":0.028,"file":"lovers/f-02.webp"},{"id":"f-03","tier":"F","tierLabel":"F급","no":3,"name":"강철심","age":24,"ageLabel":"24세","fixed":false,"job":"동네 헬스장 단백질 덕후","tagline":"우람한 떡대 체형, 너무 짧은 스포츠컷, 땀범벅 붉은 얼굴로 씩.","tags":"아주 짧은 스포츠컷 · 꽉 끼는 빨강 나시 · 무지 쉐이커","stars":1,"probability":0.028,"file":"lovers/f-03.webp"},{"id":"f-04","tier":"F","tierLabel":"F급","no":4,"name":"노만화","age":20,"ageLabel":"20세","fixed":false,"job":"24시간 애니 정주행러","tagline":"창백한 통통 얼굴, 기름진 앞머리, 여드름 자국, 어색하고 신난 웃음.","tags":"덥수룩 앞머리 · 두꺼운 동그란 뿔테 · 체크남방+회색 후드","stars":1,"probability":0.028,"file":"lovers/f-04.webp"},{"id":"f-05","tier":"F","tierLabel":"F급","no":5,"name":"짠미라","age":23,"ageLabel":"23세","fixed":false,"job":"10원에도 울고 웃는 짠순이","tagline":"깡마른 거북목, 이마 훤한 똥머리, 보풀 가디건에 억울한 코믹 표정.","tags":"꽉 묶은 똥머리 · 보풀 잔뜩 낀 회색 가디건 · 동전지갑","stars":1,"probability":0.028,"file":"lovers/f-05.webp"},{"id":"f-06","tier":"F","tierLabel":"F급","no":6,"name":"표수다","age":21,"ageLabel":"21세","fixed":false,"job":"동네 소식통","tagline":"뽀글 아주머니 펌, 립스틱만 둥둥 뜬 화장, 쨍한 노란 맨투맨에 썩소.","tags":"뽀글뽀글 아주머니 펌 · 진한 립스틱 · 쨍한 노란 맨투맨","stars":1,"probability":0.028,"file":"lovers/f-06.webp"},{"id":"f-07","tier":"F","tierLabel":"F급","no":7,"name":"허당희","age":19,"ageLabel":"19세","fixed":false,"job":"3걸음마다 넘어지는 덤벙이","tagline":"아주 작고 동글한 체형, 짝짝이 앞머리, 코·볼 반창고에 어벙한 미소.","tags":"짝짝이 앞머리+비뚤어진 핀 · 코·볼 반창고 · 큰 멜빵바지","stars":1,"probability":0.028,"file":"lovers/f-07.webp"},{"id":"f-08","tier":"F","tierLabel":"F급","no":8,"name":"묘나비","age":24,"ageLabel":"24세","fixed":false,"job":"길고양이 10마리 밥 주는 집사","tagline":"다크서클 반감은 눈, 고양이 털 범벅 낡은 가디건, 아기 고양이 품에.","tags":"헝클어진 머리 · 고양이 털 잔뜩 붙은 검은 가디건 · 아기 고양이","stars":1,"probability":0.028,"file":"lovers/f-08.webp"},{"id":"f-09","tier":"F","tierLabel":"F급","no":9,"name":"밤새리","age":22,"ageLabel":"22세","fixed":false,"job":"새벽 4시 라면 요정","tagline":"붓고 통통한 자다 깬 얼굴, 이마·코·턱 여드름, 충혈된 눈으로 웃음.","tags":"떡진 밤색 머리 · 큰 후드 · 무지 컵라면","stars":1,"probability":0.028,"file":"lovers/f-09.webp"},{"id":"f-10","tier":"F","tierLabel":"F급","no":10,"name":"점순이","age":23,"ageLabel":"23세","fixed":false,"job":"타로에 진심인 동네 예언가","tagline":"아주 작고 동글통통, 까마귀집 머리, 커다란 안경에 진지한 척 어벙.","tags":"까마귀집 부스스한 머리 · 커다란 두꺼운 안경 · 낡은 보라 숄","stars":1,"probability":0.028,"file":"lovers/f-10.webp"}]}};</script>
+<script id="v933js">
+/* ============================================================================
+   v9.33 — 프로필(아바타·프레임) · 인연 룰렛/도감 65명 · 참고 5종 게임플레이
+   ① 프로필 2탭 + HUD 원형 프로필 실시간 반영
+   ② 인연 룰렛(S2·A5·B10·C14·D18·E23·F28 / 50뽑 천장) · 도감
+   ③ 관장 면담(복싱 스타일 · 오늘 하루) ④ 능력치 막대·패시브 ⑤ 미트치기
+   ⑥ 승급 심사 타임어택 ⑦ 지도 지역 요약 패널 ⑧ 코치·트레이너 자동 성장
+   원칙: 메인 <script>·BOX96·localStorage 키는 그대로. 새 값은 S.v933 하나에만 모은다.
+   데이터: V933DATA 는 tools/v933-embed.py 가 assets/v933/manifest.json 에서 그대로 뽑아 넣는다.
+   (file://·Capacitor·미니앱에서 fetch 가 막혀도 되도록 상수로 두고, 일치 여부는 테스트가 지킨다)
+   ========================================================================== */
+(function () {
+  'use strict';
+  if (window.__v933) return;
+  window.__v933 = true;
+
+  var D = window.V933DATA;
+  var V = window.V933 = { ver: '9.33.0', DATA: D, rng: Math.random };
+  var BASE = D.basePath;
+
+  /* ---------------------------------------------------------------- 공통 */
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function num(v) { return (typeof v === 'number' && isFinite(v)) ? v : 0; }
+  function cl(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function r1(v) { return Math.round(v * 10) / 10; }
+  function r2(v) { return Math.round(v * 100) / 100; }
+  function wonT(n) { return Math.round(num(n)).toLocaleString('en-US'); }
+  function sfx(n) { try { SFX.play(n); } catch (e) { } }
+  function say(m, k) { try { toast(m, k); } catch (e) { } }
+  function saveNow() { try { save(); } catch (e) { } }
+  function warn(tag, e) { if (window.console) console.warn('[v933 ' + tag + ']', e); }
+  function hasOv() { return !!(OV && String(OV.innerHTML).trim()); }
+  function sheet(html, cls) {
+    OV.innerHTML = '<div class="overlay dark5 v933-ov"><div class="sheet v933-sheet ' + (cls || '') + '">' + html + '</div></div>';
+    OV.scrollTop = 0;
+  }
+  function calm() { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
+  function statNm(k) { return STAT_NAMES[k] || k; }
+  function hp() { return hpOf(); }
+  function addHp(n) { S.fatigue = cl(num(S.fatigue) - n, 0, 100); }
+  function addMotiv(n) { S.motiv = cl(motivOf() + n, 0, 100); }
+  function img(file, alt, cls) { return '<img src="' + BASE + file + '" alt="' + esc(alt || '') + '"' + (cls ? ' class="' + cls + '"' : '') + ' draggable="false" decoding="async">'; }
+  function topKind() { var t = window.V7 && V7.stack && V7.stack[V7.stack.length - 1]; return t ? t.kind : ''; }
+  function openScene(kind) { try { closeSheet(); } catch (e) { } v7Open(kind); }
+  function refresh() { if (V7.stack.length) v7Refresh(); else renderHome(); }
+
+  var LOCK = '<svg class="v933-lock" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 11V8a4.5 4.5 0 0 1 9 0v3" fill="none" stroke="#fff2cf" stroke-width="2.4" stroke-linecap="round"/><rect x="5" y="10.5" width="14" height="10" rx="2.6" fill="#f2c879" stroke="#5a3a1c" stroke-width="1.4"/><path d="M12 14.2v2.6" stroke="#5a3a1c" stroke-width="2.2" stroke-linecap="round"/></svg>';
+
+  /* ======================================================================
+     0. 세이브 S.v933 — 없으면 만들고, 있으면 빠진 칸만 채운다(멱등 · 초기화 없음)
+     ====================================================================== */
+  var AVATARS = D.avatars.base.concat(D.avatars.locked), FRAMES = D.frames;
+  var LOVERS = D.lovers.items, TIERS = D.lovers.tiers;
+  var BY = {};
+  AVATARS.concat(FRAMES, LOVERS).forEach(function (x) { BY[x.id] = x; });
+  var TIER = {}; TIERS.forEach(function (t) { TIER[t.tier] = t; });
+  /* 기존 고정 인연: 옛 세이브의 id ↔ 도감 id */
+  var FIXED = { bora: 'd-01', seoa: 'b-02' };
+
+  /* 대회 레벨별 [승, 패] 기본 상금 — 현재 prizeFor 의 기본값과 같다(보너스 제외). 옛 전적 추정에만 쓴다 */
+  var PRIZE = [[25000, 8000], [45000, 14000], [90000, 25000], [220000, 60000], [380000, 110000], [600000, 170000], [900000, 250000]];
+  function obj(o, k) { if (!o[k] || typeof o[k] !== 'object' || Array.isArray(o[k])) o[k] = {}; return o[k]; }
+  function boot(st) {
+    if (!st || typeof st !== 'object') return st;
+    var d = obj(st, 'v933');
+    if (!BY[d.avatarId] || AVATARS.indexOf(BY[d.avatarId]) < 0) d.avatarId = AVATARS[0].id;
+    if (!BY[d.frameId] || FRAMES.indexOf(BY[d.frameId]) < 0) d.frameId = FRAMES[0].id;
+    ['unlock', 'owned', 'staff', 'chest', 'rhythm', 'trial'].forEach(function (k) { obj(d, k); });
+    ['pulls', 'pity', 'shards', 'purse', 'staffAt'].forEach(function (k) { if (typeof d[k] !== 'number' || !isFinite(d[k])) d[k] = 0; });
+    d.pity = cl(Math.floor(d.pity), 0, D.lovers.gacha.hardPityPulls - 1);
+    ['freeAt', 'dayAt', 'visitAt'].forEach(function (k) { if (typeof d[k] !== 'number' || !isFinite(d[k])) d[k] = -99; });
+    if (typeof d.style !== 'string') d.style = '';
+    if (typeof d.partner !== 'string') d.partner = '';
+    /* 통산 상금: v9.32까지는 누적 상금을 저장하지 않았다 → 옛 전적으로 한 번만 추정한다 */
+    if (!d.purseInit) {
+      d.purseInit = 1;
+      (st.fights || []).forEach(function (f) { if (f) d.purse += PRIZE[cl(num(f.level) || 1, 1, 7) - 1][f.result === '승' ? 0 : 1]; });
+    }
+    syncOldLove(st, d);
+    return st;
+  }
+  /* 기존 인연(S.love · v9.7 만난 사람 · v9.19 곁의 사람들) → 도감 보유. 원본 값은 읽기만 한다 */
+  function syncOldLove(st, d) {
+    function own(id) { if (id && !d.owned[id]) d.owned[id] = { n: 1, aff: 0, at: num(st.months), old: 1 }; }
+    var ids = [];
+    if (st.love && st.love.id) ids.push(st.love.id);
+    if (st.v97 && Array.isArray(st.v97.met)) ids = ids.concat(st.v97.met);
+    var bond = (st.v919 && st.v919.bond) || {};
+    Object.keys(FIXED).forEach(function (k) { if (bond[k] && bond[k].met) ids.push(k); });
+    ids.forEach(function (id) {
+      if (FIXED[id]) { own(FIXED[id]); return; }
+      var pool = (window.V97 && V97.pool) || [];
+      for (var i = 0; i < pool.length; i++) if (pool[i].id === id) {
+        /* 옛 50인 중 도감과 이름이 같은 사람은 같은 사람으로 본다 */
+        LOVERS.forEach(function (l) { if (l.name === pool[i].name) own(l.id); });
+      }
+    });
+    if ((st.love || st.married) && d.partner) d.partner = '';
+  }
+  function ck() { if (!window.S) return null; if (!S.v933) boot(S); return S.v933; }
+  V.boot = boot; V.data = ck;
+
+  var _ensure = window.ensureState;
+  window.ensureState = function (st) {
+    var r = _ensure.apply(this, arguments);
+    try { boot(st || r); } catch (e) { warn('boot', e); }
+    return r;
+  };
+
+  /* 도감·해금·꾸미기는 인생이 바뀌어도 이어진다 (관계·호감도는 새로 시작) */
+  var carry = null;
+  function carryOf(st) {
+    var d = st && st.v933; if (!d) return null;
+    var c = JSON.parse(JSON.stringify({ avatarId: d.avatarId, frameId: d.frameId, unlock: d.unlock, owned: d.owned, pulls: d.pulls, pity: d.pity, shards: d.shards }));
+    Object.keys(c.owned).forEach(function (k) { c.owned[k].aff = 0; });
+    return c;
+  }
+  var _newLife = UI.newLife;
+  UI.newLife = function () {
+    try { carry = carryOf(window.S || loadSave()) || carry; } catch (e) { }
+    /* 새 선수를 만드는 도중 새로고침해도 도감이 사라지지 않게 이 탭에만 잠깐 맡겨 둔다 */
+    try { if (carry) sessionStorage.setItem('v933.carry', JSON.stringify(carry)); } catch (e) { }
+    return _newLife.apply(this, arguments);
+  };
+  var _pickGym = UI.pickGym;
+  UI.pickGym = function () {
+    var c = null;
+    try { c = carryOf(window.S) || carry || carryOf(loadSave()) || JSON.parse(sessionStorage.getItem('v933.carry') || 'null'); } catch (e) { }
+    var r = _pickGym.apply(this, arguments);
+    try {
+      if (window.S) {
+        boot(S);
+        if (c) { for (var k in c) S.v933[k] = c[k]; boot(S); }
+        carry = null; saveNow(); syncHud();
+        try { sessionStorage.removeItem('v933.carry'); } catch (e) { }
+      }
+    } catch (e) { warn('carry', e); }
+    return r;
+  };
+
+  /* ======================================================================
+     1. 해금 조건 — manifest 의 조건 문구를 실제 세이브 기록에 연결
+     ====================================================================== */
+  function bestStreak() {
+    var n = 0, m = 0;
+    (S.fights || []).forEach(function (f) { if (f && f.result === '승') { n++; if (n > m) m = n; } else n = 0; });
+    return m;
+  }
+  function titleBelts() { return (S.korTitle ? 1 : 0) + (S.orientTitle ? 1 : 0) + (S.worldTitle ? 1 : 0); }
+  function inHall() {
+    if (S.life && S.life.retired) return 1;
+    try { return readHall().some(function (r) { return r && (r.kind === 'retired' || r.kind === 'champion'); }) ? 1 : 0; } catch (e) { return 0; }
+  }
+  /* 동세대 OVR 순위를 1,000명 규모로 환산 (게임에는 수백 위까지 있는 랭킹표가 없다) */
+  function rank1000() {
+    try {
+      var rows = V97.peerSet(), me = rows.filter(function (r) { return r.me; })[0];
+      if (!me) return 999;
+      var pos = 1 + rows.filter(function (r) { return !r.me && r.ovr > me.ovr; }).length;
+      return rows.length < 2 ? 999 : 1 + Math.round((pos - 1) / (rows.length - 1) * 999);
+    } catch (e) { return 999; }
+  }
+  function maxAff() {
+    var d = ck(), m = S.love ? num(S.love.aff) : 0;
+    Object.keys(d.owned).forEach(function (k) { if (romanceOk(BY[k])) m = Math.max(m, num(d.owned[k].aff)); });
+    return m;
+  }
+  function wins() { return num(S.wins); }
+  var COND = {
+    /* 시·도 신인 복싱대회 = 지역 신인 대회 우승(S.flags.cityChamp) */
+    'lock-01-rookie-king': { need: 1, cur: function () { return S.flags && S.flags.cityChamp ? 1 : 0; } },
+    'lock-02-flame-ace': { need: 5, cur: bestStreak, unit: '연승' },
+    /* 챔피언 벨트 = 한국·동양·세계 타이틀. 지역 신인 벨트는 '신인왕'과 겹쳐 제외 */
+    'lock-03-cold-champion': { need: 1, cur: titleBelts },
+    'lock-04-lightning-footwork': { need: 20, cur: wins, unit: '승' },
+    /* 누적 상금은 v9.33부터 기록(S.v933.purse). 그 전 경기는 전적으로 추정 */
+    'lock-05-gold-tiger': { need: 1000000, cur: function () { return ck().purse; }, won: 1 },
+    /* 명예의 전당 = 은퇴한 선수 기록(boxing-life.hall.v1). 은퇴하면 그 인생이 끝나므로 다음 선수부터 착용 */
+    'lock-06-legend-king': { need: 1, cur: inHall },
+    'f02-bronze': { need: 1, cur: wins, unit: '승' },
+    'f03-silver': { need: 10, cur: wins, unit: '승' },
+    'f04-goldring': { need: 30, cur: wins, unit: '승' },
+    'f05-flame': { need: 10, cur: bestStreak, unit: '연승' },
+    'f06-emerald': { need: 20, cur: function () { return num(S.koWins); }, unit: 'KO' },
+    /* 랭킹 TOP 100 = 동세대 OVR 순위를 1,000명 기준으로 환산해 100위 안 */
+    'f07-sapphire': { need: 100, cur: rank1000, rank: 1 },
+    'f08-royal': { need: 2, cur: titleBelts },
+    /* 연인 호감도 = 기존 연인(S.love.aff) 또는 도감에서 곁에 둔 사람의 호감도 */
+    'f09-cherry': { need: 100, cur: maxAff },
+    'f10-legend': { need: 1, cur: inHall }
+  };
+  V.progress = function (id) {
+    var c = COND[id], it = BY[id];
+    if (!c) return { ok: true, cur: 1, need: 1, pct: 100, txt: '', cond: '' };
+    var cur = num(c.cur()), kept = !!ck().unlock[id];
+    var ok = kept || (c.rank ? cur <= c.need : cur >= c.need);
+    var pct = ok ? 100 : c.rank ? cl(Math.round((1000 - cur) / (1000 - c.need) * 100), 0, 99) : cl(Math.floor(cur / c.need * 100), 0, 99);
+    var txt = c.rank ? '현재 ' + cur + '위 / ' + c.need + '위'
+      : c.won ? '₩' + wonT(Math.min(cur, c.need)) + ' / ₩' + wonT(c.need)
+        : Math.min(Math.floor(cur), c.need) + ' / ' + c.need + (c.unit || '');
+    if (kept && !c.rank) txt = c.won ? '₩' + wonT(c.need) + ' / ₩' + wonT(c.need) : c.need + ' / ' + c.need + (c.unit || '');
+    return { ok: ok, cur: cur, need: c.need, pct: pct, txt: txt, cond: it.unlockCondition };
+  };
+  /* 한 번 연 것은 연승이 끊기거나 순위가 내려가도 계속 쓸 수 있다 */
+  V.syncUnlock = function () {
+    var d = ck(), got = []; if (!d) return got;
+    Object.keys(COND).forEach(function (id) {
+      if (!d.unlock[id] && V.progress(id).ok) { d.unlock[id] = 1; got.push(BY[id].name); }
+    });
+    if (got.length) saveNow();
+    return got;
+  };
+  V.equip = function (id) {
+    var d = ck(), it = BY[id]; if (!d || !it) return false;
+    var isF = FRAMES.indexOf(it) >= 0;
+    if (!isF && AVATARS.indexOf(it) < 0) return false;
+    V.syncUnlock();
+    if (!V.progress(id).ok) return false;
+    if (isF) d.frameId = id; else d.avatarId = id;
+    saveNow(); syncHud();
+    return true;
+  };
+
+  /* ---------------------------------------------------------------- 프로필 화면 */
+  V.ptab = 'avatar'; V.sel = '';
+  function pic(av, fr, cls) {
+    return '<span class="v933-pic ' + (cls || '') + '"><span class="av">' + img(av.file, av.name) + '</span>' + img(fr.file, '', 'fr') + '</span>';
+  }
+  function profileHTML() {
+    var d = ck(); V.syncUnlock();
+    var isF = V.ptab === 'frame', list = isF ? FRAMES : AVATARS;
+    var worn = isF ? d.frameId : d.avatarId;
+    var sel = list.indexOf(BY[V.sel]) >= 0 ? V.sel : worn, it = BY[sel], pr = V.progress(sel);
+    var av = isF ? BY[d.avatarId] : it, fr = isF ? it : BY[d.frameId];
+    var tiles = function (arr) {
+      return '<div class="v933-grid">' + arr.map(function (x) {
+        var ok = V.progress(x.id).ok;
+        return '<button type="button" class="v933-tile' + (isF ? ' isf' : '') + (ok ? '' : ' locked') + (x.id === sel ? ' sel' : '') + (x.id === worn ? ' worn' : '') +
+          '" data-v933-item="' + x.id + '" aria-pressed="' + (x.id === worn) + '" onclick="V933.pick(\'' + x.id + '\')">' +
+          '<span class="box">' + (isF ? pic(BY[d.avatarId], x) : '<span class="v933-pic plain"><span class="av">' + img(x.file, x.name) + '</span></span>') +
+          (ok ? '' : LOCK) + (x.id === worn ? '<i class="on">착용 중</i>' : '') + '</span>' +
+          '<span class="nm">' + esc(x.name) + '</span></button>';
+      }).join('') + '</div>';
+    };
+    function sec(t, s) { return '<div class="v933-sec"><b>' + t + '</b><span>' + s + '</span></div>'; }
+    var free = list.filter(function (x) { return !COND[x.id]; }), lock = list.filter(function (x) { return COND[x.id]; });
+    var opened = lock.filter(function (x) { return V.progress(x.id).ok; }).length;
+    return '<div class="v933 v933-prof">' +
+      '<div class="v933-preview" data-v933-preview="' + av.id + '|' + fr.id + '">' + pic(av, fr, 'big' + (pr.ok ? '' : isF ? ' dimav' : ' dim')) + (pr.ok ? '' : '<span class="plock">' + LOCK + '</span>') +
+        '<div class="tx"><small>' + (isF ? '아바타 프레임' : '아바타' + (it.rank ? ' · ' + esc(it.rank) : '')) + '</small><b>' + esc(it.name) + '</b><p>' + esc(it.description) + '</p>' +
+        '<span class="st' + (pr.ok ? '' : ' no') + '">' + (sel === worn ? '착용 중' : pr.ok ? '착용 가능' : '잠김') + '</span></div></div>' +
+      '<div class="v933-tabs" role="tablist">' +
+        '<button type="button" role="tab" data-v933-tab="avatar" aria-selected="' + !isF + '" class="' + (isF ? '' : 'on') + '" onclick="V933.setTab(\'avatar\')">아바타</button>' +
+        '<button type="button" role="tab" data-v933-tab="frame" aria-selected="' + isF + '" class="' + (isF ? 'on' : '') + '" onclick="V933.setTab(\'frame\')">아바타 프레임</button></div>' +
+      sec(isF ? '기본 프레임' : '기본 아바타', '바로 착용할 수 있어요') + tiles(free) +
+      sec(isF ? '해금 프레임' : '해금 아바타', opened + ' / ' + lock.length) + tiles(lock) +
+      (pr.ok ? '' : '<div class="v933-cond" data-v933-cond="' + sel + '" role="status">' + LOCK + '<div class="ct"><b>' + esc(it.name) + '</b><span>' + esc(pr.cond) + '</span>' +
+        '<i class="bar"><em style="width:' + pr.pct + '%"></em></i></div><strong>' + pr.txt + '</strong></div>') +
+      '</div>';
+  }
+  V.setTab = function (t) { V.ptab = t === 'frame' ? 'frame' : 'avatar'; V.sel = ''; sfx('tap'); v7Refresh(); };
+  V.pick = function (id) {
+    V.sel = id;
+    var ok = V.equip(id);
+    sfx(ok ? 'card' : 'tap');
+    v7Refresh();
+    return ok;
+  };
+  V.openProfile = function (tab) { V.ptab = tab === 'frame' ? 'frame' : 'avatar'; V.sel = ''; openScene('v933prof'); };
+
+  /* 상단 HUD 원형 프로필 — 기존 미니 아바타 DOM 은 두고 그 위에 얹는다 */
+  function syncHud() {
+    var d = ck(), host = $('.v7-lobby .v7-av'); if (!d || !host) return;
+    var el = $('.v933-hud', host);
+    if (!el) {
+      host.classList.add('v933-avh');
+      host.insertAdjacentHTML('beforeend', '<span class="v933-hud"><span class="av"><img alt="내 프로필" draggable="false"></span><img class="fr" alt="" draggable="false"></span>');
+      el = $('.v933-hud', host);
+      host.addEventListener('click', function (e) { e.stopPropagation(); e.preventDefault(); V.openProfile(); });
+    }
+    var a = $('.av img', el), f = $('.fr', el), as = BASE + BY[d.avatarId].file, fs = BASE + BY[d.frameId].file;
+    if (a.getAttribute('src') !== as) a.setAttribute('src', as);
+    if (f.getAttribute('src') !== fs) f.setAttribute('src', fs);
+  }
+  V.syncHud = syncHud;
+
+  /* ======================================================================
+     2. 인연 룰렛 · 도감
+     ====================================================================== */
+  var PITY = D.lovers.gacha.hardPityPulls;
+  var COST1 = 15000, COST10 = 135000, SHARD1 = 30;
+  var DUP = { S: 50, A: 30, B: 20, C: 12, D: 8, E: 5, F: 3 };   /* 중복 → 인연 조각 */
+  V.gacha = { cost1: COST1, cost10: COST10, shard: SHARD1, dup: DUP, pity: PITY };
+
+  /* 학생 시기 서사 규칙(CLAUDE.md 3-5): 미성년 인물·학생 주인공은 '친구' 인연으로만 다룬다.
+     고정 인연 둘은 기존 '곁의 사람들' 화면이 관계를 맡는다. */
+  function romanceOk(l) { return !!l && !l.fixed && num(l.age) >= 19; }
+  V.romanceOk = romanceOk;
+  function kindOf(l) { return l.fixed ? '기존 인연' : romanceOk(l) ? '인연' : '친구'; }
+
+  V.drawTier = function (r) {
+    var acc = 0;
+    for (var i = 0; i < TIERS.length; i++) { acc += D.lovers.probabilityTable[TIERS[i].tier]; if (r < acc - 1e-12) return TIERS[i].tier; }
+    return TIERS[TIERS.length - 1].tier;
+  };
+  /* 천장: 마지막 S 이후 50회째는 S 확정. S 가 나오면(자연·천장 모두) 카운트는 0으로 */
+  function pullOne() {
+    var d = ck();
+    d.pulls++; d.pity++;
+    var sure = d.pity >= PITY;
+    var t = sure ? D.lovers.gacha.hardPityTier : V.drawTier(V.rng());
+    if (t === D.lovers.gacha.hardPityTier) d.pity = 0;
+    var pool = LOVERS.filter(function (l) { return l.tier === t; });
+    var l = pool[Math.min(pool.length - 1, Math.floor(V.rng() * pool.length))];
+    var o = d.owned[l.id], res = { id: l.id, tier: t, isNew: !o, sure: sure, shards: 0 };
+    if (o) { o.n = num(o.n) + 1; o.aff = cl(num(o.aff) + 10, 0, 100); res.shards = DUP[t]; d.shards += DUP[t]; }
+    else d.owned[l.id] = { n: 1, aff: 10, at: num(S.months) };
+    return res;
+  }
+  V.freeReady = function () { return !!window.S && ck().freeAt !== num(S.months); };
+  /* mode: 'free'(매달 1회) · 'shard' · 'one' · 'ten' */
+  V.pull = function (mode) {
+    var d = ck(); if (!d || S.ended) return null;
+    var n = mode === 'ten' ? 10 : 1;
+    if (mode === 'free') { if (!V.freeReady()) return null; d.freeAt = num(S.months); }
+    else if (mode === 'shard') { if (d.shards < SHARD1) { say('인연 조각이 모자라요 · ' + d.shards + ' / ' + SHARD1, '룰렛'); return null; } d.shards -= SHARD1; }
+    else {
+      var c = n === 10 ? COST10 : COST1;
+      if (num(S.money) < c) { say('돈이 모자라요 · ₩' + wonT(c), '룰렛'); return null; }
+      S.money -= c;
+    }
+    var out = [];
+    for (var i = 0; i < n; i++) out.push(pullOne());
+    saveNow();      /* 연출을 닫아도 결과가 사라지지 않게 먼저 저장한다 */
+    V.last = out;
+    return out;
+  };
+
+  /* 룰렛 판 — 조각 넓이가 실제 확률과 같다 */
+  function wheelSVG() {
+    var a = 0, h = '';
+    TIERS.forEach(function (t) {
+      var b = a + t.probability * 360;
+      var p = function (deg, r) { var x = (deg - 90) * Math.PI / 180; return (100 + Math.cos(x) * r).toFixed(2) + ' ' + (100 + Math.sin(x) * r).toFixed(2); };
+      h += '<path d="M100 100L' + p(a, 92) + 'A92 92 0 0 1 ' + p(b, 92) + 'Z" fill="' + t.accent + '" stroke="#5a3a1c" stroke-width="1.4"/>';
+      var m = p((a + b) / 2, t.tier === 'S' ? 80 : 68).split(' ');
+      h += '<text x="' + m[0] + '" y="' + m[1] + '" text-anchor="middle" dominant-baseline="central" font-size="' + (t.tier === 'S' ? 11 : t.tier === 'A' ? 15 : 20) + '" fill="#3f2a14">' + t.tier + '</text>';
+      a = b;
+    });
+    return '<svg viewBox="0 0 200 200" class="v933-wheel" id="v933wheel" aria-hidden="true"><circle cx="100" cy="100" r="98" fill="#7a5230"/><circle cx="100" cy="100" r="94" fill="#fff4dc"/>' + h + '<circle cx="100" cy="100" r="17" fill="#fff4dc" stroke="#7a5230" stroke-width="4"/><path d="M100 107c-9-6-9-14-4-14 3 0 4 3 4 3s1-3 4-3c5 0 5 8-4 14z" fill="#e8784a"/></svg>';
+  }
+  function tierAngle(t) { var a = 0; for (var i = 0; i < TIERS.length; i++) { var w = TIERS[i].probability * 360; if (TIERS[i].tier === t) return a + w / 2; a += w; } return 0; }
+  function stars(n) { var h = ''; for (var i = 0; i < 5; i++) h += '<i class="' + (i < n ? 'on' : '') + '">★</i>'; return '<span class="v933-stars" aria-label="별 ' + n + '개">' + h + '</span>'; }
+  function badge(t) { return '<span class="v933-tier" data-tier="' + t + '">' + t + '</span>'; }
+
+  V.btab = 'wheel'; V.filter = 'all';
+  function counts(t) {
+    var d = ck(), arr = LOVERS.filter(function (l) { return !t || l.tier === t; });
+    return { own: arr.filter(function (l) { return d.owned[l.id]; }).length, all: arr.length };
+  }
+  V.counts = counts;
+  function bondHTML() {
+    var d = ck(), dex = V.btab === 'dex', c = counts();
+    var h = '<div class="v933 v933-bond"><div class="v933-tabs" role="tablist">' +
+      '<button type="button" role="tab" data-v933-btab="wheel" aria-selected="' + !dex + '" class="' + (dex ? '' : 'on') + '" onclick="V933.setBond(\'wheel\')">인연 룰렛</button>' +
+      '<button type="button" role="tab" data-v933-btab="dex" aria-selected="' + dex + '" class="' + (dex ? 'on' : '') + '" onclick="V933.setBond(\'dex\')">도감 ' + c.own + ' / ' + c.all + '</button></div>';
+    if (dex) return h + dexHTML() + '</div>';
+    var left = PITY - d.pity, free = V.freeReady();
+    h += '<div class="v933-stagew"><div class="v933-wheelbox"><i class="needle"></i>' + wheelSVG() + '</div>' +
+      '<div class="v933-pity"><span>' + (left === 1 ? '<b>이번 뽑기에서 S급 확정</b>' : 'S급 확정까지 <b>' + left + '회</b>') + '</span><i class="bar"><em style="width:' + (d.pity / PITY * 100) + '%"></em></i><small data-v933-pity="' + d.pity + '">' + d.pity + ' / ' + PITY + '</small></div></div>' +
+      '<div class="v933-pulls">' +
+      (free ? '<button type="button" class="v933-btn hot wide" data-v933-pull="free" onclick="V933.spin(\'free\')">이번 달 무료 뽑기 1회</button>' : '') +
+      '<button type="button" class="v933-btn' + (free ? '' : ' hot') + '" data-v933-pull="one" onclick="V933.spin(\'one\')"' + (S.money < COST1 ? ' disabled' : '') + '>1회 뽑기<small>₩' + wonT(COST1) + '</small></button>' +
+      '<button type="button" class="v933-btn" data-v933-pull="ten" onclick="V933.spin(\'ten\')"' + (S.money < COST10 ? ' disabled' : '') + '>10회 뽑기<small>₩' + wonT(COST10) + '</small></button>' +
+      '<button type="button" class="v933-btn" data-v933-pull="shard" onclick="V933.spin(\'shard\')"' + (d.shards < SHARD1 ? ' disabled' : '') + '>조각 뽑기<small>' + d.shards + ' / ' + SHARD1 + '개</small></button></div>' +
+      '<div class="v933-card"><div class="v933-sec"><b>등급 확률</b><span>같은 등급 안에서는 모두 같은 확률</span></div><div class="v933-odds">' +
+      TIERS.map(function (t) { return '<div data-v933-odds="' + t.tier + '">' + badge(t.tier) + '<b>' + t.percent + '%</b><small>1명당 ' + r2(t.percent / t.count) + '%</small></div>'; }).join('') + '</div>' +
+      '<p class="v933-note">가진 돈 ₩' + wonT(S.money) + ' · 게임 머니로만 뽑아요. 이미 만난 사람이 나오면 호감도 +10과 인연 조각을 받아요(S ' + DUP.S + '개 ~ F ' + DUP.F + '개). S급이 나오면 확정 카운트는 처음부터 다시 세요.' +
+      (num(S.age) < 19 ? ' 학생 때는 모두 친구로 이어지고, 연인은 열아홉 살부터예요.' : '') + '</p></div></div>';
+    return h;
+  }
+  function dexHTML() {
+    var d = ck(), f = V.filter;
+    var h = '<div class="v933-filter" role="group" aria-label="등급 필터">' + ['all'].concat(TIERS.map(function (t) { return t.tier; })).map(function (t) {
+      var c = counts(t === 'all' ? '' : t);
+      return '<button type="button" data-v933-filter="' + t + '" class="' + (f === t ? 'on' : '') + '" onclick="V933.setFilter(\'' + t + '\')"><b>' + (t === 'all' ? '전체' : t) + '</b><small>' + c.own + '/' + c.all + '</small></button>';
+    }).join('') + '</div>';
+    TIERS.forEach(function (t) {
+      if (f !== 'all' && f !== t.tier) return;
+      var c = counts(t.tier);
+      h += '<div class="v933-sec">' + badge(t.tier) + '<b>' + t.label + '</b><span data-v933-count="' + t.tier + '">' + t.tier + ' ' + c.own + '/' + c.all + '</span></div><div class="v933-dex">' +
+        LOVERS.filter(function (l) { return l.tier === t.tier; }).map(function (l) {
+          var o = d.owned[l.id];
+          return o
+            ? '<button type="button" class="v933-dx own" data-tier="' + l.tier + '" data-v933-dex="' + l.id + '" onclick="V933.showLover(\'' + l.id + '\')"><span class="ph">' + img(l.file, l.name).replace('<img', '<img loading="lazy"') + (d.partner === l.id ? '<i class="with">함께</i>' : '') + '</span><b>' + esc(l.name) + '</b></button>'
+            : '<div class="v933-dx" data-tier="' + l.tier + '" data-v933-dex="' + l.id + '" aria-label="아직 만나지 못한 인연"><span class="ph">' + img(l.file, '').replace('<img', '<img loading="lazy"') + LOCK + '</span><b>???</b></div>';
+        }).join('') + '</div>';
+    });
+    return h;
+  }
+  V.setBond = function (t) { V.btab = t === 'dex' ? 'dex' : 'wheel'; sfx('tap'); v7Refresh(); };
+  V.setFilter = function (t) { V.filter = TIER[t] ? t : 'all'; sfx('tap'); v7Refresh(); };
+  V.openBond = function (t) { V.btab = t === 'dex' ? 'dex' : 'wheel'; openScene('v933bond'); };
+
+  function bio(l) {
+    return '<div class="bio"><div class="hd">' + badge(l.tier) + '<b>' + esc(l.name) + '</b>' + stars(l.stars) + '</div>' +
+      '<div class="job">' + (l.age ? esc(l.ageLabel) + ' · ' : '') + esc(l.job) + '</div><p>' + esc(l.tagline) + '</p>' +
+      '<div class="tags">' + l.tags.split(' · ').map(function (t) { return '<i>' + esc(t) + '</i>'; }).join('') + '</div></div>';
+  }
+  function resultHTML(list) {
+    var again = '<div class="v933-row"><button type="button" class="v933-btn" onclick="V933.closeResult(\'dex\')">도감 보기</button><button type="button" class="v933-btn hot" data-v933-close="1" onclick="V933.closeResult()">확인</button></div>';
+    if (list.length === 1) {
+      var r = list[0], l = BY[r.id];
+      return '<div class="v933-result" data-tier="' + r.tier + '" data-v933-result="' + r.id + '"><div class="ray"></div>' +
+        '<div class="ph">' + img(l.file, l.name) + '<span class="flag ' + (r.isNew ? 'new' : 'dup') + '">' + (r.isNew ? 'NEW' : '다시 만남') + '</span></div>' + bio(l) +
+        '<div class="gain">' + (r.sure ? '50회 확정 S급! · ' : '') + (r.isNew ? '도감에 새로 등록했어요 · ' + kindOf(l) : '호감도 +10 · 인연 조각 +' + r.shards) + '</div></div>' + again;
+    }
+    var shards = list.reduce(function (n, r) { return n + r.shards; }, 0), nw = list.filter(function (r) { return r.isNew; }).length;
+    return '<h3>열 번의 만남</h3><div class="v933-ten">' + list.map(function (r) {
+      var l = BY[r.id];
+      return '<div class="v933-dx own" data-tier="' + r.tier + '" data-v933-result="' + r.id + '"><span class="ph">' + img(l.file, l.name) + badge(r.tier) + (r.isNew ? '<i class="with">NEW</i>' : '') + '</span><b>' + esc(l.name) + '</b></div>';
+    }).join('') + '</div><p class="v933-note">새 인연 ' + nw + '명' + (shards ? ' · 다시 만난 사람 덕분에 인연 조각 +' + shards : '') + '</p>' + again;
+  }
+  V.spin = function (mode) {
+    if (V.spinning) return null;
+    var list = V.pull(mode); if (!list) return null;
+    var best = list.slice().sort(function (a, b) { return D.lovers.probabilityTable[a.tier] - D.lovers.probabilityTable[b.tier]; })[0].tier;
+    var w = $('#v933wheel'), done = false;
+    function end() {
+      if (done) return; done = true; V.spinning = false;
+      clearTimeout(V.spinT);
+      if (topKind() !== 'v933bond') return;      /* 연출 중 화면을 떠났으면 결과는 도감에서 */
+      sheet(resultHTML(list), 'v933-res' + (best === 'S' ? ' isS' : ''));
+      sfx(best === 'S' ? 'win' : best === 'A' || best === 'B' ? 'level' : 'card');
+    }
+    V.spinning = true; V.spinEnd = end;
+    if (!w || calm()) { end(); return list; }
+    $$('.v933-pulls button').forEach(function (b) { b.disabled = true; });
+    w.parentNode.classList.add('spin');
+    w.parentNode.onclick = end;               /* 판을 누르면 바로 결과 */
+    w.style.transform = 'rotate(' + (360 * 5 - tierAngle(best)) + 'deg)';
+    sfx('whoosh');
+    V.spinT = setTimeout(end, 2700);
+    return list;
+  };
+  V.closeResult = function (to) { closeSheet(); if (to) V.btab = to; refresh(); };
+
+  V.affOf = function (id) {
+    var o = ck().owned[id]; if (!o) return 0;
+    for (var k in FIXED) if (FIXED[k] === id) {
+      var b = S.v919 && S.v919.bond && S.v919.bond[k];
+      return Math.round(Math.max(b ? num(b.aff) : 0, S.love && S.love.id === k ? num(S.love.aff) : 0));
+    }
+    return Math.round(num(o.aff));
+  };
+  V.showLover = function (id) {
+    var d = ck(), l = BY[id], o = d.owned[id]; if (!l || !o) return false;
+    var aff = V.affOf(id), rom = romanceOk(l), busy = !!(S.love || S.married), withMe = d.partner === id;
+    var why = !rom ? '' : num(S.age) < 19 ? '열아홉 살부터 연인이 될 수 있어요' : busy ? '이미 곁에 사람이 있어요' : '';
+    sheet('<div class="v933-result still" data-tier="' + l.tier + '"><div class="ph">' + img(l.file, l.name) + '<span class="flag new">' + (withMe ? '함께하는 중' : kindOf(l)) + '</span></div>' + bio(l) +
+      '<div class="aff"><span>' + (rom ? '호감도' : '친밀도') + '</span><i class="bar"><em style="width:' + aff + '%"></em></i><b>' + aff + ' / 100</b></div></div>' +
+      (l.fixed ? '<button type="button" class="v933-btn hot wide" onclick="UI.v919Bond()">곁의 사람들에서 이야기하기</button>'
+        : '<div class="v933-row"><button type="button" class="v933-btn hot" data-v933-visit="1" onclick="V933.visit(\'' + id + '\')"' + (d.visitAt === num(S.months) ? ' disabled' : '') + '>안부 전하기<small>' + (d.visitAt === num(S.months) ? '다음 달에 다시' : '한 달에 한 번 · +12') + '</small></button>' +
+          (rom ? '<button type="button" class="v933-btn" data-v933-partner="1" onclick="V933.setPartner(\'' + id + '\')"' + (why ? ' disabled' : '') + '>' + (withMe ? '친구로 지내기' : '곁에 두기') + '<small>' + (why || (withMe ? '관계를 정리해요' : '매달 동기 +3 · 호감도 +5')) + '</small></button>' : '') + '</div>') +
+      '<button type="button" class="v933-btn wide" onclick="UI.closeSheet()">닫기</button>', 'v933-res');
+    sfx('card');
+    return true;
+  };
+  V.visit = function (id) {
+    var d = ck(), o = d.owned[id]; if (!o || BY[id].fixed || d.visitAt === num(S.months)) return false;
+    d.visitAt = num(S.months); o.aff = cl(num(o.aff) + 12, 0, 100); addMotiv(2);
+    saveNow(); say(BY[id].name + ' · ' + (romanceOk(BY[id]) ? '호감도' : '친밀도') + ' +12 · 동기 +2', '안부');
+    V.showLover(id);
+    return true;
+  };
+  V.setPartner = function (id) {
+    var d = ck();
+    if (d.partner === id) d.partner = '';
+    else {
+      if (!d.owned[id] || !romanceOk(BY[id]) || num(S.age) < 19 || S.love || S.married) return false;
+      d.partner = id;
+    }
+    saveNow(); refresh(); V.showLover(id);
+    return true;
+  };
+
+  /* ======================================================================
+     3-1. 관장 면담 — 복싱 스타일 · 오늘 하루
+     ====================================================================== */
+  /* 훈련 기록으로 자동 결정되는 기존 '빌드'(S.styleId)와 별개로, 면담에서 직접 고르는 방향이다 */
+  var STY = {
+    inf: { nm: '인파이터', em: '🔥', fx: { pow: 4, sta: 2, spd: -2 }, main: 'pow', d: '파고들어 몰아친다', re: '좋다. 물러서지 마라. 대신 숨이 먼저다, 체력부터 만들자.' },
+    out: { nm: '아웃복서', em: '👟', fx: { spd: 4, def: 2, pow: -2 }, main: 'spd', d: '거리로 싸운다', re: '발이 살아야 산다. 내일부터 줄넘기 두 배다.' },
+    cnt: { nm: '카운터', em: '🎯', fx: { tec: 4, def: 2, sta: -2 }, main: 'tec', d: '받아치고 돌려세운다', re: '기다릴 줄 알아야 한다. 상대 손보다 어깨를 봐라.' },
+    sw: { nm: '스위치', em: '🔄', fx: { pow: 1, spd: 1, sta: 1, tec: 1, def: 1 }, main: 'def', d: '양쪽 자세를 다 쓴다', re: '욕심이 많구나. 남들보다 두 배로 해야 반이라도 간다.' }
+  };
+  V.STY = STY;
+  function fxChips(fx) {
+    var order = ['hp', 'motiv', 'trust'].concat(STAT_KEYS.slice().sort(function (a, b) { return num(fx[b]) - num(fx[a]); })), nm = { hp: 'HP', motiv: '동기', trust: '신뢰' };
+    return order.filter(function (k) { return fx[k]; }).map(function (k) {
+      return '<i class="' + (fx[k] > 0 ? 'up' : 'dn') + '" data-fx="' + k + ':' + fx[k] + '">' + (nm[k] || statNm(k)) + ' ' + (fx[k] > 0 ? '▲' : '▼') + Math.abs(fx[k]) + '</i>';
+    }).join('');
+  }
+  function dayCards() {
+    var st = STY[ck().style], t = { hp: -12, motiv: -2 };
+    t[st ? st.main : 'pow'] = 0.8;
+    return [
+      { k: 'train', em: '🥊', nm: '훈련', d: '체육관에 남아 한 세트 더', fx: t, re: '마지막 한 세트가 네 거다. 들어가서 씻고 자라.' },
+      { k: 'rest', em: '🛌', nm: '휴식', d: '일찍 들어가 푹 잔다', fx: { hp: 20, motiv: 4, spd: -0.2 }, re: '쉬는 것도 훈련이다. 휴대폰은 끄고 자라.' },
+      { k: 'people', em: '🤝', nm: '사람', d: '고마운 사람을 만난다', fx: { hp: -4, motiv: 10, trust: 3 }, re: '링은 혼자 올라가도, 거기까지는 혼자 못 간다.' }
+    ];
+  }
+  V.dayCards = dayCards; V.fxChips = fxChips;
+  V.chat = [];
+  /* 첫 인사 + 최근 대화 4줄. 화면은 tools/v934.js 의 V933.talkHTML 이 그린다 */
+  V.talkLog = function () {
+    return [{ t: S.injury > 0 ? '다친 데는 좀 어떠냐. 무리하지 말고 앉아라.' : hp() < 35 ? '얼굴이 반쪽이다. 오늘은 좀 쉬는 게 어떠냐.' : '왔냐. 앉아라. 요즘 어떻게 싸우고 싶은지 들어 보자.' }].concat(V.chat.slice(-4));
+  };
+  function chatEnd() { var b = $('.v7-scene:not(.out) .v7-scene-body'); if (b) b.scrollTop = 0; }
+  V.setStyle = function (k) {
+    var d = ck(); if (!STY[k] || d.style === k) return false;
+    d.style = k; saveNow();
+    V.chat.push({ me: 1, t: STY[k].nm + '로 가 보고 싶어요.' }, { t: STY[k].re });
+    sfx('card'); if (topKind() === 'v933talk') { v7Refresh(); chatEnd(); }
+    return true;
+  };
+  V.pickDay = function (k) {
+    var d = ck(), c = dayCards().filter(function (x) { return x.k === k; })[0];
+    if (!c || d.dayAt === num(S.months) || S.ended) return false;
+    if (k === 'train' && (S.injury > 0 || hp() < 15)) return false;
+    d.dayAt = num(S.months); d.dayK = k;
+    for (var f in c.fx) {
+      if (f === 'hp') addHp(c.fx[f]); else if (f === 'motiv') addMotiv(c.fx[f]);
+      else if (f === 'trust') addTrust(c.fx[f]); else addStat(f, c.fx[f]);
+    }
+    if (k === 'people' && d.partner && d.owned[d.partner]) d.owned[d.partner].aff = cl(num(d.owned[d.partner].aff) + 6, 0, 100);
+    saveNow();
+    V.chat.push({ me: 1, t: { train: '한 세트만 더 하고 갈게요.', rest: '오늘은 일찍 들어가 볼게요.', people: '오늘은 사람 좀 만나고 올게요.' }[k] }, { t: c.re });
+    sfx('level'); if (topKind() === 'v933talk') { v7Refresh(); chatEnd(); }
+    return true;
+  };
+  var _eff = window.effStats;
+  window.effStats = function () {
+    var out = _eff.apply(this, arguments);
+    try {
+      var s = window.S && S.v933 && STY[S.v933.style];
+      if (s) for (var k in s.fx) out[k] = cl(num(out[k]) + s.fx[k], 0, 100);
+    } catch (e) { }
+    return out;
+  };
+
+  /* ======================================================================
+     3-2. 능력치 막대 + 패시브
+     ====================================================================== */
+  V.passives = function () {
+    var d = ck(), out = [], s = STY[d.style];
+    function add(em, nm, on, desc, how) { out.push({ em: em, nm: nm, on: !!on, d: on ? desc : how }); }
+    add(s ? s.em : '🥋', s ? s.nm : '복싱 스타일', s, s ? STAT_KEYS.filter(function (k) { return s.fx[k]; }).map(function (k) { return statNm(k) + ' ' + (s.fx[k] > 0 ? '+' : '') + s.fx[k]; }).join(' · ') : '', '관장 면담에서 선택');
+    var syn = v94Syn();
+    add('⚙️', syn.b ? syn.b.name + ' 빌드 Lv.' + syn.tier : '빌드', syn.b, syn.b ? v94FxText(syn.b, syn.tier) : '', '능력치 조합을 맞추면 열려요');
+    Object.keys(TECHNIQUES).forEach(function (k) { var t = TECHNIQUES[k]; add('🥊', t.name, (S.techs || []).indexOf(k) >= 0, t.desc, '훈련으로 능력치가 오르면 익혀요'); });
+    v9TraitList().forEach(function (t) { add('✨', t.name, 1, t.good || t.desc || '타고난 특성'); });
+    var res = V931U.resInfo();
+    add('🏠', '거처 · ' + res.cur.name, res.idx > 0, '휴식 +' + Math.round((res.cur.rest - 1) * 100) + '% · 부재중 수입 증가', '반지하로 이사하면 열려요');
+    add('🏋️', '체육관 시설 Lv.' + num(S.gymInvest), num(S.gymInvest) > 0, '훈련 효율 +' + num(S.gymInvest) * 4 + '%', '시설에 투자하면 열려요');
+    var hired = Object.keys(d.staff).length;
+    add('📋', '코치진 ' + hired + '명', hired, '시간이 지나면 저절로 성장', '코치를 영입하면 열려요');
+    add('💞', '곁의 사람', S.love || d.partner, S.love ? '연인 버프로 능력치·휴식 회복 증가' : '매달 동기 +3', '곁에 사람이 생기면 열려요');
+    /* 켜진 것 먼저, 설명이 긴 카드는 한 줄을 통째로 쓰므로 맨 앞에 */
+    return out.sort(function (a, b) { return (b.on - a.on) || ((b.d.length > 44) - (a.d.length > 44)); });
+  };
+  function abilHTML() {
+    var st = effStats(), ps = V.passives(), on = ps.filter(function (p) { return p.on; }).length;
+    return '<div class="v933 v933-abil" data-v933-abil="1"><div class="v933-card"><div class="v933-sec"><b>능력치</b><span>종합 <strong>' + ovrOf() + '</strong></span></div>' +
+      STAT_KEYS.map(function (k) {
+        var b = num(S.stats[k]), t = num(st[k]), g = v9Grade(Math.round(t)), df = r1(t - b);
+        return '<div class="v933-bar" data-v933-bar="' + k + '"><span class="k">' + statNm(k) + '</span><span class="tr"><i class="b" style="width:' + cl(Math.min(b, t), 0, 100) + '%"></i>' +
+          (df ? '<i class="' + (df > 0 ? 'p' : 'm') + '" style="left:' + Math.min(b, t) + '%;width:' + Math.abs(df) + '%"></i>' : '') + '</span><b>' + r1(t) + '</b><em class="' + (df < 0 ? 'dn' : df > 0 ? 'up' : '') + '">' + (df ? (df > 0 ? '+' : '') + df : '–') + '</em><span class="g" data-g="' + g.g + '">' + g.g + '</span></div>';
+      }).join('') + '<p class="v933-note">진한 막대는 기본 능력치, 밝은 끝부분은 장비·스타일·인연 보정이에요.</p></div>' +
+      '<div class="v933-card"><div class="v933-sec"><b>패시브</b><span data-v933-passives="' + on + '/' + ps.length + '">활성 ' + on + ' / ' + ps.length + '</span></div><div class="v933-pass">' +
+      ps.map(function (p) { return '<div class="v933-ps' + (p.on ? ' on' : '') + (p.d.length > 44 ? ' wide' : '') + '"><span class="em">' + (p.on ? p.em : LOCK) + '</span><div><b>' + esc(p.nm) + '</b><small>' + esc(p.d) + '</small></div></div>'; }).join('') + '</div></div></div>';
+  }
+  /* 선수 화면 안의 네 번째 탭으로 연다 */
+  V.abilOn = false;
+  V.setAbil = function () { V.abilOn = true; sfx('tap'); v7Refresh(); };
+  V.openAbil = function () { V.abilOn = true; openScene('player'); };
+  var _setPTab = V930U.setPTab;
+  V930U.setPTab = function () { V.abilOn = false; return _setPTab.apply(this, arguments); };
+
+  /* ======================================================================
+     3-3. 미트치기 — 박자 판정 · 보상 엔진. 화면(V933.mittView)은 tools/v934.js 가 맡는다
+     손: 0 왼손 잽(F) · 1 오른손 스트레이트(J) · 2 가드/회피(SPACE)
+     ====================================================================== */
+  var RH = {
+    bag: { nm: '원투 콤보', main: 'pow', sub: 'tec', seq: 'LRLRLG' + 'LRGLRG' + 'LRLGLR' + 'LRLRLR' },
+    rope: { nm: '가드 · 회피', main: 'spd', sub: 'sta', seq: 'GLGRGL' + 'GLRGGR' + 'GGLRGG' + 'LRGLRG' }
+  };
+  var RN = 24, PERFECT = 75, GOOD = 150, RHP = 8;
+  V.RH = { n: RN, perfect: PERFECT, good: GOOD, hp: RHP, modes: RH };
+  V.rhPaid = rhPaid;
+  function rhPaid() { return apLeft() >= 1 && !(S.injury > 0) && hp() >= 15; }
+  V.rhGain = function (p, g, best) {
+    var acc = (p + g * 0.6) / RN;
+    return { acc: acc, main: r2(0.4 + 1.4 * acc * acc + (best >= RN ? 0.4 : best >= RN / 2 ? 0.2 : 0)) };
+  };
+  V.openRhythm = function () {
+    if (!window.S || S.ended) return;
+    stopGames(); sheet(V.mittView.pick(), 'v933-rhs v934-dark');
+  };
+  var rh = null, tr = null;
+  function stopGames() { if (rh) { rh.done = true; cancelAnimationFrame(rh.raf); rh = null; } if (tr) { tr.done = true; cancelAnimationFrame(tr.raf); tr = null; } }
+  V.stopGames = stopGames;
+  function now() { return performance.now(); }
+  V.startRhythm = function (k) {
+    var m = RH[k]; if (!m) return false;
+    stopGames();
+    var at = 1700, notes = [], i;
+    for (i = 0; i < RN; i++) {
+      notes.push({ at: at, ln: 'LRG'.indexOf(m.seq.charAt(i)), g: '' });
+      at += 600 - Math.min(150, i * 7);                                      /* 100 → 133 BPM 로 서서히 빨라진다 */
+    }
+    rh = { k: k, m: m, notes: notes, t0: now(), combo: 0, best: 0, done: false, raf: 0, paid: rhPaid(), held: 0 };
+    V.mittView.open(rh);
+    rh.raf = requestAnimationFrame(rhLoop);
+    return true;
+  };
+  V.rhElapsed = function () { return rh ? (rh.held || now()) - rh.t0 : 0; };
+  /* 일시정지: 멈춘 동안의 시간은 박자에서 뺀다 */
+  V.rhPause = function (on) {
+    if (!rh || rh.done || !!rh.held === !!on) return false;
+    if (on) { rh.held = now(); cancelAnimationFrame(rh.raf); }
+    else { rh.t0 += now() - rh.held; rh.held = 0; rh.raf = requestAnimationFrame(rhLoop); }
+    V.mittView.pause(!!on);
+    return true;
+  };
+  function rhJudge(n, g) {
+    n.g = g;
+    if (g === 'miss') rh.combo = 0; else { rh.combo++; if (rh.combo > rh.best) rh.best = rh.combo; }
+    var hit = rh.notes.filter(function (x) { return x.g; }).length;
+    V.mittView.judge(rh, n, g, hit);
+    sfx(g === 'perfect' ? 'heavy' : g === 'good' ? 'punch' : 'whoosh');
+    if (hit >= RN) { var me = rh; setTimeout(function () { if (rh === me) rhEnd(); }, 350); }
+  }
+  V.rhTap = function (ln) {
+    if (!rh || rh.done || rh.held) return;
+    var el = now() - rh.t0, best = null;
+    rh.notes.forEach(function (n) { if (!n.g && Math.abs(n.at - el) <= 240 && (!best || Math.abs(n.at - el) < Math.abs(best.at - el))) best = n; });
+    V.mittView.press(ln);
+    if (!best) return;                                /* 박자가 없을 때 누른 것은 벌하지 않는다 */
+    var df = Math.abs(best.at - el);
+    rhJudge(best, best.ln !== ln ? 'miss' : df <= PERFECT ? 'perfect' : df <= GOOD ? 'good' : 'miss');
+  };
+  function rhLoop() {
+    if (!rh || rh.done) return;
+    if (rh.held) return;
+    if (!V.mittView.alive()) { stopGames(); return; }
+    var el = now() - rh.t0;
+    rh.notes.forEach(function (n) { if (!n.g && n.at - el < -GOOD) rhJudge(n, 'miss'); });
+    V.mittView.frame(rh, el);
+    if (rh) rh.raf = requestAnimationFrame(rhLoop);
+  }
+  function rhEnd() {
+    if (!rh || rh.done) return;
+    var g = rh, p = 0, o = 0; g.done = true; cancelAnimationFrame(g.raf);
+    g.notes.forEach(function (n) { if (n.g === 'perfect') p++; else if (n.g === 'good') o++; });
+    rh = null; V.mittView.close(g);
+    V.finishRhythm(g.k, p, o, g.best, g.paid && rhPaid());
+  }
+  V.finishRhythm = function (k, p, g, best, paid) {
+    var m = RH[k], d = ck(), gn = V.rhGain(p, g, best), got = [];
+    var newBest = best > num(d.rhythm[k]);
+    if (newBest) d.rhythm[k] = best;
+    d.rhythm.plays = num(d.rhythm.plays) + 1;
+    if (paid) {
+      S.ap = Math.max(0, apLeft() - 1); addHp(-RHP);
+      [[m.main, 1], [m.sub, 0.5]].forEach(function (x) {
+        var b = num(S.stats[x[0]]);
+        addStat(x[0], gn.main * x[1] * cl(1.1 - b / 100, 0.15, 1));
+        got.push(statNm(x[0]) + ' +' + r2(S.stats[x[0]] - b));
+      });
+    }
+    saveNow();
+    V.lastRhythm = { k: k, perfect: p, good: g, miss: RN - p - g, best: best, acc: gn.acc, paid: !!paid, got: got };
+    var rank = gn.acc >= 0.95 ? 'S' : gn.acc >= 0.8 ? 'A' : gn.acc >= 0.6 ? 'B' : gn.acc >= 0.35 ? 'C' : 'D';
+    sheet(V.mittView.result(V.lastRhythm, rank, newBest), 'v933-res v934-dark v934-res');
+    sfx(gn.acc >= 0.8 ? 'level' : 'card');
+    return V.lastRhythm;
+  };
+  V.quitGame = function () { stopGames(); closeSheet(); refresh(); };
+  V.games = function () { return { rh: rh, tr: tr }; };
+
+  /* ======================================================================
+     3-4. 승급 심사 타임어택
+     ====================================================================== */
+  var TRIAL = [{ n: 30, s: 8 }, { n: 38, s: 8 }, { n: 46, s: 9 }, { n: 55, s: 10 }];
+  V.TRIAL = TRIAL;
+  var _promote = UI.promote;
+  UI.promote = function () {
+    if (!window.S || !tierNext() || !tierReady()) return _promote.apply(this, arguments);
+    V.openTrial();
+  };
+  V.openTrial = function () {
+    if (!window.S || S.ended) return;
+    stopGames();
+    var n = tierNext();
+    if (!n) { say('이미 최고 티어예요', '승급 심사'); return; }
+    var t = TRIAL[n.idx], ready = tierReady(), low = hp() < 25;
+    sheet('<h3>' + n.def.ko + ' 승급 심사</h3><div class="v933-kv"><div><small>목표</small><b>' + t.n + '타</b></div><div><small>제한 시간</small><b>' + t.s + '초</b></div><div><small>성공 보상</small><b>₩' + wonT(n.reward.money) + '</b></div><div><small>능력치</small><b>전부 +' + n.reward.stat + '</b></div></div>' +
+      '<div class="v933-reqs">' + n.req.map(function (r) { var c = tierVal(r.k); return '<span class="' + (c >= r.t ? 'ok' : '') + '">' + (c >= r.t ? '✓ ' : '') + esc(r.label) + ' ' + Math.min(c, r.t) + ' / ' + r.t + '</span>'; }).join('') + '</div>' +
+      '<p class="v933-note">' + (!ready ? '아직 조건이 모자라 모의 심사만 볼 수 있어요. 승급과 HP 소모는 없어요.' : low ? 'HP가 25는 있어야 심사를 볼 수 있어요. 조금 쉬고 오세요.' : '실패하면 HP -25, 동기 -5. 몇 번이고 다시 도전할 수 있어요.') + '</p>' +
+      '<div class="v933-row"><button type="button" class="v933-btn" onclick="UI.closeSheet()">다음에</button><button type="button" class="v933-btn hot" data-v933-trial="1" onclick="V933.startTrial()"' + (ready && low ? ' disabled' : '') + '>' + (ready ? '심사 시작' : '모의 심사') + '</button></div>', 'v933-res');
+  };
+  V.startTrial = function () {
+    var n = tierNext(); if (!n) return false;
+    var ready = tierReady(); if (ready && hp() < 25) return false;
+    stopGames();
+    var t = TRIAL[n.idx];
+    sheet('<div class="v933-tr"><div class="top"><b>' + n.def.ko + ' 승급 심사</b><span id="v933tt">' + t.s + '.0초</span></div><div class="prog time"><em id="v933tb" style="width:100%"></em></div>' +
+      '<button type="button" class="bag" id="v933bag" aria-label="샌드백 연타"><span class="rope"></span><span class="body">🥊</span><span class="cnt"><b id="v933tn">0</b> / ' + t.n + '</span></button>' +
+      '<div class="prog"><em id="v933tp"></em></div><p class="v933-note" id="v933th">준비…</p></div>', 'v933-game');
+    tr = { need: t.n, ms: t.s * 1000, n: 0, t0: now() + 1200, ready: ready, idx: n.idx, done: false, raf: 0 };
+    $('#v933bag').addEventListener('pointerdown', function (e) { e.preventDefault(); V.trTap(); });
+    tr.raf = requestAnimationFrame(trLoop);
+    return true;
+  };
+  V.trTap = function () {
+    if (!tr || tr.done || now() < tr.t0) return;
+    tr.n++;
+    var b = $('#v933bag .body'), c = $('#v933tn'), p = $('#v933tp');
+    if (c) c.textContent = tr.n;
+    if (p) p.style.width = Math.min(100, tr.n / tr.need * 100) + '%';
+    if (b) b.style.transform = 'rotate(' + (tr.n % 2 ? 7 : -7) + 'deg)';
+    if (tr.n % 3 === 0) sfx('punch');
+    if (tr.n >= tr.need) trEnd(true);
+  };
+  function trLoop() {
+    if (!tr || tr.done) return;
+    var tt = $('#v933tt'); if (!tt) { stopGames(); return; }
+    var el = now() - tr.t0, left = Math.max(0, tr.ms - Math.max(0, el)), h = $('#v933th');
+    tt.textContent = (left / 1000).toFixed(1) + '초';
+    $('#v933tb').style.width = left / tr.ms * 100 + '%';
+    if (h) h.textContent = el < 0 ? '준비…' : '샌드백을 연타해요! (Space · J 도 돼요)';
+    if (left <= 0) { trEnd(false); return; }
+    tr.raf = requestAnimationFrame(trLoop);
+  }
+  function trEnd(ok) {
+    var t = tr; if (!t || t.done) return;
+    t.done = true; cancelAnimationFrame(t.raf); tr = null;
+    V.finishTrial(ok, t.n, t.need, t.ready);
+  }
+  V.finishTrial = function (ok, n, need, ready) {
+    var d = ck();
+    d.trial.tries = num(d.trial.tries) + 1; if (ok) d.trial.wins = num(d.trial.wins) + 1;
+    V.lastTrial = { ok: ok, n: n, need: need, ready: ready };
+    if (ok && ready) { closeSheet(); return _promote.call(UI); }      /* 승급·보상·세리머니는 기존 함수 그대로 */
+    if (!ok && ready) { addHp(-25); addMotiv(-5); }
+    saveNow();
+    var av = BY[d.avatarId], line = ['영혼이 먼저 퇴근했다', '팔이 파업을 선언했다', '샌드백이 이겼다'][num(d.trial.tries) % 3];
+    sheet(ok
+      ? '<div class="v933-fin"><span class="rk">합격</span><h3>모의 심사 통과</h3><p class="gain">' + n + '타 · 조건만 채우면 바로 승급할 수 있어요</p></div><button type="button" class="v933-btn hot wide" onclick="V933.closeResult()">확인</button>'
+      : '<div class="v933-fin fail" data-v933-fail="1"><div class="ko"><span class="soul">👻</span><span class="who">' + img(av.file, av.name) + '<i class="s1">💦</i><i class="s2">💦</i><i class="dz">💫</i></span></div><h3>' + line + '</h3>' +
+        '<div class="hpx"><span>HP</span><i class="bar"><em style="width:' + hp() + '%"></em></i><b>' + hp() + '</b></div>' +
+        '<p class="gain">' + n + ' / ' + need + '타 · ' + (ready ? 'HP -25 · 동기 -5' : '모의 심사라 HP는 그대로예요') + '</p></div>' +
+        '<div class="v933-row"><button type="button" class="v933-btn" onclick="V933.closeResult()">쉬러 가기</button><button type="button" class="v933-btn hot" onclick="V933.startTrial()"' + (ready && hp() < 25 ? ' disabled' : '') + '>다시 도전</button></div>', 'v933-res');
+    sfx(ok ? 'level' : 'lose');
+  };
+
+  document.addEventListener('keydown', function (e) {
+    if ((!rh && !tr) || e.ctrlKey || e.metaKey || e.altKey) return;
+    var k = e.code, ln = (k === 'KeyF' || k === 'ArrowLeft') ? 0 : (k === 'KeyJ' || k === 'ArrowRight') ? 1 : k === 'Space' ? 2 : -1;
+    if (ln < 0) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (e.repeat) return;
+    if (rh) V.rhTap(ln);
+    else V.trTap();
+  }, true);
+  /* 앱을 잠깐 내렸다 와도 그동안의 시간은 세지 않는다 */
+  var hidAt = 0;
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { hidAt = now(); return; }
+    var gap = hidAt ? now() - hidAt : 0; hidAt = 0;
+    if (rh && !rh.held) rh.t0 += gap; if (tr) tr.t0 += gap;
+    try { V.settle(); } catch (e) { }
+  });
+
+  /* ======================================================================
+     3-5. 지도 — 지역 요약 패널
+     ====================================================================== */
+  var CHEST = { money: 100000, sp: 2 };
+  V.regionInfo = function () {
+    var data = V930U.regionsData(), city = data.peers[V930U.region] ? V930U.region : data.myCity;
+    var s = V930U.regionState(city, data), pv = V930U.previewOpp(s.peer), gap = pv.ovr - ovrOf();
+    var lv = gap <= -8 ? 1 : gap <= 0 ? 2 : gap <= 6 ? 3 : gap <= 14 ? 4 : 5;
+    return { city: city, s: s, pv: pv, lv: lv, diff: ['', '쉬움', '할 만함', '팽팽함', '어려움', '매우 어려움'][lv], comp: compName(pv.level), claimed: !!ck().chest[city],
+      win: prizeFor(pv.level, true), lose: prizeFor(pv.level, false) };
+  };
+  function regionHTML() {
+    var r = V.regionInfo(), pips = '', w = r.s.wins;
+    for (var i = 1; i <= 5; i++) pips += '<i class="' + (i <= r.lv ? 'on' : '') + '"></i>';
+    function row(ok, t, v) { return '<li class="' + (ok ? 'ok' : '') + '"><span>' + (ok ? '✓' : '·') + ' ' + t + '</span><b>' + v + '</b></li>'; }
+    var full = w >= 5;
+    return '<div class="v933 v933-region" data-v933-region="' + esc(r.city) + '"><div class="hd"><b>' + esc(r.city) + '</b><span class="df" data-lv="' + r.lv + '">난이도 <em>' + pips + '</em> ' + r.diff + '</span></div>' +
+      '<div class="v933-kv"><div><small>승리 상금</small><b>₩' + wonT(r.win) + '</b></div><div><small>패배 시</small><b>₩' + wonT(r.lose) + '</b></div><div><small>상대 OVR</small><b>' + r.pv.ovr + '</b></div><div><small>예상 승률</small><b>' + r.pv.wr + '%</b></div></div>' +
+      '<ul><li class="cap">해금 조건</li>' +
+      row(apLeft() >= 1 && !(S.injury > 0), '시합 입장', S.injury > 0 ? '부상 ' + S.injury + '개월' : 'AP ' + apLeft() + ' / 1 필요') +
+      row(w >= 3, '지역 별 3개', Math.min(w, 3) + ' / 3승') +
+      row(full, '보상 상자 · ₩' + wonT(CHEST.money) + ' + SP ' + CHEST.sp, r.claimed ? '받음' : Math.min(w, 5) + ' / 5승') + '</ul>' +
+      (full && !r.claimed ? '<button type="button" class="v933-btn hot wide" data-v933-chest="1" onclick="V933.claimChest()">보상 상자 열기</button>' : '') + '</div>';
+  }
+  V.claimChest = function () {
+    var r = V.regionInfo(), d = ck();
+    if (r.s.wins < 5 || r.claimed) return false;
+    d.chest[r.city] = 1; S.money += CHEST.money;
+    try { V922.api.grant(CHEST.sp, '지역 상자'); } catch (e) { S.v922.sp = num(S.v922.sp) + CHEST.sp; }
+    saveNow(); sfx('coin'); say(r.city + ' 보상 상자 · ₩' + wonT(CHEST.money) + ' · SP +' + CHEST.sp, '지역 보상');
+    refresh();
+    return true;
+  };
+  var _mapHtml = V7SCENES.map.html;
+  V7SCENES.map.html = function () {
+    var h = _mapHtml.apply(this, arguments);
+    try { h = h.replace('data-v930-mapdetail="1">', function (m) { return m + regionHTML(); }); } catch (e) { warn('map', e); }
+    return h;
+  };
+
+  /* ======================================================================
+     3-6. 코치·트레이너 영입 — 시간이 지나면 자동 성장
+     ====================================================================== */
+  /* rate: 1시간·레벨 1 기준 상승량. res = 거처 단계(0~4), gym = 체육관 시설 레벨(0~3) */
+  var STAFF = [
+    { id: 'mitt', em: '🥊', nm: '미트 코치', d: '주먹을 받아 주며 힘을 싣는 법을 알려 줘요', rate: { pow: 0.05 }, res: 0, gym: 0, cost: 60000 },
+    { id: 'road', em: '🏃', nm: '로드워크 트레이너', d: '새벽마다 같이 뛰어 줘요', rate: { spd: 0.03, sta: 0.03 }, res: 1, gym: 0, cost: 150000 },
+    { id: 'guard', em: '🛡️', nm: '수비 코치', d: '맞지 않는 법부터 다시 가르쳐요', rate: { def: 0.05 }, res: 1, gym: 1, cost: 250000 },
+    { id: 'film', em: '🎬', nm: '전력 분석관', d: '상대 영상을 보며 기술을 다듬어요', rate: { tec: 0.05 }, res: 2, gym: 1, cost: 400000 },
+    { id: 'physio', em: '🧊', nm: '회복 트레이너', d: '쉬는 동안 뭉친 근육을 풀어 줘요', rate: { hp: 3 }, res: 2, gym: 2, cost: 600000 }
+  ];
+  var CAP_H = 8, MONTH_H = 2;
+  V.STAFF = STAFF;
+  function resI() { return V931U.resInfo().idx; }
+  V.staffCap = function () { return Math.min(5, 1 + num(S.gymInvest) + (resI() >= 3 ? 1 : 0)); };      /* 최대 레벨 */
+  V.staffMul = function () { return 1 + 0.05 * num(S.gymInvest) + 0.05 * resI(); };                    /* 시설·거처 보너스 */
+  V.staffCost = function (s) { var c = ck().staff[s.id]; return Math.round(s.cost * (c ? 0.8 * (c.lv + 1) : 1)); };
+  function staffOpen(s) { return resI() >= s.res && num(S.gymInvest) >= s.gym; }
+  V.hire = function (id) {
+    var s = STAFF.filter(function (x) { return x.id === id; })[0], d = ck(); if (!s || S.ended) return false;
+    var c = d.staff[id], cost = V.staffCost(s);
+    if (!staffOpen(s) || (c && c.lv >= V.staffCap()) || num(S.money) < cost) return false;
+    V.settle();                                                    /* 레벨이 바뀌기 전까지는 옛 속도로 정산 */
+    if (!Object.keys(d.staff).length) d.staffAt = Date.now();
+    S.money -= cost; if (c) c.lv++; else d.staff[id] = { lv: 1 };
+    saveNow(); sfx('level'); say(s.nm + (c ? ' Lv.' + c.lv : ' 영입 완료'), '코치진');
+    if (topKind() === 'v933staff') v7Refresh();
+    return true;
+  };
+  function grow(h) {
+    var d = ck(), mul = V.staffMul(), got = {};
+    STAFF.forEach(function (s) {
+      var c = d.staff[s.id]; if (!c) return;
+      for (var k in s.rate) {
+        var v = s.rate[k] * c.lv * h * mul, b;
+        if (k === 'hp') { b = num(S.fatigue); S.fatigue = cl(b - v, 0, 100); got.hp = num(got.hp) + b - S.fatigue; }
+        else { b = num(S.stats[k]); addStat(k, v * cl(1 - b / 100, 0.05, 1)); got[k] = num(got[k]) + S.stats[k] - b; }
+      }
+    });
+    return got;
+  }
+  function gotTxt(g) { return Object.keys(g).filter(function (k) { return g[k] >= 0.005; }).map(function (k) { return (k === 'hp' ? 'HP' : statNm(k)) + ' +' + (k === 'hp' ? r1(g[k]) : r2(g[k])); }).join(' · '); }
+  /* 경과 시간 정산(온라인·오프라인 공통). 코치가 없으면 세이브를 건드리지 않는다 */
+  V.settle = function (at) {
+    if (!window.S || S.ended || (window.G2 && G2.view === 'match')) return null;
+    var d = ck(), t = at || Date.now();
+    if (!Object.keys(d.staff).length) return null;
+    var el = t - d.staffAt;
+    if (!d.staffAt || el < 0) { d.staffAt = t; return null; }      /* 기기 시계를 되돌린 경우 */
+    if (el < 60000) return null;
+    var h = Math.min(CAP_H, el / 3600000), got = grow(h);
+    d.staffAt = t; d.staffLast = { h: r2(h), txt: gotTxt(got) };
+    saveNow();
+    if (h >= 0.5 && d.staffLast.txt) say('자리를 비운 사이 · ' + d.staffLast.txt, '코치진');
+    return { h: h, got: got };
+  };
+  function staffHTML() {
+    var d = ck(), cap = V.staffCap(), last = d.staffLast;
+    return '<div class="v933 v933-staff"><div class="v933-card top"><b>코치진이 있으면 시간이 흐르는 동안 저절로 자라요</b><p>앱을 꺼 둔 시간도 최대 ' + CAP_H + '시간까지, 한 달이 지날 때마다 ' + MONTH_H + '시간치가 더 쌓여요.</p>' +
+      '<div class="v933-kv"><div><small>거처</small><b>' + esc(V931U.resInfo().cur.name) + '</b></div><div><small>체육관 시설</small><b>Lv.' + num(S.gymInvest) + '</b></div><div><small>성장 속도</small><b>×' + r2(V.staffMul()) + '</b></div><div><small>최대 레벨</small><b>Lv.' + cap + '</b></div></div>' +
+      '<div class="v933-row"><button type="button" class="v933-btn" onclick="UI.go(\'room\')">거처 올리기</button><button type="button" class="v933-btn" onclick="UI.openGymInvest()">시설 투자</button></div>' +
+      (last && last.txt ? '<p class="gain" data-v933-staffgain="1">지난 정산 ' + (last.h >= 1 ? r1(last.h) + '시간' : Math.max(1, Math.round(last.h * 60)) + '분') + ' · ' + last.txt + '</p>' : '') + '</div>' +
+      STAFF.map(function (s) {
+        var c = d.staff[s.id], open = staffOpen(s), cost = V.staffCost(s), max = c && c.lv >= cap;
+        var rate = Object.keys(s.rate).map(function (k) { return (k === 'hp' ? 'HP' : statNm(k)) + ' +' + r2(s.rate[k] * (c ? c.lv : 1) * V.staffMul()); }).join(' · ');
+        var need = [resI() < s.res ? V931.RES[s.res].name + ' 이상' : '', num(S.gymInvest) < s.gym ? '시설 Lv.' + s.gym : ''].filter(Boolean).join(' · ');
+        return '<div class="v933-st' + (open ? '' : ' lock') + (c ? ' on' : '') + '" data-v933-staff="' + s.id + '"><span class="em">' + (open ? s.em : LOCK) + '</span><div class="tx"><b>' + s.nm + (c ? ' <i>Lv.' + c.lv + '</i>' : '') + '</b><small>' + s.d + '</small><em>1시간에 ' + rate + '</em></div>' +
+          '<button type="button" class="v933-btn' + (open && !max && S.money >= cost ? ' hot' : '') + '" onclick="V933.hire(\'' + s.id + '\')"' + (!open || max || S.money < cost ? ' disabled' : '') + '>' + (!open ? '잠김<small>' + need + '</small>' : max ? '최대<small>Lv.' + c.lv + '</small>' : (c ? '레벨 업' : '영입') + '<small>₩' + wonT(cost) + '</small>') + '</button></div>';
+      }).join('') + '<p class="v933-note">가진 돈 ₩' + wonT(S.money) + ' · 능력치가 높을수록 자라는 속도는 느려져요.</p></div>';
+  }
+  V.openStaff = function () { try { V.settle(); } catch (e) { } openScene('v933staff'); };
+  V.openTalk = function () { openScene('v933talk'); };
+
+  /* ======================================================================
+     4. 훅 — 상금 누적 · 월 마감 · 로비 · 메뉴 · 입구
+     ====================================================================== */
+  var _finish = window.finishMatch;
+  window.finishMatch = function () {
+    var st = window.S, b = st ? num(st.money) : 0;
+    var r = _finish.apply(this, arguments);
+    try { if (st && st === window.S && S.money > b) { ck().purse += S.money - b; saveNow(); } } catch (e) { warn('purse', e); }
+    return r;
+  };
+  if (UI.finishMatch === _finish) UI.finishMatch = window.finishMatch;
+
+  var _endMonth = window.endMonth;
+  window.endMonth = function () {
+    var m = window.S ? num(S.months) : 0;
+    var r = _endMonth.apply(this, arguments);
+    try {
+      if (window.S && num(S.months) > m) {
+        var d = ck(), ch = false;
+        if (Object.keys(d.staff).length) { var g = grow(MONTH_H); d.staffLast = { h: MONTH_H, txt: gotTxt(g) }; ch = true; }
+        if (S.love || S.married) { if (d.partner) { d.partner = ''; ch = true; } }
+        else if (d.partner && d.owned[d.partner]) { d.owned[d.partner].aff = cl(num(d.owned[d.partner].aff) + 5, 0, 100); addMotiv(3); ch = true; }
+        if (ch) saveNow();
+      }
+    } catch (e) { warn('month', e); }
+    return r;
+  };
+
+  [['v933prof', '프로필', 'PROFILE · 아바타 · 프레임', profileHTML], ['v933bond', '인연', 'BONDS · 룰렛 · 도감', bondHTML],
+   ['v933talk', '관장 면담', 'COACH · 스타일 · 오늘 하루', function () { return V.talkHTML(); }], ['v933staff', '코치 영입', 'STAFF · 자동 성장', staffHTML]].forEach(function (s) {
+    V7SCENES[s[0]] = { title: s[1], sub: s[2], html: s[3] };
+  });
+
+  function quick(items) {
+    return '<div class="v933-quick" data-v933-quick="1">' + items.map(function (i) { return '<button type="button" data-v933-go="' + i[0] + '" onclick="V933.' + i[1] + '()"><span>' + i[2] + '</span>' + i[3] + '</button>'; }).join('') + '</div>';
+  }
+  var _player = V7SCENES.player.render;
+  V7SCENES.player.render = function () {
+    var r = _player.apply(this, arguments);
+    try {
+      var st = $('.v930-p-stage', APP);
+      if (st) st.insertAdjacentHTML('afterend', quick([['prof', 'openProfile', '🖼️', '프로필'], ['bond', 'openBond', '💞', '인연 도감'], ['talk', 'openTalk', '💬', '관장 면담'], ['trial', 'openTrial', '🏅', '승급 심사']]));
+      var tabs = $('.v930-ptabs', APP), pn = $('.v930-panel', APP);
+      if (tabs && pn) {
+        tabs.insertAdjacentHTML('beforeend', '<button type="button" class="v933-ptab' + (V.abilOn ? ' on' : '') + '" role="tab" aria-selected="' + V.abilOn + '" data-v933-ptab="abil" onclick="V933.setAbil()">능력치·패시브</button>');
+        if (V.abilOn) {
+          $$('.v930-ptab.on', tabs).forEach(function (b) { b.classList.remove('on'); b.setAttribute('aria-selected', 'false'); });
+          pn.innerHTML = abilHTML();
+        }
+      }
+    } catch (e) { warn('player', e); }
+    return r;
+  };
+  var _train = window.v7TrainBody;
+  window.v7TrainBody = function () {
+    var h = _train.apply(this, arguments) || '';
+    var row = quick([['talk', 'openTalk', '💬', '관장 면담'], ['rhythm', 'openRhythm', '🥊', '미트치기'], ['staff', 'openStaff', '📋', '코치 영입'], ['trial', 'openTrial', '🏅', '승급 심사']]);
+    var at = h.indexOf('<div class="v8-grid">');
+    return at >= 0 ? h.slice(0, at) + row + h.slice(at) : row + h;
+  };
+  var _menu = UI.v7Menu;
+  UI.v7Menu = function () {
+    var r = _menu.apply(this, arguments);
+    try {
+      var box = V7.menuEl && $('.v7-menu', V7.menuEl);
+      if (box && !$('[data-v933-menu]', box)) box.insertAdjacentHTML('afterbegin', [['openProfile', '🖼️', '프로필', '아바타 · 프레임'], ['openBond', '💞', '인연 룰렛 · 도감', counts().own + ' / 65'], ['openTalk', '💬', '관장 면담', '스타일 · 하루'], ['openStaff', '📋', '코치 영입', '자동 성장']].map(function (m) {
+        return '<button data-v933-menu="' + m[0] + '" onclick="v7MenuClose();V933.' + m[0] + '()"><span class="v933-me">' + m[1] + '</span>' + m[2] + '<span class="mr">' + m[3] + '</span></button>';
+      }).join(''));
+    } catch (e) { warn('menu', e); }
+    return r;
+  };
+  var _love = UI.v97Love;
+  UI.v97Love = function () {
+    var r = _love.apply(this, arguments);
+    try { var s = $('.sheet', OV); if (s && !$('[data-v933-lovebtn]', s)) { var x = $('.btn-soft', s); (x || s.lastElementChild).insertAdjacentHTML('beforebegin', '<button type="button" class="btn btn-soft" data-v933-lovebtn="1" style="margin-top:8px" onclick="V933.openBond()">인연 룰렛 · 65인 도감</button>'); } } catch (e) { warn('love', e); }
+    return r;
+  };
+
+  var _lobby = window.v7Lobby;
+  window.v7Lobby = function () {
+    var r = _lobby.apply(this, arguments);
+    try {
+      if (window.S) {
+        syncOldLove(S, ck()); syncHud(); V.settle();
+        var got = V.syncUnlock();
+        if (got.length) setTimeout(function () { say('새 꾸미기 · ' + got.join(', ') + ' — 왼쪽 위 프로필에서 착용', 'UNLOCK'); }, 900);
+      }
+    } catch (e) { warn('lobby', e); }
+    return r;
+  };
+  if (UI.v7Lobby) UI.v7Lobby = window.v7Lobby;
+  setInterval(function () { try { if (!document.hidden) V.settle(); } catch (e) { } }, 60000);
+})();
+</script>
+<!-- V933E -->
+
+<!-- V934S -->
+<style id="v934css">
+/* v9.34 — 스토어급 비주얼 v2 (관장 면담 · 미트치기 · 전용 아이콘) */
+
+/* ---------- 공통 라운드 프레임 ---------- */
+.v934-ic{
+  display:inline-block; width:28px; height:28px; box-sizing:border-box; flex:none; vertical-align:middle;
+  border-radius:24%; border:1.5px solid #c9964a; background:linear-gradient(180deg,#2a2438,#171320); object-fit:cover;
+  box-shadow:0 0 0 1px rgba(43,24,9,.85), 0 2px 5px rgba(20,10,3,.45), inset 0 1px 0 rgba(255,236,190,.45);
+  image-rendering:auto; font-style:normal;
+}
+i.v934-ic.ln{display:inline-flex; align-items:center; justify-content:center; color:#f6d798}
+.v934-has{display:inline-flex !important; align-items:center; justify-content:center; line-height:1}
+.v934-sil{display:inline-flex; width:28px; height:28px; border-radius:24%; background:linear-gradient(180deg,#6d4526,#3a2212); border:1.5px solid #c9964a; box-sizing:border-box; align-items:flex-end; justify-content:center}
+.v934-sil img{width:100%; height:100%; object-fit:contain}
+
+/* 로비 우측 버튼 3개 · 하단 6탭 · 진입점 */
+.v7-lobby[data-v932l="1"] .v932-fb{border-radius:13px; border:0; background:none; box-shadow:0 8px 14px -8px rgba(10,6,2,.9)}
+.v7-lobby[data-v932l="1"] .v932-fb .v934-ic{position:absolute; inset:0; width:50px; height:50px; border-radius:13px; border-width:2px}
+.v7-lobby[data-v932l="1"] .v932-fb > span:not(.v916-new):not(.v932-achbadge){
+  position:absolute; left:2px; right:2px; bottom:2px; padding:7px 0 3px; border-radius:0 0 10px 10px; text-align:center; font-size:10px; color:#fff4dc;
+  background:linear-gradient(180deg,rgba(18,10,4,0),rgba(18,10,4,.88) 55%); text-shadow:0 1px 2px #000}
+.v7-lobby[data-v932l="1"] .v932-fb .v916-new, .v7-lobby[data-v932l="1"] .v932-fb .v932-achbadge{z-index:2}
+.v930-navb{gap:2px}
+.v930-navb .v934-ic svg{width:17px; height:17px; stroke:currentColor}
+.v930-navb.on .v934-ic{border-color:#e2703c; box-shadow:0 0 0 1px #fff3d6, 0 2px 6px rgba(200,90,40,.6)}
+.v7-lobby[data-v932l="1"] #btnTrain .bi .v934-ic{width:100%; height:100%; border-radius:inherit}
+.v933-quick button{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; min-height:62px}
+.v933-quick span{line-height:0}
+.v933-quick .v934-ic{width:32px; height:32px}
+.v7-menu .v933-me{width:28px; margin-right:0; line-height:0}
+.v7-menu .mr{white-space:nowrap}
+.v97-act .v934-ic{margin-right:2px}
+.v933-ps .em .v934-ic{margin-left:-2px}
+
+/* ======================================================================
+   1. 관장 면담
+   ====================================================================== */
+.v7-scene[data-v930="v933talk"]{
+  color:#fff4e0;
+  background:
+    linear-gradient(180deg, rgba(8,6,4,.86) 0, rgba(8,6,4,.3) 22%, rgba(8,6,4,0) 38%),
+    linear-gradient(0deg, rgba(6,4,2,.93) 0, rgba(6,4,2,.78) 30%, rgba(6,4,2,.25) 58%, rgba(6,4,2,0) 72%),
+    var(--v934-office) center / cover no-repeat #120b06 !important}
+.v7-scene[data-v930="v933talk"]:before{display:none}
+.v7-scene[data-v930="v933talk"] .v7-scene-body{background:none !important; padding:10px 11px calc(72px + env(safe-area-inset-bottom)) !important; display:flex; flex-direction:column}
+.v7-scene[data-v930="v933talk"] .v7-scene-head{
+  min-height:57px; box-sizing:border-box;
+  background:repeating-linear-gradient(90deg,rgba(255,210,150,.045) 0 1px,rgba(0,0,0,0) 1px 9px), linear-gradient(180deg,rgba(74,45,24,.9),rgba(36,20,10,.9)) !important;
+  border-bottom:1px solid rgba(214,160,88,.62) !important; box-shadow:0 8px 18px -10px #000}
+.v7-scene[data-v930="v933talk"] .v7-back{
+  min-height:36px; padding:0 13px 0 9px; border-radius:20px; font-size:14px; font-family:var(--body);
+  background:linear-gradient(180deg,#5b3d25,#3a2414) !important; border:1px solid #a97c49 !important; color:#fff0d8 !important; box-shadow:inset 0 1px 0 rgba(255,225,180,.25), 0 2px 5px rgba(0,0,0,.45)}
+.v7-scene[data-v930="v933talk"] .v7-scene-t b{font-family:var(--display); font-size:18px; color:#fff6e4 !important}
+.v7-scene[data-v930="v933talk"] .v7-scene-t span{font-size:10px; letter-spacing:.12em; color:#e0ad68 !important}
+.v7-scene[data-v930="v933talk"] .v7-scene-x .v9-sndrow{gap:8px}
+.v7-scene[data-v930="v933talk"] .v7-scene-x button{
+  width:34px; height:34px; min-width:0; padding:0; border-radius:50%; display:grid; place-items:center;
+  background:linear-gradient(180deg,#5b3d25,#3a2414) !important; border:1px solid #a97c49 !important; box-shadow:inset 0 1px 0 rgba(255,225,180,.25), 0 2px 5px rgba(0,0,0,.45)}
+.v7-scene[data-v930="v933talk"] .v7-scene-head svg{stroke:#ffe9c8 !important}
+
+.v934-talk{display:flex; flex-direction:column; gap:14px; flex:1 0 auto; justify-content:space-between; --sub:#c9b79f; --ink:#fff4e0}
+.v934-talk .v933-chat{display:flex; flex-direction:column; gap:10px}
+.v934-talk .v933-bub{display:flex; gap:10px; align-items:flex-start; max-width:100%}
+.v934-talk .v934-face{width:48px; height:48px; border-radius:50%; flex:none; object-fit:cover; border:2px solid #f0a848; box-shadow:0 0 0 1px rgba(60,30,8,.9), 0 0 14px rgba(255,170,70,.55); background:#2b1a10; box-sizing:border-box}
+.v934-talk .v933-bub small{display:block; margin:0 0 3px 2px; font-size:12px; color:#ffc978; text-shadow:0 0 3px #000,0 0 4px #000,0 0 7px #000,0 1px 3px #000}
+.v934-talk .v933-bub p{
+  position:relative; margin:0; padding:9px 13px; border-radius:4px 14px 14px 14px; font-size:14px; letter-spacing:-.025em; line-height:1.5; color:#fff6e6; word-break:keep-all;
+  background:rgba(22,14,9,.84); border:1px solid rgba(176,128,74,.5); box-shadow:0 5px 14px -5px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,225,180,.09)}
+.v934-talk .v933-bub p:before{
+  content:""; position:absolute; left:-8px; top:6px; width:8px; height:12px; background:rgba(176,128,74,.85); clip-path:polygon(100% 0,0 30%,100% 100%)}
+.v934-talk .v933-bub.me{
+  display:block; align-self:flex-end; max-width:82%; padding:9px 14px; border-radius:14px 14px 4px 14px; font-size:14px; line-height:1.5; color:#fff;
+  background:linear-gradient(180deg,#ff9a4a,#dc5a1c); border:1.5px solid #ffc890; box-shadow:0 5px 14px -4px rgba(0,0,0,.75), 0 0 12px rgba(255,130,50,.3); text-shadow:0 1px 1px rgba(110,40,5,.6)}
+
+.v934-sec{display:flex; align-items:center; margin-bottom:8px}
+.v934-sec b{position:relative; padding-left:12px; font-family:var(--display); font-weight:400; font-size:17px; color:#fff6e4; text-shadow:0 1px 4px #000}
+.v934-sec b:before{content:""; position:absolute; left:2px; top:3px; bottom:3px; width:4px; border-radius:3px; background:linear-gradient(180deg,#ffd27a,#ee8a2c)}
+.v934-sec span{margin-left:auto; padding:3px 9px; border-radius:20px; font-size:11.5px; color:#ecd9bd; background:rgba(28,18,11,.82); border:1px solid rgba(190,140,84,.36)}
+.v934-talk .v933-stys{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+.v934-talk .v933-sty, .v934-talk .v933-day{
+  position:relative; border-radius:15px; border:1px solid rgba(176,132,84,.55); color:#fff4e0; min-width:0;
+  background:linear-gradient(160deg,rgba(62,42,28,.9),rgba(22,14,9,.92)); box-shadow:0 6px 16px -8px #000, inset 0 1px 0 rgba(255,225,180,.1)}
+.v934-talk .v933-sty{display:flex; align-items:center; gap:9px; min-height:102px; padding:10px; text-align:left}
+.v934-talk .sil{flex:none; width:48px; height:48px; border-radius:13px; box-sizing:border-box; border:1px solid rgba(206,158,104,.75); background:linear-gradient(160deg,#6e4b30,#352114); display:flex; align-items:center; justify-content:center; box-shadow:inset 0 1px 0 rgba(255,225,180,.2)}
+.v934-talk .sil img{width:43px; height:43px; object-fit:contain; filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
+.v934-talk .tx{min-width:0; flex:1}
+.v934-talk .v933-sty b, .v934-talk .v933-day b{display:block; font-family:var(--display) !important; font-weight:400 !important; font-size:16px; color:#fff8ea}
+.v934-talk .v933-sty small, .v934-talk .v933-day small{margin:2px 0 4px; font-size:11.5px; line-height:1.35; color:#c9b79f}
+.v934-talk .fx{gap:1px 6px}
+.v934-talk .fx i{font-size:11.5px; font-weight:700}
+.v934-talk .up{color:#86e88d} .v934-talk .dn{color:#ff8d73}
+.v934-talk .v933-sty.on{border:1.5px solid #ffb04e; background:linear-gradient(160deg,rgba(116,70,34,.95),rgba(56,29,12,.95)); box-shadow:0 0 0 1px rgba(255,140,40,.55), 0 0 18px rgba(255,146,44,.55), inset 0 1px 0 rgba(255,235,190,.28)}
+.v934-talk .v933-sty.on .sil{border-color:#ffd592}
+.v934-talk .pk{position:absolute; right:7px; top:7px; display:flex; align-items:center; gap:3px; padding:2px 8px 2px 6px; border-radius:12px; font-size:11px; color:#3d2004; background:linear-gradient(180deg,#ffe3a0,#f2a53a); box-shadow:0 2px 5px rgba(0,0,0,.45)}
+.v934-talk .pk svg{width:10px; height:10px; fill:none; stroke:#3d2004; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round}
+.v934-talk .v933-day{display:flex; flex-direction:column; align-items:center; padding:9px 6px 10px}
+.v934-talk .v933-day .v934-ic{width:52px; height:52px; margin-bottom:5px; border-width:2px}
+.v934-talk .v933-day small{width:70px; max-width:100%}
+.v934-talk .v933-day .fx{flex-direction:row; justify-content:center}
+.v934-talk .v933-day.on{border:1.5px solid #ffb04e; box-shadow:0 0 14px rgba(255,146,44,.45)}
+.v934-talk .v933-day:disabled{opacity:1; filter:saturate(.45) brightness(.7)}
+.v934-talk .v933-day.on:disabled{filter:none}
+
+/* ======================================================================
+   2. 미트치기 · 콤보 타이밍 — 모든 크기는 --u(화면 폭 / 390) 배수
+   ====================================================================== */
+.v934-mitt{position:fixed; inset:0; z-index:95; background:linear-gradient(rgba(8,5,3,.8),rgba(8,5,3,.88)), var(--v934-gym) center / cover #0b0705; display:flex; justify-content:center; color:#fff6e4; font-family:var(--body); touch-action:none; overflow:hidden}
+.v934-mitt *{box-sizing:border-box}
+.v934-mitt .st{--u:1px; position:relative; height:100%; width:min(100vw, 560px, 64dvh); overflow:hidden; background:#0b0705}
+.v934-mitt .bg{position:absolute; left:0; top:0; max-width:none; pointer-events:none}
+.v934-mitt .vg{position:absolute; inset:0; pointer-events:none; background:
+  linear-gradient(180deg,rgba(8,5,3,.86) 0,rgba(8,5,3,.42) 17%,rgba(8,5,3,0) 34%),
+  linear-gradient(0deg,rgba(5,3,2,.96) 0,rgba(5,3,2,.8) 17%,rgba(5,3,2,.3) 34%,rgba(5,3,2,0) 50%)}
+.v934-mitt .rail{position:absolute; inset:0; width:100%; height:100%; pointer-events:none; --c:#ffb85e}
+.v934-mitt .rail .r1{--c:#5aa2ff} .v934-mitt .rail .r2{--c:#4fe0b0}
+.v934-mitt .rail .fl{fill:url(#v934r0)} .v934-mitt .rail .r1 .fl{fill:url(#v934r1)} .v934-mitt .rail .r2 .fl{fill:url(#v934r2)}
+.v934-mitt .rail .ed{fill:none; stroke:var(--c); stroke-width:1.4; opacity:.75}
+.v934-mitt .rail .ds{fill:none; stroke:#fff; stroke-width:1.8; stroke-dasharray:9 9; opacity:.6; animation:v934flow .55s linear infinite}
+@keyframes v934flow{to{stroke-dashoffset:-18}}
+
+/* HUD: 금속판 4장 */
+.v934-mitt .hud{position:absolute; left:calc(var(--u)*10); right:calc(var(--u)*10); top:calc(var(--u)*8 + env(safe-area-inset-top)); height:calc(var(--u)*52); display:grid; grid-template-columns:96fr 151fr 78fr 30fr; gap:calc(var(--u)*5)}
+.v934-mitt .pl{
+  position:relative; min-width:0; padding:0 calc(var(--u)*8); border-radius:calc(var(--u)*11); border:calc(var(--u)*1.5) solid #e2b765; display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.1; color:#fff;
+  background:linear-gradient(180deg,rgba(255,255,255,.17),rgba(255,255,255,.03) 38%,rgba(255,255,255,0) 40%), linear-gradient(180deg,#26304c,#10141f);
+  box-shadow:0 0 0 1px #4a2f12, 0 4px 9px rgba(0,0,0,.6), inset 0 0 0 1px rgba(255,235,185,.2)}
+.v934-mitt .pl small{font-size:calc(var(--u)*10.5); color:#d9cdb8; white-space:nowrap}
+.v934-mitt .pl b{font-family:var(--display) !important; font-weight:400 !important; font-size:calc(var(--u)*17); color:#ffc862; text-shadow:0 1px 2px #000; white-space:nowrap}
+.v934-mitt .pl em{font-style:normal}
+.v934-mitt .pl.me{flex-direction:row; gap:calc(var(--u)*5); padding:0 calc(var(--u)*5); justify-content:flex-start}
+.v934-mitt .pl.me img{width:calc(var(--u)*30); height:calc(var(--u)*30); flex:none; border-radius:50%; object-fit:cover; object-position:50% 12%; border:calc(var(--u)*1.5) solid #e2b765; background:#f1e2c8}
+.v934-mitt .pl.me span{display:flex; flex-direction:column; min-width:0}
+.v934-mitt .pl.cb b{font-size:calc(var(--u)*21)}
+.v934-mitt .pl.cb small{font-size:calc(var(--u)*13); color:#fff4d6; font-family:var(--num); font-weight:800}
+.v934-mitt .pl.ps{flex-direction:row; gap:calc(var(--u)*3); padding:0; cursor:pointer; background:linear-gradient(180deg,#50331d,#22140a)}
+.v934-mitt .pl.ps:before{content:""; position:absolute; inset:-8px -10px -8px -4px}
+.v934-mitt .pl.ps i{width:calc(var(--u)*3); height:calc(var(--u)*11); border-radius:2px; background:#fff3da}
+.v934-mitt .steps{position:absolute; left:calc(var(--u)*10); right:calc(var(--u)*10); top:calc(var(--u)*67 + env(safe-area-inset-top)); display:grid; grid-template-columns:repeat(4,1fr); gap:calc(var(--u)*4)}
+.v934-mitt .steps span{height:calc(var(--u)*21); border-radius:calc(var(--u)*6); display:flex; align-items:center; justify-content:center; font-size:calc(var(--u)*11); color:#b9ada0; background:rgba(24,19,17,.86); border:1px solid rgba(120,100,82,.6)}
+.v934-mitt .steps .past{color:#f6d9b0; background:linear-gradient(180deg,#6f3f1c,#47240d); border-color:#a8683a}
+.v934-mitt .steps .now{color:#3b2003; background:linear-gradient(180deg,#fff0b8,#ffc957 55%,#f0a02f); border-color:#fff2c6; box-shadow:0 0 12px rgba(255,196,84,.7)}
+
+/* 우측 게이지 */
+.v934-mitt .gz{position:absolute; z-index:5; right:calc(var(--u)*9); width:calc(var(--u)*17); display:flex; flex-direction:column; align-items:center}
+.v934-mitt .gz.sta{top:15.6%; height:39.5%} .v934-mitt .gz.rus{top:57%; height:19%}
+.v934-mitt .gz .tk{position:relative; flex:1; min-height:0; width:100%; padding:calc(var(--u)*2.5); border-radius:calc(var(--u)*9); border:calc(var(--u)*1.5) solid #d9ad62; background:rgba(26,18,13,.88); box-shadow:0 0 0 1px #3c240d, 0 3px 8px rgba(0,0,0,.6)}
+.v934-mitt .gz .tk i{display:block; height:100%; border-radius:calc(var(--u)*6); transition:clip-path .18s; background:repeating-linear-gradient(0deg,rgba(0,0,0,0) 0 calc(var(--u)*20),rgba(40,16,4,.6) calc(var(--u)*20) calc(var(--u)*22)), linear-gradient(180deg,#ffe28a,#ff9d3a 52%,#e8402c)}
+.v934-mitt .gz.rus .tk i{background:repeating-linear-gradient(0deg,rgba(0,0,0,0) 0 calc(var(--u)*20),rgba(2,34,26,.6) calc(var(--u)*20) calc(var(--u)*22)), linear-gradient(180deg,#9bf7dc,#36d3a4 50%,#168a55)}
+.v934-mitt .gz svg{flex:none; width:calc(var(--u)*12); height:calc(var(--u)*20); margin-top:calc(var(--u)*3); fill:#ffc04e} .v934-mitt .gz.rus svg{fill:#5cf0c4}
+.v934-mitt .gz .ar{fill:none; stroke:#ffc04e; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round} .v934-mitt .gz.rus .ar{stroke:#5cf0c4}
+.v934-mitt .gz .lb{position:absolute; right:calc(100% + var(--u)*3); top:calc(50% - var(--u)*10); transform:translateY(-50%); width:1em; font-size:calc(var(--u)*11); font-weight:700; line-height:1.15; word-break:break-all; color:#ffeac4; text-shadow:0 0 3px #000,0 0 3px #000,0 0 5px #000,0 1px 3px #000}
+.v934-mitt .gz.rus .lb{color:#b6ffe6}
+.v934-mitt .rush .gz.rus .tk, .v934-mitt .st.rush .gz.rus .tk{border-color:#8dffd9; box-shadow:0 0 12px rgba(80,240,190,.75)}
+
+/* 타이밍 링: 속은 언제나 비어 있다 */
+.v934-mitt .tg{position:absolute; width:0; height:0; pointer-events:none; --rw:calc(var(--u)*107); --rh:calc(var(--u)*121)}
+.v934-mitt .tg.t2{--rw:calc(var(--u)*58); --rh:calc(var(--u)*58)}
+.v934-mitt .tg .base{position:absolute; left:calc(var(--rw)/-2); top:calc(var(--rh)/-2); width:var(--rw); height:var(--rh); border-radius:50%; background:none; border:calc(var(--u)*2) solid rgba(255,226,160,.8); box-shadow:0 0 9px rgba(255,190,90,.55), inset 0 0 9px rgba(255,190,90,.4)}
+.v934-mitt .tg .base:before{content:""; position:absolute; inset:calc(var(--u)*-11); border-radius:50%; border:1px solid rgba(255,226,170,.38)}
+.v934-mitt .tg.t2 .base{border:calc(var(--u)*1.5) solid rgba(110,240,200,.85); box-shadow:0 0 9px rgba(79,224,176,.6), inset 0 0 8px rgba(79,224,176,.35)}
+.v934-mitt .tg.t2 .base:before{inset:calc(var(--u)*-8); border-color:rgba(110,240,200,.4)}
+.v934-mitt .nts{position:absolute; inset:0; pointer-events:none}
+.v934-mitt .nt, .v934-mitt .mk{position:absolute; left:0; top:0; border-radius:50%; background:none; opacity:0; will-change:transform,opacity}
+.v934-mitt .nt{width:calc(var(--u)*107); height:calc(var(--u)*121); margin:calc(var(--u)*-60.5) 0 0 calc(var(--u)*-53.5); border:calc(var(--u)*3) solid #fff1c2; box-shadow:0 0 12px #ffb540, inset 0 0 10px rgba(255,181,64,.75)}
+.v934-mitt .nt.l2{width:calc(var(--u)*58); height:calc(var(--u)*58); margin:calc(var(--u)*-29) 0 0 calc(var(--u)*-29); border:calc(var(--u)*2) solid #c5ffec; box-shadow:0 0 10px #4fe0b0, inset 0 0 8px rgba(79,224,176,.7)}
+.v934-mitt .mk{width:calc(var(--u)*16); height:calc(var(--u)*16); margin:calc(var(--u)*-8) 0 0 calc(var(--u)*-8); border:calc(var(--u)*1.8) solid #ffcf8a; box-shadow:0 0 7px #ffb85e}
+.v934-mitt .mk.l1{border-color:#9cc8ff; box-shadow:0 0 7px #5aa2ff} .v934-mitt .mk.l2{border-color:#a6ffe2; box-shadow:0 0 7px #4fe0b0}
+
+/* 타격: 금빛 스파크 + 리본 */
+.v934-mitt .burst{position:absolute; left:calc(var(--u)*-98); top:calc(var(--u)*-98); width:calc(var(--u)*196); height:calc(var(--u)*196); opacity:0}
+.v934-mitt .tg.go.perfect .burst{animation:v934burst .62s ease-out}
+.v934-mitt .tg.go.good .burst{animation:v934burst2 .42s ease-out}
+@keyframes v934burst{0%{opacity:0; transform:scale(.35) rotate(-10deg)} 14%{opacity:1; transform:scale(1.02)} 55%{opacity:1; transform:scale(1.08) rotate(4deg)} 100%{opacity:0; transform:scale(1.25) rotate(9deg)}}
+@keyframes v934burst2{0%{opacity:0; transform:scale(.3)} 20%{opacity:.8; transform:scale(.62)} 100%{opacity:0; transform:scale(.85)}}
+.v934-mitt .pulse{position:absolute; left:calc(var(--u)*-29); top:calc(var(--u)*-29); width:calc(var(--u)*58); height:calc(var(--u)*58); border-radius:50%; border:calc(var(--u)*3) solid #b9ffe9; box-shadow:0 0 18px #4fe0b0; opacity:0}
+.v934-mitt .tg.go.perfect .pulse, .v934-mitt .tg.go.good .pulse{animation:v934pulse .5s ease-out}
+@keyframes v934pulse{0%{opacity:1; transform:scale(.8)} 100%{opacity:0; transform:scale(2)}}
+.v934-mitt .rb, .v934-mitt .big span, .v934-rib span{
+  position:relative; display:block; white-space:nowrap; font-family:var(--display); color:#4a2404; border-radius:3px;
+  background:linear-gradient(180deg,#fff1bd,#ffc84f 58%,#f39a29); border:1px solid #fff4cf; box-shadow:0 3px 8px rgba(0,0,0,.45); text-shadow:0 1px 0 rgba(255,250,220,.7)}
+.v934-mitt .rb{position:absolute; left:0; top:calc(var(--rh)/-2 - var(--u)*17); padding:calc(var(--u)*3) calc(var(--u)*11); font-size:calc(var(--u)*16); opacity:0; transform:translate(-50%,-50%) rotate(-3deg)}
+.v934-mitt .rb:before, .v934-mitt .rb:after, .v934-mitt .big span:before, .v934-mitt .big span:after, .v934-rib span:before, .v934-rib span:after{
+  content:""; position:absolute; z-index:-1; top:16%; width:.95em; height:92%; background:linear-gradient(180deg,#d17a22,#8f4a0d)}
+.v934-mitt .rb:before, .v934-mitt .big span:before, .v934-rib span:before{right:calc(100% - .28em); clip-path:polygon(0 0,100% 0,100% 100%,0 100%,38% 50%)}
+.v934-mitt .rb:after, .v934-mitt .big span:after, .v934-rib span:after{left:calc(100% - .28em); clip-path:polygon(0 0,100% 0,62% 50%,100% 100%,0 100%)}
+.v934-mitt .tg{z-index:3} .v934-mitt .tg.go{z-index:4}
+.v934-mitt .tg.go .rb{animation:v934rib .62s ease-out}
+.v934-mitt .tg.miss .rb{color:#e9dcd0; text-shadow:none; background:linear-gradient(180deg,#6d5c52,#40332c); border-color:#8d7a6c}
+.v934-mitt .tg.miss .rb:before, .v934-mitt .tg.miss .rb:after{background:#33271f}
+@keyframes v934rib{0%{opacity:0; transform:translate(-50%,-20%) scale(.6) rotate(-3deg)} 16%{opacity:1; transform:translate(-50%,-50%) scale(1.1) rotate(-3deg)} 28%,72%{opacity:1; transform:translate(-50%,-50%) rotate(-3deg)} 100%{opacity:0; transform:translate(-50%,-85%) rotate(-3deg)}}
+.v934-mitt .big{position:absolute; z-index:5; left:50%; bottom:calc(var(--u)*146); opacity:0; transform:translateX(-50%) rotate(-3deg); pointer-events:none; isolation:isolate}
+.v934-mitt .big span{padding:calc(var(--u)*5) calc(var(--u)*20); font-size:calc(var(--u)*28)}
+.v934-mitt .big.go{animation:v934big .8s ease-out}
+@keyframes v934big{0%{opacity:0; transform:translateX(-50%) scale(.5) rotate(-8deg)} 14%{opacity:1; transform:translateX(-50%) scale(1.12) rotate(-3deg)} 24%,74%{opacity:1; transform:translateX(-50%) rotate(-3deg)} 100%{opacity:0; transform:translate(-50%,-14px) rotate(-3deg)}}
+
+/* 하단 버튼 3개 — 유일한 조작부 */
+.v934-mitt .pads{position:absolute; z-index:6; left:calc(var(--u)*10); right:calc(var(--u)*10); bottom:calc(var(--u)*16 + env(safe-area-inset-bottom)); display:flex; align-items:center; justify-content:space-between}
+.v934-mitt .pad{
+  position:relative; width:calc(var(--u)*114); height:calc(var(--u)*114); padding:calc(var(--u)*5); flex:none; border:0; border-radius:50%; cursor:pointer; color:#fff; touch-action:none; -webkit-tap-highlight-color:transparent;
+  background:linear-gradient(150deg,#fff3c4,#d9a04a 32%,#8f5a1c 52%,#ffe39a 78%,#b87a2c); box-shadow:0 5px 12px rgba(0,0,0,.65), 0 0 0 1px #3f240a}
+.v934-mitt .pad.p2{width:calc(var(--u)*106); height:calc(var(--u)*106)}
+.v934-mitt .pad .in{
+  position:relative; width:100%; height:100%; border-radius:50%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:calc(var(--u)*2);
+  background:radial-gradient(circle at 50% 22%,rgba(255,255,255,.45),rgba(255,255,255,0) 48%), radial-gradient(circle at 50% 40%,#ff9d42,#dd641b 58%,#9c3a08); box-shadow:inset 0 -6px 14px rgba(60,15,0,.5), inset 0 0 0 1px rgba(60,25,0,.6)}
+.v934-mitt .pad.p1 .in{background:radial-gradient(circle at 50% 22%,rgba(255,255,255,.45),rgba(255,255,255,0) 48%), radial-gradient(circle at 50% 40%,#5fa4ff,#2b66cf 58%,#143a86); box-shadow:inset 0 -6px 14px rgba(0,10,60,.5), inset 0 0 0 1px rgba(0,20,70,.6)}
+.v934-mitt .pad.p2 .in{background:radial-gradient(circle at 50% 22%,rgba(255,255,255,.45),rgba(255,255,255,0) 48%), radial-gradient(circle at 50% 40%,#3fcf9f,#15936c 58%,#075440); box-shadow:inset 0 -6px 14px rgba(0,40,30,.5), inset 0 0 0 1px rgba(0,50,40,.6)}
+.v934-mitt .pad .in:before{content:""; position:absolute; inset:calc(var(--u)*5); border-radius:50%; border:1px dashed rgba(255,255,255,.38)}
+.v934-mitt .pad .gl{width:calc(var(--u)*34); height:calc(var(--u)*34); object-fit:contain; filter:drop-shadow(0 2px 2px rgba(0,0,0,.4)); pointer-events:none}
+.v934-mitt .pad b{font-family:var(--display) !important; font-weight:400 !important; font-size:calc(var(--u)*12.5); line-height:1.1; white-space:nowrap; letter-spacing:-.03em; text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.v934-mitt .pad kbd{padding:calc(var(--u)*1) calc(var(--u)*8); border-radius:calc(var(--u)*6); font-family:var(--num); font-weight:700; font-size:calc(var(--u)*9.5); letter-spacing:.06em; color:#fff; background:rgba(0,0,0,.34); border:1px solid rgba(255,255,255,.4)}
+.v934-mitt .pad.hit{transform:scale(.94); box-shadow:0 0 0 1px #3f240a, 0 0 26px 5px rgba(255,214,120,.9)}
+.v934-mitt button:focus-visible{outline:3px solid #ffe7a8; outline-offset:2px}
+
+.v934-mitt .pz{position:absolute; inset:0; z-index:9; display:flex; align-items:center; justify-content:center; padding:24px; background:rgba(6,4,2,.74)}
+.v934-mitt .pz[hidden]{display:none}
+.v934-mitt .pz > div{width:min(290px,100%); padding:20px 16px; border-radius:20px; text-align:center; background:linear-gradient(180deg,#4a2f1b,#21130a); border:1.5px solid #d9a653; display:flex; flex-direction:column; gap:10px}
+.v934-mitt .pz b{font-family:var(--display); font-weight:400; font-size:22px}
+.v934-mitt .pz p{margin:0; font-size:13px; color:#dcc9ad}
+.v934-mitt .st.held .ds{animation-play-state:paused}
+
+/* ---------- 고르는 창 · 결과 창 (같은 톤) ---------- */
+.overlay.dark5 .sheet.v934-dark{
+  --ink:#fff4e0; --sub:#d2bfa4; --pa:#4a301d; --line:#a87a45; color:#fff4e0 !important; border:1.5px solid #d9a653;
+  background:linear-gradient(180deg,rgba(20,12,7,.72),rgba(16,9,5,.95) 55%), var(--v934-gym) 50% 32% / cover #160d07 !important; box-shadow:0 0 0 1px #3c240d, 0 -18px 50px #000 !important}
+.overlay.dark5 .sheet.v934-dark h3{color:#fff6e4 !important; font-size:22px; text-shadow:0 2px 5px #000}
+.v934-dark .v933-btn{background:linear-gradient(180deg,#5b3d25,#3a2414); border-color:#a97c49; color:#fff0d8; box-shadow:0 2px 0 #1b0f06}
+.v934-dark .v933-btn.hot, .v934-mitt .v933-btn.hot{background:linear-gradient(180deg,#ffb354,#e06a1f); border-color:#ffdca4; color:#fff; box-shadow:0 2px 0 #7a3208}
+.v934-mitt .v933-btn{min-height:46px; border-radius:13px; border:1.5px solid #a97c49; background:#3a2414; color:#fff0d8; font-family:var(--display); font-size:16px; text-align:center; cursor:pointer}
+.v934-pick{display:flex; flex-direction:column; gap:12px}
+.v934-pick .cv{padding-top:120px; text-align:center}
+.v934-pick .cv p, .v934-pick .ct{margin:6px 0 0; text-align:center; font-size:13px; line-height:1.5; color:#ead8bc; word-break:keep-all; text-shadow:0 1px 3px #000}
+.v933-sheet.v934-dark .v933-day{display:flex; flex-direction:column; align-items:center; gap:4px; padding:12px 8px; border:1px solid rgba(214,160,88,.7); background:linear-gradient(160deg,rgba(74,48,29,.94),rgba(26,16,9,.95)); color:#fff4e0}
+.v934-pick .gt{width:60px; height:60px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:radial-gradient(circle at 50% 35%,#ff9d42,#b84a10); border:3px solid #e2b765}
+.v934-pick .gt.rope{background:radial-gradient(circle at 50% 35%,#3fcf9f,#0b6a50)}
+.v934-pick .gt img{width:36px; height:36px}
+.v934-pick .v933-day b{font-family:var(--display) !important; font-weight:400 !important; font-size:18px}
+.v934-pick .v933-day small{margin:0; color:#d2bfa4}
+.v934-pick .fx .up{color:#86e88d} .v934-pick .fx i{color:#ffd48a}
+.v934-rib{display:block; isolation:isolate; margin-top:4px}
+.v934-rib span{padding:4px 18px; font-size:19px}
+.v934-res .rk{color:#3d2004 !important; background:linear-gradient(180deg,#fff0b8,#ffc957 55%,#e8922a) !important; border:2px solid #fff4cf !important; box-shadow:0 0 26px rgba(255,190,80,.6)}
+.v934-res .sc{display:flex; align-items:baseline; gap:9px}
+.v934-res .sc b{font-family:var(--display) !important; font-weight:400 !important; font-size:30px; color:#ffc862}
+.v934-res .sc span{font-size:13px; color:#d2bfa4}
+.v934-res .v933-kv div{background:linear-gradient(180deg,#26304c,#10141f); border:1px solid #c0975a}
+.v934-res .v933-kv small{color:#d2c6b2} .v934-res .v933-kv b{color:#ffd889}
+.v934-res .gain{color:#9df0a2 !important; text-align:center}
+
+@media (max-width:359px){ .v934-talk .pk{top:-8px} }
+@media (prefers-reduced-motion:reduce){ .v934-mitt .rail .ds{animation:none} }
+</style>
+<script id="v934data">window.V934DATA={"version":"v9.34","schema":1,"generatedAt":"2026-12-24","basePath":"assets/v934/","note":"v9.34 스토어급 UI v2 확정 에셋. 이 manifest가 기준이며 파일명·경로 변경 금지. 시안: 01-coach-talk-v934-v2.png · 02-rhythm-v934-v2.png · 03-custom-icons-sheet.png","designWidth":390,"designHeight":844,"references":{"coachTalk":"downloads/boxing-v934-store-ui/01-coach-talk-v934-v2.png","mittTiming":"downloads/boxing-v934-store-ui/02-rhythm-v934-v2.png","iconSheet":"downloads/boxing-v934-store-ui/03-custom-icons-sheet.png"},"backgrounds":[{"id":"bg-coach-office","file":"bg-coach-office.webp","size":[756,1344],"bytes":102704,"role":"관장 면담 화면 풀블리드 9:16 배경 — 따뜻한 관장 사무실(트로피·화이트보드 전술판·창가)"},{"id":"bg-mitt-gym","file":"bg-mitt-gym.webp","size":[756,1344],"bytes":103320,"role":"미트치기 · 콤보 타이밍 화면 풀블리드 9:16 1인칭 배경 — 복싱 체육관 관장 미트"}],"coachFace":{"id":"coach-face","file":"coach-face.webp","size":[300,300],"bytes":19510,"alpha":true,"crop":"circle","role":"관장 면담·미트치기 공통 반실사 관장님 정면 원형 아바타"},"styles":[{"id":"infighter","file":"styles/infighter.webp","name":"인파이터","desc":"파고들어 몰아친다","size":[256,256],"bytes":5010,"alpha":true,"color":"#ffffff","role":"관장 면담 복싱 스타일 2×2 카드 실루엣 (선택 시 골드/오렌지 글로우·선택 배지)"},{"id":"outboxer","file":"styles/outboxer.webp","name":"아웃복서","desc":"거리로 싸운다","size":[256,256],"bytes":4472,"alpha":true,"color":"#ffffff","role":"관장 면담 복싱 스타일 2×2 카드 실루엣 (선택 시 골드/오렌지 글로우·선택 배지)"},{"id":"counter","file":"styles/counter.webp","name":"카운터","desc":"받아치고 돌려세운다","size":[256,256],"bytes":5774,"alpha":true,"color":"#ffffff","role":"관장 면담 복싱 스타일 2×2 카드 실루엣 (선택 시 골드/오렌지 글로우·선택 배지)"},{"id":"switch","file":"styles/switch.webp","name":"스위치","desc":"양쪽 자세를 다 쓴다","size":[256,256],"bytes":4192,"alpha":true,"color":"#ffffff","role":"관장 면담 복싱 스타일 2×2 카드 실루엣 (선택 시 골드/오렌지 글로우·선택 배지)"}],"icons":[{"id":"train","file":"icons/train.webp","name":"글러브 훈련","en":"TRAIN","emoji":"🔥","size":[256,256],"bytes":12564,"alpha":true,"radius":0.2,"role":"오늘 하루 훈련 · 훈련 진입점 — 기존 시스템 이모지 대체, 공통 라운드 프레임 CSS로 테두리 균일화"},{"id":"rest","file":"icons/rest.webp","name":"휴식","en":"REST","emoji":"😴","size":[256,256],"bytes":10526,"alpha":true,"radius":0.2,"role":"오늘 하루 휴식 — 기존 시스템 이모지 대체, 공통 라운드 프레임 CSS로 테두리 균일화"},{"id":"bond","file":"icons/bond.webp","name":"인연","en":"BOND","emoji":"🤝","size":[256,256],"bytes":11106,"alpha":true,"radius":0.2,"role":"오늘 하루 사람 · 인연 메뉴 — 기존 시스템 이모지 대체, 공통 라운드 프레임 CSS로 테두리 균일화"},{"id":"wardrobe","file":"icons/wardrobe.webp","name":"외형 · 옷장","en":"WARDROBE","emoji":"👔","size":[256,256],"bytes":10658,"alpha":true,"radius":0.2,"role":"외형/커스텀 · 옷장 메뉴 — 기존 시스템 이모지 대체, 공통 라운드 프레임 CSS로 테두리 균일화"},{"id":"ranking","file":"icons/ranking.webp","name":"랭킹","en":"RANKING","emoji":"🏆","size":[256,256],"bytes":12960,"alpha":true,"radius":0.2,"role":"랭킹 · 트로피 메뉴 — 기존 시스템 이모지 대체, 공통 라운드 프레임 CSS로 테두리 균일화"},{"id":"chat","file":"icons/chat.webp","name":"톡방","en":"CHAT","emoji":"💬","size":[256,256],"bytes":8696,"alpha":true,"radius":0.2,"role":"톡방 · 대화 메뉴 — 기존 시스템 이모지 대체, 공통 라운드 프레임 CSS로 테두리 균일화"},{"id":"shop","file":"icons/shop.webp","name":"상점","en":"SHOP","emoji":"🛍️","size":[256,256],"bytes":10154,"alpha":true,"radius":0.2,"role":"상점 메뉴 — 기존 시스템 이모지 대체, 공통 라운드 프레임 CSS로 테두리 균일화"},{"id":"income","file":"icons/income.webp","name":"알바 · 수입","en":"INCOME","emoji":"💰","size":[256,256],"bytes":13370,"alpha":true,"radius":0.2,"role":"알바 · 수입 메뉴 — 기존 시스템 이모지 대체, 공통 라운드 프레임 CSS로 테두리 균일화"},{"id":"quest","file":"icons/quest.webp","name":"퀘스트","en":"QUEST","emoji":"📜","size":[256,256],"bytes":11430,"alpha":true,"radius":0.2,"role":"퀘스트 · 미션 메뉴 — 기존 시스템 이모지 대체, 공통 라운드 프레임 CSS로 테두리 균일화"},{"id":"map","file":"icons/map.webp","name":"지도","en":"MAP","emoji":"🗺️","size":[256,256],"bytes":14880,"alpha":true,"radius":0.2,"role":"지도 메뉴 — 기존 시스템 이모지 대체, 공통 라운드 프레임 CSS로 테두리 균일화"}],"glyphs":[{"id":"glove","file":"glyphs/glove.webp","name":"흰 글러브","size":[256,256],"bytes":2968,"alpha":true,"role":"미트치기 하단 버튼 — 왼손 잽 · 오른손 스트레이트"},{"id":"guard","file":"glyphs/guard.webp","name":"가드/회피","size":[256,256],"bytes":3602,"alpha":true,"role":"미트치기 하단 버튼 — 가드/회피"}],"totalBytes":367896,"files":{"bg-coach-office.webp":102704,"bg-mitt-gym.webp":103320,"coach-face.webp":19510,"styles/infighter.webp":5010,"styles/outboxer.webp":4472,"styles/counter.webp":5774,"styles/switch.webp":4192,"icons/train.webp":12564,"icons/rest.webp":10526,"icons/bond.webp":11106,"icons/wardrobe.webp":10658,"icons/ranking.webp":12960,"icons/chat.webp":8696,"icons/shop.webp":10154,"icons/income.webp":13370,"icons/quest.webp":11430,"icons/map.webp":14880,"glyphs/glove.webp":2968,"glyphs/guard.webp":3602}};</script>
+<script id="v934js">
+/* v9.34 — 스토어급 비주얼 v2
+   ① 관장 면담 화면 ② 미트치기 · 콤보 타이밍 화면 ③ 전용 일러스트 아이콘 10종
+   판정 · 보상 · 효과 수치는 v9.33 엔진(window.V933)이 그대로 쥐고, 여기서는 그리기만 한다.
+   그림 경로는 전부 assets/v934/manifest.json(V934DATA)에서 온다. 새 저장값은 S.v934 안에만. */
+(function () {
+  'use strict';
+  if (window.__v934 || !window.V933 || !window.V934DATA) return;
+  window.__v934 = true;
+
+  var D = window.V934DATA, B = window.V933, V = window.V934 = { DATA: D };
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function num(v) { v = +v; return isFinite(v) ? v : 0; }
+  function warn(w, e) { if (window.console) console.warn('[v934] ' + w, e); }
+  function comma(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function by(list, id) { return D[list].filter(function (x) { return x.id === id; })[0]; }
+  function path(x) { return D.basePath + x.file; }
+  function pic(x, cls, alt) { return '<img class="' + cls + '" src="' + path(x) + '" alt="' + (alt || '') + '" draggable="false">'; }
+  /* 공통 라운드 프레임(.v934-ic)을 두른 전용 아이콘 */
+  function ic(id) { return pic(by('icons', id), 'v934-ic'); }
+  V.ic = ic; V.url = function (list, id) { return path(by(list, id)); };
+
+  /* 저장: 없으면 만든다. 옛 세이브(v9.32 · v9.33)는 손대지 않는다 */
+  function store() {
+    if (!S.v934 || typeof S.v934 !== 'object') S.v934 = {};
+    if (!S.v934.mitt || typeof S.v934.mitt !== 'object') S.v934.mitt = { bag: 0, rope: 0 };
+    return S.v934;
+  }
+  V.store = store;
+
+  /* CSS 에서 쓰는 배경도 manifest 경로로 */
+  document.documentElement.style.setProperty('--v934-office', 'url("' + V.url('backgrounds', 'bg-coach-office') + '")');
+  document.documentElement.style.setProperty('--v934-gym', 'url("' + V.url('backgrounds', 'bg-mitt-gym') + '")');
+
+  /* ======================================================================
+     1. 관장 면담
+     ====================================================================== */
+  var SIL = { inf: 'infighter', out: 'outboxer', cnt: 'counter', sw: 'switch' };
+  var DAYIC = { train: 'train', rest: 'rest', people: 'bond' };
+  function chips(fx) { return B.fxChips(fx).replace(/ (▲|▼)/g, '$1'); }
+  B.talkHTML = function () {
+    var d = B.data(), used = d.dayAt === num(S.months), who = esc(gymTitle());
+    var hurt = S.injury > 0 || hpOf() < 15;
+    return '<div class="v933 v933-talk v934-talk"><div class="v933-chat" data-v933-chat="1">' +
+      B.talkLog().map(function (m) {
+        return m.me ? '<div class="v933-bub me">' + esc(m.t) + '</div>' :
+          '<div class="v933-bub">' + pic(D.coachFace, 'v934-face') + '<div><small>' + who + '</small><p>' + esc(m.t).replace('앉아라. ', '앉아라.<br>') + '</p></div></div>';
+      }).join('') + '</div>' +
+      '<section><div class="v934-sec"><b>복싱 스타일</b><span>' + (d.style ? '언제든 바꿀 수 있어요' : '하나를 골라 주세요') + '</span></div><div class="v933-stys">' +
+      Object.keys(B.STY).map(function (k) {
+        var s = B.STY[k], on = d.style === k;
+        return '<button type="button" class="v933-sty' + (on ? ' on' : '') + '" data-v933-style="' + k + '" aria-pressed="' + on + '" onclick="V933.setStyle(\'' + k + '\')">' +
+          '<span class="sil">' + pic(by('styles', SIL[k]), '') + '</span><span class="tx"><b>' + s.nm + '</b><small>' + s.d + '</small><span class="fx">' +
+          (k === 'sw' ? '<i class="up">모든 능력치▲1</i>' : chips(s.fx)) + '</span></span>' +
+          (on ? '<span class="pk"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.4 4.8 9 10 3.2"/></svg>선택</span>' : '') + '</button>';
+      }).join('') + '</div></section>' +
+      '<section><div class="v934-sec"><b>오늘 하루</b><span>' + (used ? '이번 달은 골랐어요' : '한 달에 한 번 · AP를 쓰지 않아요') + '</span></div><div class="v933-days">' +
+      B.dayCards().map(function (c) {
+        return '<button type="button" class="v933-day' + (used && d.dayK === c.k ? ' on' : '') + '" data-v933-day="' + c.k + '" onclick="V933.pickDay(\'' + c.k + '\')"' +
+          (used || (c.k === 'train' && hurt) ? ' disabled' : '') + '>' + ic(DAYIC[c.k]) + '<b>' + c.nm + '</b><small>' + c.d + '</small><span class="fx">' + chips(c.fx) + '</span></button>';
+      }).join('') + '</div></section></div>';
+  };
+
+  /* ======================================================================
+     2. 미트치기 · 콤보 타이밍
+     ====================================================================== */
+  var STEPS = ['몸풀기', '1라운드', '2라운드', '러시 타임'];
+  var GOAL = 2650, LEAD = 1100, RING = 700;                      /* 레일 위 표시가 출발하는 때 / 링이 좁혀지기 시작하는 때(ms) */
+  var MODE = { bag: '왼손 잽과 오른손 스트레이트 위주', rope: '가드와 회피 위주' };
+  /* bg-mitt-gym.webp(756×1344) 안에서 미트 두 개의 중심. 화면 크기가 달라도 링이 미트 위에 놓인다 */
+  var PADS = [{ x: 213, y: 726 }, { x: 507, y: 787 }];
+  var mv = null;
+
+  function star(n, r1, r2) {
+    for (var p = [], i = 0; i < n * 2; i++) {
+      var r = i % 2 ? r2 : r1 * (i % 4 ? 0.72 : 1), a = Math.PI * i / n - 1.35;
+      p.push((r * Math.cos(a)).toFixed(1) + ',' + (r * Math.sin(a)).toFixed(1));
+    }
+    return p.join(' ');
+  }
+  function burst(id) {
+    var ray = '', dot = '', i, a;
+    for (i = 0; i < 10; i++) { a = i * 0.628 + 0.25; ray += 'M' + (74 * Math.cos(a)).toFixed(1) + ' ' + (74 * Math.sin(a)).toFixed(1) + 'L' + (92 * Math.cos(a)).toFixed(1) + ' ' + (92 * Math.sin(a)).toFixed(1); }
+    for (i = 0; i < 9; i++) { a = i * 0.7; dot += '<rect x="-3.5" y="-3.5" width="7" height="7" rx="1.6" transform="translate(' + (86 * Math.cos(a)).toFixed(1) + ' ' + (82 * Math.sin(a)).toFixed(1) + ') rotate(' + i * 31 + ')"/>'; }
+    return '<svg class="burst" viewBox="-100 -100 200 200" aria-hidden="true"><defs><radialGradient id="' + id + '" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="78"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#fff3bf"/><stop offset=".68" stop-color="#ffc24d"/><stop offset="1" stop-color="#ff9d2a" stop-opacity="0"/></radialGradient></defs>' +
+      '<circle r="62" fill="url(#' + id + ')" opacity=".6"/><polygon points="' + star(9, 82, 19) + '" fill="url(#' + id + ')"/><polygon points="' + star(6, 56, 11) + '" fill="#fffdf0"/><path d="' + ray + '" stroke="#ffe9ae" stroke-width="2.4" stroke-linecap="round" fill="none"/><g fill="#ffd67a">' + dot + '</g></svg>';
+  }
+  function gauge(cls, name, icon, arrow) {
+    return '<div class="gz ' + cls + '" role="img" aria-label="' + name + '"><span class="lb">' + name + '</span><span class="tk"><i></i></span>' +
+      '<svg viewBox="0 0 12 20" aria-hidden="true"><path d="' + icon + '"/><path class="ar" d="' + arrow + '"/></svg></div>';
+  }
+  function target(ln) {
+    return '<div class="tg t' + ln + '" data-v934-target="' + ln + '"><i class="base"></i>' + (ln < 2 ? burst('v934b' + ln) : '<i class="pulse"></i>') + '<span class="rb" aria-hidden="true"></span></div>';
+  }
+  function pad(ln, name, key, gl) {
+    return '<button type="button" class="pad p' + ln + '" data-v933-pad="' + ln + '" aria-label="' + name + '"><span class="in">' + pic(by('glyphs', gl), 'gl') + '<b>' + name + '</b><kbd>' + key + '</kbd></span></button>';
+  }
+  function goalOf(k) { return Math.max(GOAL, num(store().mitt[k])); }
+  function me() { var a = B.data().avatarId, P = B.DATA.avatars, x = P.base.concat(P.locked).filter(function (i) { return i.id === a; })[0] || P.base[0]; return B.DATA.basePath + x.file; }
+
+  /* 배경을 화면에 꽉 채우고(cover), 미트 · 레일 · 버튼의 자리를 한 번에 계산한다 */
+  function layout() {
+    if (!mv) return;
+    var st = mv.st, W = st.clientWidth, H = st.clientHeight, u = W / 390, k = Math.max(W / 756, H / 1344) * 1.143;
+    var ox = (W - 756 * k) / 2, oy = (H - 1344 * k) * 0.595;
+    mv.bg.style.cssText = 'width:' + 756 * k + 'px;height:' + 1344 * k + 'px;transform:translate(' + ox + 'px,' + oy + 'px)';
+    st.style.setProperty('--u', u + 'px');
+    var bot = H - 139 * u;
+    mv.at = PADS.map(function (p) { return { x: p.x * k + ox, y: p.y * k + oy }; });
+    mv.at.push({ x: W / 2, y: Math.max(mv.at[1].y + 60 * u, bot - 107 * u) });
+    mv.from = [{ x: 67 * u, y: bot }, { x: 324 * u, y: bot }, { x: W / 2, y: bot }];
+    var g = ''; mv.to = [];
+    mv.at.forEach(function (a, i) {
+      var f = mv.from[i], el = $('.tg.t' + i, st), top = a.y + (i < 2 ? 66 : 32) * u, t = (top - a.y) / (f.y - a.y), x = a.x + (f.x - a.x) * t;
+      el.style.left = a.x + 'px'; el.style.top = a.y + 'px';
+      mv.to[i] = { x: x, y: top };                               /* 레일 위 표시는 링 앞에서 멈춘다 */
+      if (top >= bot) return;
+      var n = 14 * u, w = (i < 2 ? 20 : 24) * u;
+      g += '<g class="r' + i + '"><path class="fl" d="M' + (x - n) + ' ' + top + 'L' + (x + n) + ' ' + top + 'L' + (f.x + w) + ' ' + bot + 'L' + (f.x - w) + ' ' + bot + 'Z"/>' +
+        '<path class="ed" d="M' + (x - n) + ' ' + top + 'L' + (f.x - w) + ' ' + bot + 'M' + (x + n) + ' ' + top + 'L' + (f.x + w) + ' ' + bot + '"/>' +
+        '<path class="ds" d="M' + f.x + ' ' + bot + 'L' + x + ' ' + top + '"/></g>';
+    });
+    mv.rail.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    mv.rail.innerHTML = '<defs>' + ['#ffb85e', '#5aa2ff', '#4fe0b0'].map(function (c, i) {
+      return '<linearGradient id="v934r' + i + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + c + '" stop-opacity=".08"/><stop offset="1" stop-color="' + c + '" stop-opacity=".62"/></linearGradient>';
+    }).join('') + '</defs>' + g;
+  }
+  function replay(el, cls) { el.classList.remove('go'); void el.offsetWidth; el.className = cls; }
+
+  B.mittView = {
+    pick: function () {
+      var b = B.data().rhythm, M = B.RH.modes, ok = B.rhPaid();
+      return '<div class="v934-pick"><div class="cv"><h3>미트치기</h3><p>링이 미트에 딱 겹치는 순간에 치세요. 정확할수록 능력치가 더 올라요.</p></div><div class="v933-days two">' +
+        Object.keys(M).map(function (k) {
+          var m = M[k];
+          return '<button type="button" class="v933-day" data-v933-rh="' + k + '" onclick="V933.startRhythm(\'' + k + '\')"><span class="gt ' + k + '">' + pic(by('glyphs', k === 'bag' ? 'glove' : 'guard'), '') + '</span><b>' + m.nm + '</b><small>' + MODE[k] + '</small>' +
+            '<span class="fx"><i class="up">' + STAT_NAMES[m.main] + ' · ' + STAT_NAMES[m.sub] + '</i><i>최고 콤보 ' + num(b[k]) + '</i></span></button>';
+        }).join('') + '</div><p class="ct" data-v933-rhcost="1">' + (ok ? 'AP 1 · HP ' + B.RH.hp + '을 써요. 끝까지 해야 소모돼요.' : '지금은 연습만 할 수 있어요 (AP·HP가 모자라거나 부상 중). 능력치는 오르지 않아요.') + '</p>' +
+        '<button type="button" class="v933-btn wide" onclick="UI.closeSheet()">다음에 하기</button></div>';
+    },
+    open: function (rh) {
+      OV.innerHTML = '<div class="v934-mitt v933-game" data-mode="' + rh.k + '"><div class="st">' +
+        '<img class="bg" src="' + V.url('backgrounds', 'bg-mitt-gym') + '" alt="" draggable="false"><i class="vg"></i>' +
+        '<svg class="rail" aria-hidden="true"></svg>' +
+        '<div class="hud"><div class="pl me"><img src="' + me() + '" alt=""><span><small>내 점수</small><b data-m="score">0</b></span></div>' +
+        '<div class="pl cb"><b><em data-m="combo">0</em> 콤보</b><small data-m="add">+0</small></div>' +
+        '<div class="pl go"><small>목표</small><b>' + comma(goalOf(rh.k)) + '</b></div>' +
+        '<button type="button" class="pl ps" data-v934-pause="1" aria-label="일시정지" onclick="V933.rhPause(true)"><i></i><i></i></button></div>' +
+        '<div class="steps">' + STEPS.map(function (s) { return '<span>' + s + '</span>'; }).join('') + '</div>' +
+        gauge('sta', '스태미나', 'M7 0 1.6 7h3.6L4 12.4 10.4 5H6.6Z', 'M2.5 15.5 6 19 9.5 15.5') +
+        gauge('rus', '러시', 'M6.6 0C7 3 10.4 4.6 10.4 8.2A4.4 4.4 0 0 1 1.6 8.2C1.6 6 3 5 3.2 3.4 4.4 4 4.8 5 4.9 6 6 4.600 6.900 2.600 6.600 0Z', 'M2.5 19 6 15.500 9.500 19') +
+        [0, 1, 2].map(target).join('') +
+        '<div class="nts">' + rh.notes.map(function (n) { return '<i class="nt l' + n.ln + '" data-v934-ring="' + n.ln + '"></i><i class="mk l' + n.ln + '"></i>'; }).join('') + '</div>' +
+        '<div class="big" aria-hidden="true"></div>' +
+        '<div class="pads">' + pad(0, '왼손 잽', 'F', 'glove') + pad(2, '가드/회피', 'SPACE', 'guard') + pad(1, '오른손 스트레이트', 'J', 'glove') + '</div>' +
+        '<div class="pz" hidden><div><b>잠깐 멈춤</b><p>지금 그만두면 AP와 HP는 쓰지 않아요.</p><button type="button" class="v933-btn hot wide" onclick="V933.rhPause(false)">계속하기</button><button type="button" class="v933-btn wide q" onclick="V933.quitGame()">그만하기</button></div></div>' +
+        '</div></div>';
+      var st = $('.v934-mitt .st', OV), nt = $$('.nt', st), mk = $$('.mk', st);
+      mv = { st: st, bg: $('.bg', st), rail: $('.rail', st), big: $('.big', st), steps: $$('.steps span', st), sta: $('.sta .tk i', st), rus: $('.rus .tk i', st), pz: $('.pz', st), m: {}, score: 0, last: -1, miss: 0, on: [] };
+      $$('[data-m]', st).forEach(function (e) { mv.m[e.getAttribute('data-m')] = e; });
+      mv.els = rh.notes.map(function (n, i) { return { r: nt[i], k: mk[i] }; });
+      mv.pads = [0, 1, 2].map(function (i) { return $('.pad.p' + i, st); });
+      mv.pads.forEach(function (p, i) { p.addEventListener('pointerdown', function (e) { e.preventDefault(); B.rhTap(i); }); });
+      st.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+      layout(); this.sync(rh, 0);
+    },
+    alive: function () { return !!(mv && mv.st.isConnected); },
+    /* 단계 칸 · 게이지: 보여 주기만 한다(보상 계산에는 쓰지 않는다) */
+    sync: function (rh, hit) {
+      var step = Math.min(3, Math.floor(hit / (rh.notes.length / 4)));
+      mv.steps.forEach(function (e, i) { e.className = i < step ? 'past' : i === step ? 'now' : ''; });
+      var sta = Math.max(6, 100 - hit * 1.9 - mv.miss * 5), rus = Math.min(100, rh.combo / 12 * 100);
+      mv.sta.style.clipPath = 'inset(' + (100 - sta) + '% 0 0 0)'; mv.rus.style.clipPath = 'inset(' + (100 - rus) + '% 0 0 0)';
+      mv.st.classList.toggle('rush', step === 3 || rus >= 100);
+    },
+    judge: function (rh, n, g, hit) {
+      if (!this.alive()) return;
+      var e = mv.els[rh.notes.indexOf(n)], add = g === 'miss' ? 0 : (g === 'perfect' ? 100 : 60) + Math.min(rh.combo - 1, 10) * 10;
+      e.r.style.opacity = e.k.style.opacity = 0;
+      mv.score += add; if (g === 'miss') mv.miss++;
+      mv.m.score.textContent = comma(mv.score); mv.m.combo.textContent = rh.combo; mv.m.add.textContent = '+' + add;
+      var t = $('.tg.t' + n.ln, mv.st);
+      $('.rb', t).textContent = { perfect: '완벽!', good: '좋아!', miss: '놓침' }[g];
+      replay(t, 'tg t' + n.ln + ' go ' + g);
+      if (n.ln === 1 && g !== 'miss' && mv.last === 0) { mv.big.innerHTML = '<span>원-투!</span>'; replay(mv.big, 'big go'); }
+      mv.last = g === 'miss' ? -1 : n.ln;
+      this.sync(rh, hit);
+    },
+    press: function (ln) {
+      var p = mv && mv.pads[ln]; if (!p) return;
+      p.classList.add('hit'); setTimeout(function () { p.classList.remove('hit'); }, 110);
+    },
+    frame: function (rh, el) {
+      if (!this.alive()) return;
+      for (var i = 0; i < rh.notes.length; i++) {
+        var n = rh.notes[i], dt = n.at - el; if (n.g) continue;
+        if (dt > LEAD) break;                                    /* 박자는 시간순이라 뒤는 아직 볼 일이 없다 */
+        var e = mv.els[i], a = mv.at[n.ln], f = mv.from[n.ln], z = mv.to[n.ln], q = Math.min(1, 1 - dt / LEAD);
+        e.k.style.opacity = Math.max(0, Math.min(0.95, dt / 160)).toFixed(2);
+        e.k.style.transform = 'translate(' + (f.x + (z.x - f.x) * q).toFixed(1) + 'px,' + (f.y + (z.y - f.y) * q).toFixed(1) + 'px)';
+        if (dt > RING) continue;
+        var s = 1 + Math.max(0, dt) / RING * 1.05;
+        e.r.style.opacity = Math.min(1, 1.15 - Math.max(0, dt) / RING).toFixed(2);
+        e.r.style.transform = 'translate(' + a.x.toFixed(1) + 'px,' + a.y.toFixed(1) + 'px) scale(' + s.toFixed(3) + ')';
+      }
+    },
+    pause: function (on) { if (mv) { mv.pz.hidden = !on; mv.st.classList.toggle('held', on); } },
+    close: function (rh) {
+      if (!mv) return;
+      var m = store().mitt, goal = goalOf(rh.k);
+      V.last = { score: mv.score, goal: goal, best: mv.score > num(m[rh.k]) };
+      if (V.last.best) m[rh.k] = mv.score;                       /* 저장은 바로 뒤 finishRhythm 이 한다 */
+      mv = null;
+    },
+    result: function (r, rank, newBest) {
+      var x = V.last || { score: r.perfect * 100 + r.good * 60, goal: goalOf(r.k) }; V.last = null;
+      return '<div class="v933-fin"><span class="v934-rib"><span>' + (rank === 'S' ? '완벽한 미트!' : rank === 'A' ? '손이 살아 있다!' : rank === 'B' ? '좋은 땀이다' : '다음엔 더 가볍게') + '</span></span>' +
+        '<span class="rk" data-v933-rhrank="' + rank + '">' + rank + '</span><h3>정확도 ' + Math.round(r.acc * 100) + '%</h3>' +
+        '<div class="sc"><b>' + comma(x.score) + '</b><span>목표 ' + comma(x.goal) + (x.score >= x.goal ? ' 달성' : '') + '</span></div>' +
+        '<div class="v933-kv"><div><small>완벽</small><b>' + r.perfect + '</b></div><div><small>좋음</small><b>' + r.good + '</b></div><div><small>놓침</small><b>' + r.miss + '</b></div><div><small>최고 콤보</small><b>' + r.best + '</b></div></div>' +
+        '<p class="gain">' + (r.paid ? r.got.join(' · ') + ' · HP -' + B.RH.hp : '연습이라 능력치는 그대로예요') + (newBest ? ' · 콤보 신기록' : '') + '</p></div>' +
+        '<div class="v933-row"><button type="button" class="v933-btn" onclick="V933.openRhythm()">한 번 더</button><button type="button" class="v933-btn hot" onclick="V933.closeResult()">확인</button></div>';
+    }
+  };
+  window.addEventListener('resize', layout);
+  /* ESC · P = 일시정지. 게임 중에는 다른 단축키(뒤로 가기)보다 먼저 받는다 */
+  window.addEventListener('keydown', function (e) {
+    var g = B.games().rh; if (!g || (e.code !== 'Escape' && e.code !== 'KeyP') || e.repeat) return;
+    e.preventDefault(); e.stopImmediatePropagation(); B.rhPause(!g.held);
+  }, true);
+
+  /* ======================================================================
+     3. 전용 아이콘 — 시스템 이모지 · 선 아이콘 자리를 채운다
+     ====================================================================== */
+  var EM = {}; D.icons.forEach(function (i) { EM[i.emoji.replace(/\uFE0F/g, '')] = i.id; });
+  function bare(t) { return String(t).replace(/\uFE0F/g, '').trim(); }
+  /* 이모지 하나만 들어 있는 아이콘 칸을 전용 그림으로. 방 꾸미기 소품(.v8-rm)은 물건 그 자체라 건드리지 않는다 */
+  function sweep(root) {
+    if (!root) return;
+    $$('.em, .ic, .ei', root).forEach(function (e) {
+      var id = !e.firstElementChild && EM[bare(e.textContent)];
+      if (id && !(e.closest && e.closest('.v8-rm'))) { e.innerHTML = ic(id); e.classList.add('v934-has'); }
+    });
+    /* '🔥 연타 콤보' 처럼 제목 앞에 붙은 이모지 */
+    $$('b, button', root).forEach(function (e) {
+      var t = e.firstChild; if (!t || t.nodeType !== 3) return;
+      var m = /^\s*(\S+)\s+/.exec(t.nodeValue), id = m && EM[bare(m[1])];
+      if (id) { t.nodeValue = ' ' + t.nodeValue.slice(m[0].length); e.insertAdjacentHTML('afterbegin', ic(id)); }
+    });
+  }
+  V.sweep = sweep;
+  function put(el, id) { if (el && !$('.v934-ic', el)) { var s = $('svg', el); if (s) s.outerHTML = ic(id); else el.innerHTML = ic(id); } }
+
+  var GO = { prof: 'wardrobe', bond: 'bond', talk: 'chat', trial: 'ranking', rhythm: 'train', staff: 'quest', openProfile: 'wardrobe', openBond: 'bond', openTalk: 'chat', openStaff: 'quest' };
+  function entries(root) {
+    $$('[data-v933-go], [data-v933-menu]', root).forEach(function (b) {
+      var id = GO[b.getAttribute('data-v933-go') || b.getAttribute('data-v933-menu')], s = $('span', b);
+      if (id && s) s.innerHTML = ic(id);
+    });
+  }
+
+  /* 하단 탭: 짝이 있는 훈련 · 지도 · 상점은 그림, 짝이 없는 거점 · 선수 · 시합은 같은 프레임에 선 아이콘 */
+  var TAB = { train: 'train', map: 'map', shop: 'shop' };
+  var _nav = V930U.navHTML;
+  V930U.navHTML = function () {
+    var h = _nav.apply(this, arguments);
+    try {
+      return h.replace(/(data-v930-tab="(\w+)"[^>]*>)(<svg[\s\S]*?<\/svg>)/g, function (a, head, k, svg) {
+        return head + (TAB[k] ? ic(TAB[k]) : '<i class="v934-ic ln">' + svg + '</i>');
+      });
+    } catch (e) { warn('nav', e); return h; }
+  };
+
+  var _lobby = window.v7Lobby;
+  window.v7Lobby = function () {
+    var r = _lobby.apply(this, arguments);
+    try {
+      if (window.S) {
+        store();
+        [['look', 'wardrobe'], ['rank', 'ranking'], ['talk', 'chat']].forEach(function (x) { put($('.v932-fb[data-v932-fb="' + x[0] + '"]'), x[1]); });
+        put($('#btnTrain .bi'), 'train');
+        sweep($('.v7-lobby'));
+      }
+    } catch (e) { warn('lobby', e); }
+    return r;
+  };
+  if (UI.v7Lobby) UI.v7Lobby = window.v7Lobby;
+
+  var _fill = window.v7Fill;
+  window.v7Fill = function (sc) {
+    var r = _fill.apply(this, arguments);
+    try { entries(sc); sweep(sc); } catch (e) { warn('fill', e); }
+    return r;
+  };
+  /* v9.31 이 장면을 채운 뒤에 끼워 넣는 카드(연타 콤보 등)까지 훑는다 */
+  function sweepTop() { var top = V7.stack[V7.stack.length - 1]; if (top) try { sweep(top.el); } catch (e) { warn('sweep', e); } }
+  var _ref = window.v7Refresh;
+  window.v7Refresh = function () {
+    var r = _ref.apply(this, arguments);
+    setTimeout(sweepTop, 0);
+    return r;
+  };
+  if (UI.v7Refresh) UI.v7Refresh = window.v7Refresh;
+  var _open = window.v7Open;
+  window.v7Open = function (kind) {
+    var r = _open.apply(this, arguments);
+    try {
+      if (kind === 'v933talk') {
+        var b = $('.v7-scene[data-v930="v933talk"] .v7-back'), t = b && b.lastChild;
+        if (t && t.nodeType === 3) t.nodeValue = '뒤로';
+      }
+      setTimeout(sweepTop, 0);                                   /* v9.31 은 감시자(MutationObserver)로 한 박자 늦게 끼워 넣는다 */
+    } catch (e) { warn('open', e); }
+    return r;
+  };
+  if (UI.v7Open) UI.v7Open = window.v7Open;
+
+  var _menu = UI.v7Menu;
+  UI.v7Menu = function () {
+    var r = _menu.apply(this, arguments);
+    try { if (V7.menuEl) entries(V7.menuEl); } catch (e) { warn('menu', e); }
+    return r;
+  };
+  var _love = UI.v97Love;
+  UI.v97Love = function () {
+    var r = _love.apply(this, arguments);
+    try { sweep($('.v97-act', OV)); } catch (e) { warn('love', e); }
+    return r;
+  };
+  /* 패시브 목록: 고른 스타일은 실루엣으로 */
+  var _pass = B.passives;
+  B.passives = function () {
+    var out = _pass.apply(this, arguments), st = B.data().style;
+    try {
+      out.forEach(function (p) {
+        if (st && p.nm === B.STY[st].nm) p.em = '<span class="v934-sil">' + pic(by('styles', SIL[st]), '') + '</span>';
+        else if (p.em === '💞') p.em = ic('bond');
+        else if (p.em === '🏋️') p.em = ic('train');
+        else if (p.em === '📋') p.em = ic('quest');
+      });
+    } catch (e) { warn('passive', e); }
+    return out;
+  };
+})();
+</script>
+<!-- V934E -->
+
 </body>
 </html>
