@@ -259,8 +259,6 @@
 .overlay{backdrop-filter:none; background:rgba(6,9,14,.8)}
 .v7-menu-wrap{backdrop-filter:none; background:rgba(3,5,9,.66)}
 .card, .btn-ghost, .season-badge, .v7-scene-head, .v7-hud, .v7-mb, .v7-back, .v9s-chips .pillx, .v930-nav, .v930-card, .v931-gcard, .v931-resbar, .v916-top *, .v9s-money, .v9p-rec{backdrop-filter:none !important}
-/* 그림자·빛 번짐이 매 프레임 다시 그려지던 상시 반복은 투명도만 움직이는 층으로 */
-.v7-mb.ready, .v7-mclear .cta{animation:none}
 /* 시합: 선수 한 명에 세 겹으로 겹치던 그림자 필터가 움직일 때마다 다시 그려졌다. 바닥 그림자(.art-shadow)만 남긴다 */
 .arena.v96-fight .stage .fighter, .arena.v96-fight .rig.art.w2 .art-anim, .arena.v96-fight .rig.art .art-img, .arena.v96-fight .rig.art.v932-rig .v932-fig{filter:none}
 .arena.v96-fight .rig.art.glv-1 .art-img{filter:url(#gt-b)}
