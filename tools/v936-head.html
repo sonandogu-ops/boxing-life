@@ -1,0 +1,41 @@
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/v936/icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/v936/icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="링 위의 계절">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style id="v936headcss">
+#v936splash{position:fixed; inset:0; z-index:9999; display:flex; flex-direction:column; align-items:center; justify-content:space-between; box-sizing:border-box; cursor:pointer; color:#fff6e4; text-align:center;
+  padding:calc(13dvh + env(safe-area-inset-top)) 28px calc(52px + env(safe-area-inset-bottom)); background:linear-gradient(180deg,rgba(40,16,22,.5),rgba(40,16,10,0) 38%), url("assets/v936/splash-portrait.webp") 50% 100% / cover no-repeat #2a1510; transition:opacity .38s ease}
+#v936splash.out{opacity:0; pointer-events:none}
+#v936splash h1{margin:0; font:400 46px/1.15 "Jua","Gowun Dodum",system-ui,sans-serif; letter-spacing:-.02em; text-shadow:0 3px 14px rgba(60,20,5,.75), 0 1px 2px rgba(40,10,0,.8)}
+#v936splash p{margin:8px 0 0; font:500 15px/1.4 "Gowun Dodum",system-ui,sans-serif; letter-spacing:.14em; text-shadow:0 1px 6px rgba(50,15,0,.95), 0 0 2px rgba(50,15,0,.9)}
+#v936splash .ld{width:min(230px,66vw)}
+#v936splash .ld small{display:block; margin-bottom:9px; font:500 13px/1.3 "Gowun Dodum",system-ui,sans-serif; color:#ffe9c4}
+#v936splash .ld i{display:block; height:8px; border-radius:8px; overflow:hidden; background:rgba(15,8,4,.7); border:1px solid rgba(226,183,101,.8)}
+#v936splash .ld em{display:block; height:100%; border-radius:8px; background:linear-gradient(90deg,#ffd77a,#f08a34); transform-origin:0 50%; animation:v936ld .9s cubic-bezier(.3,.6,.3,1) both}
+@keyframes v936ld{from{transform:scaleX(.06)} to{transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){ #v936splash{transition:none} #v936splash .ld em{animation:none} }
+</style>
+<script id="v936headjs">
+/* v9.36 스플래시 — 앱을 켠 뒤 한 번만(sessionStorage). 게임 저장 키(localStorage)는 건드리지 않는다 */
+(function () {
+  'use strict';
+  var KEY = 'boxing-life.splash', MIN = 900, MAX = 2600, t0 = performance.now();
+  try { if (sessionStorage.getItem(KEY)) return; sessionStorage.setItem(KEY, '1'); } catch (e) { return; }
+  var el = document.createElement('div'), img = new Image(), pic = false, boot = false, gone = false;
+  el.id = 'v936splash'; el.setAttribute('role', 'status'); el.setAttribute('aria-label', '링 위의 계절 불러오는 중');
+  el.innerHTML = '<div><h1>링 위의 계절</h1><p>복싱 인생</p></div><div class="ld"><small>링을 닦는 중</small><i><em></em></i></div>';
+  document.documentElement.appendChild(el);
+  function hide() {
+    if (gone) return; gone = true;
+    el.className = 'out'; setTimeout(function () { el.remove(); }, 420);
+  }
+  function ready() { if (pic && boot) setTimeout(hide, Math.max(0, MIN - (performance.now() - t0))); }
+  img.onload = function () { pic = true; ready(); };
+  img.onerror = hide;                                  /* 그림이 없으면 기다리지 않는다 */
+  img.src = 'assets/v936/splash-portrait.webp';
+  document.addEventListener('DOMContentLoaded', function () { boot = true; ready(); setTimeout(hide, MAX); });
+  el.addEventListener('click', hide);                  /* 누르면 바로 넘어간다 */
+})();
+</script>

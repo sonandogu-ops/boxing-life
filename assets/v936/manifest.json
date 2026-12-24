@@ -1,0 +1,131 @@
+{
+ "version": "v9.36",
+ "schema": 1,
+ "generatedAt": "2026-12-24",
+ "basePath": "assets/v936/",
+ "note": "v9.36 기초 공사 5종 전면 보강 — 부족 에셋(하단 탭 3종·가드 방패 글리프·앱 아이콘·스플래시). 이 manifest가 기준이며 파일명·경로 변경 금지. 시안: downloads/boxing-v936-assets/00-v936-assets-sheet.png",
+ "designWidth": 390,
+ "designHeight": 844,
+ "references": {
+  "assetsSheet": "downloads/boxing-v936-assets/00-v936-assets-sheet.png",
+  "mittTimingV934": "downloads/boxing-v934-store-ui/02-rhythm-v934-v2.png",
+  "iconSheetV934": "downloads/boxing-v934-store-ui/03-custom-icons-sheet.png"
+ },
+ "navIcons": [
+  {
+   "id": "nav-home",
+   "file": "nav-home.webp",
+   "name": "거점",
+   "en": "HOME",
+   "size": [
+    256,
+    256
+   ],
+   "bytes": 14232,
+   "alpha": true,
+   "radius": 0.2,
+   "role": "하단 탭 — 거점. 노을빛 작은 복싱 체육관 아지트 입구(오픈 도어·샌드백·브라스 명판). v9.34 아이콘과 같은 네이비+얇은 금색 라운드 프레임"
+  },
+  {
+   "id": "nav-player",
+   "file": "nav-player.webp",
+   "name": "선수",
+   "en": "PLAYER",
+   "size": [
+    256,
+    256
+   ],
+   "bytes": 13164,
+   "alpha": true,
+   "radius": 0.2,
+   "role": "하단 탭 — 선수. 주인공 SD 복서 흉상(검은 머리·회색 후드·붉은 글러브 가드, 금빛 림라이트)"
+  },
+  {
+   "id": "nav-match",
+   "file": "nav-match.webp",
+   "name": "시합",
+   "en": "MATCH",
+   "size": [
+    256,
+    256
+   ],
+   "bytes": 15542,
+   "alpha": true,
+   "radius": 0.2,
+   "role": "하단 탭 — 시합. 조명 켜진 복싱 링 위에서 맞부딪히는 붉은 글러브와 금빛 스파크"
+  }
+ ],
+ "glyphs": [
+  {
+   "id": "guard-shield",
+   "file": "glyph-guard-shield.webp",
+   "name": "가드/회피 방패",
+   "size": [
+    256,
+    256
+   ],
+   "bytes": 3276,
+   "alpha": true,
+   "color": "#ffffff",
+   "role": "미트치기 중앙 버튼 — 흰색 단색 방패 + 아래 화살표(화살표는 알파 컷아웃). 기존 기울어진 글러브(v934 glyphs/guard.webp) 대체"
+  }
+ ],
+ "appIcons": [
+  {
+   "id": "app-icon-1024",
+   "file": "app-icon-1024.png",
+   "size": [
+    1024,
+    1024
+   ],
+   "bytes": 895971,
+   "alpha": false,
+   "role": "모바일 출시용 앱 아이콘 원본 1024 — 글자 없음. 주인공 SD 복서 + 붉은 글러브 + 노을빛 링"
+  },
+  {
+   "id": "icon-512",
+   "file": "icon-512.png",
+   "size": [
+    512,
+    512
+   ],
+   "bytes": 283823,
+   "alpha": false,
+   "role": "스토어/안드로이드 런처 아이콘 512 (RGB 24bit PNG, 불투명)"
+  },
+  {
+   "id": "icon-192",
+   "file": "icon-192.png",
+   "size": [
+    192,
+    192
+   ],
+   "bytes": 58092,
+   "alpha": false,
+   "role": "PWA/런처 아이콘 192 (RGB 24bit PNG, 불투명)"
+  }
+ ],
+ "splash": {
+  "id": "splash-portrait",
+  "file": "splash-portrait.webp",
+  "size": [
+   756,
+   1344
+  ],
+  "bytes": 80238,
+  "alpha": false,
+  "role": "스플래시 배경 9:16 — 노을빛 옥상 링 위 흰 나시 주인공 뒷모습과 따뜻한 조명. 글자 없음(HTML 로고·로딩바가 위에 올라감). 위 1/3은 로고용 여백, 하단은 로딩바용 어두운 비네트"
+ },
+ "totalBytes": 1364338,
+ "webpTotalBytes": 126452,
+ "files": {
+  "nav-home.webp": 14232,
+  "nav-player.webp": 13164,
+  "nav-match.webp": 15542,
+  "glyph-guard-shield.webp": 3276,
+  "app-icon-1024.png": 895971,
+  "icon-512.png": 283823,
+  "icon-192.png": 58092,
+  "splash-portrait.webp": 80238
+ }
+}

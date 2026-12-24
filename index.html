@@ -7,6 +7,49 @@
 <meta name="theme-color" content="#0a0f16">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="format-detection" content="telephone=no">
+<!-- V936H -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/v936/icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/v936/icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="링 위의 계절">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style id="v936headcss">
+#v936splash{position:fixed; inset:0; z-index:9999; display:flex; flex-direction:column; align-items:center; justify-content:space-between; box-sizing:border-box; cursor:pointer; color:#fff6e4; text-align:center;
+  padding:calc(13dvh + env(safe-area-inset-top)) 28px calc(52px + env(safe-area-inset-bottom)); background:linear-gradient(180deg,rgba(40,16,22,.5),rgba(40,16,10,0) 38%), url("assets/v936/splash-portrait.webp") 50% 100% / cover no-repeat #2a1510; transition:opacity .38s ease}
+#v936splash.out{opacity:0; pointer-events:none}
+#v936splash h1{margin:0; font:400 46px/1.15 "Jua","Gowun Dodum",system-ui,sans-serif; letter-spacing:-.02em; text-shadow:0 3px 14px rgba(60,20,5,.75), 0 1px 2px rgba(40,10,0,.8)}
+#v936splash p{margin:8px 0 0; font:500 15px/1.4 "Gowun Dodum",system-ui,sans-serif; letter-spacing:.14em; text-shadow:0 1px 6px rgba(50,15,0,.95), 0 0 2px rgba(50,15,0,.9)}
+#v936splash .ld{width:min(230px,66vw)}
+#v936splash .ld small{display:block; margin-bottom:9px; font:500 13px/1.3 "Gowun Dodum",system-ui,sans-serif; color:#ffe9c4}
+#v936splash .ld i{display:block; height:8px; border-radius:8px; overflow:hidden; background:rgba(15,8,4,.7); border:1px solid rgba(226,183,101,.8)}
+#v936splash .ld em{display:block; height:100%; border-radius:8px; background:linear-gradient(90deg,#ffd77a,#f08a34); transform-origin:0 50%; animation:v936ld .9s cubic-bezier(.3,.6,.3,1) both}
+@keyframes v936ld{from{transform:scaleX(.06)} to{transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){ #v936splash{transition:none} #v936splash .ld em{animation:none} }
+</style>
+<script id="v936headjs">
+/* v9.36 스플래시 — 앱을 켠 뒤 한 번만(sessionStorage). 게임 저장 키(localStorage)는 건드리지 않는다 */
+(function () {
+  'use strict';
+  var KEY = 'boxing-life.splash', MIN = 900, MAX = 2600, t0 = performance.now();
+  try { if (sessionStorage.getItem(KEY)) return; sessionStorage.setItem(KEY, '1'); } catch (e) { return; }
+  var el = document.createElement('div'), img = new Image(), pic = false, boot = false, gone = false;
+  el.id = 'v936splash'; el.setAttribute('role', 'status'); el.setAttribute('aria-label', '링 위의 계절 불러오는 중');
+  el.innerHTML = '<div><h1>링 위의 계절</h1><p>복싱 인생</p></div><div class="ld"><small>링을 닦는 중</small><i><em></em></i></div>';
+  document.documentElement.appendChild(el);
+  function hide() {
+    if (gone) return; gone = true;
+    el.className = 'out'; setTimeout(function () { el.remove(); }, 420);
+  }
+  function ready() { if (pic && boot) setTimeout(hide, Math.max(0, MIN - (performance.now() - t0))); }
+  img.onload = function () { pic = true; ready(); };
+  img.onerror = hide;                                  /* 그림이 없으면 기다리지 않는다 */
+  img.src = 'assets/v936/splash-portrait.webp';
+  document.addEventListener('DOMContentLoaded', function () { boot = true; ready(); setTimeout(hide, MAX); });
+  el.addEventListener('click', hide);                  /* 누르면 바로 넘어간다 */
+})();
+</script>
+<!-- V936HE -->
 <title>링 위의 계절 · 복싱 인생</title>
 <style>
 /* ==========================================================================
@@ -29596,7 +29639,7 @@ body.v7[data-gym="steel"]{background-image:url(assets/gym-steel.jpg)}
   function acResume(c) {
     try {
       c = c || AC;
-      if (c && c.state === 'suspended' && c.resume) {
+      if (c && (c.state === 'suspended' || c.state === 'interrupted') && c.resume) {      /* interrupted = iOS 전화·시리 뒤 */
         var p = c.resume();
         if (p && p.catch) p.catch(function () { });
         return true;
@@ -38458,6 +38501,617 @@ i.v934-ic.ln{display:inline-flex; align-items:center; justify-content:center; co
 })();
 </script>
 <!-- V935E -->
+
+<!-- V936S -->
+<style id="v936css">
+/* v9.36 — 기초 공사 5종: 서브 화면 통일 · 아이콘 마감 · 미트 게이지 · Safe Area/최적화 · 광고 훅 */
+
+/* ======================================================================
+   1. 서브 화면(상점 · 지도 · 인연 · 선수 + 프로필 · 코치 영입)과 승급 심사 시트
+      관장 면담과 같은 언어: 어두운 우드 배경 + 다크 글래스 카드 + 얇은 금색 테두리
+      흐림 필터는 쓰지 않는다. 배경 그림 위에 불투명도 높은 색만 덮는다.
+   ====================================================================== */
+.v936-dk{
+  --g1:rgba(214,160,88,.5); --g2:rgba(214,160,88,.26); --ink:#fff4e0; --sub:#d8c6ab; --sf:rgba(255,226,180,.08);
+  --cd:linear-gradient(160deg,rgba(64,43,28,.95),rgba(26,17,11,.96));
+  --pa:#3b281a; --line:rgba(214,160,88,.42); --w:#a97c49; --ok:#4c8a4a; --hot:#ffb469}
+.v7-scene.v936-dk{
+  color:var(--ink);
+  background:linear-gradient(180deg,rgba(18,11,6,.8),rgba(14,9,5,.9) 45%,rgba(10,6,3,.95)), var(--v934-office) 50% 0 / cover no-repeat #140c07 !important}
+.v7-scene.v936-dk:before{display:none !important}
+
+/* 머리글: 면담 화면과 같은 어두운 우드 + 브라스 버튼 */
+.v7-scene.v936-dk .v7-scene-head{
+  background:repeating-linear-gradient(90deg,rgba(255,210,150,.045) 0 1px,rgba(0,0,0,0) 1px 9px), linear-gradient(180deg,#4a2d18,#24140a) !important;
+  border-bottom:1px solid rgba(214,160,88,.62) !important; box-shadow:0 8px 18px -10px #000}
+.v7-scene.v936-dk .v7-back{
+  min-height:36px; border-radius:20px; background:linear-gradient(180deg,#5b3d25,#3a2414) !important; border:1px solid #a97c49 !important; color:#fff0d8 !important;
+  box-shadow:inset 0 1px 0 rgba(255,225,180,.25), 0 2px 5px rgba(0,0,0,.45)}
+.v7-scene.v936-dk .v7-scene-x .v9-sndrow button{
+  width:36px; height:36px; min-width:0; padding:0; border-radius:50%; display:grid; place-items:center;
+  background:linear-gradient(180deg,#5b3d25,#3a2414) !important; border:1px solid #a97c49 !important; color:#ffe9c8 !important}
+.v7-scene.v936-dk .v7-scene-head svg{stroke:#ffe9c8 !important}
+.v7-scene.v936-dk .v7-scene-t{display:grid; grid-template-columns:auto minmax(0,1fr); column-gap:8px; align-items:center}
+.v7-scene.v936-dk .v7-scene-t .v936-hi{grid-row:1 / 3; width:32px; height:32px}
+.v7-scene.v936-dk .v7-scene-t b{font-size:18px; line-height:1.15}
+.v7-scene.v936-dk .v7-scene-t span{font-size:10px; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+
+/* 같은 프레임의 작은 글리프(짝이 되는 일러스트가 없는 장비 종류) */
+.v936-gl{display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px; box-sizing:border-box; flex:none; border-radius:24%; border:1.5px solid #c9964a;
+  background:linear-gradient(180deg,#2a2438,#171320); box-shadow:inset 0 1px 0 rgba(255,236,190,.45); color:#f8dfa6; font-style:normal; vertical-align:middle}
+.v936-gl svg{width:72%; height:72%; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round}
+.v936-gl img{width:72% !important; height:72% !important; object-fit:contain}
+
+/* ---------- v9.33 계열(인연 · 프로필 · 코치 영입 · 지도 요약 · 능력치 탭 · 시트): 변수만 갈아 끼운다 ---------- */
+.v936-dk .v933, .v936-dk .v933-quick, .overlay.dark5 .sheet.v933-sheet.v936-dk{
+  --ink:#fff4e0; --sub:#d8c6ab; --pa:#3b281a; --pa2:#2a1a10; --line:rgba(214,160,88,.42); --w:#a97c49; --wd:#6d4727; --hot:#ffb469}
+.v936-dk .v933-card, .v936-dk .v933-st{background:var(--cd); border:1px solid var(--g1); box-shadow:inset 0 1px 0 rgba(255,225,180,.1)}
+.v936-dk .v933-abil .v933-card{background:none; border:0; box-shadow:none}
+.v936-dk .v933-st.on{background:linear-gradient(160deg,rgba(104,66,34,.96),rgba(46,27,14,.96)); border-color:#e2b765}
+.v936-dk .v933-st.lock{background:rgba(22,15,10,.9); border-style:dashed}
+.v936-dk .v933-st .tx b i{color:#ffb469} .v936-dk .v933-st .tx em{color:#9be6a0}
+.v936-dk .v933-staff .top .gain{color:#ffd48a}
+.v936-dk .bar, .v936-dk .v933-bar .tr{background:rgba(255,232,196,.16)}
+.v936-dk .v933-btn{background:linear-gradient(180deg,#5b3d25,#3a2414); border:1px solid #b98b52; color:#fff0d8; box-shadow:0 2px 0 #1b0f06, inset 0 1px 0 rgba(255,225,180,.22)}
+.v936-dk .v933-btn small{color:#e2cfb2}
+.v936-dk .v933-btn.hot{background:linear-gradient(180deg,#c5591f,#983a0c); border-color:#ffc890; color:#fff; box-shadow:0 2px 0 #5c2406, inset 0 1px 0 rgba(255,235,200,.4)}
+.v936-dk .v933-btn.hot small{color:#fff0dd}
+.v936-dk .v933-btn:disabled{opacity:1; filter:none; background:#2b1d13; border-color:rgba(185,139,82,.4); color:#b8a68c; box-shadow:none}
+.v936-dk .v933-btn:disabled small{color:#b8a68c}
+.v936-dk .v933-tabs, .v936-dk .v930-ptabs{background:rgba(16,10,6,.88); border:1px solid var(--g1); box-shadow:none}
+.v936-dk .v933-tabs button{color:#e9d3ae}
+.v936-dk .v933-tabs button.on{background:linear-gradient(180deg,#ffe3a0,#eda640); color:#3d2004; box-shadow:0 2px 5px rgba(0,0,0,.4)}
+.v936-dk .v933-pity b{color:#ffc862}
+.v936-dk .v933-filter button{background:#2f2015; border:1px solid var(--g2)}
+.v936-dk .v933-filter button.on{background:linear-gradient(180deg,#ffe3a0,#eda640); border-color:#ffe9b6; color:#3d2004}
+.v936-dk .v933-filter button.on small{color:#5a3508}
+.v936-dk .v933-dx .ph{background:#3a2918; border-color:rgba(201,150,74,.5)}
+.v936-dk .v933-dx.own .ph{border-color:var(--t); box-shadow:0 0 0 1px rgba(20,10,4,.8)}
+.v936-dk .v933-dx.own[data-tier=S] .ph{box-shadow:0 0 12px 1px var(--t)}
+.v936-dk .v933-dx .with{background:#b83f1f; font-size:10.5px}
+.v936-dk .v933-wheelbox{filter:none}
+.v936-dk .v933-wheel{border-radius:50%; box-shadow:0 0 0 3px #e2b765, 0 0 0 5px #3c240d, 0 10px 20px rgba(0,0,0,.55)}
+.v936-dk .v933-kv div{background:linear-gradient(180deg,#26304c,#10141f); border:1px solid rgba(192,151,90,.7)}
+.v936-dk .v933-kv small{color:#d9cdb8} .v936-dk .v933-kv b{color:#ffd889}
+.v936-dk .up{color:#8fe695} .v936-dk .dn{color:#ff9d86}
+.v936-dk .v933-bar em.up{color:#8fe695} .v936-dk .v933-bar em.dn{color:#ff9d86}
+.v936-dk .v933-bar .g{background:#6d4727; border:1px solid #c9964a}
+.v936-dk .v933-ps{background:rgba(20,13,8,.7); border:1px dashed rgba(214,160,88,.35)}
+.v936-dk .v933-ps.on{background:linear-gradient(160deg,rgba(104,66,34,.9),rgba(46,27,14,.95)); border:1px solid #dba64a}
+.v936-dk .v933-region{background:var(--cd); border:1px solid #c9964a}
+.v936-dk .v933-region li.ok{color:#9be6a0}
+.v936-dk .v933-region .df i{background:rgba(255,232,196,.22)} .v936-dk .v933-region .df i.on{background:#ff9a4a}
+.v936-dk .v933-quick button{background:var(--cd); border:1px solid #b98b52; color:#fff0d8; box-shadow:0 2px 0 #140b05, inset 0 1px 0 rgba(255,225,180,.16)}
+.v936-dk .v933-preview{background:var(--cd); border:1px solid #c9964a; box-shadow:none}
+.v936-dk .v933-tile .box{background:linear-gradient(180deg,#5b412b,#34220f); border:1px solid var(--g1)}
+.v936-dk .v935-buff{background:rgba(20,13,8,.72); border:1px solid var(--g1)}
+.v936-dk .v935-buff .st:not(.on), .v936-dk .v935-buff .now div{background:rgba(255,226,180,.1)}
+.v936-dk .v935-buff .st.on{background:#a8430f}
+.v936-dk .v935-buff .now b{color:#ffd889} .v936-dk .v935-buff .tip{color:#cdb99b}
+
+/* 시트(승급 심사 · 인연 상세 · 뽑기 결과) */
+.overlay.dark5 .sheet.v933-sheet.v936-dk{
+  color:#fff4e0 !important; border:1.5px solid #d9a653; box-shadow:0 0 0 1px #3c240d, 0 -18px 50px #000;
+  background:linear-gradient(180deg,rgba(66,42,25,.97),rgba(24,15,9,.985)) #20130a !important}
+.overlay.dark5 .sheet.v933-sheet.v936-dk h3{color:#fff6e4 !important; display:flex; align-items:center; justify-content:center; gap:8px}
+.overlay.dark5 .sheet.v933-sheet.v936-dk h3 .v934-ic{width:34px; height:34px}
+.overlay.dark5 .sheet.v933-sheet.v936-dk.isS{background:linear-gradient(180deg,#6d4a14,#2a1908) !important; border-color:#ffd77a}
+.v936-dk .v933-reqs span{background:rgba(255,226,180,.12); color:#f0dfc4}
+.v936-dk .v933-reqs .ok{background:#2f5a33; color:#d8f7d4}
+.v936-dk .gain{color:#ffd48a}
+.v936-dk .tags i{background:rgba(255,226,180,.13); color:#f0dfc4}
+.v936-dk .v933-stars{color:rgba(255,226,180,.25)} .v936-dk .v933-stars .on{color:#ffc24d}
+.v936-dk .v933-result .flag{background:#b83f1f} .v936-dk .v933-result .flag.dup{background:#6d4727}
+.v936-dk .v933-game .top span, .v936-dk.v933-game .top span{color:#ffc862}
+.v936-dk.v933-game .prog{background:rgba(255,232,196,.18)}
+.v936-dk.v933-game .bag .body img{width:64px; height:64px; filter:drop-shadow(0 3px 3px rgba(0,0,0,.45)); pointer-events:none}
+
+/* ---------- 선수 ---------- */
+.v936-dk .v930-p-stage{border:1px solid #c9964a; background:linear-gradient(180deg,rgba(24,15,9,.18),rgba(20,12,7,.72)), var(--v934-office) 50% 30% / cover #2a1a10; box-shadow:none}
+.v936-dk .v930-p-stage:before{opacity:.35} .v936-dk .v930-p-stage:after{opacity:.5}
+.v936-dk .v930-p-lv{background:rgba(18,11,6,.88); border:1px solid #c9964a; color:#ffe2ad; font-size:11px}
+.v936-dk .v930-p-lv b{color:#ffc862; font-size:13px}
+.v936-dk .v930-p-plate{background:rgba(24,15,9,.92); border:1px solid var(--g1); box-shadow:none; color:#fff4e0}
+.v936-dk .v930-p-plate .club{color:#ecc48c; font-size:10.5px}
+.v936-dk .v930-p-plate .nm{color:#fff6e4}
+.v936-dk .v930-p-plate .chips i{color:#f0dfc4; background:rgba(255,226,180,.12); border-color:var(--g2); font-size:10px}
+.v936-dk .v930-ptabs{display:flex; width:100%; box-sizing:border-box}
+.v936-dk .v930-ptabs button{flex:1 1 auto; text-align:center; padding:0 6px; font-size:13px; min-height:36px; color:#e9d3ae}
+.v936-dk .v930-ptabs button.on{background:linear-gradient(180deg,#ffe3a0,#eda640); color:#3d2004; box-shadow:none}
+.v936-dk .v930-panel, .v936-dk .v930-stats, .v936-dk .v930-map-r{background:var(--cd) !important; border:1px solid var(--g1) !important; color:#fff4e0; box-shadow:none; backdrop-filter:none}
+.v936-dk .v930-gslot, .v936-dk .v930-skinrow{background:var(--sf); border:1px solid var(--g2); color:#fff4e0; box-shadow:none}
+.v936-dk .v930-gslot .ic{background:linear-gradient(180deg,#e9d6b6,#b99b70); border:1.5px solid #c9964a}
+.v936-dk .v930-gslot .ic.v936-n{background:none; border:0}
+.v936-dk .v930-gslot .ic .v936-gl{width:34px; height:34px}
+.v936-dk .v930-gslot .tx small{color:#ecc48c; font-size:10px} .v936-dk .v930-gslot .tx b{color:#fff6e4; font-size:13px}
+.v936-dk .v930-stars i{color:rgba(255,226,180,.28)} .v936-dk .v930-stars i.on{color:#ffc24d}
+.v936-dk .v930-gbonus{font-size:10px; color:#9be6a0; background:rgba(108,214,128,.14)} .v936-dk .v930-gbonus.none{color:#d8c6ab; background:rgba(255,226,180,.1)}
+.v936-dk .v930-gear-foot{color:#e6d5ba; font-size:11px; border-color:var(--g2)}
+.v936-dk .v930-btn{background:linear-gradient(180deg,#5b3d25,#3a2414); border:1px solid #b98b52; color:#fff0d8}
+.v936-dk .v930-btn.coral{background:linear-gradient(180deg,#c5591f,#983a0c); border-color:#ffc890; color:#fff}
+.v936-dk .v930-skill-top .sp{color:#e6d5ba; font-size:12px} .v936-dk .v930-skill-top .sp b{color:#ffc862}
+.v936-dk .v930-skillcard{background:rgba(20,13,8,.55); border-color:rgba(214,160,88,.4)}
+.v936-dk .v930-skillcard.on{background:linear-gradient(160deg,rgba(104,66,34,.9),rgba(46,27,14,.95)); border-color:#dba64a}
+.v936-dk .v930-skillcard .em{color:#ecc48c; align-self:flex-start; justify-content:flex-start} .v936-dk .v930-skillcard b{color:#fff6e4; font-size:12.5px}
+.v936-dk .v930-skillcard small{color:#dccbb0; font-size:10.5px} .v936-dk .v930-skillcard .tag{color:#ffc862; font-size:9.5px}
+.v936-dk .v930-skinrow span{color:#ecc48c; font-size:11px} .v936-dk .v930-skinrow b{color:#fff6e4}
+.v936-dk .v930-stats-h, .v936-dk .v930-stats-h > b{color:#fff6e4 !important; font-size:13px}
+.v936-dk .v930-stats-h .ovr{color:#d8c6ab; font-size:11px} .v936-dk .v930-stats-h .ovr b{color:#ffc862}
+.v936-dk .v930-srow{font-size:11.5px} .v936-dk .v930-srow .k{color:#d8c6ab; width:52px} .v936-dk .v930-srow .v{color:#f0dfc4} .v936-dk .v930-srow .t{color:#fff6e4; font-size:12px}
+.v936-dk .v930-stats-sum{color:#d8c6ab; border-color:var(--g2); font-size:10.5px} .v936-dk .v930-stats-sum b{color:#fff6e4} .v936-dk .v930-stats-sum .gr b{color:#8fe695} .v936-dk .v930-stats-sum i{color:#cdb99b}
+.v936-dk .v930-stats svg text{fill:#e9d3ae !important}
+
+/* ---------- 지도 ---------- */
+.v936-dk .v930-map-l{border:1px solid #c9964a; box-shadow:none}
+.v936-dk .mp-crumb, .v936-dk .mp-hint{background:rgba(24,15,9,.92); border:1px solid var(--g1); box-shadow:none}
+.v936-dk .mp-crumb button{color:#fff0d8} .v936-dk .mp-crumb button.on{background:linear-gradient(180deg,#ffe3a0,#eda640); color:#3d2004}
+.v936-dk .mp-crumb i{color:#d9a653} .v936-dk .mp-hint{color:#f3dfc0}
+.v936-dk .mp-back{background:linear-gradient(180deg,#5b3d25,#3a2414); border-color:#a97c49; color:#fff0d8; box-shadow:none}
+.v936-dk .v930-md-h small, .v936-dk .v930-md-opp .who small{color:#ecc48c; font-size:10px}
+.v936-dk .v930-md-h .region, .v936-dk .v930-md-opp .who b{color:#fff6e4}
+.v936-dk .v930-md-h .stars em, .v936-dk .v930-md-opp .wr{color:#d8c6ab; font-size:11px}
+.v936-dk .v930-md-opp .who span{color:#dccbb0; font-size:10.5px} .v936-dk .v930-md-opp .who .ovr b{color:#ffc862}
+.v936-dk .v930-md-opp .av{border-color:#c9964a}
+.v936-dk .v930-md-opp .wr b{color:#8fe695} .v936-dk .v930-md-opp .wr b.mid{color:#ffc862} .v936-dk .v930-md-opp .wr b.low{color:#ff9d86}
+.v936-dk .v930-md-opp .wr .wbar, .v936-dk .v930-rchip .gbar{background:rgba(255,232,196,.2)}
+.v936-dk .v930-md-opp .v930-btn.big{text-align:center; min-height:46px}
+.v936-dk .v930-rchip{min-height:36px; background:rgba(24,15,9,.92); border:1px solid var(--g2); color:#f0dfc4; box-shadow:none; backdrop-filter:none}
+.v936-dk .v930-rchip .nm{color:#fff0d8; font-size:12px} .v936-dk .v930-rchip small{color:#dccbb0; font-size:10px}
+.v936-dk .v930-rchip.on{background:linear-gradient(160deg,rgba(116,70,34,.97),rgba(56,29,12,.97)); border-color:#ffb04e}
+
+/* ---------- 상점 ---------- */
+.v936-dk .v97p, .v936-dk .v9s-stage{background-color:#22150c; border:1px solid var(--g1); box-shadow:none}
+.v936-dk .v97p{background:var(--cd); margin-left:0; margin-right:0}
+.v936-dk .v97-h b{font-size:15px; color:#fff6e4} .v936-dk .v97-h span{color:#e0ad68} .v936-dk .v97-h i{color:#d8c6ab; font-size:11px}
+.v936-dk .v97st{background:var(--sf); border:1px solid var(--g2)}
+.v936-dk .v97st .em{width:38px; height:38px; background:none; border:0} .v936-dk .v97st .em .v934-ic{width:38px; height:38px}
+.v936-dk .v97st .tx b{font-size:13px; flex-wrap:wrap} .v936-dk .v97st .tx b em{font-size:10px; letter-spacing:0}
+.v936-dk .v97st .tx > span{color:#d8c6ab; font-size:11px} .v936-dk .v97-note{color:#d8c6ab; font-size:11px}
+.v936-dk .v97st .go{height:36px; padding:0 13px; font-size:12px}
+.v936-dk .v97st .go, .v936-dk .v9s-foot .go{background:linear-gradient(180deg,#ffe3a0,#eda640); border:1px solid #ffe9b6; color:#3d2004}
+.v936-dk .v97st .go:disabled{background:#2b1d13; border-color:rgba(185,139,82,.4); color:#b8a68c}
+.v936-dk .v9s-stage{background:linear-gradient(90deg,rgba(20,12,7,.72),rgba(20,12,7,0) 78%) 0 0/100% 92px no-repeat, linear-gradient(180deg,rgba(20,12,7,.62),rgba(20,12,7,.5)), var(--v934-office) 50% 24% / cover #22150c}
+.v936-dk .v9s-stage .v9s-bg{display:none}
+.v936-dk .v9s-stage:after{background:linear-gradient(0deg,rgba(18,11,6,.95),rgba(18,11,6,0))}
+.v930-navb.on span{color:#a03a10}
+.v7-scene.v936-dk .v7-scene-x [data-v930-legacy-btn]{background:linear-gradient(180deg,#5b3a20,#3a2413) !important; border:1px solid var(--g1) !important; color:#ffe9c4 !important; box-shadow:none !important}
+.v936-dk .v7-scene-head:has(.v930-legacy-bar) .v7-scene-t span{display:none}
+.v936-dk .v7-scene-head:has(.v930-legacy-bar) .v7-scene-t b{position:relative; top:8px}
+.v936-dk .v7-scene-body > div:first-child > .v97p{margin:0 -13px}
+.v936-dk .v9s-top .k{font-size:10px; letter-spacing:.1em; color:#ecc48c} .v936-dk .v9s-top .n{font-size:18px}
+.v936-dk .v9s-money{background:rgba(18,11,6,.9); border-color:#c9964a}
+.v936-dk .v9s-chips .pillx{font-size:10.5px} .v936-dk .v9s-chips .pillx:not(.on){background:rgba(18,11,6,.86)}
+.v936-dk .v9s-bonus span{font-size:10px} .v936-dk .v9s-bonus span:not(.total){background:rgba(18,11,6,.86); color:#fff0d8}
+.v936-dk .v9s-foot .tx{font-size:10.5px; color:#dccbb0} .v936-dk .v9s-foot .tx b{font-size:12.5px; color:#fff0d8} .v936-dk .v9s-foot{border-color:var(--g2)}
+.v936-dk .v9s-tab{min-height:62px; background:var(--cd); border:1px solid var(--g2); color:#f0dfc4; font-size:11px}
+.v936-dk .v9s-tab .em{filter:none; line-height:0} .v936-dk .v9s-tab .lv{color:#cdb99b; font-size:9.5px}
+.v936-dk .v9s-tab.on{background:linear-gradient(180deg,#ffe3a0,#eda640); border-color:#ffe9b6; color:#3d2004; box-shadow:none} .v936-dk .v9s-tab.on .lv{color:#5a3508}
+.v936-dk .v9s-tile{background:linear-gradient(135deg,var(--gd),rgba(0,0,0,0) 58%), linear-gradient(160deg,#402b1c,#1b110a); border:1px solid var(--g2); box-shadow:none}
+.v936-dk .v9s-tile.on{border-color:var(--g); box-shadow:0 0 0 1px var(--g)}
+.v936-dk .v9s-tile.locked{opacity:1} .v936-dk .v9s-tile.locked .ic{opacity:.5} .v936-dk .v9s-tile.locked .nm{color:#d8c6ab}
+.v936-dk .v9s-tile .ic{background:linear-gradient(180deg,#e9d6b6,#b99b70); border:1.5px solid #c9964a}
+.v936-dk .v9s-tile .ic.v936-n{background:none; border:0} .v936-dk .v9s-tile .ic .v936-gl{width:34px; height:34px}
+.v936-dk .v9s-tile .nm{font-size:12px} .v936-dk .v9s-tile .tier{font-size:9.5px; letter-spacing:.02em}
+.v936-dk .v9s-tile .bn i{font-size:10px; color:#fff0d8; background:rgba(255,226,180,.12)} .v936-dk .v9s-tile .bn i.zero{color:#cdb99b; background:rgba(255,226,180,.07)}
+.v936-dk .v9s-tile .st .pr{font-size:12px} .v936-dk .v9s-tile .st .pr.lock{font-size:10.5px; color:#d8c6ab}
+.v936-dk .v9s-tile .st .badge{font-size:10px} .v936-dk .v9s-tile .st .badge.lk{color:#d8c6ab; background:rgba(255,226,180,.1)}
+.v936-dk .v9s-note{color:#cdb99b; font-size:11px}
+.v936-dk .v9s-buy{background:linear-gradient(180deg,#402917,#1c1109); border-top:1px solid #c9964a; backdrop-filter:none}
+.v936-dk .v9s-buy .tx b{font-size:13px} .v936-dk .v9s-buy .tx span{font-size:10.5px; color:#dccbb0}
+.v936-dk .v9s-buy .v9s-act.lk{color:#cdb99b}
+
+/* ---------- 인연 룰렛: 보상형 광고 자리(준비 중) ---------- */
+.v936-ad{display:flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:46px; padding:7px 12px; border-radius:13px; border:1px dashed #c9964a; background:rgba(20,13,8,.72); color:#f3dfc0; font-family:var(--body) !important; font-size:13.5px}
+.v936-ad svg{width:20px; height:20px; flex:none; fill:none; stroke:#ffc862; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round}
+.v936-ad:disabled{color:#b8a68c; border-color:rgba(201,150,74,.45); cursor:default}
+
+/* ======================================================================
+   2. 하단 탭 6/6 그림 아이콘
+   ====================================================================== */
+.v930-navb .v934-ic{width:30px; height:30px}
+
+/* ======================================================================
+   3. 미트치기 — 스태미나 · 러시 타임 · 목표 보너스
+   ====================================================================== */
+.v934-mitt .gz .tk i{transition:none}
+.v934-mitt .v936-rush{position:absolute; inset:0; z-index:2; pointer-events:none; opacity:0; transition:opacity .25s;
+  background:radial-gradient(ellipse at 50% 46%,rgba(255,200,80,0) 42%,rgba(255,176,46,.34) 78%,rgba(255,150,20,.62) 100%)}
+.v934-mitt .st.rushon .v936-rush{opacity:1}
+.v934-mitt .st.rushon .pl.cb{border-color:#fff0b0; background:linear-gradient(180deg,#8a5a12,#3b2206)}
+.v934-mitt .st.rushon .pl.cb small{color:#ffe38a}
+.v934-mitt .st.rushon .gz.rus .tk{border-color:#fff0b0; box-shadow:0 0 0 1px #3c240d, 0 0 14px rgba(255,200,80,.9)}
+.v934-mitt .st.rushon .gz.rus .tk i{background:linear-gradient(180deg,#fff6c4,#ffc83e 55%,#ff9a1e)}
+.v934-mitt .st.rushon .gz.rus .lb{color:#ffe38a}
+.v934-mitt .st.rush:not(.rushon) .gz.rus .tk{border-color:#d9ad62; box-shadow:0 0 0 1px #3c240d, 0 3px 8px rgba(0,0,0,.6)}
+.v934-mitt .v936-rib{position:absolute; z-index:7; left:50%; top:calc(var(--u)*100 + env(safe-area-inset-top)); transform:translateX(-50%); isolation:isolate; pointer-events:none; opacity:0}
+.v934-mitt .v936-rib span{position:relative; display:flex; align-items:center; gap:calc(var(--u)*8); padding:calc(var(--u)*5) calc(var(--u)*18); white-space:nowrap; font-family:var(--display); font-size:calc(var(--u)*21); color:#4a2404;
+  border-radius:3px; background:linear-gradient(180deg,#fff6cf,#ffd04f 58%,#f39a29); border:1px solid #fffbe6; box-shadow:0 3px 10px rgba(0,0,0,.5)}
+.v934-mitt .v936-rib em{font-style:normal; font-family:var(--num); font-weight:800; font-size:calc(var(--u)*15); min-width:2.2em; text-align:right}
+.v934-mitt .v936-rib span:before, .v934-mitt .v936-rib span:after{content:""; position:absolute; z-index:-1; top:16%; width:.95em; height:92%; background:linear-gradient(180deg,#d17a22,#8f4a0d)}
+.v934-mitt .v936-rib span:before{right:calc(100% - .28em); clip-path:polygon(0 0,100% 0,100% 100%,0 100%,38% 50%)}
+.v934-mitt .v936-rib span:after{left:calc(100% - .28em); clip-path:polygon(0 0,100% 0,62% 50%,100% 100%,0 100%)}
+.v934-mitt .st.rushon .v936-rib{opacity:1; animation:v936rib .4s cubic-bezier(.2,1.4,.4,1)}
+@keyframes v936rib{from{opacity:0; transform:translateX(-50%) scale(.4) rotate(-6deg)}}
+.v934-mitt .v936-tired{position:absolute; z-index:7; left:50%; top:calc(var(--u)*104 + env(safe-area-inset-top)); transform:translateX(-50%); padding:calc(var(--u)*5) calc(var(--u)*13); border-radius:20px; white-space:nowrap; pointer-events:none; opacity:0; transition:opacity .2s;
+  font-size:calc(var(--u)*13); color:#ffe1d6; background:rgba(74,20,10,.92); border:1px solid #ff9d86}
+.v934-mitt .st.tired .v936-tired{opacity:1}
+.v934-mitt .st.tired.rushon .v936-tired{top:calc(var(--u)*142 + env(safe-area-inset-top))}
+.v934-mitt .st.tired .gz.sta{animation:v936shk .34s linear infinite}
+.v934-mitt .st.tired .gz.sta .tk{border-color:#ff8d73}
+.v934-mitt .st.tired .pads{animation:v936shk .5s linear infinite}
+.v934-mitt .st.held.tired .gz.sta, .v934-mitt .st.held.tired .pads{animation-play-state:paused}
+@keyframes v936shk{0%,100%{transform:translate3d(0,0,0)} 25%{transform:translate3d(-1.5px,1px,0)} 75%{transform:translate3d(1.5px,-1px,0)}}
+.v936-goal{display:flex; flex-direction:column; align-items:center; gap:2px; width:100%; padding:9px 12px; border-radius:13px; text-align:center; font-size:13.5px; line-height:1.45; color:#fff0c8; background:linear-gradient(180deg,rgba(150,98,20,.6),rgba(80,46,10,.7)); border:1px solid #ffcf6a}
+.v936-goal b{font-size:15px; color:#ffe38a}
+.v936-goal.off{color:#dccbb0; background:rgba(20,13,8,.6); border-color:rgba(214,160,88,.35)}
+.v936-rushn{margin:0; font-size:12.5px; color:#ffd889; text-align:center}
+
+/* ======================================================================
+   4. Safe Area — 노치 · 홈 인디케이터에 글자와 버튼이 닿지 않게
+   ====================================================================== */
+.v934-mitt{padding-bottom:env(safe-area-inset-bottom)}
+.v934-mitt .pads{bottom:calc(var(--u)*16)}
+.v934-mitt .gz.sta{top:calc(15.6% + env(safe-area-inset-top)*.6); height:calc(39.5% - env(safe-area-inset-top)*.6)}
+.v934-mitt .pz{padding:calc(24px + env(safe-area-inset-top)) 24px 24px}
+.overlay{padding-top:env(safe-area-inset-top)}
+.overlay.dark5 .sheet.v933-sheet{padding-bottom:calc(16px + env(safe-area-inset-bottom)); max-height:calc(100dvh - 24px - env(safe-area-inset-top))}
+.v7-menu-wrap{padding-bottom:env(safe-area-inset-bottom)}
+.v7-menu{max-height:calc(100dvh - 70px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); overflow-y:auto}
+.v936-dk .v9s-buy{padding-bottom:calc(9px + env(safe-area-inset-bottom))}
+
+/* ======================================================================
+   5. 최적화 — 화면 전체를 다시 칠하게 만들던 흐림 필터를 불투명한 색으로 대신한다
+   ====================================================================== */
+.overlay{backdrop-filter:none; background:rgba(6,9,14,.8)}
+.v7-menu-wrap{backdrop-filter:none; background:rgba(3,5,9,.66)}
+.card, .btn-ghost, .season-badge, .v7-scene-head, .v7-hud, .v7-mb, .v7-back, .v9s-chips .pillx, .v930-nav, .v930-card, .v931-gcard, .v931-resbar, .v916-top *, .v9s-money, .v9p-rec{backdrop-filter:none !important}
+/* 시합: 선수 한 명에 세 겹으로 겹치던 그림자 필터가 움직일 때마다 다시 그려졌다. 바닥 그림자(.art-shadow)만 남긴다 */
+.arena.v96-fight .stage .fighter, .arena.v96-fight .rig.art.w2 .art-anim, .arena.v96-fight .rig.art .art-img, .arena.v96-fight .rig.art.v932-rig .v932-fig{filter:none}
+.arena.v96-fight .rig.art.glv-1 .art-img{filter:url(#gt-b)}
+.arena.v96-fight .rig.art.glv-2 .art-img{filter:url(#gt-w)}
+.arena.v96-fight .rig.art.glv-3 .art-img{filter:url(#gt-k)}
+.arena.v96-fight .rig.art.glv-4 .art-img{filter:url(#gt-g)}
+
+@media (prefers-reduced-motion:reduce){
+  .v934-mitt .st.tired .gz.sta, .v934-mitt .st.tired .pads, .v934-mitt .st.rushon .v936-rib{animation:none}
+}
+</style>
+<script id="v936data">window.V936DATA={"version":"v9.36","schema":1,"generatedAt":"2026-12-24","basePath":"assets/v936/","note":"v9.36 기초 공사 5종 전면 보강 — 부족 에셋(하단 탭 3종·가드 방패 글리프·앱 아이콘·스플래시). 이 manifest가 기준이며 파일명·경로 변경 금지. 시안: downloads/boxing-v936-assets/00-v936-assets-sheet.png","designWidth":390,"designHeight":844,"references":{"assetsSheet":"downloads/boxing-v936-assets/00-v936-assets-sheet.png","mittTimingV934":"downloads/boxing-v934-store-ui/02-rhythm-v934-v2.png","iconSheetV934":"downloads/boxing-v934-store-ui/03-custom-icons-sheet.png"},"navIcons":[{"id":"nav-home","file":"nav-home.webp","name":"거점","en":"HOME","size":[256,256],"bytes":14232,"alpha":true,"radius":0.2,"role":"하단 탭 — 거점. 노을빛 작은 복싱 체육관 아지트 입구(오픈 도어·샌드백·브라스 명판). v9.34 아이콘과 같은 네이비+얇은 금색 라운드 프레임"},{"id":"nav-player","file":"nav-player.webp","name":"선수","en":"PLAYER","size":[256,256],"bytes":13164,"alpha":true,"radius":0.2,"role":"하단 탭 — 선수. 주인공 SD 복서 흉상(검은 머리·회색 후드·붉은 글러브 가드, 금빛 림라이트)"},{"id":"nav-match","file":"nav-match.webp","name":"시합","en":"MATCH","size":[256,256],"bytes":15542,"alpha":true,"radius":0.2,"role":"하단 탭 — 시합. 조명 켜진 복싱 링 위에서 맞부딪히는 붉은 글러브와 금빛 스파크"}],"glyphs":[{"id":"guard-shield","file":"glyph-guard-shield.webp","name":"가드/회피 방패","size":[256,256],"bytes":3276,"alpha":true,"color":"#ffffff","role":"미트치기 중앙 버튼 — 흰색 단색 방패 + 아래 화살표(화살표는 알파 컷아웃). 기존 기울어진 글러브(v934 glyphs/guard.webp) 대체"}],"appIcons":[{"id":"app-icon-1024","file":"app-icon-1024.png","size":[1024,1024],"bytes":895971,"alpha":false,"role":"모바일 출시용 앱 아이콘 원본 1024 — 글자 없음. 주인공 SD 복서 + 붉은 글러브 + 노을빛 링"},{"id":"icon-512","file":"icon-512.png","size":[512,512],"bytes":283823,"alpha":false,"role":"스토어/안드로이드 런처 아이콘 512 (RGB 24bit PNG, 불투명)"},{"id":"icon-192","file":"icon-192.png","size":[192,192],"bytes":58092,"alpha":false,"role":"PWA/런처 아이콘 192 (RGB 24bit PNG, 불투명)"}],"splash":{"id":"splash-portrait","file":"splash-portrait.webp","size":[756,1344],"bytes":80238,"alpha":false,"role":"스플래시 배경 9:16 — 노을빛 옥상 링 위 흰 나시 주인공 뒷모습과 따뜻한 조명. 글자 없음(HTML 로고·로딩바가 위에 올라감). 위 1/3은 로고용 여백, 하단은 로딩바용 어두운 비네트"},"totalBytes":1364338,"webpTotalBytes":126452,"files":{"nav-home.webp":14232,"nav-player.webp":13164,"nav-match.webp":15542,"glyph-guard-shield.webp":3276,"app-icon-1024.png":895971,"icon-512.png":283823,"icon-192.png":58092,"splash-portrait.webp":80238}};</script>
+<script id="v936js">
+/* v9.36 — 기초 공사 5종
+   ① 서브 화면 통일(상점 · 지도 · 승급 · 인연 · 선수) ② 하단 탭 6/6 · 방패 글리프
+   ③ 미트치기 스태미나 · 러시 타임 · 목표 보너스 ④ 소리 잠금 해제 ⑤ 보상형 광고 훅(스텁)
+   v9.33 엔진과 v9.34 화면은 고치지 않고 감싸기만 한다. 새 저장값은 S.v936 안에만. */
+(function () {
+  'use strict';
+  if (window.__v936 || !window.V933 || !window.V934 || !window.V936DATA) return;
+  window.__v936 = true;
+
+  var D = window.V936DATA, B = window.V933, V4 = window.V934, V = window.V936 = { DATA: D };
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function num(v) { v = +v; return isFinite(v) ? v : 0; }
+  function cl(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function comma(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function warn(w, e) { if (window.console) console.warn('[v936] ' + w, e); }
+  function sfx(n) { try { SFX.play(n); } catch (e) { } }
+  function saveNow() { try { save(); } catch (e) { warn('save', e); } }
+  function url(list, id) { return D.basePath + D[list].filter(function (x) { return x.id === id; })[0].file; }
+  V.url = url;
+  function pic(src, cls) { return '<img class="' + cls + '" src="' + src + '" alt="" draggable="false">'; }
+
+  /* 저장: 쓸 일이 생겼을 때만 만든다. 옛 세이브는 열기만 해서는 바뀌지 않는다 */
+  function store() {
+    if (!S.v936 || typeof S.v936 !== 'object') S.v936 = {};
+    if (!S.v936.ad || typeof S.v936.ad !== 'object') S.v936.ad = {};
+    return S.v936;
+  }
+  V.store = store;
+
+  /* ======================================================================
+     1. 하단 탭 6/6 그림 아이콘 · 방패 글리프
+     ====================================================================== */
+  var NAVIC = { home: 'nav-home', player: 'nav-player', fight: 'nav-match' };
+  var _nav = V930U.navHTML;
+  V930U.navHTML = function () {
+    var h = _nav.apply(this, arguments);
+    try {
+      return h.replace(/(data-v930-tab="(\w+)"[^>]*>)<i class="v934-ic ln">[\s\S]*?<\/i>/g, function (a, head, k) {
+        return NAVIC[k] ? head + pic(url('navIcons', NAVIC[k]), 'v934-ic') : a;
+      });
+    } catch (e) { warn('nav', e); return h; }
+  };
+  var OLD_GUARD = V4.url('glyphs', 'guard'), SHIELD = url('glyphs', 'guard-shield');
+
+  /* ======================================================================
+     2. 서브 화면 통일
+     ====================================================================== */
+  /* 장면 → 머리글 아이콘 */
+  var SCENE = { shop: 'shop', map: 'map', player: '', v933bond: 'bond', v933prof: 'wardrobe', v933staff: 'quest' };
+  function gl(inner) { return '<i class="v936-gl" aria-hidden="true">' + inner + '</i>'; }
+  function line(d) { return gl('<svg viewBox="0 0 24 24"><path d="' + d + '"/></svg>'); }
+  /* 짝이 되는 일러스트가 있으면 그림, 없으면 같은 프레임의 글리프 */
+  var GL = {
+    '🥊': gl(pic(V4.url('glyphs', 'glove'), '')), '🛡️': gl(pic(SHIELD, '')),
+    '🎁': V4.ic('shop'), '🧊': V4.ic('rest'), '🏠': pic(url('navIcons', 'nav-home'), 'v934-ic'),
+    '🥋': line('M8.500 3 4 6v5.500l3-1V21h10V10.500l3 1V6l-4.500-3L12 8zM7 15.500h10M12 15.500V21'),
+    '👟': line('M5 5h5.500v6c2 1.500 4.700 2.200 7.500 3 1.700.500 2.500 1.700 2.500 4.500h-17C4.200 14 5 9.500 5 5zM10.500 8H8M10.500 11H8M3.800 16h16'),
+    '💇': line('M5.500 11.500a6.500 7 0 0 1 13 0V14a6.500 6.500 0 0 1-13 0zM5.500 12c3 .2 5-1.400 5.800-3.700 1.300 2.400 4 3.700 7.200 3.700'),
+    '🩹': line('M14.700 4.700 4.700 14.700a3.260 3.260 0 0 0 4.600 4.600l10-10a3.260 3.260 0 0 0-4.600-4.600zM9.700 9.700l4.600 4.600M12 10.300v.1M13.700 12h.1M12 13.700v.1M10.300 12h.1'),
+    '✨': line('M11 4l1.900 5.600L18.500 11.500l-5.600 1.900L11 19l-1.900-5.600L3.500 11.500l5.600-1.900zM18.500 3.500v4M16.500 5.500h4M18.500 17v3.500M16.750 18.750h3.500'),
+    '⚙️': line('M12 8.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7zM12 3v3M12 18v3M3 12h3M18 12h3M5.600 5.600l2.200 2.200M16.200 16.200l2.200 2.200M18.400 5.600l-2.200 2.200M7.800 16.200l-2.200 2.200'),
+    '🎬': line('M4 9h16v10.500H4zM4 9l1-4.500 15 1.200M8.500 5 7.500 9M13.500 5.300 12.500 9'),
+    '🏃': ''
+  };
+  GL['🏃'] = GL['👟'];
+  var KEY = {}; Object.keys(GL).forEach(function (k) { KEY[k.replace(/\uFE0F/g, '')] = GL[k]; });
+  function swap(root) {
+    $$('.em, .em2, .gi-em', root).forEach(function (e) {
+      if (e.firstElementChild || (e.closest && e.closest('.v8-rm'))) return;
+      var h = KEY[e.textContent.replace(/\uFE0F/g, '').trim()]; if (!h) return;
+      e.innerHTML = h; e.classList.add('v934-has');
+      var box = e.parentNode; if (box && box.classList.contains('ic')) box.classList.add('v936-n');
+    });
+  }
+  function dress(sc) {
+    if (!sc || !sc.getAttribute) return;
+    var k = sc.getAttribute('data-v930'); if (!(k in SCENE)) return;
+    sc.classList.add('v936-dk');
+    var t = $('.v7-scene-t', sc);
+    if (t && !$('.v936-hi', t)) t.insertAdjacentHTML('afterbegin', k === 'player' ? pic(url('navIcons', 'nav-player'), 'v934-ic v936-hi') : V4.ic(SCENE[k]).replace('v934-ic', 'v934-ic v936-hi'));
+    swap($('.v7-scene-body', sc));
+    /* 잠긴 장비: '잠김' 배지가 따로 있으니 자물쇠 이모지는 뺀다 */
+    $$('.v9s-tile .pr.lock', sc).forEach(function (e) { var n = e.firstChild; if (n && n.nodeType === 3) n.nodeValue = n.nodeValue.replace(/^\s*🔒\s*/, ''); });
+  }
+  V.dress = dress;
+  function dressTop() { var top = window.V7 && V7.stack[V7.stack.length - 1]; if (top) try { dress(top.el); } catch (e) { warn('dress', e); } }
+  ['v7Open', 'v7Refresh'].forEach(function (fn) {
+    var _o = window[fn];
+    window[fn] = function () {
+      var r = _o.apply(this, arguments);
+      dressTop(); setTimeout(dressTop, 0);      /* v9.31 이 한 박자 늦게 끼워 넣는 카드까지 */
+      return r;
+    };
+    if (UI[fn]) UI[fn] = window[fn];
+  });
+
+  /* 시트(승급 심사 · 인연 상세 · 뽑기 결과)는 열리는 즉시, 그려지기 전에 같은 옷을 입힌다 */
+  function dressSheet() {
+    var s = $('.v933-sheet:not(.v934-dark):not(.v936-dk)', OV); if (!s) return;
+    s.classList.add('v936-dk');
+    var h = $('h3', s);
+    if (h && /승급 심사$/.test(h.textContent) && !h.firstElementChild) h.insertAdjacentHTML('afterbegin', V4.ic('ranking'));
+    var bag = $('.bag .body', s); if (bag && !bag.firstElementChild) bag.innerHTML = pic(V4.url('glyphs', 'glove'), '');
+  }
+  if (window.MutationObserver) new MutationObserver(function () { try { dressSheet(); } catch (e) { warn('sheet', e); } }).observe(OV, { childList: true });
+
+  /* ======================================================================
+     3. 미트치기 — 스태미나 · 러시 타임 · 목표 보너스
+     ====================================================================== */
+  var R = V.MITT = {
+    miss: 14, heal: 6, regen: 3,                    /* 놓침 -14 · 완벽 +6 · 1초에 +3 */
+    tiredMs: 2500, back: 40, tight: 20,             /* 바닥나면 2.5초 동안 판정이 20ms 빡빡해지고, 40까지 저절로 돌아온다 */
+    perfect: 9, good: 6, combo: 0.5,                /* 러시 충전: 완벽 9 · 좋음 6 + 콤보(최대 10)마다 0.5 */
+    rushMs: 5000, mul: 2,
+    money: 10000, stat: 0.2                         /* 목표 달성 보너스 */
+  };
+  var M = B.mittView, g = null;
+  V.mitt = function () { return g && { sta: g.sta, rush: g.rush, on: g.on > 0, tired: g.tired > 0, bonus: g.bonus, rushes: g.rushes }; };
+  function fill(el, v) { v = Math.round(v); if (el._v !== v) { el._v = v; el.style.clipPath = 'inset(' + (100 - v) + '% 0 0 0)'; } }
+  function text(el, t) { if (el && el.textContent !== t) el.textContent = t; }
+  function paint(el) {
+    if (!g) return;
+    fill(g.eSta, g.sta);
+    fill(g.eRus, g.on ? (g.on - el) / R.rushMs * 100 : g.rush);
+    if (g.on) text(g.eLeft, Math.max(0, Math.ceil((g.on - el) / 1000)) + '초');
+  }
+  /* el = 박자 시계(일시정지 · 앱 내림 동안 멈춘다) */
+  function tick(el) {
+    var dt = Math.max(0, el - g.at) / 1000; g.at = el;
+    if (g.tired) {
+      g.sta = cl(g.sta + R.back / (R.tiredMs / 1000) * dt, 0, 100);
+      if (el >= g.tired) { g.tired = 0; g.st.classList.remove('tired'); }
+    } else g.sta = cl(g.sta + R.regen * dt, 0, 100);
+    if (g.on && el >= g.on) { g.on = 0; g.rush = 0; g.st.classList.remove('rushon'); }
+    paint(el);
+  }
+  function startRush(el) {
+    g.on = el + R.rushMs; g.rush = 100; g.rushes++;
+    g.st.classList.add('rushon');
+    sfx('level');
+    try { V922.hitLayer('finish'); } catch (e) { }      /* 합성음 — 이미 깨어 있는 WebAudio 로 바로 울린다 */
+    try { buzz(30); } catch (e) { }
+  }
+
+  var _pick = M.pick;
+  M.pick = function () { return _pick.apply(this, arguments).split(OLD_GUARD).join(SHIELD); };
+  var _open = M.open;
+  M.open = function (rh) {
+    g = null;
+    var r = _open.apply(this, arguments);
+    try {
+      var st = $('.v934-mitt .st', OV), gi = $('.pad.p2 .gl', st);
+      gi.setAttribute('src', SHIELD);
+      $('.vg', st).insertAdjacentHTML('afterend', '<i class="v936-rush"></i>');
+      $('.steps', st).insertAdjacentHTML('afterend', '<div class="v936-rib" aria-hidden="true"><span>러시 타임! 점수 ×' + R.mul + ' <em>5초</em></span></div><div class="v936-tired" role="status" aria-label="스태미나 바닥">숨이 차요 · 잠깐 판정이 빡빡해요</div>');
+      g = { st: st, sta: 100, rush: 0, on: 0, tired: 0, at: 0, bonus: 0, rushes: 0, base: 0, eSta: $('.sta .tk i', st), eRus: $('.rus .tk i', st), eLeft: $('.v936-rib em', st), eScore: $('[data-m=score]', st), eAdd: $('[data-m=add]', st) };
+      paint(0);
+    } catch (e) { g = null; warn('mitt open', e); }
+    return r;
+  };
+  var _sync = M.sync;
+  M.sync = function () {
+    var r = _sync.apply(this, arguments);
+    if (g) { g.eSta._v = g.eRus._v = -1; paint(B.rhElapsed()); }      /* 원본이 그린 표시값을 실제 값으로 덮는다 */
+    return r;
+  };
+  var _judge = M.judge;
+  M.judge = function (rh, n, grade) {
+    var r = _judge.apply(this, arguments);
+    if (!g || !g.st.isConnected) return r;
+    try {
+      var el = B.rhElapsed(); tick(el);
+      if (grade === 'miss') {
+        if (!g.tired) {
+          g.sta = Math.max(0, g.sta - R.miss);
+          if (g.sta <= 0) { g.tired = el + R.tiredMs; g.st.classList.add('tired'); }
+        }
+      } else {
+        var add = (grade === 'perfect' ? 100 : 60) + Math.min(rh.combo - 1, 10) * 10;      /* v9.34 의 점수식 그대로 */
+        g.base += add;
+        if (grade === 'perfect') g.sta = Math.min(100, g.sta + R.heal);
+        if (g.on) { g.bonus += add * (R.mul - 1); text(g.eAdd, '+' + add * R.mul + ' (×' + R.mul + ')'); }
+        else {
+          g.rush = Math.min(100, g.rush + (grade === 'perfect' ? R.perfect : R.good) + Math.min(rh.combo, 10) * R.combo);
+          if (g.rush >= 100) startRush(el);
+        }
+      }
+      if (g.bonus) text(g.eScore, comma(g.base + g.bonus));
+      paint(el);
+    } catch (e) { warn('judge', e); }
+    return r;
+  };
+  var _frame = M.frame;
+  M.frame = function (rh, el) {
+    var r = _frame.apply(this, arguments);
+    if (g) tick(el);
+    return r;
+  };
+  /* 숨이 찬 동안: 실제로 어긋난 시간에 20ms 를 더해 판정한다(정확한 타격은 그대로 완벽) */
+  var _tap = B.rhTap;
+  B.rhTap = function () {
+    var rh = B.games().rh;
+    if (!g || !g.tired || !rh || rh.done || rh.held) return _tap.apply(this, arguments);
+    var el = B.rhElapsed(), best = null;
+    rh.notes.forEach(function (n) { if (!n.g && (best === null || Math.abs(n.at - el) < Math.abs(best))) best = n.at - el; });
+    if (best === null || Math.abs(best) > 240 - R.tight) return _tap.apply(this, arguments);
+    var t0 = rh.t0;
+    rh.t0 = t0 + (best >= 0 ? R.tight : -R.tight);
+    try { return _tap.apply(this, arguments); } finally { rh.t0 = t0; }
+  };
+  /* 러시로 번 점수까지 더해 최고 점수(S.v934)를 남긴다 */
+  var _close = M.close;
+  M.close = function (rh) {
+    var m = V4.store().mitt, was = num(m[rh.k]);
+    V4.last = null;
+    var r = _close.apply(this, arguments), x = V4.last;
+    V.run = g ? { rushes: g.rushes, bonus: g.bonus } : null;
+    if (x && g && g.bonus) {
+      x.score += g.bonus; x.best = x.score > was;
+      if (x.best) m[rh.k] = x.score;
+    }
+    g = null;
+    return r;
+  };
+  var _fin = B.finishRhythm;
+  B.finishRhythm = function (k, p, o, best, paid) {
+    var x = V4.last, hit = !!(x && x.score >= x.goal);
+    V.goal = null;
+    if (x) {
+      V.goal = { hit: hit, paid: !!paid, left: Math.max(0, x.goal - x.score), money: 0, stat: '', gain: 0 };
+      if (hit && paid) {
+        var st = B.RH.modes[k].main, b = num(S.stats[st]);
+        addStat(st, R.stat * cl(1.1 - b / 100, 0.15, 1));      /* v9.33 훈련과 같은 체감 곡선 */
+        S.money = num(S.money) + R.money;
+        V.goal.money = R.money; V.goal.stat = st; V.goal.gain = S.stats[st] - b;
+      }
+    }
+    var r = _fin.apply(this, arguments);                       /* 저장은 원본이 한다 */
+    if (hit) sfx('win');
+    return r;
+  };
+  var _result = M.result;
+  M.result = function () {
+    var h = _result.apply(this, arguments), q = V.goal, u = V.run, add = '';
+    V.goal = V.run = null;
+    if (q) add += q.hit
+      ? (q.paid ? '<div class="v936-goal" data-v936-goal="1"><b>목표 달성 보너스</b><span>₩' + comma(q.money) + ' · ' + STAT_NAMES[q.stat] + ' +' + (Math.round(q.gain * 100) / 100) + '</span></div>'
+        : '<div class="v936-goal off" data-v936-goal="0">목표를 넘겼어요. 연습이라 보너스는 없어요</div>')
+      : '<div class="v936-goal off" data-v936-goal="0">목표까지 ' + comma(q.left) + '점 남았어요</div>';
+    if (u && u.rushes) add += '<p class="v936-rushn">러시 타임 ' + u.rushes + '번 · 추가 점수 +' + comma(u.bonus) + '</p>';
+    return add ? h.replace('<p class="gain">', function (m) { return add + m; }) : h;
+  };
+
+  /* ======================================================================
+     4. 소리 잠금 해제
+        손가락을 대는 순간(pointerdown · touchstart)은 모바일 브라우저가 '사용자 동작'으로 치지 않는다.
+        떼는 순간(pointerup · touchend)과 click 에서도 깨워야 첫 터치부터 소리가 난다.
+     ====================================================================== */
+  function wake() {
+    try { if (window.BGM && BGM.unlock) BGM.unlock(); } catch (e) { }      /* WebAudio resume() */
+    try { SFX.unlock(); } catch (e) { }
+  }
+  V.wake = wake;
+  ['pointerup', 'touchend', 'click'].forEach(function (ev) { document.addEventListener(ev, wake, { passive: true, capture: true }); });
+  window.addEventListener('pageshow', function (e) { if (e.persisted) wake(); });
+
+  /* ======================================================================
+     5. 보상형 광고 훅 — 지금은 스텁. SDK · 외부 호출 · 과금 없음
+        나중에: AD_BRIDGE.use({ name: 'admob', isReady: fn, showRewarded: fn({placement}) → Promise<{ok, reason}> })
+     ====================================================================== */
+  var stub = { name: 'stub', isReady: function () { return false; }, showRewarded: function () { return Promise.resolve({ ok: false, reason: 'not_ready' }); } };
+  if (!window.AD_BRIDGE) window.AD_BRIDGE = (function () {
+    var ad = stub, busy = false;
+    return {
+      get provider() { return ad.name; },
+      use: function (a) {
+        if (!a || typeof a.showRewarded !== 'function' || typeof a.isReady !== 'function') return false;
+        ad = { name: String(a.name || 'custom'), isReady: a.isReady.bind(a), showRewarded: a.showRewarded.bind(a) };
+        return true;
+      },
+      isReady: function () { try { return !!ad.isReady(); } catch (e) { return false; } },
+      /* 언제나 {ok, reason} 으로 끝난다(거절 · 예외 없음) */
+      showRewarded: function (o) {
+        if (busy) return Promise.resolve({ ok: false, reason: 'busy' });
+        if (!this.isReady()) return Promise.resolve({ ok: false, reason: 'not_ready' });
+        busy = true;
+        return new Promise(function (res) { res(ad.showRewarded({ placement: String(o && o.placement || '') })); })
+          .then(function (r) { return { ok: !!(r && r.ok === true), reason: String(r && r.reason || (r && r.ok === true ? 'rewarded' : 'closed')) }; },
+            function (e) { return { ok: false, reason: 'error' }; })
+          .then(function (r) { busy = false; return r; });
+      }
+    };
+  })();
+
+  var SLOT = 'bond_roulette';
+  function today() { var d = new Date(), z = function (n) { return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()); }
+  V.adUsed = function () { return !!(window.S && S.v936 && S.v936.ad && S.v936.ad[SLOT] === today()); };
+  function adHTML() {
+    var used = V.adUsed(), ready = AD_BRIDGE.isReady();
+    return '<button type="button" class="v936-ad" data-v936-ad="' + SLOT + '" onclick="V936.adPull()"' + (used ? ' disabled' : '') + '>' +
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="13" rx="2.500"/><path d="M10.200 8.800v5.400l4.600-2.700zM8.500 21h7"/></svg>' +
+      (used ? '오늘 몫은 받았어요 · 내일 다시' : '광고 보고 무료 1회' + (ready ? '' : ' (준비 중)')) + '</button>';
+  }
+  /* 하루 한 번. 끝까지 봤다는 답(ok)을 받았을 때만 횟수를 쓰고 한 번 돌린다 */
+  V.adPull = function () {
+    if (!window.S || S.ended || B.spinning) return Promise.resolve(false);
+    if (V.adUsed()) { toast('오늘 몫은 받았어요. 내일 다시 만나요', '룰렛'); return Promise.resolve(false); }
+    var life = S;
+    return AD_BRIDGE.showRewarded({ placement: SLOT }).then(function (r) {
+      if (!r.ok) {
+        toast(r.reason === 'not_ready' ? '광고는 아직 준비 중이에요. 이번 달 무료 뽑기를 먼저 써 보세요' : '광고를 끝까지 보면 한 번 돌릴 수 있어요', '룰렛');
+        return false;
+      }
+      if (S !== life || V.adUsed() || B.spinning) return false;
+      var d = S.v933, at = d.freeAt;
+      d.freeAt = -1;                                           /* 이번 달 무료 뽑기와는 별개의 한 번 */
+      var out = null;
+      try { out = B.spin('free'); } finally { d.freeAt = at; }
+      if (!out) return false;
+      store().ad[SLOT] = today();
+      saveNow();
+      var b = $('[data-v936-ad]'); if (b) b.outerHTML = adHTML();
+      return true;
+    });
+  };
+  var _bond = V7SCENES.v933bond.html;
+  V7SCENES.v933bond.html = function () {
+    var h = _bond.apply(this, arguments), cut = '<div class="v933-card"><div class="v933-sec"><b>등급 확률';
+    try { return h.replace(cut, function (m) { return adHTML() + m; }); } catch (e) { warn('ad', e); return h; }
+  };
+})();
+</script>
+<!-- V936E -->
 
 </body>
 </html>
