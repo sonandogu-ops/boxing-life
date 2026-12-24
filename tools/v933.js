@@ -918,7 +918,7 @@
         var d = ck(), ch = false;
         if (Object.keys(d.staff).length) { var g = grow(MONTH_H); d.staffLast = { h: MONTH_H, txt: gotTxt(g) }; ch = true; }
         if (S.love || S.married) { if (d.partner) { d.partner = ''; ch = true; } }
-        else if (d.partner && d.owned[d.partner]) { d.owned[d.partner].aff = cl(num(d.owned[d.partner].aff) + 5, 0, 100); addMotiv(3); ch = true; }
+        else if (d.partner && d.owned[d.partner]) { var pb = (window.V935 && typeof V935.monthly === 'function') ? V935.monthly(d.partner) : null; d.owned[d.partner].aff = cl(num(d.owned[d.partner].aff) + 5, 0, 100); addMotiv(pb ? pb.motiv : 3); ch = true; }
         if (ch) saveNow();
       }
     } catch (e) { warn('month', e); }

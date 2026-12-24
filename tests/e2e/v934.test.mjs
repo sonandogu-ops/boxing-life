@@ -84,6 +84,7 @@ test('v9.34-4 미트치기 화면: 조작 버튼은 하단 3개뿐 · 속이 빈
   const g = await boot(t), p = g.page;
   await p.evaluate(() => { V933.openRhythm(); });
   const pick = await p.$eval('.v934-pick', e => e.innerText);
+  await p.waitForTimeout(400);                 /* 시트·폰트 배치가 자리 잡은 뒤에 누른다(빠르면 mousedown·mouseup 사이에 버튼이 움직여 클릭이 사라진다) */
   await p.click('[data-v933-rh="bag"]'); await p.waitForTimeout(1500);
   const r = await p.evaluate(() => {
     const m = document.querySelector('.v934-mitt'), $$ = s => [...m.querySelectorAll(s)], cs = e => getComputedStyle(e), box = e => { const b = e.getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height, r: b.right, b: b.bottom, cx: b.x + b.width / 2, cy: b.y + b.height / 2 }; };
