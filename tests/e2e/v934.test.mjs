@@ -107,7 +107,7 @@ test('v9.34-4 미트치기 화면: 조작 버튼은 하단 3개뿐 · 속이 빈
   assert.ok(r.bgBox.x <= 0 && r.bgBox.y <= 0 && r.bgBox.r >= r.W && r.bgBox.b >= r.H, '배경이 화면을 꽉 채운다');
   assert.deepEqual(r.visible, ['일시정지', '왼손 잽', '가드/회피', '오른손 스트레이트'], '중복 조작 버튼 0');
   assert.deepEqual(r.pads.map(x => [x.n, x.t]), [[0, '왼손 잽 F'], [2, '가드/회피 SPACE'], [1, '오른손 스트레이트 J']]);
-  assert.deepEqual(r.pads.map(x => x.img), ['glove', 'guard', 'glove'].map(x => BASE + 'glyphs/' + x + '.webp'));
+  assert.deepEqual(r.pads.map(x => x.img), [BASE + 'glyphs/glove.webp', 'assets/v936/glyph-guard-shield.webp', BASE + 'glyphs/glove.webp']);   /* 가드는 v9.36 방패 */
   r.pads.forEach((b, i) => { assert.ok(b.w >= 100 && b.h >= 100, '터치 영역'); assert.ok(b.x >= 0 && b.r <= r.W && b.b <= r.H); if (i) assert.ok(b.x >= r.pads[i - 1].r, '버튼끼리 겹치지 않는다'); });
   assert.deepEqual(r.hit, [true, true, true]);
   assert.equal(r.count, 24); assert.ok(r.live >= 1, '첫 박자 앞에서 링이 좁혀 오고 있다');
@@ -187,11 +187,11 @@ test('v9.34-7 일시정지: 버튼 · ESC 로 멈추면 박자도 멈추고, 이
 
 test('v9.34-8 전용 아이콘: 로비 우측 3개 · 훈련 버튼 · 하단 탭 · 메뉴 · 진입점, 같은 프레임에 28px 이상', async (t) => {
   const g = await boot(t), p = g.page;
-  const grab = root => p.evaluate(root => [...document.querySelectorAll(root + ' .v934-ic')].filter(e => e.offsetParent || e.getClientRects().length).map(e => { const b = e.getBoundingClientRect(), c = getComputedStyle(e); return { id: ((e.getAttribute('src') || '').match(/icons\/(\w+)/) || [])[1] || 'line', w: Math.round(b.width), h: Math.round(b.height), bd: c.borderTopStyle + c.borderTopColor, ok: e.tagName !== 'IMG' || e.naturalWidth > 0 }; }), root);
+  const grab = root => p.evaluate(root => [...document.querySelectorAll(root + ' .v934-ic')].filter(e => e.offsetParent || e.getClientRects().length).map(e => { const b = e.getBoundingClientRect(), c = getComputedStyle(e); return { id: ((e.getAttribute('src') || '').match(/icons\/(\w+)|v936\/(nav-\w+)/) || []).slice(1).find(Boolean) || 'line', w: Math.round(b.width), h: Math.round(b.height), bd: c.borderTopStyle + c.borderTopColor, ok: e.tagName !== 'IMG' || e.naturalWidth > 0 }; }), root);
   const ok = (l, ids) => { assert.deepEqual(l.map(x => x.id), ids); for (const x of l) assert.ok(x.w >= 28 && x.h >= 28 && x.w === x.h && x.ok && x.bd.startsWith('solid'), JSON.stringify(x)); };
   await p.waitForTimeout(300);
   ok(await grab('.v932-float'), ['wardrobe', 'ranking', 'chat']); ok(await grab('#btnTrain'), ['train']);
-  ok(await grab('.v7-lobby .v930-nav'), ['line', 'train', 'line', 'map', 'line', 'shop']);
+  ok(await grab('.v7-lobby .v930-nav'), ['nav-home', 'train', 'nav-player', 'map', 'nav-match', 'shop']);
   await p.evaluate(() => UI.v7Menu()); await p.waitForTimeout(500); ok(await grab('.v7-menu'), ['wardrobe', 'bond', 'chat', 'quest']); await p.evaluate(() => v7MenuClose());
   await p.evaluate(() => UI.go('player')); await p.waitForTimeout(300); ok(await grab('.v933-quick'), ['wardrobe', 'bond', 'chat', 'ranking']);
   await p.evaluate(() => { v7CloseAllScenes(); v7Open('train'); }); await p.waitForTimeout(300); ok(await grab('.v933-quick'), ['chat', 'train', 'quest', 'ranking']);

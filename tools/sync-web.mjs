@@ -23,6 +23,7 @@ export function syncWeb(outDir = path.join(ROOT, 'www')) {
   fs.mkdirSync(outDir, { recursive: true });
   fs.cpSync(path.join(ROOT, 'assets'), path.join(outDir, 'assets'), { recursive: true });
   fs.cpSync(path.join(ROOT, 'platform'), path.join(outDir, 'platform'), { recursive: true });
+  fs.copyFileSync(path.join(ROOT, 'manifest.webmanifest'), path.join(outDir, 'manifest.webmanifest'));
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   fs.writeFileSync(path.join(outDir, 'index.html'), injectPlatform(html));
   const count = (d) => fs.readdirSync(d, { withFileTypes: true }).reduce((n, e) => n + (e.isDirectory() ? count(path.join(d, e.name)) : 1), 0);

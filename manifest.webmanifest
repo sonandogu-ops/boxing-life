@@ -1,0 +1,18 @@
+{
+  "id": "./",
+  "name": "링 위의 계절",
+  "short_name": "링 위의 계절",
+  "description": "동네 체육관에서 챔피언까지, 한 사람의 복싱 인생",
+  "lang": "ko",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#24140a",
+  "background_color": "#2a1510",
+  "categories": ["games", "sports"],
+  "icons": [
+    { "src": "assets/v936/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/v936/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
