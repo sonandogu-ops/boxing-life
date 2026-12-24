@@ -2,7 +2,7 @@
    v9.33 — 프로필(아바타·프레임) · 인연 룰렛/도감 65명 · 참고 5종 게임플레이
    ① 프로필 2탭 + HUD 원형 프로필 실시간 반영
    ② 인연 룰렛(S2·A5·B10·C14·D18·E23·F28 / 50뽑 천장) · 도감
-   ③ 관장 면담(복싱 스타일 · 오늘 하루) ④ 능력치 막대·패시브 ⑤ 리듬 훈련
+   ③ 관장 면담(복싱 스타일 · 오늘 하루) ④ 능력치 막대·패시브 ⑤ 미트치기
    ⑥ 승급 심사 타임어택 ⑦ 지도 지역 요약 패널 ⑧ 코치·트레이너 자동 성장
    원칙: 메인 <script>·BOX96·localStorage 키는 그대로. 새 값은 S.v933 하나에만 모은다.
    데이터: V933DATA 는 tools/v933-embed.py 가 assets/v933/manifest.json 에서 그대로 뽑아 넣는다.
@@ -511,24 +511,12 @@
       { k: 'people', em: '🤝', nm: '사람', d: '고마운 사람을 만난다', fx: { hp: -4, motiv: 10, trust: 3 }, re: '링은 혼자 올라가도, 거기까지는 혼자 못 간다.' }
     ];
   }
-  V.dayCards = dayCards;
+  V.dayCards = dayCards; V.fxChips = fxChips;
   V.chat = [];
-  function talkHTML() {
-    var d = ck(), used = d.dayAt === num(S.months);
-    var who = gymTitle(), face = gymCoachImg();
-    function bub(m) { return m.me ? '<div class="v933-bub me">' + esc(m.t) + '</div>' : '<div class="v933-bub"><img src="' + face + '" alt=""><div><small>' + esc(who) + '</small><p>' + esc(m.t) + '</p></div></div>'; }
-    var log = [{ t: S.injury > 0 ? '다친 데는 좀 어떠냐. 무리하지 말고 앉아라.' : hp() < 35 ? '얼굴이 반쪽이다. 오늘은 좀 쉬는 게 어떠냐.' : '왔냐. 앉아라. 요즘 어떻게 싸우고 싶은지 들어 보자.' }].concat(V.chat.slice(-4));
-    return '<div class="v933 v933-talk"><div class="v933-chat" data-v933-chat="1">' + log.map(bub).join('') + '</div>' +
-      '<div class="v933-sec"><b>복싱 스타일</b><span>' + (d.style ? '언제든 바꿀 수 있어요' : '하나를 골라 주세요') + '</span></div><div class="v933-stys">' +
-      Object.keys(STY).map(function (k) {
-        var s = STY[k];
-        return '<button type="button" class="v933-sty' + (d.style === k ? ' on' : '') + '" data-v933-style="' + k + '" aria-pressed="' + (d.style === k) + '" onclick="V933.setStyle(\'' + k + '\')"><b>' + s.em + ' ' + s.nm + '</b><small>' + s.d + '</small><span class="fx">' + (k === 'sw' ? '<i class="up">모든 능력치 ▲1</i>' : fxChips(s.fx)) + '</span></button>';
-      }).join('') + '</div>' +
-      '<div class="v933-sec"><b>오늘 하루</b><span>' + (used ? '이번 달은 골랐어요' : '한 달에 한 번 · AP를 쓰지 않아요') + '</span></div><div class="v933-days">' +
-      dayCards().map(function (c) {
-        return '<button type="button" class="v933-day' + (used && d.dayK === c.k ? ' on' : '') + '" data-v933-day="' + c.k + '" onclick="V933.pickDay(\'' + c.k + '\')"' + (used || (c.k === 'train' && (S.injury > 0 || hp() < 15)) ? ' disabled' : '') + '><span class="em">' + c.em + '</span><b>' + c.nm + '</b><small>' + c.d + '</small><span class="fx">' + fxChips(c.fx) + '</span></button>';
-      }).join('') + '</div></div>';
-  }
+  /* 첫 인사 + 최근 대화 4줄. 화면은 tools/v934.js 의 V933.talkHTML 이 그린다 */
+  V.talkLog = function () {
+    return [{ t: S.injury > 0 ? '다친 데는 좀 어떠냐. 무리하지 말고 앉아라.' : hp() < 35 ? '얼굴이 반쪽이다. 오늘은 좀 쉬는 게 어떠냐.' : '왔냐. 앉아라. 요즘 어떻게 싸우고 싶은지 들어 보자.' }].concat(V.chat.slice(-4));
+  };
   function chatEnd() { var b = $('.v7-scene:not(.out) .v7-scene-body'); if (b) b.scrollTop = 0; }
   V.setStyle = function (k) {
     var d = ck(); if (!STY[k] || d.style === k) return false;
@@ -601,14 +589,16 @@
   V930U.setPTab = function () { V.abilOn = false; return _setPTab.apply(this, arguments); };
 
   /* ======================================================================
-     3-3. 리듬 훈련 (샌드백 2박자 / 줄넘기 1박자) — 터치 · 마우스 · 키보드
+     3-3. 미트치기 — 박자 판정 · 보상 엔진. 화면(V933.mittView)은 tools/v934.js 가 맡는다
+     손: 0 왼손 잽(F) · 1 오른손 스트레이트(J) · 2 가드/회피(SPACE)
      ====================================================================== */
   var RH = {
-    bag: { nm: '샌드백', em: '🥊', lanes: 2, main: 'pow', sub: 'tec', btn: ['왼손', '오른손'], key: ['F', 'J'] },
-    rope: { nm: '줄넘기', em: '🪢', lanes: 1, main: 'spd', sub: 'sta', btn: ['뛰기'], key: ['Space'] }
+    bag: { nm: '원투 콤보', main: 'pow', sub: 'tec', seq: 'LRLRLG' + 'LRGLRG' + 'LRLGLR' + 'LRLRLR' },
+    rope: { nm: '가드 · 회피', main: 'spd', sub: 'sta', seq: 'GLGRGL' + 'GLRGGR' + 'GGLRGG' + 'LRGLRG' }
   };
-  var RN = 24, TRAVEL = 1300, PERFECT = 75, GOOD = 150, RHP = 8;
-  V.RH = { n: RN, perfect: PERFECT, good: GOOD };
+  var RN = 24, PERFECT = 75, GOOD = 150, RHP = 8;
+  V.RH = { n: RN, perfect: PERFECT, good: GOOD, hp: RHP, modes: RH };
+  V.rhPaid = rhPaid;
   function rhPaid() { return apLeft() >= 1 && !(S.injury > 0) && hp() >= 15; }
   V.rhGain = function (p, g, best) {
     var acc = (p + g * 0.6) / RN;
@@ -616,14 +606,7 @@
   };
   V.openRhythm = function () {
     if (!window.S || S.ended) return;
-    stopGames();
-    var b = ck().rhythm;
-    sheet('<h3>리듬 훈련</h3><p class="v933-note">내려오는 박자가 금색 선에 닿을 때 눌러요. 정확할수록 능력치가 더 올라요.</p><div class="v933-days two">' +
-      Object.keys(RH).map(function (k) {
-        var m = RH[k];
-        return '<button type="button" class="v933-day" data-v933-rh="' + k + '" onclick="V933.startRhythm(\'' + k + '\')"><span class="em">' + m.em + '</span><b>' + m.nm + '</b><small>' + statNm(m.main) + ' · ' + statNm(m.sub) + '</small><span class="fx"><i>최고 콤보 ' + num(b[k]) + '</i></span></button>';
-      }).join('') + '</div><p class="v933-note" data-v933-rhcost="1">' + (rhPaid() ? 'AP 1 · HP ' + RHP + '을 써요. 끝까지 해야 소모돼요.' : '지금은 연습만 할 수 있어요 (AP·HP가 모자라거나 부상 중). 능력치는 오르지 않아요.') + '</p>' +
-      '<button type="button" class="v933-btn wide" onclick="UI.closeSheet()">다음에 하기</button>', 'v933-rhs');
+    stopGames(); sheet(V.mittView.pick(), 'v933-rhs v934-dark');
   };
   var rh = null, tr = null;
   function stopGames() { if (rh) { rh.done = true; cancelAnimationFrame(rh.raf); rh = null; } if (tr) { tr.done = true; cancelAnimationFrame(tr.raf); tr = null; } }
@@ -632,63 +615,56 @@
   V.startRhythm = function (k) {
     var m = RH[k]; if (!m) return false;
     stopGames();
-    var at = 1700, notes = [], prev = 0;
-    for (var i = 0; i < RN; i++) {
-      var ln = m.lanes === 1 ? 0 : (i % 4 === 3 ? prev : (prev ? 0 : 1));   /* 원투원·원 — 네 번째는 같은 손 */
-      prev = ln; notes.push({ at: at, ln: ln, g: '' });
+    var at = 1700, notes = [], i;
+    for (i = 0; i < RN; i++) {
+      notes.push({ at: at, ln: 'LRG'.indexOf(m.seq.charAt(i)), g: '' });
       at += 600 - Math.min(150, i * 7);                                      /* 100 → 133 BPM 로 서서히 빨라진다 */
     }
-    sheet('<div class="v933-rh" data-mode="' + k + '"><div class="top"><b>' + m.em + ' ' + m.nm + ' 리듬</b><button type="button" class="q" onclick="V933.quitGame()">그만하기</button></div>' +
-      '<div class="lane" id="v933lane" data-lanes="' + m.lanes + '">' + (m.lanes === 2 ? '<i class="mid"></i>' : '') + '<i class="line"></i>' +
-      notes.map(function (n) { return '<span class="nt l' + n.ln + '">' + (m.lanes === 2 ? (n.ln ? '오' : '왼') : '발') + '</span>'; }).join('') +
-      '<div class="pop" id="v933pop"></div><div class="cb" id="v933cb"></div></div>' +
-      '<div class="prog"><em id="v933rp"></em></div>' +
-      '<div class="pads">' + m.btn.map(function (b, i) { return '<button type="button" class="pad p' + i + '" data-v933-pad="' + i + '">' + b + '<small>' + m.key[i] + '</small></button>'; }).join('') + '</div></div>', 'v933-game');
-    rh = { k: k, m: m, notes: notes, els: $$('#v933lane .nt'), t0: now(), i: 0, combo: 0, best: 0, done: false, raf: 0, paid: rhPaid(), hidden: 0 };
-    $$('.v933-rh .pad').forEach(function (p, i) { p.addEventListener('pointerdown', function (e) { e.preventDefault(); V.rhTap(i); }); });
-    $('#v933lane').addEventListener('pointerdown', function (e) {
-      e.preventDefault(); var r = this.getBoundingClientRect();
-      V.rhTap(m.lanes === 2 && e.clientX > r.left + r.width / 2 ? 1 : 0);
-    });
+    rh = { k: k, m: m, notes: notes, t0: now(), combo: 0, best: 0, done: false, raf: 0, paid: rhPaid(), held: 0 };
+    V.mittView.open(rh);
     rh.raf = requestAnimationFrame(rhLoop);
+    return true;
+  };
+  V.rhElapsed = function () { return rh ? (rh.held || now()) - rh.t0 : 0; };
+  /* 일시정지: 멈춘 동안의 시간은 박자에서 뺀다 */
+  V.rhPause = function (on) {
+    if (!rh || rh.done || !!rh.held === !!on) return false;
+    if (on) { rh.held = now(); cancelAnimationFrame(rh.raf); }
+    else { rh.t0 += now() - rh.held; rh.held = 0; rh.raf = requestAnimationFrame(rhLoop); }
+    V.mittView.pause(!!on);
     return true;
   };
   function rhJudge(n, g) {
     n.g = g;
     if (g === 'miss') rh.combo = 0; else { rh.combo++; if (rh.combo > rh.best) rh.best = rh.combo; }
-    var el = rh.els[rh.notes.indexOf(n)]; if (el) el.classList.add('gone', g);
-    var pop = $('#v933pop'); if (pop) { pop.className = 'pop'; void pop.offsetWidth; pop.className = 'pop on ' + g; pop.textContent = { perfect: 'PERFECT', good: 'GOOD', miss: 'MISS' }[g]; }
-    var cb = $('#v933cb'); if (cb) cb.textContent = rh.combo > 1 ? rh.combo + ' COMBO' : '';
-    var hit = rh.notes.filter(function (x) { return x.g; }).length, bar = $('#v933rp'); if (bar) bar.style.width = hit / RN * 100 + '%';
+    var hit = rh.notes.filter(function (x) { return x.g; }).length;
+    V.mittView.judge(rh, n, g, hit);
     sfx(g === 'perfect' ? 'heavy' : g === 'good' ? 'punch' : 'whoosh');
-    if (hit >= RN) setTimeout(rhEnd, 350);
+    if (hit >= RN) { var me = rh; setTimeout(function () { if (rh === me) rhEnd(); }, 350); }
   }
   V.rhTap = function (ln) {
-    if (!rh || rh.done) return;
+    if (!rh || rh.done || rh.held) return;
     var el = now() - rh.t0, best = null;
     rh.notes.forEach(function (n) { if (!n.g && Math.abs(n.at - el) <= 240 && (!best || Math.abs(n.at - el) < Math.abs(best.at - el))) best = n; });
-    var pad = $('.v933-rh .pad.p' + ln); if (pad) { pad.classList.add('hit'); setTimeout(function () { pad.classList.remove('hit'); }, 90); }
+    V.mittView.press(ln);
     if (!best) return;                                /* 박자가 없을 때 누른 것은 벌하지 않는다 */
     var df = Math.abs(best.at - el);
     rhJudge(best, best.ln !== ln ? 'miss' : df <= PERFECT ? 'perfect' : df <= GOOD ? 'good' : 'miss');
   };
   function rhLoop() {
     if (!rh || rh.done) return;
-    var lane = $('#v933lane'); if (!lane) { stopGames(); return; }
-    var el = now() - rh.t0, H = lane.clientHeight - 58;
-    rh.notes.forEach(function (n, i) {
-      var e = rh.els[i], dt = n.at - el; if (n.g) return;
-      if (dt < -GOOD) { rhJudge(n, 'miss'); return; }
-      e.style.opacity = dt > TRAVEL ? 0 : 1;
-      e.style.transform = 'translate(-50%,' + ((1 - dt / TRAVEL) * H).toFixed(1) + 'px)';
-    });
+    if (rh.held) return;
+    if (!V.mittView.alive()) { stopGames(); return; }
+    var el = now() - rh.t0;
+    rh.notes.forEach(function (n) { if (!n.g && n.at - el < -GOOD) rhJudge(n, 'miss'); });
+    V.mittView.frame(rh, el);
     if (rh) rh.raf = requestAnimationFrame(rhLoop);
   }
   function rhEnd() {
     if (!rh || rh.done) return;
     var g = rh, p = 0, o = 0; g.done = true; cancelAnimationFrame(g.raf);
     g.notes.forEach(function (n) { if (n.g === 'perfect') p++; else if (n.g === 'good') o++; });
-    rh = null;
+    rh = null; V.mittView.close(g);
     V.finishRhythm(g.k, p, o, g.best, g.paid && rhPaid());
   }
   V.finishRhythm = function (k, p, g, best, paid) {
@@ -707,10 +683,7 @@
     saveNow();
     V.lastRhythm = { k: k, perfect: p, good: g, miss: RN - p - g, best: best, acc: gn.acc, paid: !!paid, got: got };
     var rank = gn.acc >= 0.95 ? 'S' : gn.acc >= 0.8 ? 'A' : gn.acc >= 0.6 ? 'B' : gn.acc >= 0.35 ? 'C' : 'D';
-    sheet('<div class="v933-fin"><span class="rk" data-v933-rhrank="' + rank + '">' + rank + '</span><h3>정확도 ' + Math.round(gn.acc * 100) + '%</h3>' +
-      '<div class="v933-kv"><div><small>PERFECT</small><b>' + p + '</b></div><div><small>GOOD</small><b>' + g + '</b></div><div><small>MISS</small><b>' + (RN - p - g) + '</b></div><div><small>최고 콤보</small><b>' + best + '</b></div></div>' +
-      '<p class="gain">' + (paid ? got.join(' · ') + ' · HP -' + RHP : '연습이라 능력치는 그대로예요') + (newBest ? ' · 콤보 신기록' : '') + '</p></div>' +
-      '<div class="v933-row"><button type="button" class="v933-btn" onclick="V933.openRhythm()">한 번 더</button><button type="button" class="v933-btn hot" onclick="V933.closeResult()">확인</button></div>', 'v933-res');
+    sheet(V.mittView.result(V.lastRhythm, rank, newBest), 'v933-res v934-dark v934-res');
     sfx(gn.acc >= 0.8 ? 'level' : 'card');
     return V.lastRhythm;
   };
@@ -799,7 +772,7 @@
     if (ln < 0) return;
     e.preventDefault(); e.stopImmediatePropagation();
     if (e.repeat) return;
-    if (rh) { if (rh.m.lanes === 1) V.rhTap(0); else if (ln < 2) V.rhTap(ln); }
+    if (rh) V.rhTap(ln);
     else V.trTap();
   }, true);
   /* 앱을 잠깐 내렸다 와도 그동안의 시간은 세지 않는다 */
@@ -807,7 +780,7 @@
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) { hidAt = now(); return; }
     var gap = hidAt ? now() - hidAt : 0; hidAt = 0;
-    if (rh) rh.t0 += gap; if (tr) tr.t0 += gap;
+    if (rh && !rh.held) rh.t0 += gap; if (tr) tr.t0 += gap;
     try { V.settle(); } catch (e) { }
   });
 
@@ -953,7 +926,7 @@
   };
 
   [['v933prof', '프로필', 'PROFILE · 아바타 · 프레임', profileHTML], ['v933bond', '인연', 'BONDS · 룰렛 · 도감', bondHTML],
-   ['v933talk', '관장 면담', 'COACH · 스타일 · 오늘 하루', talkHTML], ['v933staff', '코치 영입', 'STAFF · 자동 성장', staffHTML]].forEach(function (s) {
+   ['v933talk', '관장 면담', 'COACH · 스타일 · 오늘 하루', function () { return V.talkHTML(); }], ['v933staff', '코치 영입', 'STAFF · 자동 성장', staffHTML]].forEach(function (s) {
     V7SCENES[s[0]] = { title: s[1], sub: s[2], html: s[3] };
   });
 
@@ -980,7 +953,7 @@
   var _train = window.v7TrainBody;
   window.v7TrainBody = function () {
     var h = _train.apply(this, arguments) || '';
-    var row = quick([['talk', 'openTalk', '💬', '관장 면담'], ['rhythm', 'openRhythm', '🥁', '리듬 훈련'], ['staff', 'openStaff', '📋', '코치 영입'], ['trial', 'openTrial', '🏅', '승급 심사']]);
+    var row = quick([['talk', 'openTalk', '💬', '관장 면담'], ['rhythm', 'openRhythm', '🥊', '미트치기'], ['staff', 'openStaff', '📋', '코치 영입'], ['trial', 'openTrial', '🏅', '승급 심사']]);
     var at = h.indexOf('<div class="v8-grid">');
     return at >= 0 ? h.slice(0, at) + row + h.slice(at) : row + h;
   };

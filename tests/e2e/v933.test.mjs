@@ -345,9 +345,9 @@ test('v9.33-12 선수 탭: 능력치 막대 5개와 활성/잠금 패시브가 �
   clean(g);
 });
 
-test('v9.33-13 리듬 훈련: 키보드·터치 판정, 콤보·정확도 보상, AP·HP 소모 / 조건이 안 되면 연습만', async (t) => {
+test('v9.33-13 미트치기(옛 리듬 훈련): 키보드·터치 판정, 콤보·정확도 보상, AP·HP 소모 / 조건이 안 되면 연습만', async (t) => {
   const g = await boot(t), p = g.page;
-  /* 키보드(F·J)로 앞 절반, 화면 버튼으로 뒤 절반을 박자에 맞춰 친다 */
+  /* 키보드(F·J·SPACE)로 앞 절반, 화면 버튼으로 뒤 절반을 박자에 맞춰 친다 */
   const play = (mode, auto) => p.evaluate(({ mode, auto }) => new Promise(res => {
     V933.lastRhythm = null; V933.startRhythm(mode);
     const loop = () => {
@@ -356,7 +356,7 @@ test('v9.33-13 리듬 훈련: 키보드·터치 판정, 콤보·정확도 보상
       const el = performance.now() - r.t0;
       if (auto) r.notes.forEach((n, i) => {
         if (n.g || el < n.at - 10) return;
-        if (i < 12) document.dispatchEvent(new KeyboardEvent('keydown', { code: mode === 'rope' ? 'Space' : n.ln ? 'KeyJ' : 'KeyF', bubbles: true, cancelable: true }));
+        if (i < 12) document.dispatchEvent(new KeyboardEvent('keydown', { code: ['KeyF', 'KeyJ', 'Space'][n.ln], bubbles: true, cancelable: true }));
         else document.querySelector('[data-v933-pad="' + n.ln + '"]').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }));
       });
       requestAnimationFrame(loop);

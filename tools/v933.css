@@ -153,15 +153,7 @@
 .v933-ten{display:grid; grid-template-columns:repeat(4,1fr); gap:10px 8px}
 
 /* ---------- 3-1. 관장 면담 ---------- */
-.v933-chat{display:flex; flex-direction:column; gap:9px; padding:12px; border-radius:16px; background:#e9d3a8; border:1.5px solid var(--line)}
-.v933-bub{display:flex; gap:8px; align-items:flex-start; max-width:90%}
-.v933-bub img{width:38px; height:38px; border-radius:12px; object-fit:cover; object-position:50% 15%; border:1.5px solid var(--w); flex:none; background:#f6e6cc}
-.v933-bub small{display:block; margin-bottom:3px; font-size:12px; color:#6b4d2e}
-.v933-bub p{margin:0; padding:8px 12px; border-radius:4px 14px 14px 14px; background:#fffaf0; font-size:14px; line-height:1.5; word-break:keep-all}
-.v933-bub.me{align-self:flex-end; padding:8px 12px; border-radius:14px 4px 14px 14px; background:#d9683a; color:#fff; font-size:14px; line-height:1.5}
-.v933-stys{display:grid; grid-template-columns:1fr 1fr; gap:8px}
 .v933 .v933-sty, .v933-day{padding:10px; border-radius:14px; border:2px solid var(--line); background:var(--pa); text-align:left; min-width:0}
-.v933-sty b{display:block; font-size:16px}
 .v933-sty small, .v933-day small{display:block; margin:3px 0 6px; font-size:12px; line-height:1.4; color:var(--sub); word-break:keep-all}
 .v933 .v933-sty.on, .v933-day.on{border-color:#d9683a; background:#fff1dc; box-shadow:0 0 0 1px #d9683a}
 .v933 .fx, .v933-sheet .fx{display:flex; flex-wrap:wrap; gap:3px 7px}
@@ -204,25 +196,10 @@
 .v933-game .top{display:flex; justify-content:space-between; align-items:center; font-size:18px; margin-bottom:9px}
 .v933-game .top span{font-family:var(--num); font-size:20px; font-weight:800; color:#b8431d}
 .v933-game .q{min-height:36px; padding:0 12px; border-radius:10px; border:1.5px solid var(--line); background:var(--pa); font-size:13px}
-.v933-game .lane{position:relative; height:min(400px,46dvh); border-radius:16px; overflow:hidden; border:3px solid var(--wd); background:linear-gradient(180deg,#4c321c,#7a5230)}
-.v933-game .mid{position:absolute; left:50%; top:0; bottom:0; border-left:2px dashed rgba(255,240,210,.25)}
-.v933-game .line{position:absolute; left:0; right:0; bottom:26px; height:5px; background:#f4c64e; box-shadow:0 0 14px #f4c64e}
-.v933-game .nt{position:absolute; left:50%; top:0; width:60px; height:60px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-family:var(--display); font-size:21px; color:#fff; background:radial-gradient(circle at 35% 30%,#f59a62,#c14a22); border:3px solid #ffe3b8; opacity:0; will-change:transform}
-.v933-game .lane[data-lanes="2"] .l0{left:25%} .v933-game .lane[data-lanes="2"] .l1{left:75%; background:radial-gradient(circle at 35% 30%,#7fb4e8,#2c68a4)}
-.v933-game .nt.gone{opacity:0 !important; transition:opacity .12s}
-.v933-game .pop{position:absolute; left:0; right:0; top:42%; text-align:center; font-family:var(--display); font-size:32px; opacity:0; pointer-events:none}
-.v933-game .pop.on{animation:v933up .5s ease-out}
-.v933-game .pop.perfect{color:#ffdf7a} .v933-game .pop.good{color:#bdf0c8} .v933-game .pop.miss{color:#ffb39c}
 @keyframes v933up{0%{opacity:1; transform:scale(1.25)} 60%{opacity:1} 100%{opacity:0; transform:translateY(-22px)}}
-.v933-game .cb{position:absolute; left:0; right:0; top:14px; text-align:center; font-family:var(--display); font-size:21px; color:#fff3d8; pointer-events:none}
 .v933-game .prog{height:9px; margin:10px 0; border-radius:6px; overflow:hidden; background:rgba(122,82,48,.22)}
 .v933-game .prog em{display:block; height:100%; width:0; background:linear-gradient(90deg,#f0b25a,#d9683a)}
 .v933-game .prog.time em{background:linear-gradient(90deg,#cf4a2a,#7fae5a)}
-.v933-game .pads{display:flex; gap:10px}
-.v933-game .pad{flex:1; min-height:82px; border-radius:18px; border:2px solid #8f3d1b; background:linear-gradient(180deg,#ee8a52,#cf5c2f); color:#fff; font-family:var(--display) !important; font-size:21px; box-shadow:0 5px 0 #8f3d1b}
-.v933-game .pad.p1{background:linear-gradient(180deg,#5d9ad4,#2c68a4); border-color:#17426d; box-shadow:0 5px 0 #17426d}
-.v933-game .pad small{display:block; font-size:12px; font-family:var(--num); opacity:.85}
-.v933-game .pad.hit{transform:translateY(4px); box-shadow:none}
 .v933-game .bag{position:relative; display:block; width:100%; height:min(400px,46dvh); border-radius:18px; border:3px solid var(--wd); background:radial-gradient(circle at 50% 40%,#a5764a,#4c321c); overflow:hidden; touch-action:none}
 .v933-game .bag .rope{position:absolute; left:50%; top:0; width:6px; height:64px; margin-left:-3px; background:#e8d2a4}
 .v933-game .bag .body{position:absolute; left:50%; top:60px; width:128px; height:min(230px,28dvh); margin-left:-64px; border-radius:36px; transform-origin:50% -60px; transition:transform .07s; background:linear-gradient(90deg,#8f2f1c,#d25a37 45%,#8f2f1c); border:3px solid #4a160a; display:flex; align-items:center; justify-content:center; font-size:60px}
