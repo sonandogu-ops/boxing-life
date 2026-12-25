@@ -82,6 +82,7 @@ test('v9.37-4 월세: 살림표와 같은 금액이 한 번만 빠진다 · 체�
   const r0 = await p.evaluate(() => { closeSheet(); S.money = 3e6; S.fatigue = 50; return v93Ledger().expense; });
   const free = await month(p); assert.equal(free.step, 1); assert.equal(free.d, free.net); assert.equal(free.expense, r0, '부모님 집은 월세가 없다');
   await p.evaluate(() => { S.money = 3e6; V937.open(); V937.ask(1, 'local'); });
+  await p.waitForTimeout(700);                          /* 화면이 열린 직후의 연타 방지 잠금(0.28초)이 풀린 뒤 누른다 */
   await p.click('[data-v937-sign="1"]'); await p.waitForTimeout(900);
   const s = await p.evaluate(() => { closeSheet(); G2.queue = []; return { house: S.house, k: S.contract, ind: S.independent, money: S.money, rent: HOUSES[1].rentMoney, h: S.v937.home }; });
   assert.deepEqual([s.house, s.k, s.ind, s.money, s.rent, s.h.own], [1, '월세', true, 3e6, 25 * M, 1]);

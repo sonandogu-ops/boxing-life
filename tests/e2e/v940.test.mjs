@@ -102,12 +102,16 @@ test('② 방향은 옷·피부·상대가 바뀌어도 같고, 이펙트는 맞
       const f = await fist(p, 'fme'); assert.ok(f.tip > f.foot + 30, o + ' ' + JSON.stringify(f)); await p.waitForTimeout(380);
     }
     assert.match((await fist(p, 'fopp')).src, /rival-b/);
-    const at = async () => p.evaluate(() => { const h = document.querySelector('.v940-hit'); return { on: h.dataset.on, x: parseFloat(h.style.left), me: parseFloat(document.querySelector('#fme').style.getPropertyValue('--v940x')), op: parseFloat(document.querySelector('#fopp').style.getPropertyValue('--v940x')), face: [...document.querySelectorAll('.v940-rig')].map(r => r.dataset.face) }; });
-    await near(p); await p.evaluate(() => { V96.api.punch('jab'); }); await p.waitForFunction(() => document.querySelector('.v940-hit')?.dataset.on === 'op' && document.querySelector('#fopp .v940-rig').dataset.act === 'hurt', null, { polling: 'raf' });
-    let a = await at(); assert.ok(Math.abs(a.x - a.op) < Math.abs(a.x - a.me), '상대 쪽 별'); assert.equal(a.face[1], 'hurt', '눈 질끈');
+    /* 맞은 순간의 상태를 같은 프레임에서 한꺼번에 읽는다 (표정은 0.3초 남짓이라 따로 읽으면 이미 풀려 있을 수 있다) */
+    const at = async (who, id) => (await p.waitForFunction(([who, id]) => {
+      const h = document.querySelector('.v940-hit'), x = i => parseFloat(document.querySelector(i).style.getPropertyValue('--v940x'));
+      if (h?.dataset.on !== who || document.querySelector(id + ' .v940-rig').dataset.act !== 'hurt') return null;
+      return { x: parseFloat(h.style.left), me: x('#fme'), op: x('#fopp'), face: [...document.querySelectorAll('.v940-rig')].map(r => r.dataset.face) };
+    }, [who, id], { polling: 'raf' })).jsonValue();
+    await near(p); await p.evaluate(() => { V96.api.punch('jab'); });
+    let a = await at('op', '#fopp'); assert.ok(Math.abs(a.x - a.op) < Math.abs(a.x - a.me), '상대 쪽 별'); assert.equal(a.face[1], 'hurt', '눈 질끈');
     await p.waitForTimeout(500); await near(p); await opThrow(p, '잽');
-    await p.waitForFunction(() => document.querySelector('.v940-hit')?.dataset.on === 'me' && document.querySelector('#fme .v940-rig').dataset.act === 'hurt', null, { polling: 'raf' });
-    a = await at(); assert.ok(Math.abs(a.x - a.me) < Math.abs(a.x - a.op), '내 쪽 별'); assert.equal(a.face[0], 'hurt');
+    a = await at('me', '#fme'); assert.ok(Math.abs(a.x - a.me) < Math.abs(a.x - a.op), '내 쪽 별'); assert.equal(a.face[0], 'hurt');
   });
 });
 
