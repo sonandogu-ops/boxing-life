@@ -134,10 +134,10 @@
   function onboardHTML(c) {
     var p = pickState();
     return '<section class="v938-ob" data-v938-ob="1">' +
-      '<div class="v938-id"><span class="v938-face"><img id="v938face" src="' + avSrc(p.av || p.show) + '" alt="고른 얼굴"></span><div class="tx"><label for="nameInput">이름이나 별명 <small>' + NAME_MAX + '자까지</small></label>' +
+      '<div class="v938-id"><span class="v938-face"><img id="v938face" src="' + avSrc(p.av || p.show) + '" alt="고른 프로필"></span><div class="tx"><label for="nameInput">이름이나 별명 <small>' + NAME_MAX + '자까지</small></label>' +
       '<div class="v938-nm"><input id="nameInput" value="' + esc(V.cleanName(c.name) || '김도윤') + '" maxlength="' + NAME_MAX + '" autocomplete="off" oninput="V938.nameHint()" aria-describedby="v938err">' +
       '<button type="button" class="v938-dice" data-v938-dice="1" onclick="V938.dice()">랜덤</button></div><p id="v938err" class="v938-err" role="alert"></p></div></div>' +
-      '<h4>얼굴</h4><div class="v938-avs" role="radiogroup" aria-label="얼굴">' + AVS.map(function (a) {
+      '<div class="v938-hd"><h4>프로필</h4><button type="button" class="v938-cus" data-v938-custom="1" onclick="V938.openLook()"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19l1-4L16.500 4.500l3 3L9 18z"/><path d="M14.500 6.500l3 3"/></svg>커스텀</span></button></div><div class="v938-avs" role="radiogroup" aria-label="프로필">' + AVS.map(function (a) {
         var on = a.id === (p.av || p.show);
         return '<button type="button" role="radio" aria-checked="' + on + '" aria-label="' + esc(a.name) + '" class="' + (on ? 'on' : '') + '" data-v938-av="' + a.id + '" onclick="V938.pickAvatar(\'' + a.id + '\')"><img src="' + avSrc(a.id) + '" alt=""></button>';
       }).join('') + '</div>' +
@@ -164,8 +164,28 @@
     else if (i) i.value = n;
     return n;
   }
+  /* 커스텀 — 원래 있던 외형 편집기(헤어 · 눈매 · 피부톤 · 체격)를 만들기 화면 위에 띄운다.
+     아래 화면은 다시 그리지 않으므로 적던 이름 · 고른 프로필 · 방식 · 출생지가 그대로 남는다 */
+  var lookWas = null;
+  V.openLook = function () {
+    var c = window.G2 && G2.create, i = $('#nameInput'); if (!c || !$('.v938-ob')) return false;
+    if (i) c.name = V.cleanName(i.value) || c.name;
+    /* 지난 인생의 외형을 함께 고치지 않게 베껴 쓴다 */
+    c.look = Object.assign({}, c.look || defaultLook()); c.body = Object.assign({}, c.body || { height: 172, weight: 56, cls: 1 });
+    lookWas = { look: Object.assign({}, c.look), body: Object.assign({}, c.body) };
+    OV.innerHTML = '<div class="overlay dark5 v933-ov"><div class="sheet v933-sheet v938-sheet v938-look"><h3>커스텀</h3><div class="v938-lookin">' + lookEditorHTML() + '</div>' +
+      '<div class="v938-lookbt"><button type="button" class="v933-btn big" data-v938-look="cancel" onclick="V938.closeLook(false)">되돌리기</button><button type="button" class="v933-btn hot big" data-v938-look="ok" onclick="V938.closeLook(true)">이 모습으로</button></div></div></div>';
+    sfx('card');
+    return true;
+  };
+  V.closeLook = function (keep) {
+    var c = window.G2 && G2.create;
+    if (!keep && c && lookWas) { c.look = lookWas.look; c.body = lookWas.body; }
+    lookWas = null; closeSheet(); sfx('tap');
+  };
   var _rc = window.renderCreate;
   window.renderCreate = function () {
+    var ed = $('.v938-lookin'); if (ed && window.G2 && G2.create && $('.v938-ob')) { ed.innerHTML = lookEditorHTML(); return; }
     var r = _rc.apply(this, arguments);
     safely('onboard', function () {
       var c = window.G2 && G2.create, page = $('#app .hub-page'); if (!c || !page || c.step !== 0) return;
@@ -182,7 +202,7 @@
     if ($('#nameInput') && !readName()) return;
     return _sn.apply(this, arguments);
   };
-  /* 새 인생이 막 만들어졌을 때 한 번 — 고른 얼굴 · 방식 · 출발 지역을 옮겨 적는다 */
+  /* 새 인생이 막 만들어졌을 때 한 번 — 고른 프로필 · 방식 · 출발 지역을 옮겨 적는다 */
   var _gym = UI.pickGym;
   UI.pickGym = function () {
     var was = window.S, p = G2.create && G2.create.v938, r = _gym.apply(this, arguments);
@@ -201,7 +221,7 @@
   V.openName = function () {
     if (!window.S || S.ended) return;
     OV.innerHTML = '<div class="overlay dark5 v933-ov"><div class="sheet v933-sheet v938-sheet"><h3>이름 바꾸기</h3><div class="v938-nm"><input id="nameInput" value="' + esc(S.name) + '" maxlength="' + NAME_MAX + '" autocomplete="off" oninput="V938.nameHint()">' +
-      '<button type="button" class="v938-dice" onclick="V938.dice()">랜덤</button></div><p id="v938err" class="v938-err" role="alert"></p><p class="v938-note">앞으로의 이야기에서 이 이름으로 불려요. 얼굴은 프로필에서 바꿀 수 있어요.</p>' +
+      '<button type="button" class="v938-dice" onclick="V938.dice()">랜덤</button></div><p id="v938err" class="v938-err" role="alert"></p><p class="v938-note">앞으로의 이야기에서 이 이름으로 불려요. 프로필 사진은 프로필 메뉴에서 바꿀 수 있어요.</p>' +
       '<button type="button" class="v933-btn hot big" data-v938-rename="1" onclick="V938.rename()">이 이름으로</button><button type="button" class="v933-btn big" onclick="closeSheet()">그만두기</button></div></div>';
     sfx('card');
   };

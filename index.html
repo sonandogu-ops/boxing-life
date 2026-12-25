@@ -39836,6 +39836,17 @@ body:has(.v938-birth), body:has(.v938-page){background:#1a0e07 !important}
 .v938-nm input:focus{outline:2px solid #e8784a; outline-offset:1px}
 .v938-dice{flex:none; height:46px; padding:0 13px; border-radius:11px; border:1px solid #a97c49; background:linear-gradient(180deg,#5b3d25,#3a2414); color:#ffe9c8; font-family:var(--body); font-weight:700; font-size:13.5px}
 .v938-err{min-height:16px; margin:4px 0 0; font-size:12px; font-weight:700; color:#b3361a}
+.v938-hd{display:flex; align-items:center; justify-content:space-between; height:23px; margin:10px 0 7px} .v938-ob .v938-hd h4{margin:0}
+.v938-cus{flex:none; height:44px; padding:0; border:0; background:none; cursor:pointer; -webkit-tap-highlight-color:transparent}
+.v938-cus span{display:flex; align-items:center; gap:5px; height:30px; padding:0 13px 0 10px; border-radius:99px; border:1px solid #a97c49; background:linear-gradient(180deg,#5b3d25,#3a2414); color:#ffe9c8; font-family:var(--body); font-weight:700; font-size:13.5px}
+.v938-cus svg{width:15px; height:15px; fill:none; stroke:#ffd889; stroke-width:2; stroke-linecap:round; stroke-linejoin:round} .v938-cus:active span{transform:scale(.96)}
+.v938-look .look-hero, .v938-look .pcard{margin:0; border:1px solid rgba(122,82,48,.4) !important; background:linear-gradient(180deg,#fffaf0,#f5e4c6) !important; color:#3f3125}
+.v938-look .look-hero{padding:14px 12px 10px} .v938-look .look-hero .polaroid{width:148px} .v938-look .look-hero .polaroid .ph{height:170px}
+.v938-look .look-hint, .v938-look .pcard .muted{color:#7a5b3b !important; font-size:11.5px} .v938-look .pcard{margin-top:9px} .v938-look .pcard-h b{color:#5a3517} .v938-look .pcard-h span{color:#9a7a55}
+.v938-look .look-row{grid-template-columns:56px 44px 1fr 44px; padding:2px 0; border-color:rgba(122,82,48,.25)} .v938-look .look-row .lk{font-size:13px; color:#7a5632} .v938-look .look-row .lv{font-size:14px; color:#3f3125}
+.v938-look .look-arrow{display:grid; place-items:center; width:44px; height:44px; border-radius:12px; background:linear-gradient(180deg,#fff8ea,#eed7b4); border-color:rgba(122,82,48,.5); color:#5a3d20}
+.v938-look .v938-lookin ~ *:not(.v938-lookbt), .v938-look .v938-lookin > *:not(.look-hero):not(.pcard), .v938-look [data-v932-lookprev], .v938-look .v932-lookprev{display:none !important}
+.v938-lookbt{display:grid; grid-template-columns:1fr 1.5fr; gap:8px; align-items:stretch; margin-top:10px} .v938-look .v938-lookbt .v933-btn{margin:0 !important; height:52px}
 .v938-ob h4{margin:10px 0 7px; font-family:var(--display); font-weight:400; font-size:16px; color:#5a3517}
 .v938-avs{display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:6px}
 .v938-avs button{padding:2px; border-radius:12px; border:2px solid transparent; background:rgba(169,124,73,.28); aspect-ratio:1}
@@ -40044,10 +40055,10 @@ body:has(.v938-birth), body:has(.v938-page){background:#1a0e07 !important}
   function onboardHTML(c) {
     var p = pickState();
     return '<section class="v938-ob" data-v938-ob="1">' +
-      '<div class="v938-id"><span class="v938-face"><img id="v938face" src="' + avSrc(p.av || p.show) + '" alt="고른 얼굴"></span><div class="tx"><label for="nameInput">이름이나 별명 <small>' + NAME_MAX + '자까지</small></label>' +
+      '<div class="v938-id"><span class="v938-face"><img id="v938face" src="' + avSrc(p.av || p.show) + '" alt="고른 프로필"></span><div class="tx"><label for="nameInput">이름이나 별명 <small>' + NAME_MAX + '자까지</small></label>' +
       '<div class="v938-nm"><input id="nameInput" value="' + esc(V.cleanName(c.name) || '김도윤') + '" maxlength="' + NAME_MAX + '" autocomplete="off" oninput="V938.nameHint()" aria-describedby="v938err">' +
       '<button type="button" class="v938-dice" data-v938-dice="1" onclick="V938.dice()">랜덤</button></div><p id="v938err" class="v938-err" role="alert"></p></div></div>' +
-      '<h4>얼굴</h4><div class="v938-avs" role="radiogroup" aria-label="얼굴">' + AVS.map(function (a) {
+      '<div class="v938-hd"><h4>프로필</h4><button type="button" class="v938-cus" data-v938-custom="1" onclick="V938.openLook()"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19l1-4L16.500 4.500l3 3L9 18z"/><path d="M14.500 6.500l3 3"/></svg>커스텀</span></button></div><div class="v938-avs" role="radiogroup" aria-label="프로필">' + AVS.map(function (a) {
         var on = a.id === (p.av || p.show);
         return '<button type="button" role="radio" aria-checked="' + on + '" aria-label="' + esc(a.name) + '" class="' + (on ? 'on' : '') + '" data-v938-av="' + a.id + '" onclick="V938.pickAvatar(\'' + a.id + '\')"><img src="' + avSrc(a.id) + '" alt=""></button>';
       }).join('') + '</div>' +
@@ -40074,8 +40085,28 @@ body:has(.v938-birth), body:has(.v938-page){background:#1a0e07 !important}
     else if (i) i.value = n;
     return n;
   }
+  /* 커스텀 — 원래 있던 외형 편집기(헤어 · 눈매 · 피부톤 · 체격)를 만들기 화면 위에 띄운다.
+     아래 화면은 다시 그리지 않으므로 적던 이름 · 고른 프로필 · 방식 · 출생지가 그대로 남는다 */
+  var lookWas = null;
+  V.openLook = function () {
+    var c = window.G2 && G2.create, i = $('#nameInput'); if (!c || !$('.v938-ob')) return false;
+    if (i) c.name = V.cleanName(i.value) || c.name;
+    /* 지난 인생의 외형을 함께 고치지 않게 베껴 쓴다 */
+    c.look = Object.assign({}, c.look || defaultLook()); c.body = Object.assign({}, c.body || { height: 172, weight: 56, cls: 1 });
+    lookWas = { look: Object.assign({}, c.look), body: Object.assign({}, c.body) };
+    OV.innerHTML = '<div class="overlay dark5 v933-ov"><div class="sheet v933-sheet v938-sheet v938-look"><h3>커스텀</h3><div class="v938-lookin">' + lookEditorHTML() + '</div>' +
+      '<div class="v938-lookbt"><button type="button" class="v933-btn big" data-v938-look="cancel" onclick="V938.closeLook(false)">되돌리기</button><button type="button" class="v933-btn hot big" data-v938-look="ok" onclick="V938.closeLook(true)">이 모습으로</button></div></div></div>';
+    sfx('card');
+    return true;
+  };
+  V.closeLook = function (keep) {
+    var c = window.G2 && G2.create;
+    if (!keep && c && lookWas) { c.look = lookWas.look; c.body = lookWas.body; }
+    lookWas = null; closeSheet(); sfx('tap');
+  };
   var _rc = window.renderCreate;
   window.renderCreate = function () {
+    var ed = $('.v938-lookin'); if (ed && window.G2 && G2.create && $('.v938-ob')) { ed.innerHTML = lookEditorHTML(); return; }
     var r = _rc.apply(this, arguments);
     safely('onboard', function () {
       var c = window.G2 && G2.create, page = $('#app .hub-page'); if (!c || !page || c.step !== 0) return;
@@ -40092,7 +40123,7 @@ body:has(.v938-birth), body:has(.v938-page){background:#1a0e07 !important}
     if ($('#nameInput') && !readName()) return;
     return _sn.apply(this, arguments);
   };
-  /* 새 인생이 막 만들어졌을 때 한 번 — 고른 얼굴 · 방식 · 출발 지역을 옮겨 적는다 */
+  /* 새 인생이 막 만들어졌을 때 한 번 — 고른 프로필 · 방식 · 출발 지역을 옮겨 적는다 */
   var _gym = UI.pickGym;
   UI.pickGym = function () {
     var was = window.S, p = G2.create && G2.create.v938, r = _gym.apply(this, arguments);
@@ -40111,7 +40142,7 @@ body:has(.v938-birth), body:has(.v938-page){background:#1a0e07 !important}
   V.openName = function () {
     if (!window.S || S.ended) return;
     OV.innerHTML = '<div class="overlay dark5 v933-ov"><div class="sheet v933-sheet v938-sheet"><h3>이름 바꾸기</h3><div class="v938-nm"><input id="nameInput" value="' + esc(S.name) + '" maxlength="' + NAME_MAX + '" autocomplete="off" oninput="V938.nameHint()">' +
-      '<button type="button" class="v938-dice" onclick="V938.dice()">랜덤</button></div><p id="v938err" class="v938-err" role="alert"></p><p class="v938-note">앞으로의 이야기에서 이 이름으로 불려요. 얼굴은 프로필에서 바꿀 수 있어요.</p>' +
+      '<button type="button" class="v938-dice" onclick="V938.dice()">랜덤</button></div><p id="v938err" class="v938-err" role="alert"></p><p class="v938-note">앞으로의 이야기에서 이 이름으로 불려요. 프로필 사진은 프로필 메뉴에서 바꿀 수 있어요.</p>' +
       '<button type="button" class="v933-btn hot big" data-v938-rename="1" onclick="V938.rename()">이 이름으로</button><button type="button" class="v933-btn big" onclick="closeSheet()">그만두기</button></div></div>';
     sfx('card');
   };
@@ -40662,6 +40693,914 @@ body:has(.v938-birth), body:has(.v938-page){background:#1a0e07 !important}
 })();
 </script>
 <!-- V938E -->
+
+<!-- V940S -->
+<style id="v940css">
+/* ============================================================================
+   v9.40 — 시합 화면 새 단장 · 선수 XP 레벨업 · 미니게임 1장 가이드
+   ① 시합: 경기장 한 장 배경 + 나무 상단 바 1줄 + 선수 둘 + 나무 조작판. 앞을 가리는 것은 없다
+   ② Lv.UP 팝업 · 로비 XP 바 · 프로필 칭호   ③ 가이드 카드와 "?" 버튼
+   ========================================================================== */
+:root{--v940-wood:#24140a; --v940-gold:#ffd889; --v940-brass:#c9964a}
+
+/* ---------------------------------------------------------------- 1. 시합 — 판 */
+.arena.v96-fight.v940{position:fixed; inset:0; z-index:20; overflow:hidden; padding:0 !important; margin:0; max-width:none; color:#fff4df;
+  background:#120b06 url(assets/v940/arena-bg-v940.webp) center/cover no-repeat !important}
+/* 세로 화면에서는 배경을 살짝 줄여 위에 붙인다 — 조작판에 가려 있던 매트가 드러나 발 디딜 바닥이 넓어진다 */
+@media (max-aspect-ratio:3/5){.arena.v96-fight.v940{background-size:max(100vw,50.6dvh) auto !important; background-position:center top !important}}
+.arena.v940 .arena-inner{position:relative; display:flex; flex-direction:column; gap:0; width:100%; max-width:none; height:100%; margin:0; padding:0}
+.arena.v940 .arena-top, .arena.v940 #hpwrap, .arena.v940 #mlog, .arena.v940 .roundbanner{display:none !important}
+/* 옛 링(단색 띠 · 앞줄 로프 · 굵은 기둥)과 그 위에 떠 있던 표시들 */
+.arena.v940 .stage > .crowd, .arena.v940 .stage > .ring, .arena.v940 .stage > .canvas, .arena.v940 .stage > .roundbadge, .arena.v940 .stage > .vs,
+.arena.v940 .stage > .v98-spot, .arena.v940 .stage > .v98-vig, .arena.v940 .stage > .v96-clock, .arena.v940 .stage .v922-arc,
+.arena.v940 .stage .v931-cpop, .arena.v940 .stage .v99-word, .arena.v940 .stage .v8-hit{display:none !important}
+.arena.v96-fight.v940 .stage{position:relative; inset:auto; flex:1 1 0; width:100%; height:auto; min-height:0; margin:0; border:0; border-radius:0;
+  overflow:visible; background:none; box-shadow:none; z-index:1}
+.arena.v940 .stage:before, .arena.v940 .stage:after{display:none !important}
+
+/* ---------------------------------------------------------------- 1-1. 상단 바 */
+.v940-hud{position:relative; z-index:30; flex:none; padding:calc(7px + env(safe-area-inset-top)) 14px 0; border-bottom:2px solid var(--v940-brass); border-radius:0 0 18px 18px;
+  background:repeating-linear-gradient(90deg,rgba(255,214,150,.035) 0 1px,transparent 1px 9px), linear-gradient(180deg,#24160c 0%,#3a2311 58%,#24140a 100%);
+  box-shadow:0 10px 22px -12px #000, inset 0 -1px 0 rgba(255,226,170,.4)}
+.v940-hud .in{display:grid; grid-template-columns:minmax(0,1fr) 68px minmax(0,1fr); gap:6px; max-width:640px; margin:0 auto}
+.v940-hud .s{min-width:0}
+.v940-hud .n{display:flex; align-items:baseline; gap:6px; height:22px; white-space:nowrap}
+.v940-hud .s.op .n{flex-direction:row-reverse}
+.v940-hud .n b{overflow:hidden; text-overflow:ellipsis; font-family:var(--body); font-weight:800; font-size:15px; line-height:22px; color:#fff6e4; text-shadow:0 1px 2px #000}
+.v940-hud .n em{flex:none; font-style:normal; font-size:10.5px; color:#d9b27a}
+.v940-hud .hp, .v940-hud .st{position:relative; overflow:hidden; border-radius:99px; background:#0d0704}
+.v940-hud .hp{height:12px; border:1px solid rgba(255,226,170,.22)}
+.v940-hud .st{height:3px; margin-top:4px}
+.v940-hud .hp i, .v940-hud .st i{position:absolute; top:0; bottom:0; left:0; width:100%; border-radius:99px; transition:width .18s ease-out}
+.v940-hud .op .hp i, .v940-hud .op .st i{left:auto; right:0}
+.v940-hud .me .hp i{background:linear-gradient(180deg,#d8f37c 0%,#8fd13c 45%,#4f9a22 100%)}
+.v940-hud .me .hp i.low{background:linear-gradient(180deg,#ffe08a,#f0a02c 45%,#c26a12)}
+.v940-hud .op .hp i{background:linear-gradient(180deg,#ff9d86 0%,#ee5a46 45%,#b92f22 100%)}
+.v940-hud .me .st i{background:linear-gradient(90deg,#3f8fe8,#7fc6ff)}
+.v940-hud .op .st i{background:linear-gradient(90deg,#7fe6cf,#2fb39a)}
+.v940-hud .c{display:flex; flex-direction:column; align-items:center}
+.v940-hud .c b{display:grid; place-items:center; width:66px; height:36px; border:1.5px solid var(--v940-brass); border-radius:12px; background:linear-gradient(180deg,#120a05,#2a190c);
+  font-family:var(--display); font-weight:400; font-size:23px; line-height:1; color:#ffd46a; font-variant-numeric:tabular-nums; box-shadow:0 0 0 1px #0a0502, inset 0 1px 0 rgba(255,226,170,.25)}
+.v940-hud .c b.low{color:#ff8a66}
+.v940-hud .c span{margin-top:2px; font-family:var(--display); font-weight:400; font-size:12px; line-height:13px; letter-spacing:.06em; color:#ffc862}
+/* 누르는 자리는 44px, 보이는 알약은 22px */
+.v940-hud .pl{position:relative; display:flex; justify-content:center; gap:4px; height:30px; margin-top:-1px}
+.v940-hud .pl > button{position:relative; height:44px; margin-top:-7px; padding:0 4px; border:0; background:none; color:#e9d3ac; font-family:var(--body); font-weight:800; cursor:pointer; -webkit-tap-highlight-color:transparent}
+.v940-hud .pl > button > span{display:flex; align-items:center; justify-content:center; gap:5px; height:22px; min-width:58px; padding:0 9px; border:1px solid rgba(217,178,122,.55); border-radius:99px; background:rgba(20,11,5,.72); font-size:10.5px; letter-spacing:.03em}
+.v940-hud .au i{width:6px; height:6px; border-radius:50%; background:#7d6a52}
+.v940-hud .au.on > span{border-color:#7fb54a; background:rgba(38,62,18,.82); color:#c9f08a}
+.v940-hud .au.on i{background:#a6f04e; box-shadow:0 0 6px #a6f04e}
+.v940-hud .sk svg{width:9px; height:9px; fill:currentColor}
+.v940-hud .pl > .v940-q{position:absolute; right:-8px; top:0}
+
+/* ---------------------------------------------------------------- 1-2. 선수 — 둘 다 '오른쪽을 보는' 자리에서 그리고, 상대 칸만 통째로 뒤집는다 */
+.arena.v96-fight.v940 .stage .fighter{position:absolute; right:auto !important; top:auto; bottom:var(--v940b,16%); left:var(--v940x,31%) !important;
+  width:var(--v940w,200px); height:var(--v940h,290px); max-width:none; max-height:none; margin:0; transition:none; z-index:4; filter:none}
+.arena.v96-fight.v940 .stage #fme{transform:translateX(-50%) !important}
+.arena.v96-fight.v940 .stage #fopp{left:var(--v940x,69%) !important; transform:translateX(-50%) scaleX(-1) !important; z-index:3}
+.arena.v940 .stage .fighter.hit940{z-index:3} .arena.v940 .stage .fighter.atk940{z-index:5}
+.arena.v940 .stage .fighter-in{position:absolute; inset:0; width:100%; height:100%; margin:0; animation:none !important; transform:none !important}
+.arena.v940 .stage .fighter .rig.art{position:absolute; inset:0 auto auto -12.5%; width:125%; height:100%; margin:0; transform-origin:50% 98%}
+.arena.v940 .stage .fighter .art-anim{position:absolute; inset:0; width:100%; height:100%; transform-origin:50% 98%}
+.arena.v940 .stage .fighter .rig.art:not(.act-ko) .art-anim{animation:none !important; transform:none !important}
+.arena.v940 .stage .fighter .art-shadow{display:none !important}
+.arena.v940 .stage .fighter .art-anim.v940-on > *:not(.v940-rig){visibility:hidden !important}
+/* 옛 그림이 그대로 보이는 순간(새 그림을 아직 못 읽었을 때)에도 주먹은 상대 쪽으로 */
+.arena.v96-fight.v940 .stage #fme .v932-rig .v932-fig{transform:none; animation:none !important}
+.arena.v96-fight.v940 .stage #fme .v932-rig[data-v932-pose="jab"] .v932-fig, .arena.v96-fight.v940 .stage #fme .v932-rig[data-v932-pose="cross"] .v932-fig,
+.arena.v96-fight.v940 .stage #fme .v932-rig[data-v932-pose="weave"]:not([data-v932-outfit="t2"]) .v932-fig{transform:scaleX(-1)}
+
+.v940-rig{position:absolute; inset:0; pointer-events:none}
+.v940-rig .sh{position:absolute; left:3%; right:3%; bottom:-3.2%; height:10%; border-radius:50%; background:radial-gradient(closest-side,rgba(6,8,16,.7),rgba(6,8,16,.36) 55%,transparent)}
+.v940-rig .bd{position:absolute; inset:0; transform-origin:50% 97%; will-change:transform}
+.v940-rig .lay{position:absolute; inset:0; visibility:hidden}
+.v940-rig .lay.f{transform:scaleX(-1)}
+.v940-rig .lay img{position:absolute; inset:0; display:block; width:100%; height:100%; max-width:none; filter:none; animation:none}
+.v940-rig .lay img.ht{visibility:hidden}
+.v940-rig[data-pose="guard"] .lay[data-p="guard"], .v940-rig[data-pose="jab"] .lay[data-p="jab"],
+.v940-rig[data-pose="cross"] .lay[data-p="cross"], .v940-rig[data-pose="weave"] .lay[data-p="weave"]{visibility:visible}
+.v940-rig[data-face="hurt"][data-pose="guard"] .lay[data-p="guard"] img.ht{visibility:visible}
+.v940-rig .tr{position:absolute; left:0; top:0; width:100%; height:100%; overflow:visible; opacity:0}
+.v940-rig .tr .u, .v940-rig .tr .h{display:none}
+.v940-rig .sw{position:absolute; left:14%; top:6%; width:34%; height:22%; overflow:visible; opacity:0}
+
+.v940-rig[data-act="idle"] .bd{animation:v940idle 1.5s ease-in-out infinite}
+.v940-rig[data-act="wind"] .bd{transform:translate(-6%,.6%) rotate(-5deg); transition:transform .1s ease-out}
+.v940-rig[data-act="block"] .bd{transform:translate(-3%,1.2%) rotate(-3deg) scale(.98,.97); transition:transform .08s ease-out}
+.v940-rig[data-act="jab"] .bd{animation:v940jab .27s cubic-bezier(.2,.9,.3,1) both}
+.v940-rig[data-act="hook"] .bd{animation:v940hook .4s cubic-bezier(.2,.9,.3,1) both}
+.v940-rig[data-act="upper"] .bd{animation:v940upper .46s cubic-bezier(.2,.9,.3,1) both}
+.v940-rig[data-act="weave"] .bd{animation:v940weave .34s ease-out both}
+.v940-rig[data-act="hurt"] .bd{animation:v940hurt .42s cubic-bezier(.2,.8,.3,1) both}
+.v940-rig[data-act="stun"] .bd{animation:v940stun .62s ease-in-out infinite}
+.v940-rig[data-act="win"] .bd{animation:v940win .7s ease-in-out infinite}
+.v940-rig[data-act="jab"] .tr, .v940-rig[data-act="hook"] .tr, .v940-rig[data-act="upper"] .tr{animation:v940tr .26s ease-out both}
+.v940-rig[data-act="hook"] .tr .h, .v940-rig[data-act="upper"] .tr .u{display:block}
+.v940-rig[data-act="hurt"] .sw, .v940-rig[data-act="stun"] .sw{animation:v940sw .5s ease-out both}
+@keyframes v940idle{0%,100%{transform:none} 50%{transform:translate(.8%,.9%) scale(1.012,.984)}}
+@keyframes v940jab{0%{transform:translate(-4%,0) rotate(-1deg)} 28%{transform:translate(6%,-1%) rotate(-7deg)} 62%{transform:translate(5%,-1%) rotate(-6deg)} 100%{transform:translate(0,0) rotate(-3deg)}}
+@keyframes v940hook{0%{transform:translate(-7%,1%) rotate(-9deg)} 26%{transform:translate(9%,0) rotate(-2deg) scale(1.03)} 60%{transform:translate(8%,0) rotate(-3deg) scale(1.02)} 100%{transform:translate(1%,0) rotate(-3deg)}}
+@keyframes v940upper{0%{transform:translate(-3%,4%) rotate(9deg) scale(1,.95)} 28%{transform:translate(27%,-5%) rotate(-17deg)} 64%{transform:translate(25%,-4%) rotate(-16deg)} 100%{transform:translate(3%,0) rotate(-5deg)}}
+@keyframes v940weave{0%{transform:none} 40%{transform:translate(-8%,2%) rotate(-5deg)} 100%{transform:translate(-4%,1%) rotate(-2deg)}}
+@keyframes v940hurt{0%{transform:none} 14%{transform:translate(-9%,0) rotate(-10deg)} 30%{transform:translate(-6%,1%) rotate(-5deg)} 46%{transform:translate(-9%,.5%) rotate(-8deg)} 64%{transform:translate(-6%,.5%) rotate(-5deg)} 100%{transform:translate(-2%,0) rotate(-2deg)}}
+@keyframes v940stun{0%,100%{transform:translate(-4%,1%) rotate(-6deg)} 50%{transform:translate(-1%,1%) rotate(3deg)}}
+@keyframes v940win{0%,100%{transform:none} 50%{transform:translateY(-3%)}}
+@keyframes v940tr{0%{opacity:0} 22%{opacity:.95} 100%{opacity:0}}
+@keyframes v940sw{0%{opacity:0; transform:none} 20%{opacity:1} 100%{opacity:0; transform:translate(-26%,-18%)}}
+
+/* 골든 임팩트 */
+.v940-hit{position:absolute; z-index:9; width:104px; height:104px; margin:-52px 0 0 -52px; pointer-events:none; opacity:0}
+.v940-hit svg{display:block; width:100%; height:100%; overflow:visible}
+.v940-hit.go{animation:v940hit .3s cubic-bezier(.15,.9,.3,1) both} .v940-hit.big.go{animation-duration:.4s}
+.v940-hit.sm{width:74px; height:74px; margin:-37px 0 0 -37px} .v940-hit.big{width:132px; height:132px; margin:-66px 0 0 -66px}
+/* 포즈마다 뻗은 글러브 끝 (그림 415x600 기준, 오른쪽을 보게 뒤집은 뒤) */
+.v940-rig .fist{position:absolute; left:92%; top:37%; width:2px; height:2px; margin:-1px; visibility:hidden}
+@keyframes v940hit{0%{opacity:0; transform:scale(.35) rotate(-14deg)} 20%{opacity:1; transform:scale(1.06) rotate(0)} 60%{opacity:1; transform:scale(1) rotate(3deg)} 100%{opacity:0; transform:scale(1.18) rotate(6deg)}}
+.arena.v940 .v96-warn{left:var(--v940ox,68%) !important; top:var(--v940wy,20%) !important; z-index:12; white-space:nowrap}
+.arena.v940 .stage .v98-aura{bottom:-5%}
+/* 번쩍임이 그림을 하얗게 덮지 않게 옅게 */
+.arena.v940 .stage .v98-flash{background:rgba(255,255,255,.6)} .arena.v940 .stage .v98-flash.gold{background:rgba(255,206,110,.55)}
+.arena.v940 .stage .v98-flash.blue{background:rgba(160,212,255,.6)} .arena.v940 .stage .v98-flash.red{background:rgba(255,80,60,.8)}
+
+/* ---------------------------------------------------------------- 1-3. 하단 조작판 */
+.arena.v96-fight.v940 #mact{position:relative; inset:auto; z-index:20; flex:none; width:100%; max-height:66%; overflow:hidden auto; margin:0; padding:0 0 env(safe-area-inset-bottom); pointer-events:auto; border-top:2px solid var(--v940-brass); border-radius:24px 24px 0 0;
+  background:repeating-linear-gradient(90deg,rgba(255,214,150,.04) 0 1px,transparent 1px 11px), linear-gradient(180deg,#4b2e17 0%,#2c1a0d 24%,#170d06 100%);
+  box-shadow:0 -12px 26px -14px #000, inset 0 1px 0 rgba(255,226,170,.42)}
+.arena.v940[data-v940-tray="free"] #mact{padding:12px 10px calc(12px + env(safe-area-inset-bottom))}
+.arena.v96-fight.v940 #mact .v96-panel{position:relative; inset:auto; width:100%; max-width:520px; margin:0 auto; padding:0; border:0; background:none !important; box-shadow:none}
+.arena.v940[data-v940-tray="pad"] #mact .v96-panel{height:236px}
+.arena.v940[data-v940-tray="pad"] #mact .v96-cap, .arena.v940 #mact .v922-chips, .arena.v940 #mact .v96-arrows, .arena.v940 #mact .v96-dpad, .arena.v940 #mact .v922-dodge{display:none !important}
+.arena.v96-fight.v940 #mact .v96-row{position:static; display:block}
+.arena.v96-fight.v940 #mact .v96-pad-l{position:absolute; left:20px; top:66px; right:auto; bottom:auto; width:116px; height:116px}
+.arena.v96-fight.v940 #mact .v96-stick{position:absolute; inset:0; display:block !important; width:116px; height:116px; border-radius:50%; touch-action:none; border:2.5px solid #e4b866;
+  background:radial-gradient(circle at 50% 42%,#33210f 0%,#190e06 62%,#0c0602 100%); box-shadow:0 0 0 1px #120904, 0 8px 18px -8px #000, inset 0 0 18px #000}
+.arena.v940 #mact .v96-stick:before{content:""; position:absolute; inset:14px; border:1px dashed rgba(228,184,102,.4); border-radius:50%}
+.v940-arr{position:absolute; width:0; height:0; border:5px solid transparent; pointer-events:none}
+.v940-arr.n{left:50%; top:1px; margin-left:-5px; border-bottom-color:#c9964a} .v940-arr.s{left:50%; bottom:1px; margin-left:-5px; border-top-color:#c9964a}
+.v940-arr.w{left:1px; top:50%; margin-top:-5px; border-right-color:#c9964a} .v940-arr.e{right:1px; top:50%; margin-top:-5px; border-left-color:#c9964a}
+.arena.v96-fight.v940 #mact .v96-knob{position:absolute; left:50%; top:50%; width:52px; height:52px; margin:-26px 0 0 -26px; border:0; border-radius:50%;
+  background:radial-gradient(circle at 36% 28%,#fff6d8 0%,#ffdc8c 26%,#d79c3e 68%,#8d5f1d 100%); box-shadow:0 5px 12px -3px #000, inset 0 -3px 6px rgba(92,54,10,.55), inset 0 0 0 1px rgba(255,244,212,.6)}
+.arena.v96-fight.v940 #mact .v96-pad-r{position:absolute; right:14px; top:12px; bottom:auto; left:auto; display:grid; grid-template-columns:62px 62px; grid-template-rows:44px 62px 62px; gap:9px; width:auto; height:auto; padding:0; margin:0}
+.arena.v96-fight.v940 #mact .v96-sp{display:block; grid-column:1 / 3; grid-row:1; width:100%; height:44px; opacity:1; background:none; border:0; box-shadow:none}
+.arena.v940 #mact .v96-sp:empty{display:none}
+.arena.v96-fight.v940 #mact .v96-spbtn{position:relative; display:block; width:100%; height:44px; margin:0; padding:0; border:0; border-radius:99px; background:none; box-shadow:none; animation:none; transform:none; font-size:0; opacity:1; overflow:visible; cursor:pointer}
+/* 필살 알약 — 어두운 바탕 위로 금빛이 게이지만큼 차오른다 */
+.arena.v940 #mact .v96-spbtn:before{content:"★ 필살"; white-space:nowrap; position:absolute; inset:5px 18px; display:grid; place-items:center; border-radius:99px; border:1px solid rgba(255,226,170,.55);
+  background:linear-gradient(90deg,#d99a35 0 var(--v940g,0%),#3b2410 var(--v940g,0%) 100%); color:#ffe9bd; font-family:var(--body); font-weight:900; font-size:14px; line-height:1; letter-spacing:.02em; text-shadow:0 1px 2px rgba(40,18,2,.8)}
+.arena.v940 #mact .v96-spbtn.on:before, .arena.v940 #mact .v96-spbtn.v922-fin:before{inset:4px 12px; border:1.5px solid #fff3cc; background:linear-gradient(180deg,#fff0ae 0%,#ffcf55 46%,#e79a24 100%); color:#4a2504; text-shadow:0 1px 0 rgba(255,250,220,.7);
+  box-shadow:0 0 0 3px rgba(255,204,92,.35), 0 0 20px 3px rgba(255,186,60,.75); animation:v940glow 1s ease-in-out infinite alternate}
+.arena.v940 #mact .v96-spbtn.v922-fin:before{content:"★ 필살 피니시"}
+@keyframes v940glow{from{box-shadow:0 0 0 2px rgba(255,204,92,.3),0 0 12px 1px rgba(255,186,60,.55)} to{box-shadow:0 0 0 4px rgba(255,204,92,.4),0 0 26px 5px rgba(255,186,60,.9)}}
+.arena.v96-fight.v940 #mact .v96-c{position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; width:62px; height:62px; margin:0; padding:0; border-radius:50%; overflow:hidden; touch-action:none; opacity:1; color:#fff;
+  border:1.5px solid #d8ab5c; box-shadow:0 0 0 1px #160b04, 0 7px 14px -6px #000, inset 0 -8px 14px rgba(0,0,0,.34)}
+.arena.v940 #mact .v96-c:after{content:""; position:absolute; left:9px; right:9px; top:4px; height:17px; border-radius:50%; background:linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,.06)); pointer-events:none}
+.arena.v96-fight.v940 #mact .v96-c.jab{grid-column:1; grid-row:2; background:radial-gradient(circle at 50% 30%,#5fc3c4,#23777f 72%,#155058)}
+.arena.v96-fight.v940 #mact .v96-c.hook{grid-column:2; grid-row:2; background:radial-gradient(circle at 50% 30%,#d9a350,#9a6520 72%,#6a4110)}
+.arena.v96-fight.v940 #mact .v96-c.up{grid-column:1; grid-row:3; background:radial-gradient(circle at 50% 30%,#a582cc,#654190 72%,#432866)}
+.arena.v96-fight.v940 #mact .v96-c.guard{grid-column:2; grid-row:3; background:radial-gradient(circle at 50% 30%,#6c9ada,#2f5796 72%,#1d3969)}
+.arena.v940 #mact .v96-c .ic{position:relative; z-index:1; display:block; width:18px; height:18px; margin:2px 0 0; color:#fff} .arena.v940 #mact .v96-c .ic svg{display:block; width:18px; height:18px; stroke:#fff; fill:none; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round}
+.arena.v96-fight.v940 #mact .v96-c b{position:relative; z-index:1; font-family:var(--body); font-weight:800; font-size:14px; line-height:17px; color:#fff; text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.arena.v96-fight.v940 #mact .v96-c.guard b{font-size:11px; letter-spacing:-.03em}
+.arena.v940 #mact .v96-c em{display:none}
+.arena.v96-fight.v940 #mact .v96-c.reach{border-color:#fff0c0; box-shadow:0 0 0 1px #160b04, 0 0 12px 1px rgba(255,214,130,.55), inset 0 -8px 14px rgba(0,0,0,.28)}
+.arena.v96-fight.v940 #mact .v96-c.cool{filter:saturate(.45) brightness(.72)} .arena.v96-fight.v940 #mact .v96-c:disabled{opacity:.62}
+.arena.v96-fight.v940 #mact .v96-c.on, .arena.v96-fight.v940 #mact .v96-c.hold, .arena.v96-fight.v940 #mact .v96-c:active{transform:scale(.94); filter:brightness(1.18)}
+.arena.v96-fight.v940 #mact .v96-c.just{box-shadow:0 0 0 3px #cfe6ff, 0 0 22px #8ec2ff}
+/* 배속은 조작판 왼쪽 위 작은 알약 */
+.arena.v96-fight.v940 #mact .v96-panel .v930-x2{position:absolute; left:20px; right:auto; top:9px; bottom:auto; display:inline-flex; align-items:center; justify-content:center; gap:3px; width:56px; height:44px; padding:0; border:0; background:none; box-shadow:none; transform:none; color:#e3c594; font-family:var(--body); font-size:11px; font-weight:800; letter-spacing:0}
+.arena.v940 #mact .v96-panel .v930-x2:before{content:""; position:absolute; inset:10px 2px; border:1px solid rgba(217,178,122,.5); border-radius:99px; background:rgba(12,6,2,.5); z-index:-1}
+.arena.v96-fight.v940 #mact .v96-panel .v930-x2.on{color:#3b1d05} .arena.v940 #mact .v96-panel .v930-x2.on:before{background:linear-gradient(180deg,#ffdc8c,#dc9a38); border-color:#ffefc4}
+.arena.v96-fight.v940 #mact .v96-panel .v930-x2 .tri{font-size:8px; color:inherit}
+.arena.v940[data-v940-tray="free"] #mact .v930-x2{display:none !important}
+/* 콤보 칩은 무대 밖(조작판 위 가운데) */
+.arena.v940 .v932-dock{position:relative; z-index:24; flex:none; height:0; margin:0; display:block}
+.arena.v940 .v932-dock .v931-combochip{position:absolute !important; left:86px !important; right:auto !important; top:13px !important; flex-direction:column; align-items:flex-start; gap:0; padding:3px 12px 4px; border-radius:14px; white-space:nowrap}
+.arena.v940 .v932-dock .v931-combochip b, .arena.v940 .v932-dock .v931-combochip.big b{font-size:14px; line-height:16px} .arena.v940 .v932-dock .v931-combochip span{padding:0; background:none; font-size:9px; line-height:11px}
+/* 첫 스파링 안내 — 상단 바 바로 아래 한 줄. AUTO 는 상단 바에 있으니 목표와 '그만'만 남긴다 */
+.arena.v940 .v914-tut{position:absolute; left:50%; right:auto; top:calc(94px + env(safe-area-inset-top)); z-index:14; display:flex; flex-direction:row-reverse; align-items:center; gap:8px; width:max-content; max-width:calc(100% - 20px); margin:0; padding:0 0 0 12px; transform:translateX(-50%); border:1px solid rgba(217,178,122,.55); border-radius:99px; background:rgba(26,14,6,.86); box-shadow:none}
+.arena.v940 .v914-tut .v914-auto{display:none} .arena.v940 .v914-tut .v914-tut-h > b, .arena.v940 .v914-tut .hk{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%)}
+.arena.v940 .v914-quit{min-width:48px; height:44px; padding:0 12px 0 6px; border:0; background:none; font-size:12px; letter-spacing:0; color:#ffd889}
+.arena.v940 .v921-tutgoal{margin:0; padding:0; border:0; background:none; font-size:12px; line-height:1.35; color:#fff0d6; box-shadow:none} .arena.v940 .v921-tutgoal.cue{color:#ffd76a; animation:none} .arena.v940 .v921-tutgoal.cue b{color:#ffd76a}
+/* 조작판이 아닌 화면(코너 · 종료)의 안내 글 */
+.arena.v940[data-v940-tray="free"] #mact .v96-panel{display:block; height:auto; min-height:0; overflow:visible}
+.arena.v940[data-v940-tray="free"] #mact .v96-cap{position:static; transform:none; display:block; height:auto; min-height:0; margin:0 0 10px; line-height:1.3; white-space:normal; overflow:visible; text-align:center; font-family:var(--display); font-size:22px; color:#ffe2a4 !important; background:none; border:0; box-shadow:none}
+.arena.v940 #mact .v96-panel > .big-btn{position:static; display:flex; width:100%; min-height:54px; margin:0; pointer-events:auto}
+
+.arena.v940 #mact .round-end{border:0; padding:0; background:none; box-shadow:none; color:#ffeccb}
+.arena.v940 #mact .re-k{font-size:10.5px; letter-spacing:0; color:#e3b767} .arena.v940 #mact .re-t{font-size:15px; font-weight:800; color:#fff6e4} .arena.v940 #mact .re-s{font-size:11px; color:#d9bd90}
+.arena.v940 #mact .v9-tac{min-height:62px; border:1px solid rgba(217,178,122,.55); background:linear-gradient(180deg,#6b4522,#3d2411); color:#fff0d2} .arena.v940 #mact .v9-tac small{color:#e2c391; font-size:9.5px}
+.arena.v940 #mact .v9-tac.on, .arena.v940 #mact .v9-tac.sel{border-color:#ffe3a0; background:linear-gradient(180deg,#a8742c,#6a4315)}
+.arena.v940 #mact .tg-pat{border-color:rgba(217,178,122,.4); background:rgba(14,7,2,.45)}
+
+.arena.v940 .stage [data-v931-zone]{white-space:nowrap}
+
+@media (max-height:640px){
+  .arena.v940[data-v940-tray="pad"] #mact .v96-panel{height:204px}
+  .arena.v96-fight.v940 #mact .v96-pad-r{grid-template-rows:44px 54px 54px; grid-template-columns:54px 54px; gap:7px 10px; top:7px}
+  .arena.v96-fight.v940 #mact .v96-c{width:54px; height:54px} .arena.v96-fight.v940 #mact .v96-pad-l{top:58px}
+}
+@media (max-height:480px){                                   /* 가로로 눕힌 폰: 조작판을 무대 위에 투명하게 얹는다 */
+  .arena.v96-fight.v940[data-v940-tray="pad"] #mact{position:absolute; left:0; right:0; bottom:0; border:0; background:none; box-shadow:none; pointer-events:none}
+  .arena.v940[data-v940-tray="pad"] #mact .v96-panel{max-width:none} .arena.v940[data-v940-tray="pad"] #mact button, .arena.v940[data-v940-tray="pad"] #mact .v96-stick{pointer-events:auto}
+}
+@media (hover:hover) and (pointer:fine) and (min-width:700px){                     /* PC: 버튼에 단축키를 함께 보여 준다 */
+  .arena.v940 #mact .v96-c em{position:relative; z-index:1; display:block; margin-top:-1px; font-size:8px; font-style:normal; line-height:9px; padding:0; background:none; border:0; color:#ffe7b4; opacity:.9}
+}
+
+/* ---------------------------------------------------------------- 2. XP — 로비 바 · 프로필 · Lv.UP */
+.v7-lobby .v7-me > .v940-xp{position:absolute; left:50px; bottom:-6px; display:flex; align-items:center; gap:4px; width:86px; height:9px; margin:0; pointer-events:none}
+.v940-xp b{flex:none; font-family:var(--body) !important; font-weight:800 !important; font-size:9px !important; line-height:9px !important; letter-spacing:-.02em; color:#ffe2a0 !important; text-shadow:0 1px 1px #2a1505 !important}
+.v940-xp i{position:relative; flex:1; height:4px !important; margin:0 !important; overflow:hidden; border-radius:99px; background:rgba(22,11,4,.75); box-shadow:0 0 0 1px rgba(255,216,137,.35)}
+.v940-xp i em{position:absolute; left:0; top:0; bottom:0; border-radius:99px; background:linear-gradient(90deg,#d99a35,#ffe39a); transition:width .5s ease-out}
+
+.v940-prof{margin:10px 0 2px; padding:12px 14px; border:1.5px solid var(--v940-brass); border-radius:16px; background:linear-gradient(180deg,#5d3a1c,#2b180b); color:#fff1d6}
+.v940-prof .r{display:flex; align-items:baseline; justify-content:space-between; gap:8px} .v940-prof .r b{font-family:var(--display); font-weight:400; font-size:21px; color:#ffe2a0} .v940-prof .r span{font-size:12px; color:#ecd0a0}
+.v940-prof .bar{height:7px; margin:7px 0 10px; overflow:hidden; border-radius:99px; background:#160b04} .v940-prof .bar i{display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,#d99a35,#ffe39a)}
+.v940-prof .ts{display:flex; flex-wrap:wrap; gap:6px} .v940-prof .ts span{padding:4px 10px; border-radius:99px; border:1px solid rgba(255,216,137,.6); background:linear-gradient(180deg,#8a5a1c,#55330f); font-size:12px; font-weight:700; color:#ffeabd}
+.v940-prof .ts span.no{border-style:dashed; border-color:rgba(255,216,137,.32); background:none; color:#c3a679; font-weight:400}
+
+.v940-lvup{position:fixed; inset:0; z-index:138; display:grid; place-items:center; padding:20px; background:radial-gradient(circle at 50% 42%,rgba(94,58,18,.72),rgba(10,5,2,.86) 70%); animation:v940fade .2s both}
+.v940-lvup .cd{position:relative; width:100%; max-width:320px; padding:30px 20px 18px; border:2px solid var(--v940-gold); border-radius:22px; text-align:center; background:linear-gradient(180deg,#6b431f,#2a170a); color:#fff4e0; box-shadow:0 0 0 3px #2a1508, 0 0 44px rgba(255,196,84,.55); animation:v940pop .42s cubic-bezier(.2,1.5,.4,1) both}
+.v940-lvup .rays{position:absolute; left:50%; top:62px; width:520px; height:520px; margin:-260px 0 0 -260px; pointer-events:none; opacity:.5; background:repeating-conic-gradient(rgba(255,214,120,.5) 0 7deg,transparent 7deg 18deg); -webkit-mask:radial-gradient(circle,#000 12%,transparent 66%); mask:radial-gradient(circle,#000 12%,transparent 66%); animation:v940spin 16s linear infinite}
+.v940-lvup .cd > *{position:relative}
+.v940-lvup h2{margin:0; font-family:var(--display); font-weight:400; font-size:46px; line-height:1; color:#ffd65e; text-shadow:0 3px 0 #7a4408, 0 0 22px rgba(255,200,84,.8)}
+.v940-lvup .lv{margin:8px 0 14px; font-size:16px; font-weight:800; color:#ffeccb} .v940-lvup .lv b{font-family:var(--display); font-weight:400; font-size:26px; color:#fff}
+.v940-lvup .gt{display:grid; grid-template-columns:1fr 1fr; gap:8px} .v940-lvup .gt div{padding:9px 6px; border-radius:13px; background:linear-gradient(170deg,#fff8ea,#f1deba); color:#4a2f14} .v940-lvup .gt small{display:block; font-size:11.5px; color:#8a6334} .v940-lvup .gt b{font-size:17px; font-weight:800}
+.v940-lvup .tt{margin-top:8px; padding:9px; border:1px dashed var(--v940-gold); border-radius:13px; font-size:12.5px; color:#ffe7b4} .v940-lvup .tt b{display:block; font-family:var(--display); font-weight:400; font-size:20px; color:#fff3cf}
+.v940-btn{display:block; min-height:48px; text-align:center; border:0; border-radius:14px; padding:0 14px; font-family:var(--body); font-weight:800; font-size:16px; cursor:pointer; background:linear-gradient(180deg,#ffe39a,#e2a03c); color:#432204; box-shadow:0 4px 0 #8a5716, inset 0 1px 0 #fff3cf}
+.v940-btn.gh{background:rgba(255,236,200,.1); color:#f1dcb6; box-shadow:inset 0 0 0 1px rgba(255,216,137,.4)}
+.v940-lvup .v940-btn{width:100%; margin-top:15px}
+@keyframes v940fade{from{opacity:0} to{opacity:1}} @keyframes v940pop{from{opacity:0; transform:scale(.7)} to{opacity:1; transform:none}} @keyframes v940spin{to{transform:rotate(360deg)}}
+
+/* ---------------------------------------------------------------- 3. 가이드 카드 · "?" */
+.v940-q{display:grid; place-items:center; flex:none; width:44px; height:44px; padding:0; border:0; background:none; cursor:pointer; -webkit-tap-highlight-color:transparent}
+.v940-q i{display:grid; place-items:center; width:26px; height:26px; border-radius:50%; border:1.5px solid #ffe3a6; background:linear-gradient(180deg,#8a5a26,#4a2a10); color:#ffe9b8; font-family:var(--body); font-style:normal; font-weight:900; font-size:15px; line-height:1; box-shadow:0 0 0 1px #2a1508, 0 3px 7px rgba(0,0,0,.45)}
+.v914mg-top .v940-q, .v93mg-top .v940-q, .v926tg-top .v940-q{margin:-8px -10px -8px -2px} .v933-tr .top .v940-q{margin:-10px -8px -10px 0}
+.v934-mitt .v940-q{position:absolute; right:6px; top:calc(87px + env(safe-area-inset-top)); z-index:6}
+.v940-g{position:fixed; inset:0; z-index:140; display:grid; place-items:center; padding:calc(16px + env(safe-area-inset-top)) 18px calc(16px + env(safe-area-inset-bottom)); overflow:auto; background:rgba(12,6,2,.74); animation:v940fade .16s both; touch-action:manipulation}
+.v940-g .cd{width:100%; max-width:348px; padding:0 14px 14px; border:2px solid var(--v940-brass); border-radius:22px; background:repeating-linear-gradient(90deg,rgba(255,214,150,.05) 0 1px,transparent 1px 10px), linear-gradient(180deg,#6a4220,#2a170a); box-shadow:0 0 0 3px #1c0e05, 0 22px 44px -12px #000, inset 0 1px 0 rgba(255,236,196,.5); animation:v940pop .26s cubic-bezier(.2,1.2,.4,1) both}
+.v940-g .k{width:max-content; margin:-1px auto 0; padding:4px 16px 5px; border-radius:0 0 12px 12px; background:linear-gradient(180deg,#e9bd68,#b67d2c); color:#3a1d05; font-size:11.5px; font-weight:800}
+.v940-g h3{margin:12px 0 11px; text-align:center; font-family:var(--display); font-weight:400; font-size:24px; line-height:1.18; color:#ffe7ac; word-break:keep-all}
+.v940-g ul{margin:0; padding:4px 12px; list-style:none; border-radius:15px; background:linear-gradient(170deg,#fff8ea,#f3e1c0); color:#43290f}
+.v940-g li{display:flex; align-items:center; gap:11px; padding:9px 0; font-size:14.5px; line-height:1.4; word-break:keep-all} .v940-g li + li{border-top:1px solid rgba(130,88,44,.2)}
+.v940-g li i{display:grid; place-items:center; flex:none; width:36px; height:36px; border-radius:11px; background:linear-gradient(180deg,#8a5a26,#4e2d11); box-shadow:inset 0 0 0 1px rgba(255,220,150,.5)} .v940-g li svg{width:21px; height:21px; fill:none; stroke:#ffe2a0; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round}
+.v940-g li b{color:#9a4a12; font-weight:800}
+.v940-g .tip{margin:10px 2px 13px; font-size:13px; line-height:1.45; text-align:center; color:#ffdf9c; word-break:keep-all; text-wrap:balance}
+.v940-g .bt{display:grid; grid-template-columns:1fr 1.6fr; gap:9px}
+body.v940-hold .v934-mitt .pz{visibility:hidden}
+
+@media (prefers-reduced-motion:reduce){
+  .v940-rig .bd, .v940-rig .tr, .v940-rig .sw, .v940-hit.go, .v940-lvup, .v940-lvup .cd, .v940-lvup .rays, .v940-g, .v940-g .cd, .arena.v940 #mact .v96-spbtn:before{animation:none !important}
+}
+</style>
+<script id="v940js">
+/* v9.40 — 시합 화면 · 선수 XP · 1장 가이드
+   ① 시합: 둘이 마주 보고, 주먹은 늘 상대 쪽으로. 판정 · 속도 · 저장은 원본 그대로 두고 그리는 층만 바꾼다
+   ② 선수 XP → 레벨업(SP · 장려금 · 칭호)   ③ 미니게임 첫 플레이 가이드 + "?" 다시 보기
+   모두 원본을 감싸기만 한다. 새 저장값은 S.v940 안에만. */
+(function () {
+  'use strict';
+  if (window.__v940 || !window.V96 || !window.V922 || !window.V932 || !window.V933 || !window.V938) return;
+  window.__v940 = true;
+
+  var V = window.V940 = { ver: '9.40.0' };
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function num(v) { v = +v; return isFinite(v) ? v : 0; }
+  function cl(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function warn(w, e) { if (window.console) console.warn('[v940] ' + w, e); }
+  function sfx(n) { try { SFX.play(n); } catch (e) { } }
+  function saveNow() { try { save(); } catch (e) { warn('save', e); } }
+  function safely(w, f) { try { return f(); } catch (e) { warn(w, e); } }
+  function html(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+  function css(e, k, v) { if (e['__' + k] !== v) { e['__' + k] = v; e.style.setProperty(k, v); } }
+  function text(e, v) { if (e && e.__t !== v) { e.__t = v; e.textContent = v; } }
+  function attr(e, k, v) { if (e.getAttribute(k) !== v) e.setAttribute(k, v); }
+  /* 가이드가 시계를 멈추는 동안에도 이 층은 진짜 시계로 돈다 */
+  var W = window, _raf = W.requestAnimationFrame, _st = W.setTimeout, _ct = W.clearTimeout, _pn = performance.now;
+  function real() { return _pn.call(performance); }
+  function later(f, ms) { return _st.call(W, f, ms); }
+
+  /* ======================================================================
+     0. 저장 — S.v940 = { v, xp, lv, paid, titles[], guides{}, ch }
+        paid: 보상을 이미 준 마지막 레벨(불러와도 두 번 주지 않는다) · ch: XP를 준 마지막 챕터
+     ====================================================================== */
+  function chapterNow() { try { return num(v93ChapterIdx()); } catch (e) { return 0; } }
+  function ck() {
+    var s = W.S; if (!s) return null;
+    var d = s.v940;
+    if (!d || typeof d !== 'object' || Array.isArray(d)) d = s.v940 = { v: 1, xp: 0, lv: 1, paid: 1, titles: [], guides: {}, ch: chapterNow() };
+    d.xp = Math.max(0, Math.floor(num(d.xp)));
+    d.paid = Math.max(1, Math.floor(num(d.paid)));
+    if (!Array.isArray(d.titles)) d.titles = [];
+    if (!d.guides || typeof d.guides !== 'object') d.guides = {};
+    d.ch = Math.max(0, num(d.ch));
+    d.lv = V.levelForXp(d.xp);
+    return d;
+  }
+  V.state = ck;
+
+  /* ======================================================================
+     1. 선수 XP — 수치는 여기 한 곳
+     ====================================================================== */
+  V.XP = {
+    train: { big: 30, succ: 20, fail: 10, perfect: 5 },      /* 훈련 결과별 · 미니훈련 PERFECT 덤 */
+    mitt: { base: 15, acc: 15 },                             /* 미트치기(AP 쓴 판만) = base + 정확도 × acc */
+    match: { win: 90, ko: 30, loss: 35, draw: 45, spar: 15 },
+    chapter: 80,
+    curve: { first: 60, step: 30, max: 99 },                 /* Lv.n → n+1 에 first + step × (n-1) */
+    reward: { sp: 1, per: 2000, min: 5000, max: 15000 }      /* 레벨마다 SP · 장려금 */
+  };
+  V.TITLES = { 5: '링의 새싹', 10: '강철 가드', 15: '필살의 달인', 20: '체육관의 간판', 25: '사각의 지배자', 30: '챔피언의 품격', 40: '살아 있는 전설', 50: '링 위의 계절' };
+  /* Lv.lv 에 닿는 데 드는 누적 XP */
+  V.xpForLevel = function (lv) { var c = V.XP.curve, n = Math.max(0, lv - 1); return c.first * n + c.step * n * (n - 1) / 2; };
+  V.levelForXp = function (xp) {
+    var lv = 1; xp = num(xp);
+    while (lv < V.XP.curve.max && xp >= V.xpForLevel(lv + 1)) lv++;
+    return lv;
+  };
+  V.rewardFor = function (lv) { var r = V.XP.reward; return { sp: r.sp, money: cl(lv * r.per, r.min, r.max), title: V.TITLES[lv] || '' }; };
+  V.progress = function () {
+    var d = ck(); if (!d) return null;
+    var a = V.xpForLevel(d.lv), b = V.xpForLevel(d.lv + 1);
+    return { lv: d.lv, xp: d.xp, into: d.xp - a, need: b - a, pct: d.lv >= V.XP.curve.max ? 100 : cl((d.xp - a) / (b - a) * 100, 0, 100) };
+  };
+  V.addXp = function (n, why) {
+    var d = ck(); n = Math.round(num(n)); if (!d || n <= 0) return 0;
+    d.xp += n; d.lv = V.levelForXp(d.xp);
+    V.last = { n: n, why: why || '' };
+    settle(d); saveNow(); lobbyBar();
+    return n;
+  };
+  var pop = null;                                                /* 아직 보여 주지 않은 레벨업(여러 단계면 한 장으로 묶는다) */
+  function settle(d) {
+    while (d.paid < d.lv) {
+      var lv = d.paid + 1, r = V.rewardFor(lv);
+      d.paid = lv;
+      S.money = num(S.money) + r.money;
+      if (V922.api && V922.api.grant) V922.api.grant(r.sp, '선수 Lv.' + lv);
+      if (r.title && d.titles.indexOf(r.title) < 0) d.titles.push(r.title);
+      if (!pop) pop = { from: lv - 1, sp: 0, money: 0, titles: [] };
+      pop.lv = lv; pop.sp += r.sp; pop.money += r.money; if (r.title) pop.titles.push(r.title);
+    }
+  }
+  function busy() {
+    var g = V933.games() || {};
+    return !!(V96.live || guide || (W.G2 && G2.view === 'match' && $('.arena.v940')) || g.rh || g.tr || $('.v93mg, .v914mg, .v926tg, #v7res.on, .v7-res.on, .v931-decide, #cine.on, .v938-cut'));
+  }
+  function showPop() {
+    if (!pop || busy() || $('.v940-lvup')) return;
+    var p = pop, at = real(), e = document.createElement('div'); pop = null;
+    e.className = 'v940-lvup'; e.setAttribute('data-v940-lvup', p.lv); e.setAttribute('role', 'dialog'); e.setAttribute('aria-label', '레벨 업');
+    e.innerHTML = '<div class="cd"><i class="rays"></i><h2>Lv.UP!</h2><p class="lv">Lv.' + p.from + ' → <b>Lv.' + p.lv + '</b></p>' +
+      '<div class="gt"><div><small>스킬 포인트</small><b>SP +' + p.sp + '</b></div><div><small>장려금</small><b>₩' + p.money.toLocaleString() + '</b></div></div>' +
+      p.titles.map(function (t) { return '<div class="tt">새 칭호를 얻었다<b>' + html(t) + '</b></div>'; }).join('') +
+      '<button type="button" class="v940-btn">좋아!</button></div>';
+    /* 결과를 연타하던 손가락이 팝업까지 넘기지 않게 0.6초 잠근다 */
+    e.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      if (real() - at < 600 || !(ev.target.closest('.v940-btn') || ev.target === e)) return;
+      e.remove(); sfx('tap');
+    });
+    document.body.appendChild(e); sfx('level');
+  }
+
+  /* 로비: 이름 · 등급 아래 남는 틈에만 얹는다(자리를 밀지 않는다) */
+  function lobbyBar() {
+    var me = $('.v7-lobby .v7-me'), p = me && V.progress(); if (!p) return;
+    var b = $('.v940-xp', me);
+    if (!b) {
+      b = document.createElement('span'); b.className = 'v940-xp'; b.innerHTML = '<b></b><i><em></em></i>'; me.appendChild(b);
+      var t = $('.v7-me-t', me); if (t) b.style.left = t.offsetLeft + 'px';
+    }
+    text($('b', b), 'Lv.' + p.lv);
+    $('em', b).style.width = p.pct.toFixed(1) + '%';
+    attr(b, 'title', '선수 XP ' + p.into + ' / ' + p.need); attr(b, 'data-v940-xp', p.lv + ':' + Math.round(p.pct));
+  }
+  function profileCard() {
+    var w = $('.v933-prof'), p = w && V.progress(); if (!p) return;
+    var e = $('.v940-prof', w), d = ck();
+    var h = '<div class="r"><b>선수 Lv.' + p.lv + '</b><span>XP ' + p.into + ' / ' + p.need + '</span></div><div class="bar"><i style="width:' + p.pct.toFixed(1) + '%"></i></div>' +
+      '<div class="ts">' + d.titles.map(function (t) { return '<span>' + html(t) + '</span>'; }).join('') + nextTitle(d.lv) + '</div>';
+    if (!e) {
+      e = document.createElement('div'); e.className = 'v940-prof';
+      var a = $('.v933-preview', w); if (a) a.insertAdjacentElement('afterend', e); else w.insertBefore(e, w.firstChild);
+    }
+    if (e.__h !== h) { e.__h = h; e.innerHTML = h; }
+  }
+  function nextTitle(lv) {
+    var k = Object.keys(V.TITLES).map(Number).filter(function (n) { return n > lv; })[0];
+    return k ? '<span class="no">Lv.' + k + ' · ' + html(V.TITLES[k]) + '</span>' : '';
+  }
+
+  /* 적립 — 훈련 · 미트 · 시합 · 챕터 */
+  var _sar = W.showActionResult;
+  W.showActionResult = function (res) {
+    safely('train', function () {
+      var t = res && !res.__v940 && (W.TRAININGS || {})[res.tid];
+      if (!t || !t.eff || !Object.keys(t.eff).length) return;
+      res.__v940 = 1;
+      var x = V.XP.train;
+      V.addXp((res.grade === 'big' ? x.big : res.grade === 'succ' ? x.succ : x.fail) + (res.game && res.game.trust >= 2 ? x.perfect : 0), '훈련');
+    });
+    return _sar.apply(this, arguments);
+  };
+  if (UI.showActionResult) UI.showActionResult = W.showActionResult;
+  var _fr = V933.finishRhythm;
+  V933.finishRhythm = function () {
+    var r = _fr.apply(this, arguments);
+    safely('mitt', function () { var l = V933.lastRhythm, x = V.XP.mitt; if (l && l.paid) V.addXp(x.base + x.acc * cl(num(l.acc), 0, 1), '미트치기'); });
+    return r;
+  };
+  var _fm = W.finishMatch;
+  W.finishMatch = function () {
+    safely('match', function () {
+      var m = W.M, x = V.XP.match; if (!m || m.__v940) return;
+      m.__v940 = 1;
+      V.addXp(m.tutorial ? x.spar : m.result === 'win' ? x.win + (m.method === 'KO' ? x.ko : 0) : m.result === 'loss' ? x.loss : x.draw, '시합');
+    });
+    return _fm.apply(this, arguments);
+  };
+  if (UI.finishMatch) UI.finishMatch = W.finishMatch;
+  function chapterXp() {
+    var d = ck(), c = d ? chapterNow() : 0; if (!d || c <= d.ch) return;
+    var n = c - d.ch; d.ch = c; V.addXp(n * V.XP.chapter, '챕터');
+  }
+
+  /* ======================================================================
+     2. 시합 — 선수 그림
+        원화마다 보는 방향이 다르다. 여기서 '오른쪽을 보는' 그림으로 맞춘 뒤 상대 칸만 CSS 로 통째로 뒤집으므로
+        내 주먹은 오른쪽(상대), 상대 주먹은 왼쪽(나)으로만 나간다
+     ====================================================================== */
+  var POSES = ['guard', 'jab', 'cross', 'weave'], ART = 'assets/v940/fight/';
+  /* 원화가 왼쪽을 보는 것 — 뒤집어 쓴다 (guard 는 모두 오른쪽) */
+  function facesLeft(outfit, pose) { return pose === 'jab' || pose === 'cross' || (pose === 'weave' && outfit !== 't2'); }
+  function layer(pose, flip, imgs) {
+    return '<div class="lay' + (flip ? ' f' : '') + '" data-p="' + pose + '">' + imgs.map(function (i) {
+      return '<img src="' + i[0] + '"' + (i[1] ? ' class="' + i[1] + '"' : '') + ' alt="" draggable="false">';
+    }).join('') + '</div>';
+  }
+  /* 내 선수도 상대도 같은 순서로 쌓는다: 몸 원화 → (옷) → 피격 표정. 표정은 눈 · 입만 덮고 턱선은 건드리지 않는다 */
+  function figure(base, hurt, left, wear) {
+    return POSES.map(function (p) {
+      var a = [[base(p), 'bs']];
+      if (wear) a.push([wear(p), 'wr']);
+      if (p === 'guard') a.push([ART + 'hurt-' + hurt + '.webp', 'ht']);
+      return layer(p, left(p), a);
+    }).join('');
+  }
+  function meLayers(o, tone) {
+    var own = !!V932.POSE_OUTFITS[o], b = own ? o : 't2';       /* 포즈 원화가 없는 의상은 같은 색 링 경기복을 덧입힌다 */
+    return figure(function (p) { return V932.DIR + p + '-' + b + '-' + tone + '.webp'; }, b + '-' + tone, function (p) { return facesLeft(b, p); },
+      own ? null : function (p) { return ART + 'wear-' + o + '-' + p + '.webp'; });
+  }
+  function opLayers(id) {
+    return figure(function (p) { return ART + id + '-' + p + '.webp'; }, id, function () { return true; });
+  }
+  var TRAIL = '<svg class="tr" viewBox="0 0 415 600" aria-hidden="true"><path class="s" d="M150 214 Q290 190 412 208 Q300 214 168 246Z" fill="#fff6d8"/><path class="s" d="M196 232 Q310 216 404 224 Q300 232 206 246Z" fill="#ffd36a"/>' +
+    '<path class="h" d="M-6 258 Q38 330 168 322 Q62 316 18 246Z" fill="#fff" opacity=".85"/><path class="u" d="M250 420 Q372 380 398 232 Q352 344 246 392Z" fill="#fff" opacity=".85"/></svg>' +
+    '<svg class="sw" viewBox="0 0 100 100" aria-hidden="true"><g fill="#d8f1ff" stroke="#4a7ea6" stroke-width="3"><path d="M20 34q-13-3-16-16 15 1 16 16z"/><path d="M42 18q-9-7-6-18 12 7 6 18z"/><path d="M14 66q-11 4-14-4 8-6 14 4z"/></g></svg>';
+  function dress(f, me) {
+    var an = $('.art-anim', f); if (!an) return null;
+    var rig = $('.rig.art', f), id, key;
+    if (me) key = (rig.getAttribute('data-v932-outfit') || 't1') + '|' + (rig.getAttribute('data-v932-tone') || 'md');
+    else {
+      id = String((W.M && M.rival && M.rival.img) || 'opp-a').replace(/^.*\//, '').replace(/\.\w+$/, '');
+      key = ['opp-a', 'rival-a', 'rival-b'].indexOf(id) >= 0 ? id : 'opp-a';
+    }
+    var r = $('.v940-rig', an);
+    if (r && r.__key === key) return r;
+    if (r) r.remove();
+    r = document.createElement('div'); r.className = 'v940-rig'; r.__key = key; r.setAttribute('data-pose', 'guard'); r.setAttribute('data-act', 'idle'); r.setAttribute('data-who', me ? 'me' : 'op');
+    r.innerHTML = '<i class="sh"></i><div class="bd">' + (me ? meLayers(key.split('|')[0], key.split('|')[1]) : opLayers(key)) + TRAIL + '<i class="fist"></i></div>';
+    an.appendChild(r);
+    var g = $('.lay[data-p="guard"] img', r), on = function () { an.classList.add('v940-on'); };
+    if (g.complete && g.naturalWidth) on(); else g.addEventListener('load', on);     /* 첫 장을 읽기 전엔 옛 그림을 둔다 */
+    return r;
+  }
+  function act(r, pose, a, face) {
+    attr(r, 'data-pose', pose); attr(r, 'data-face', face ? 'hurt' : '');
+    if (r.getAttribute('data-act') !== a) r.setAttribute('data-act', a);
+  }
+  function again(r) { var a = r.getAttribute('data-act'); r.setAttribute('data-act', ''); void r.offsetWidth; r.setAttribute('data-act', a); }
+
+  /* 상태 → 포즈 */
+  var F = { me: {}, op: {} };
+  function hurtOn(k, ms) { F[k].hurt = real() + ms; F[k].kick = 1; }
+  var ACT = { jab: ['jab', 'jab'], hook: ['cross', 'hook'], upper: ['cross', 'upper'], counter: ['cross', 'hook'] };
+  function pose(k, R) {
+    var x = F[k], t = real(), me = k === 'me', s = R && R[k];
+    if (M.finished && (M.result === 'win') !== me && M.method === 'KO') return ['guard', 'down', 1];
+    if (x.hurt > t) return ['guard', 'hurt', 1];
+    if (M.finished) return ['guard', M.result === (me ? 'win' : 'loss') ? 'win' : 'idle', 0];
+    if (s) {
+      if (s.stunT > R.w && !(me && s.punch)) return ['guard', 'stun', 1];
+      if (me) {
+        if (V96.duckOn || s.weaveT > R.w) return ['weave', 'weave', 0];
+        if (s.punch) return ACT[s.punch.cmd].concat(0);
+        if (s.guard) return ['guard', 'block', 0];
+      } else {
+        if (s.windup) { x.cmd = s.windup.cmd; x.end = s.windup.at + 0.2; if (s.windup.at - R.w > 0.11) return ['guard', 'wind', 0]; }
+        if (x.end > R.w && x.end - R.w < 0.34) return ACT[x.cmd].concat(0);
+        if (x.sway > t) return ['weave', 'weave', 0];
+        if (s.guardT > R.w) return ['guard', 'block', 0];
+        if (s.danger) return ['guard', 'wind', 0];
+      }
+    } else if (x.mv > t) return ACT[x.cmd].concat(0);
+    return ['guard', 'idle', 0];
+  }
+  V.pose = function () { return { me: pose('me', V96.R), op: pose('op', V96.R) }; };
+
+  /* 주먹 · 피격 신호 */
+  var _mv = W.v8Move;
+  W.v8Move = function (host, a, ms) {
+    var r = _mv.apply(this, arguments), x = F[host === 'fme' ? 'me' : 'op'];
+    if (ACT[a]) { if (!V96.R || !V96.live) { x.cmd = a; x.mv = real() + Math.max(260, num(ms)); } x.fresh = 1; }
+    return r;
+  };
+  var _ar = W.animateRig;
+  if (_ar) W.animateRig = function (host, a, ms) {
+    if (a === 'hurt' && host && (host.id === 'fme' || host.id === 'fopp')) hurtOn(host.id === 'fme' ? 'me' : 'op', Math.max(300, Math.min(520, num(ms) || 340)));
+    return _ar.apply(this, arguments);
+  };
+
+  /* 골든 임팩트 — 노란 별 한 장을 돌려쓴다. 불꽃 알갱이는 v9.8 캔버스가 이미 뿌리므로 더 얹지 않는다 */
+  function starPath(n, a, b) {
+    var d = '', i, r, t;
+    for (i = 0; i < n * 2; i++) { r = i % 2 ? b * (i % 4 === 1 ? 1 : 0.8) : a * (i % 4 ? 0.7 : 1); t = Math.PI * i / n - 0.35; d += (i ? 'L' : 'M') + (Math.cos(t) * r).toFixed(1) + ' ' + (Math.sin(t) * r).toFixed(1); }
+    return d + 'Z';
+  }
+  var STAR = '<svg viewBox="-100 -100 200 200" aria-hidden="true"><ellipse rx="50" ry="74" fill="none" stroke="#ffdf86" stroke-width="7" opacity=".85"/><path d="' + starPath(11, 98, 30) + '" fill="#ffb52e"/><path d="' + starPath(9, 70, 24) + '" fill="#ffe27a"/><path d="' + starPath(8, 40, 18) + '" fill="#fffbe6"/></svg>';
+  function contact(onOpp, kind) { try { return V98.api.contact(onOpp, kind === 'guard' ? 'guard' : 'hook'); } catch (e) { return null; } }
+  function impact(st, onOpp, kind, grade) {
+    var c = contact(onOpp, kind); if (!c) return;
+    var e = $('.v940-hit', st), big = grade === 'perfect' || kind === 'upper';
+    if (!e) { e = document.createElement('div'); e.className = 'v940-hit'; e.innerHTML = STAR; st.appendChild(e); }
+    e.className = 'v940-hit' + (big ? ' big' : kind === 'jab' ? ' sm' : ''); void e.offsetWidth;
+    e.style.left = c.x.toFixed(1) + 'px'; e.style.top = c.y.toFixed(1) + 'px'; e.setAttribute('data-on', onOpp ? 'op' : 'me');
+    e.classList.add('go');
+    e.__by = $((onOpp ? '#fme' : '#fopp') + ' .v940-rig', st); e.__till = real() + 150;
+  }
+  /* 별은 때린 글러브 끝에 붙는다 — 주먹이 뻗는 동안만 따라가고 그 뒤엔 그 자리에 남는다 */
+  function follow(st) {
+    var e = $('.v940-hit.go', st), r = e && e.__by; if (!r || e.__till < real()) return;
+    if (['jab', 'hook', 'upper'].indexOf(r.getAttribute('data-act')) < 0) return;
+    var b = $('.fist', r).getBoundingClientRect(), s = st.getBoundingClientRect(); if (!s.width) return;
+    e.style.left = (b.left + b.width / 2 - s.left).toFixed(1) + 'px'; e.style.top = (b.top + b.height / 2 - s.top).toFixed(1) + 'px';
+  }
+  /* v9.8 캔버스의 네모 조각 · 굵은 막대가 얼굴 위에서 깨진 픽셀처럼 보였다
+     → 이 화면의 캔버스에서만 둥근 알갱이 · 가는 선으로 그리고, 두 선수의 얼굴 위에는 그리지 않는다 */
+  var faces = [];
+  function soften(st) {
+    var c = $('.v98-fx', st), x = c && c.getContext('2d'); if (!x || x.__v940) return;
+    x.__v940 = 1;
+    var skip = false, line = x.lineTo;
+    var onFace = function (px, py) {
+      var m = x.getTransform(), d = c.width / (c.clientWidth || c.width) || 1, X = (m.a * px + m.c * py + m.e) / d, Y = (m.b * px + m.d * py + m.f) / d;
+      return faces.some(function (f) { var u = (X - f[0]) / f[2], v = (Y - f[1]) / f[3]; return u * u + v * v < 1; });
+    };
+    x.fillRect = function (a, b, w, h) {
+      var px = a + w / 2, py = b + h / 2; if (onFace(px, py)) return;
+      x.beginPath(); x.arc(px, py, Math.min(3, Math.max(1, Math.min(w, h) * 0.45)), 0, 6.2832); x.fill();
+    };
+    x.moveTo = function (a, b) { skip = onFace(a, b); if (!skip) { x.lineWidth = 1.6; x.lineCap = 'round'; CanvasRenderingContext2D.prototype.moveTo.call(x, a, b); } };
+    x.lineTo = function (a, b) { if (!skip && !onFace(a, b)) line.call(x, a, b); };
+  }
+  var _hit = W.v8Hit, onMeAt = -1e9;
+  W.v8Hit = function (st, x, y, kind, grade) {
+    var r = _hit.apply(this, arguments);
+    if (st && st.id === 'stage' && st.closest('.v940')) safely('impact', function () {
+      var onOpp = x >= 50;
+      if (!onOpp) onMeAt = real();
+      F[onOpp ? 'me' : 'op'].top = real() + 320;
+      if (kind !== 'guard') impact(st, onOpp, kind, grade);
+    });
+    return r;
+  };
+  /* v9.22 의 묵직한 타격 불꽃은 내가 맞았을 때도 상대 쪽에서 터졌다 → 맞은 쪽으로 옮긴다 */
+  if (W.V98 && V98.api) ['burst', 'ring'].forEach(function (k) {
+    var o = V98.api[k], fx = 0, fy = 0, t = -1;
+    V98.api[k] = function (x, y, p) {
+      var a = Array.prototype.slice.call(arguments);
+      if (real() - onMeAt < 40 && (k === 'ring' ? num(arguments[6]) === 5 && num(arguments[3]) >= 48 : p && p.pal === 'perfect' && p.speed === 430)) {
+        var c = contact(false, 'hook'); if (c) { a[0] = c.x; a[1] = c.y; if (k === 'burst') a[2] = Object.assign({}, p, { dir: -1 }); }
+      }
+      return o.apply(this, a);
+    };
+  });
+  /* v9.31 궤적 · 충격파는 고정 좌표에 그려 상대 펀치의 시작점이 뒤집혔다 → 기록은 남기고 좌표만 맞은 자리로 바로잡는다 */
+  if (W.V931) ['arc', 'shock', 'spark'].forEach(function (k) {
+    var o = V931[k]; if (typeof o !== 'function') return;
+    V931[k] = function (st, x, y) {
+      var a = Array.prototype.slice.call(arguments), off = V931.fxOff;
+      if (!st || !st.closest || !st.closest('.v940')) return o.apply(this, a);
+      if (k === 'arc') V931.fxOff = true;                       /* 궤적은 선수 그림에 붙은 잔상이 대신한다 */
+      else safely('fx', function () {
+        var c = contact(real() - onMeAt > 60, 'hook'), b = st.getBoundingClientRect();
+        if (c && b.width) { a[1] = c.x / b.width * 100; a[2] = c.y / b.height * 100; }
+      });
+      try { return o.apply(this, a); } finally { V931.fxOff = off; }
+    };
+  });
+  var _pt = W.popText;
+  W.popText = function (h, t) {
+    if (h && h.id === 'stage' && t === '휙!') F.op.sway = real() + 340;       /* 내 주먹이 빗나가면 상대가 몸을 뺀 것 */
+    return _pt.apply(this, arguments);
+  };
+
+  /* ---------------------------------------------------------------- 판 · 상단 바 */
+  var IC = {
+    jab: '<svg viewBox="0 0 24 24"><path d="M3 8h5M3 16h5M8 12h12M14 6l6 6-6 6"/></svg>',
+    hook: '<svg viewBox="0 0 24 24"><path d="M4 19c0-8 5-11 14-11M13 3l6 5-6 5"/></svg>',
+    upper: '<svg viewBox="0 0 24 24"><path d="M12 21V4M5 10.500 12 3.500l7 7"/></svg>',
+    guard: '<svg viewBox="0 0 24 24"><path d="M12 2.800 20 6v6c0 5-3.500 8-8 9.500C7.500 20 4 17 4 12V6zM8.500 11.800l2.700 2.700 4.600-5"/></svg>'
+  };
+  function hudHTML() {
+    function side(c, n, w, l) { return '<div class="s ' + c + '"><div class="n"><b>' + html(n) + '</b><em>' + num(w) + '승 ' + num(l) + '패</em></div><div class="hp"><i></i></div><div class="st"><i></i></div></div>'; }
+    var r = M.opp.rec || {};
+    return '<div class="v940-hud" id="v940hud"><div class="in">' + side('me', S.name, S.wins, S.losses) + '<div class="c"><b>0:40</b><span>R1</span></div>' + side('op', M.opp.name || '연습 상대', r.w, r.l) + '</div>' +
+      '<div class="pl"><button type="button" class="au" data-nosfx="1" onclick="UI.toggleAuto()"><span><i></i>AUTO</span></button>' +
+      '<button type="button" class="sk" data-nosfx="1" onclick="UI.skipRound()"><span><svg viewBox="0 0 10 10"><path d="M0 0l6 5-6 5zM7 0h2.500v10H7z"/></svg>스킵</span></button>' + qBtn('match') + '</div></div>';
+  }
+  var _shell = W.fighterShell;
+  W.fighterShell = function () {
+    var h = _shell.apply(this, arguments);
+    F = { me: {}, op: {} };
+    return safely('shell', function () {
+      return h.replace('<div class="arena"><div class="arena-inner">', '<div class="arena v940" data-v940-tray="pad"><div class="arena-inner">' + hudHTML());
+    }) || h;
+  };
+  var H = null;
+  function hud(a) {
+    var e = $('#v940hud', a); if (!e) return;
+    if (!H || H.e !== e) H = { e: e, mh: $('.me .hp i', e), ms: $('.me .st i', e), oh: $('.op .hp i', e), os: $('.op .st i', e), t: $('.c b', e), r: $('.c span', e), au: $('.au', e) };
+    var R = V96.R, x = V922.api.mv ? V922.api.mv() : null, left = R ? Math.ceil(Math.max(0, R.dur - R.t)) : (M.finished ? 0 : 40);
+    function w(i, v) { css(i, 'width', cl(num(v), 0, 100).toFixed(1) + '%'); }
+    w(H.mh, M.myHp); w(H.oh, M.oppHp); w(H.ms, M.stamina); w(H.os, x ? x.opStam : 100);
+    H.mh.classList.toggle('low', M.myHp < 30); H.t.classList.toggle('low', !!R && left <= 10);
+    if (R || !M.finished) text(H.t, '0:' + (left < 10 ? '0' : '') + left);
+    text(H.r, 'R' + cl(num(M.round) || 1, 1, 3));
+    var on = !!(S.flags && S.flags.auto); H.au.classList.toggle('on', on); attr(H.au, 'aria-pressed', String(on));
+  }
+  /* 조작판: 원본 버튼(누르는 처리 그대로)에 그림 · 이름만 갈아입힌다 */
+  function tray(a) {
+    var m = $('#mact', a); if (!m) return;
+    var row = $('.v96-row', m), g = $('.v96-c.guard', m);
+    attr(a, 'data-v940-tray', row ? 'pad' : 'free');
+    if (row && !row.__v940) {
+      row.__v940 = 1;
+      [['.jab', 'jab'], ['.hook', 'hook'], ['.up', 'upper'], ['.guard', 'guard']].forEach(function (x) { var i = $('.v96-c' + x[0] + ' .ic', row); if (i) i.innerHTML = IC[x[1]]; });
+      if (g) {
+        $('b', g).textContent = '가드/회피';
+        var at = 0;                                              /* 누르고 있으면 가드, 톡 치면 회피 */
+        g.addEventListener('pointerdown', function () { at = real(); });
+        g.addEventListener('pointerup', function () { if (at && real() - at < 190 && V96.live) V.dodge(); at = 0; });
+      }
+      var s = $('.v96-stick', row); if (s) s.insertAdjacentHTML('afterbegin', '<u class="v940-arr n"></u><u class="v940-arr s"></u><u class="v940-arr w"></u><u class="v940-arr e"></u>');
+      if (!$('.v96-spbtn', row)) { var sp = $('.v96-sp', row); if (sp) sp.innerHTML = '<button type="button" class="v96-spbtn" disabled aria-label="필살"></button>'; }
+      var sb = $('.v96-spbtn', row); if (sb) sb.setAttribute('aria-label', '필살');
+    }
+    if (row) css(row, '--v940g', cl(num(M.hyper), 0, 100).toFixed(0) + '%');
+  }
+  var dodgeT = 0;
+  V.dodge = function () { V96.keys.s = true; _ct.call(W, dodgeT); dodgeT = later(function () { V96.keys.s = false; }, 260); };
+
+  /* ---------------------------------------------------------------- 자리 — 판정 거리는 그대로 두고 보이는 간격만 그림 폭에 맞춘다 */
+  var FOOT = 0.07;                                                /* 발끝 높이(무대 바닥에서) — 링 매트 한가운데 */
+  function place(a) {
+    var st = $('#stage', a), f = $('#fme', a), o = $('#fopp', a); if (!st || !f || !o) return;
+    var W0 = st.clientWidth, H0 = st.clientHeight; if (!W0 || !H0) return;
+    var h = Math.round(Math.min(H0 * 0.66, W0 * 0.77, 420)), w = h * 415 / 600, R = V96.R, foot = H0 * (W.innerHeight < 480 ? 0.155 : FOOT);   /* 가로로 눕힌 폰은 조작 버튼이 바닥에 겹쳐 떠 있어 조금 더 위에 선다 */
+    var mx = R ? R.me.x : 32, ox = R ? R.op.x : 68, D = ox - mx;
+    /* 잽이 닿는 24에서 주먹 끝이 상대 얼굴에 닿고, 멀어질수록 벌어진다 */
+    var gap = w * (D <= 24 ? 0.62 + (D - 12) / 12 * 0.11 : 0.73 + (D - 24) / 26 * 0.3), room = W0 - w * 0.84;
+    gap = Math.min(gap, room);
+    var mid = W0 / 2 + ((mx + ox) / 2 - 50) / 100 * Math.min(W0, 480) * 0.4, half = (room - gap) / 2;
+    mid = cl(mid, W0 / 2 - half, W0 / 2 + half);
+    css(st, '--v940w', (w * 0.8).toFixed(1) + 'px');   /* 상자는 몸통 폭, 뻗은 팔은 상자 밖으로 나간다 */
+    css(st, '--v940h', h + 'px'); css(st, '--v940b', Math.round(foot) + 'px');
+    var fx = mid - gap / 2, ox2 = mid + gap / 2;
+    if (M.finished && M.method === 'KO') { if (M.result === 'win') ox2 = Math.min(ox2, W0 - h * 0.74); else fx = Math.max(fx, h * 0.74); }   /* 누운 선수가 화면 밖으로 나가지 않게 */
+    css(f, '--v940x', fx.toFixed(1) + 'px'); css(o, '--v940x', ox2.toFixed(1) + 'px');
+    css(st, '--v940ox', (mid + gap / 2).toFixed(1) + 'px'); css(st, '--v940wy', Math.round(H0 - foot - h - 24) + 'px');
+    var dz = $('.v931-decide', st); if (dz) zones(dz, mid + gap / 2, H0 - foot - h, w, h, W0);
+    faces = [fx, ox2].map(function (x, i) { return [x + (i ? -1 : 1) * w * 0.05, H0 - foot - h * 0.76, w * 0.36, h * 0.23]; }); soften(st); follow(st);
+    [['me', f, 1], ['op', o, 0]].forEach(function (x) {
+      var r = dress(x[1], x[2]), k = F[x[0]]; if (!r) return;
+      var p = pose(x[0], R), same = r.getAttribute('data-act') === p[1];
+      act(r, p[0], p[1], p[2]);
+      if (same && ((k.kick && p[1] === 'hurt') || (k.fresh && p[1] === ACT[k.cmd || 'jab'][1] && x[2]))) again(r);
+      k.kick = k.fresh = 0;
+      x[1].classList.toggle('atk940', k.top > real());
+    });
+  }
+
+  /* 결정적 순간의 부위 버튼도 상대 몸 위에 놓는다 */
+  var ZONE = { temple: [0.12, 0.1], chin: [-0.17, 0.32], gap: [0.21, 0.44], body: [-0.03, 0.67] };
+  function zones(d, x, y, w, h, W0) {
+    if (d.__v940 === x) return; d.__v940 = x;
+    $$('[data-v931-zone]', d).forEach(function (b) {
+      var z = ZONE[b.getAttribute('data-v931-zone')]; if (!z) return;
+      b.style.left = cl(x + z[0] * w, 36, W0 - 36).toFixed(1) + 'px'; b.style.top = (y + z[1] * h).toFixed(1) + 'px';
+    });
+  }
+
+  function frame() {
+    _raf.call(W, frame);
+    var a = $('.arena.v940'); if (!a || !W.M || !W.S || !M.opp) return;
+    safely('frame', function () {
+      hud(a); tray(a); place(a);
+      if (hold.on && W.V931) V931.chanceCd = Math.max(num(V931.chanceCd), Date.now() + 1200);      /* 가이드를 읽는 동안 '결정적 순간'이 뒤에서 지나가지 않게 */
+      var q = $('#v940hud .v940-q', a); if (q) q.style.visibility = $('.v931-decide', a) || M.finished ? 'hidden' : '';
+    });
+  }
+
+  /* ======================================================================
+     3. 1장 가이드 · "?" — 열려 있는 동안 게임 시계 · 입력을 멈춘다
+     ====================================================================== */
+  function ic(p) { return '<svg viewBox="0 0 24 24">' + p + '</svg>'; }
+  var I = {
+    tap: ic('<path d="M9 11V5.500a2 2 0 0 1 4 0V11l5 1.500c1 .3 1.500 1.200 1.300 2.200L18.500 20H10l-4.500-5.500c-.8-1.200.8-2.600 2-1.600L9 14"/>'),
+    aim: ic('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.500"/><path d="M12 1.500V6M12 18v4.500M1.500 12H6M18 12h4.500"/>'),
+    clock: ic('<circle cx="12" cy="13" r="8"/><path d="M12 8.500V13l3 2M9 2.500h6"/>'),
+    coin: ic('<circle cx="12" cy="12" r="9"/><path d="M7.500 8.500 10 15.500l2-6 2 6 2.500-7M6.500 11.800h11"/>'),
+    box: ic('<path d="M3 8l9-5 9 5v9l-9 5-9-5zM3 8l9 5 9-5M12 13v9"/>'),
+    drop: ic('<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/>'),
+    sort: ic('<path d="M8 6H3.500M3.500 6 6 3.500M3.500 6 6 8.500M16 6h4.500M20.500 6 18 3.500M20.500 6 18 8.500M6 13h5v7H6zM14 13h5v7h-5z"/>'),
+    ring: ic('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.500"/>'),
+    glove: ic('<path d="M7 20v-5c-2-1-3-3-3-5.500C4 6 6.500 4 10 4h3c4 0 6.500 2.500 6.500 6S17.500 15 16 16v4zM7 16.500h9M4.500 11.500c1.500 1.500 4 1.500 5-.5"/>'),
+    shield: IC.guard, stick: ic('<circle cx="12" cy="12" r="4.500"/><path d="M12 2l2 2.500h-4zM12 22l2-2.500h-4zM2 12l2.500-2v4zM22 12l-2.500-2v4z"/>'),
+    star: ic('<path d="M12 2.500l2.900 6.200 6.600.8-4.900 4.600 1.300 6.700L12 17.500l-5.900 3.300 1.300-6.700L2.500 9.500l6.600-.8z"/>'), run: ic('<circle cx="15" cy="4" r="2"/><path d="M13 8l-4 3 4 4-2 6M9 9l-4 1M13 9l3 3h4M13 15l-3 2-4 1"/>'),
+    fast: ic('<path d="M4 5l7 7-7 7zM12 5l7 7-7 7z"/>'), medal: ic('<circle cx="12" cy="15" r="6"/><path d="M8.500 10 6 2h12l-2.500 8M12 12.500v5"/>')
+  };
+  var JOB = {
+    deliver: ['배달은 딱 멈출 자리에서!', [[I.box, '짐이 좌우로 움직인다. <b>초록 칸</b>을 지날 때를 노린다'], [I.tap, '아래 버튼을 <b>톡</b> 치면 그 자리에 내려놓는다']]],
+    counter: ['거스름돈, 틀리면 안 돼!', [[I.coin, '<b>받은 돈 - 물건값</b>이 거스름돈이다'], [I.tap, '보기 셋 중 맞는 금액을 고른다. <b>빠를수록</b> 점수가 높다']]],
+    scrub: ['얼룩은 끝까지 문지르기!', [[I.drop, '얼룩 여섯 개를 <b>톡톡</b> 눌러 모두 지운다'], [I.clock, '시간이 다 되기 전에 지우면 PERFECT']]],
+    sort: ['왼쪽일까, 오른쪽일까?', [[I.box, '가운데 나온 물건의 <b>종류</b>를 본다'], [I.sort, '맞는 쪽 <b>왼쪽 · 오른쪽</b> 버튼으로 나눈다. 빠를수록 좋다']]]
+  };
+  var GUIDE = {
+    job: function () { var j = JOB[W.V914 && V914.job && V914.job.kind] || JOB.sort; return { k: '알바', t: j[0], li: j[1], tip: 'PERFECT가 많으면 일당이 더 붙는다. 바쁘면 ‘간편히 하기’' }; },
+    mitt: function () { return { k: '미트치기', t: '줄어드는 링이 겹칠 때 톡!', li: [[I.ring, '링이 <b>미트에 딱 맞게</b> 줄어드는 순간이 박자다'], [I.glove, '왼쪽은 <b>왼손 잽</b>, 오른쪽은 <b>오른손 스트레이트</b>'], [I.shield, '가운데 신호는 <b>가드/회피</b>로 받는다']], tip: '콤보를 이어 갈수록 점수가 커지고 능력치도 더 오른다' }; },
+    mini: function () {
+      if ($('.v914-track')) return { k: '러닝 훈련', t: '초록 선에 발을 맞춰!', li: [[I.run, '발자국이 <b>초록 선</b>에 닿을 때 버튼을 톡 누른다'], [I.aim, '박자가 맞으면 페이스가 오르고, 놓치면 떨어진다']], tip: 'PERFECT 6번이면 훈련 효과 ×1.22. 바쁘면 ‘간편히 하기’' };
+      if (tgOn()) return { k: '타이밍 훈련', t: '노트가 금색 선에 닿을 때 톡!', li: [[I.ring, '노트가 오른쪽에서 <b>금색 선</b>으로 흘러온다'], [I.tap, '선에 닿는 순간 큰 버튼을 <b>톡</b>. 딱 맞으면 PERFECT'], [I.glove, '여덟 번, 끊기지 않으면 <b>콤보</b>가 쌓인다']], tip: 'PERFECT 5번이면 훈련 보너스. 바쁘면 ‘간편히 하기’' };
+      return { k: '타이밍 훈련', t: '노란 칸에 왔을 때, 지금!', li: [[I.aim, '막대 위 점이 <b>가운데 노란 칸</b>을 지날 때를 노린다'], [I.tap, '큰 버튼이나 샌드백을 <b>톡</b>. 칠수록 점이 빨라진다'], [I.clock, '8초 안에 끝낸다']], tip: 'PERFECT 2번이면 훈련 효과 ×1.22. 바쁘면 ‘간편히 하기’' };
+    },
+    match: function () { return { k: '시합', t: '붙어서 치고, 막고 되받아치기!', li: [[I.stick, '<b>조이스틱</b>으로 다가가고 물러난다. 빛나는 버튼이 지금 닿는 주먹이다'], [I.shield, '상대가 움찔하면 <b>가드</b>를 누르고, 톡 치면 <b>회피</b>'], [I.star, '금빛이 가득 차면 <b>★ 필살</b>을 꽂는다']], tip: '막은 직후가 반격 기회다. 어려우면 위의 AUTO를 켜도 된다' }; },
+    trial: function () { return { k: '승급 심사', t: '시간 안에 샌드백을 연타!', li: [[I.fast, '샌드백을 <b>쉬지 않고 톡톡톡</b> 두드린다'], [I.clock, '제한 시간 안에 <b>목표 횟수</b>를 채우면 합격'], [I.glove, '두 손가락을 번갈아 쓰면 훨씬 빠르다']], tip: '통과하면 승급 보상. 모의 심사는 실패해도 HP가 줄지 않는다' }; }
+  };
+  V.GUIDES = Object.keys(GUIDE);
+
+  /* 3-1. 시계 멈추기
+     · 화면 루프(loop · trLoop · tgLoop)는 다음 장을 모아 두었다가 닫을 때 다시 돌린다
+     · 알바는 박자를 타이머로 재므로, 그 게임이 떠 있는 동안만 타이머를 받아 적어 두었다가 남은 시간만큼 이어 준다 */
+  var hold = { on: false, at: 0, q: [], rh: false }, clk = null;
+  function rafHeld(cb) {
+    if (hold.on && cb && (cb.name === 'loop' || cb.name === 'trLoop' || cb.name === 'tgLoop')) { hold.q.push(cb); return 0; }
+    return _raf.call(W, cb);
+  }
+  function clockOn() {
+    if (!clk) {
+      clk = { t: {}, n: 0, pc: W.clearTimeout };
+      W.clearTimeout = function (k) {
+        var e = clk && clk.t[k]; if (!e) return _ct.call(W, k);
+        if (e.id) _ct.call(W, e.id);
+        delete clk.t[k];
+      };
+    }
+    clk.off = 0;
+    if (clk.on) return;
+    clk.on = true; clk.ps = W.setTimeout;
+    W.setTimeout = function (fn, ms) {
+      if (typeof fn !== 'function' || !clk || !clk.on) return _st.apply(W, arguments);
+      var k = 1e9 + (++clk.n); clk.t[k] = { fn: fn, a: Array.prototype.slice.call(arguments, 2), ms: Math.max(0, num(ms)), id: 0 };
+      if (!hold.on) arm(k);
+      return k;
+    };
+    /* 멈춘 시계는 알바 코드에만 보인다. 연타 잠금(창 맨 앞에서 듣는 입력 처리)까지 얼면 가이드 단추도 눌리지 않는다 */
+    performance.now = function () {
+      var j = W.V914 && V914.job, ev = W.event;
+      if (!clk || !j || j.done || (ev && ev.currentTarget === W)) return real();
+      return (hold.on ? hold.at : real()) - clk.off;
+    };
+  }
+  function arm(k) {
+    var e = clk.t[k]; e.at = real();
+    e.id = _st.call(W, function () { if (clk) delete clk.t[k]; e.fn.apply(W, e.a); }, e.ms);
+  }
+  /* 알바가 끝나면 바로 원래 시계로. 이미 걸린 타이머는 제 시간에 울리고, 다 울리면 취소 처리도 원본으로 돌려놓는다 */
+  function clockOff() {
+    if (!clk || hold.on) return;
+    if (clk.on) { clk.on = false; W.setTimeout = clk.ps; delete performance.now; }
+    if (!Object.keys(clk.t).length) { W.clearTimeout = clk.pc; clk = null; }
+  }
+  function pause() {
+    if (hold.on) return;
+    var g = V933.games() || {};
+    hold.on = true; hold.at = real(); hold.q = []; hold.rh = !!(g.rh && !g.rh.held);
+    hold.raf = W.requestAnimationFrame; W.requestAnimationFrame = rafHeld;
+    if (hold.rh) _rhp.call(V933, true);
+    if (clk) Object.keys(clk.t).forEach(function (k) { var e = clk.t[k]; if (e.id) { _ct.call(W, e.id); e.ms = Math.max(0, e.ms - (hold.at - e.at)); e.id = 0; } });
+    document.body.classList.add('v940-hold');
+  }
+  function resume() {
+    if (!hold.on) return;
+    var d = real() - hold.at, g = V933.games() || {}, q = hold.q;
+    hold.on = false; hold.q = []; W.requestAnimationFrame = hold.raf;
+    if (W.V93 && V93.mg && V93.mg.t0 && !V93.mg.done) V93.mg.t0 += d;
+    if (W.V914 && V914.run && V914.run.t0) { V914.run.t0 += d; (V914.run.beats || []).forEach(function (b) { b.born += d; }); }
+    if (tgOn()) V926.tg.t0 += d;
+    if (g.tr) g.tr.t0 += d;
+    if (clk) { clk.off += d; Object.keys(clk.t).forEach(function (k) { if (!clk.t[k].id) arm(k); }); }
+    if (hold.rh) _rhp.call(V933, false);
+    if (V96.live) { V96.keys = {}; V96.last = 0; try { V96.api.release(); } catch (e) { } }
+    q.forEach(function (cb) { _raf.call(W, cb); });
+    document.body.classList.remove('v940-hold');
+  }
+  var _rhp = V933.rhPause;
+  V933.rhPause = function () { return guide ? false : _rhp.apply(this, arguments); };
+  V.paused = function () { return hold.on; };
+
+  /* 3-2. 카드 */
+  var guide = null;
+  function qBtn(k) { return '<button type="button" class="v940-q" data-v940-q="' + k + '" aria-label="조작 방법 다시 보기" onclick="V940.help(\'' + k + '\')"><i>?</i></button>'; }
+  V.openGuide = function (k, first) {
+    if (!GUIDE[k] || guide) return false;
+    var g = GUIDE[k](), e = document.createElement('div');
+    e.className = 'v940-g'; e.setAttribute('data-v940-guide', k); e.setAttribute('data-first', first ? '1' : '0'); e.setAttribute('role', 'dialog'); e.setAttribute('aria-modal', 'true'); e.setAttribute('aria-label', g.k + ' 가이드');
+    e.innerHTML = '<div class="cd"><div class="k">' + g.k + '</div><h3>' + g.t + '</h3><ul>' + g.li.map(function (l) { return '<li><i>' + l[0] + '</i><span>' + l[1] + '</span></li>'; }).join('') + '</ul>' +
+      '<p class="tip">' + g.tip + '</p><div class="bt"><button type="button" class="v940-btn gh" data-v940-close="skip">건너뛰기</button><button type="button" class="v940-btn" data-v940-close="start">' + (first ? '시작' : '계속하기') + '</button></div></div>';
+    e.addEventListener('click', function (ev) { ev.stopPropagation(); if (ev.target.closest('[data-v940-close]')) V.closeGuide(); });
+    ['pointerdown', 'pointerup', 'touchstart'].forEach(function (t) { e.addEventListener(t, function (ev) { ev.stopPropagation(); }, { passive: true }); });
+    guide = { k: k, el: e, first: !!first };
+    pause(); document.body.appendChild(e); sfx('card');
+    return true;
+  };
+  V.closeGuide = function (gone) {
+    if (!guide) return false;
+    var g = guide; guide = null; g.el.remove();
+    if (g.first && gone !== true) { var d = ck(); if (d) { d.guides[g.k] = 1; saveNow(); } }     /* "?" 로 다시 볼 때는 기록을 건드리지 않는다 */
+    resume(); sfx('tap');
+    return true;
+  };
+  V.help = function (k) { return V.openGuide(k, false); };
+  function firstTime(k) { var d = ck(); if (d && !d.guides[k]) V.openGuide(k, true); }
+  /* 가이드가 떠 있으면 게임 단축키보다 먼저 받아 막는다 */
+  W.addEventListener('keydown', function (e) {
+    if (!guide) return;
+    e.stopImmediatePropagation();
+    if (e.key === 'Tab') return;
+    e.preventDefault();
+    if (!e.repeat && (e.key === 'Enter' || e.key === 'Escape')) V.closeGuide();
+  }, true);
+
+  /* 3-3. 네 계열 입구 */
+  function addQ(sel, k) { var t = $(sel); if (t && !$('.v940-q', t)) t.insertAdjacentHTML('beforeend', qBtn(k)); return !!t; }
+  function gate(obj, name, k, sel, live) {
+    var o = obj && obj[name]; if (typeof o !== 'function') return;
+    obj[name] = function () {
+      if (guide) return undefined;
+      var tm = k === 'job'; if (tm) clockOn();
+      var r = o.apply(this, arguments);
+      safely('guide ' + k, function () { if (live() && addQ(sel, k)) firstTime(k); else if (tm) clockOff(); });
+      return r;
+    };
+  }
+  function jobOn() { return !!(W.V914 && V914.job && !V914.job.done && $('.v914mg')); }
+  function tgOn() { return !!(W.V926 && V926.tg && !V926.tg.done && $('.v926tg')); }
+  function miniOn() { return !!(tgOn() || (W.V93 && V93.mg && !V93.mg.done && $('.v93mg')) || (W.V914 && V914.run && !V914.run.done && $('.v914mg'))); }
+  gate(UI, 'v910Job', 'job', '.v914mg-top', jobOn);
+  gate(UI, 'v93Work', 'job', '.v914mg-top', jobOn);
+  gate(UI, 'v7Run', 'mini', '.v93mg-top, .v914mg-top, .v926tg-top', miniOn);
+  gate(V933, 'startRhythm', 'mitt', '.v934-mitt .st', function () { return !!(V933.games() || {}).rh; });
+  gate(V933, 'startTrial', 'trial', '.v933-tr .top', function () { return !!(V933.games() || {}).tr; });
+  var _rms = W.renderMatchStart;
+  W.renderMatchStart = function () {
+    var r = _rms.apply(this, arguments);
+    safely('match guide', function () { if ($('.arena.v940')) firstTime('match'); });
+    return r;
+  };
+
+  /* ======================================================================
+     4. 돌보기 — 로비 바 · 프로필 · 챕터 · 팝업은 0.3초마다 살핀다
+     ====================================================================== */
+  function tick() {
+    if (!W.S) return;
+    if (clk && !jobOn()) clockOff();
+    /* 가이드를 띄운 채 게임 화면이 사라졌다면(다른 화면으로 넘어감) 붙들지 않는다 */
+    if (guide && guide.k !== 'match' && !jobOn() && !miniOn() && !(V933.games() || {}).rh && !(V933.games() || {}).tr) V.closeGuide(true);
+    if (W.G2 && G2.view === 'game') { chapterXp(); lobbyBar(); }
+    profileCard(); showPop();
+  }
+  V.tick = function () { safely('tick', tick); };
+  var _lob = W.v7Lobby;
+  if (typeof _lob === 'function') W.v7Lobby = function () { var r = _lob.apply(this, arguments); safely('lobby', lobbyBar); return r; };
+  setInterval(V.tick, 300);
+  _raf.call(W, frame);
+})();
+</script>
+<!-- V940E -->
 
 </body>
 </html>

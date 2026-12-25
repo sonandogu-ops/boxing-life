@@ -47,6 +47,17 @@ body:has(.v938-birth), body:has(.v938-page){background:#1a0e07 !important}
 .v938-nm input:focus{outline:2px solid #e8784a; outline-offset:1px}
 .v938-dice{flex:none; height:46px; padding:0 13px; border-radius:11px; border:1px solid #a97c49; background:linear-gradient(180deg,#5b3d25,#3a2414); color:#ffe9c8; font-family:var(--body); font-weight:700; font-size:13.5px}
 .v938-err{min-height:16px; margin:4px 0 0; font-size:12px; font-weight:700; color:#b3361a}
+.v938-hd{display:flex; align-items:center; justify-content:space-between; height:23px; margin:10px 0 7px} .v938-ob .v938-hd h4{margin:0}
+.v938-cus{flex:none; height:44px; padding:0; border:0; background:none; cursor:pointer; -webkit-tap-highlight-color:transparent}
+.v938-cus span{display:flex; align-items:center; gap:5px; height:30px; padding:0 13px 0 10px; border-radius:99px; border:1px solid #a97c49; background:linear-gradient(180deg,#5b3d25,#3a2414); color:#ffe9c8; font-family:var(--body); font-weight:700; font-size:13.5px}
+.v938-cus svg{width:15px; height:15px; fill:none; stroke:#ffd889; stroke-width:2; stroke-linecap:round; stroke-linejoin:round} .v938-cus:active span{transform:scale(.96)}
+.v938-look .look-hero, .v938-look .pcard{margin:0; border:1px solid rgba(122,82,48,.4) !important; background:linear-gradient(180deg,#fffaf0,#f5e4c6) !important; color:#3f3125}
+.v938-look .look-hero{padding:14px 12px 10px} .v938-look .look-hero .polaroid{width:148px} .v938-look .look-hero .polaroid .ph{height:170px}
+.v938-look .look-hint, .v938-look .pcard .muted{color:#7a5b3b !important; font-size:11.5px} .v938-look .pcard{margin-top:9px} .v938-look .pcard-h b{color:#5a3517} .v938-look .pcard-h span{color:#9a7a55}
+.v938-look .look-row{grid-template-columns:56px 44px 1fr 44px; padding:2px 0; border-color:rgba(122,82,48,.25)} .v938-look .look-row .lk{font-size:13px; color:#7a5632} .v938-look .look-row .lv{font-size:14px; color:#3f3125}
+.v938-look .look-arrow{display:grid; place-items:center; width:44px; height:44px; border-radius:12px; background:linear-gradient(180deg,#fff8ea,#eed7b4); border-color:rgba(122,82,48,.5); color:#5a3d20}
+.v938-look .v938-lookin ~ *:not(.v938-lookbt), .v938-look .v938-lookin > *:not(.look-hero):not(.pcard), .v938-look [data-v932-lookprev], .v938-look .v932-lookprev{display:none !important}
+.v938-lookbt{display:grid; grid-template-columns:1fr 1.5fr; gap:8px; align-items:stretch; margin-top:10px} .v938-look .v938-lookbt .v933-btn{margin:0 !important; height:52px}
 .v938-ob h4{margin:10px 0 7px; font-family:var(--display); font-weight:400; font-size:16px; color:#5a3517}
 .v938-avs{display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:6px}
 .v938-avs button{padding:2px; border-radius:12px; border:2px solid transparent; background:rgba(169,124,73,.28); aspect-ratio:1}

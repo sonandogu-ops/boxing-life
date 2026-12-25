@@ -81,8 +81,12 @@ export async function completeCreate(p, { keepIntro = false } = {}) {
   if (!keepIntro) await settleLobby(p);
 }
 
+/** v9.40 — 미니게임·시합 1장 가이드는 이미 본 것으로 · 레벨업 보상도 멈춰, 다른 층의 돈·SP 계산만 보게 한다 (둘 다 v940.test.mjs 가 본다) */
+export const seenGuides = p => p.evaluate(() => { if (window.V940 && S) { V940.GUIDES.forEach(k => { V940.state().guides[k] = 1; }); S.v940.paid = 99; save(); } });
+
 /** v9.38 — 새 인생 첫 로비의 3스텝 안내를 건너뛰고 첫 면담까지 마쳐 평범한 로비로 만든다 */
 export async function settleLobby(p) {
+  await seenGuides(p);
   if (!(await p.evaluate(() => !!(window.V938 && S && S.v938 && S.v938.onboarded && !S.v938.tutDone)))) return;
   await p.waitForSelector('.v938-tut', { state: 'attached', timeout: 5000 });
   await press(p, 'UI.v938TutSkip()');

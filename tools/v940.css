@@ -1,0 +1,256 @@
+/* ============================================================================
+   v9.40 — 시합 화면 새 단장 · 선수 XP 레벨업 · 미니게임 1장 가이드
+   ① 시합: 경기장 한 장 배경 + 나무 상단 바 1줄 + 선수 둘 + 나무 조작판. 앞을 가리는 것은 없다
+   ② Lv.UP 팝업 · 로비 XP 바 · 프로필 칭호   ③ 가이드 카드와 "?" 버튼
+   ========================================================================== */
+:root{--v940-wood:#24140a; --v940-gold:#ffd889; --v940-brass:#c9964a}
+
+/* ---------------------------------------------------------------- 1. 시합 — 판 */
+.arena.v96-fight.v940{position:fixed; inset:0; z-index:20; overflow:hidden; padding:0 !important; margin:0; max-width:none; color:#fff4df;
+  background:#120b06 url(assets/v940/arena-bg-v940.webp) center/cover no-repeat !important}
+/* 세로 화면에서는 배경을 살짝 줄여 위에 붙인다 — 조작판에 가려 있던 매트가 드러나 발 디딜 바닥이 넓어진다 */
+@media (max-aspect-ratio:3/5){.arena.v96-fight.v940{background-size:max(100vw,50.6dvh) auto !important; background-position:center top !important}}
+.arena.v940 .arena-inner{position:relative; display:flex; flex-direction:column; gap:0; width:100%; max-width:none; height:100%; margin:0; padding:0}
+.arena.v940 .arena-top, .arena.v940 #hpwrap, .arena.v940 #mlog, .arena.v940 .roundbanner{display:none !important}
+/* 옛 링(단색 띠 · 앞줄 로프 · 굵은 기둥)과 그 위에 떠 있던 표시들 */
+.arena.v940 .stage > .crowd, .arena.v940 .stage > .ring, .arena.v940 .stage > .canvas, .arena.v940 .stage > .roundbadge, .arena.v940 .stage > .vs,
+.arena.v940 .stage > .v98-spot, .arena.v940 .stage > .v98-vig, .arena.v940 .stage > .v96-clock, .arena.v940 .stage .v922-arc,
+.arena.v940 .stage .v931-cpop, .arena.v940 .stage .v99-word, .arena.v940 .stage .v8-hit{display:none !important}
+.arena.v96-fight.v940 .stage{position:relative; inset:auto; flex:1 1 0; width:100%; height:auto; min-height:0; margin:0; border:0; border-radius:0;
+  overflow:visible; background:none; box-shadow:none; z-index:1}
+.arena.v940 .stage:before, .arena.v940 .stage:after{display:none !important}
+
+/* ---------------------------------------------------------------- 1-1. 상단 바 */
+.v940-hud{position:relative; z-index:30; flex:none; padding:calc(7px + env(safe-area-inset-top)) 14px 0; border-bottom:2px solid var(--v940-brass); border-radius:0 0 18px 18px;
+  background:repeating-linear-gradient(90deg,rgba(255,214,150,.035) 0 1px,transparent 1px 9px), linear-gradient(180deg,#24160c 0%,#3a2311 58%,#24140a 100%);
+  box-shadow:0 10px 22px -12px #000, inset 0 -1px 0 rgba(255,226,170,.4)}
+.v940-hud .in{display:grid; grid-template-columns:minmax(0,1fr) 68px minmax(0,1fr); gap:6px; max-width:640px; margin:0 auto}
+.v940-hud .s{min-width:0}
+.v940-hud .n{display:flex; align-items:baseline; gap:6px; height:22px; white-space:nowrap}
+.v940-hud .s.op .n{flex-direction:row-reverse}
+.v940-hud .n b{overflow:hidden; text-overflow:ellipsis; font-family:var(--body); font-weight:800; font-size:15px; line-height:22px; color:#fff6e4; text-shadow:0 1px 2px #000}
+.v940-hud .n em{flex:none; font-style:normal; font-size:10.5px; color:#d9b27a}
+.v940-hud .hp, .v940-hud .st{position:relative; overflow:hidden; border-radius:99px; background:#0d0704}
+.v940-hud .hp{height:12px; border:1px solid rgba(255,226,170,.22)}
+.v940-hud .st{height:3px; margin-top:4px}
+.v940-hud .hp i, .v940-hud .st i{position:absolute; top:0; bottom:0; left:0; width:100%; border-radius:99px; transition:width .18s ease-out}
+.v940-hud .op .hp i, .v940-hud .op .st i{left:auto; right:0}
+.v940-hud .me .hp i{background:linear-gradient(180deg,#d8f37c 0%,#8fd13c 45%,#4f9a22 100%)}
+.v940-hud .me .hp i.low{background:linear-gradient(180deg,#ffe08a,#f0a02c 45%,#c26a12)}
+.v940-hud .op .hp i{background:linear-gradient(180deg,#ff9d86 0%,#ee5a46 45%,#b92f22 100%)}
+.v940-hud .me .st i{background:linear-gradient(90deg,#3f8fe8,#7fc6ff)}
+.v940-hud .op .st i{background:linear-gradient(90deg,#7fe6cf,#2fb39a)}
+.v940-hud .c{display:flex; flex-direction:column; align-items:center}
+.v940-hud .c b{display:grid; place-items:center; width:66px; height:36px; border:1.5px solid var(--v940-brass); border-radius:12px; background:linear-gradient(180deg,#120a05,#2a190c);
+  font-family:var(--display); font-weight:400; font-size:23px; line-height:1; color:#ffd46a; font-variant-numeric:tabular-nums; box-shadow:0 0 0 1px #0a0502, inset 0 1px 0 rgba(255,226,170,.25)}
+.v940-hud .c b.low{color:#ff8a66}
+.v940-hud .c span{margin-top:2px; font-family:var(--display); font-weight:400; font-size:12px; line-height:13px; letter-spacing:.06em; color:#ffc862}
+/* 누르는 자리는 44px, 보이는 알약은 22px */
+.v940-hud .pl{position:relative; display:flex; justify-content:center; gap:4px; height:30px; margin-top:-1px}
+.v940-hud .pl > button{position:relative; height:44px; margin-top:-7px; padding:0 4px; border:0; background:none; color:#e9d3ac; font-family:var(--body); font-weight:800; cursor:pointer; -webkit-tap-highlight-color:transparent}
+.v940-hud .pl > button > span{display:flex; align-items:center; justify-content:center; gap:5px; height:22px; min-width:58px; padding:0 9px; border:1px solid rgba(217,178,122,.55); border-radius:99px; background:rgba(20,11,5,.72); font-size:10.5px; letter-spacing:.03em}
+.v940-hud .au i{width:6px; height:6px; border-radius:50%; background:#7d6a52}
+.v940-hud .au.on > span{border-color:#7fb54a; background:rgba(38,62,18,.82); color:#c9f08a}
+.v940-hud .au.on i{background:#a6f04e; box-shadow:0 0 6px #a6f04e}
+.v940-hud .sk svg{width:9px; height:9px; fill:currentColor}
+.v940-hud .pl > .v940-q{position:absolute; right:-8px; top:0}
+
+/* ---------------------------------------------------------------- 1-2. 선수 — 둘 다 '오른쪽을 보는' 자리에서 그리고, 상대 칸만 통째로 뒤집는다 */
+.arena.v96-fight.v940 .stage .fighter{position:absolute; right:auto !important; top:auto; bottom:var(--v940b,16%); left:var(--v940x,31%) !important;
+  width:var(--v940w,200px); height:var(--v940h,290px); max-width:none; max-height:none; margin:0; transition:none; z-index:4; filter:none}
+.arena.v96-fight.v940 .stage #fme{transform:translateX(-50%) !important}
+.arena.v96-fight.v940 .stage #fopp{left:var(--v940x,69%) !important; transform:translateX(-50%) scaleX(-1) !important; z-index:3}
+.arena.v940 .stage .fighter.hit940{z-index:3} .arena.v940 .stage .fighter.atk940{z-index:5}
+.arena.v940 .stage .fighter-in{position:absolute; inset:0; width:100%; height:100%; margin:0; animation:none !important; transform:none !important}
+.arena.v940 .stage .fighter .rig.art{position:absolute; inset:0 auto auto -12.5%; width:125%; height:100%; margin:0; transform-origin:50% 98%}
+.arena.v940 .stage .fighter .art-anim{position:absolute; inset:0; width:100%; height:100%; transform-origin:50% 98%}
+.arena.v940 .stage .fighter .rig.art:not(.act-ko) .art-anim{animation:none !important; transform:none !important}
+.arena.v940 .stage .fighter .art-shadow{display:none !important}
+.arena.v940 .stage .fighter .art-anim.v940-on > *:not(.v940-rig){visibility:hidden !important}
+/* 옛 그림이 그대로 보이는 순간(새 그림을 아직 못 읽었을 때)에도 주먹은 상대 쪽으로 */
+.arena.v96-fight.v940 .stage #fme .v932-rig .v932-fig{transform:none; animation:none !important}
+.arena.v96-fight.v940 .stage #fme .v932-rig[data-v932-pose="jab"] .v932-fig, .arena.v96-fight.v940 .stage #fme .v932-rig[data-v932-pose="cross"] .v932-fig,
+.arena.v96-fight.v940 .stage #fme .v932-rig[data-v932-pose="weave"]:not([data-v932-outfit="t2"]) .v932-fig{transform:scaleX(-1)}
+
+.v940-rig{position:absolute; inset:0; pointer-events:none}
+.v940-rig .sh{position:absolute; left:3%; right:3%; bottom:-3.2%; height:10%; border-radius:50%; background:radial-gradient(closest-side,rgba(6,8,16,.7),rgba(6,8,16,.36) 55%,transparent)}
+.v940-rig .bd{position:absolute; inset:0; transform-origin:50% 97%; will-change:transform}
+.v940-rig .lay{position:absolute; inset:0; visibility:hidden}
+.v940-rig .lay.f{transform:scaleX(-1)}
+.v940-rig .lay img{position:absolute; inset:0; display:block; width:100%; height:100%; max-width:none; filter:none; animation:none}
+.v940-rig .lay img.ht{visibility:hidden}
+.v940-rig[data-pose="guard"] .lay[data-p="guard"], .v940-rig[data-pose="jab"] .lay[data-p="jab"],
+.v940-rig[data-pose="cross"] .lay[data-p="cross"], .v940-rig[data-pose="weave"] .lay[data-p="weave"]{visibility:visible}
+.v940-rig[data-face="hurt"][data-pose="guard"] .lay[data-p="guard"] img.ht{visibility:visible}
+.v940-rig .tr{position:absolute; left:0; top:0; width:100%; height:100%; overflow:visible; opacity:0}
+.v940-rig .tr .u, .v940-rig .tr .h{display:none}
+.v940-rig .sw{position:absolute; left:14%; top:6%; width:34%; height:22%; overflow:visible; opacity:0}
+
+.v940-rig[data-act="idle"] .bd{animation:v940idle 1.5s ease-in-out infinite}
+.v940-rig[data-act="wind"] .bd{transform:translate(-6%,.6%) rotate(-5deg); transition:transform .1s ease-out}
+.v940-rig[data-act="block"] .bd{transform:translate(-3%,1.2%) rotate(-3deg) scale(.98,.97); transition:transform .08s ease-out}
+.v940-rig[data-act="jab"] .bd{animation:v940jab .27s cubic-bezier(.2,.9,.3,1) both}
+.v940-rig[data-act="hook"] .bd{animation:v940hook .4s cubic-bezier(.2,.9,.3,1) both}
+.v940-rig[data-act="upper"] .bd{animation:v940upper .46s cubic-bezier(.2,.9,.3,1) both}
+.v940-rig[data-act="weave"] .bd{animation:v940weave .34s ease-out both}
+.v940-rig[data-act="hurt"] .bd{animation:v940hurt .42s cubic-bezier(.2,.8,.3,1) both}
+.v940-rig[data-act="stun"] .bd{animation:v940stun .62s ease-in-out infinite}
+.v940-rig[data-act="win"] .bd{animation:v940win .7s ease-in-out infinite}
+.v940-rig[data-act="jab"] .tr, .v940-rig[data-act="hook"] .tr, .v940-rig[data-act="upper"] .tr{animation:v940tr .26s ease-out both}
+.v940-rig[data-act="hook"] .tr .h, .v940-rig[data-act="upper"] .tr .u{display:block}
+.v940-rig[data-act="hurt"] .sw, .v940-rig[data-act="stun"] .sw{animation:v940sw .5s ease-out both}
+@keyframes v940idle{0%,100%{transform:none} 50%{transform:translate(.8%,.9%) scale(1.012,.984)}}
+@keyframes v940jab{0%{transform:translate(-4%,0) rotate(-1deg)} 28%{transform:translate(6%,-1%) rotate(-7deg)} 62%{transform:translate(5%,-1%) rotate(-6deg)} 100%{transform:translate(0,0) rotate(-3deg)}}
+@keyframes v940hook{0%{transform:translate(-7%,1%) rotate(-9deg)} 26%{transform:translate(9%,0) rotate(-2deg) scale(1.03)} 60%{transform:translate(8%,0) rotate(-3deg) scale(1.02)} 100%{transform:translate(1%,0) rotate(-3deg)}}
+@keyframes v940upper{0%{transform:translate(-3%,4%) rotate(9deg) scale(1,.95)} 28%{transform:translate(27%,-5%) rotate(-17deg)} 64%{transform:translate(25%,-4%) rotate(-16deg)} 100%{transform:translate(3%,0) rotate(-5deg)}}
+@keyframes v940weave{0%{transform:none} 40%{transform:translate(-8%,2%) rotate(-5deg)} 100%{transform:translate(-4%,1%) rotate(-2deg)}}
+@keyframes v940hurt{0%{transform:none} 14%{transform:translate(-9%,0) rotate(-10deg)} 30%{transform:translate(-6%,1%) rotate(-5deg)} 46%{transform:translate(-9%,.5%) rotate(-8deg)} 64%{transform:translate(-6%,.5%) rotate(-5deg)} 100%{transform:translate(-2%,0) rotate(-2deg)}}
+@keyframes v940stun{0%,100%{transform:translate(-4%,1%) rotate(-6deg)} 50%{transform:translate(-1%,1%) rotate(3deg)}}
+@keyframes v940win{0%,100%{transform:none} 50%{transform:translateY(-3%)}}
+@keyframes v940tr{0%{opacity:0} 22%{opacity:.95} 100%{opacity:0}}
+@keyframes v940sw{0%{opacity:0; transform:none} 20%{opacity:1} 100%{opacity:0; transform:translate(-26%,-18%)}}
+
+/* 골든 임팩트 */
+.v940-hit{position:absolute; z-index:9; width:104px; height:104px; margin:-52px 0 0 -52px; pointer-events:none; opacity:0}
+.v940-hit svg{display:block; width:100%; height:100%; overflow:visible}
+.v940-hit.go{animation:v940hit .3s cubic-bezier(.15,.9,.3,1) both} .v940-hit.big.go{animation-duration:.4s}
+.v940-hit.sm{width:74px; height:74px; margin:-37px 0 0 -37px} .v940-hit.big{width:132px; height:132px; margin:-66px 0 0 -66px}
+/* 포즈마다 뻗은 글러브 끝 (그림 415x600 기준, 오른쪽을 보게 뒤집은 뒤) */
+.v940-rig .fist{position:absolute; left:92%; top:37%; width:2px; height:2px; margin:-1px; visibility:hidden}
+@keyframes v940hit{0%{opacity:0; transform:scale(.35) rotate(-14deg)} 20%{opacity:1; transform:scale(1.06) rotate(0)} 60%{opacity:1; transform:scale(1) rotate(3deg)} 100%{opacity:0; transform:scale(1.18) rotate(6deg)}}
+.arena.v940 .v96-warn{left:var(--v940ox,68%) !important; top:var(--v940wy,20%) !important; z-index:12; white-space:nowrap}
+.arena.v940 .stage .v98-aura{bottom:-5%}
+/* 번쩍임이 그림을 하얗게 덮지 않게 옅게 */
+.arena.v940 .stage .v98-flash{background:rgba(255,255,255,.6)} .arena.v940 .stage .v98-flash.gold{background:rgba(255,206,110,.55)}
+.arena.v940 .stage .v98-flash.blue{background:rgba(160,212,255,.6)} .arena.v940 .stage .v98-flash.red{background:rgba(255,80,60,.8)}
+
+/* ---------------------------------------------------------------- 1-3. 하단 조작판 */
+.arena.v96-fight.v940 #mact{position:relative; inset:auto; z-index:20; flex:none; width:100%; max-height:66%; overflow:hidden auto; margin:0; padding:0 0 env(safe-area-inset-bottom); pointer-events:auto; border-top:2px solid var(--v940-brass); border-radius:24px 24px 0 0;
+  background:repeating-linear-gradient(90deg,rgba(255,214,150,.04) 0 1px,transparent 1px 11px), linear-gradient(180deg,#4b2e17 0%,#2c1a0d 24%,#170d06 100%);
+  box-shadow:0 -12px 26px -14px #000, inset 0 1px 0 rgba(255,226,170,.42)}
+.arena.v940[data-v940-tray="free"] #mact{padding:12px 10px calc(12px + env(safe-area-inset-bottom))}
+.arena.v96-fight.v940 #mact .v96-panel{position:relative; inset:auto; width:100%; max-width:520px; margin:0 auto; padding:0; border:0; background:none !important; box-shadow:none}
+.arena.v940[data-v940-tray="pad"] #mact .v96-panel{height:236px}
+.arena.v940[data-v940-tray="pad"] #mact .v96-cap, .arena.v940 #mact .v922-chips, .arena.v940 #mact .v96-arrows, .arena.v940 #mact .v96-dpad, .arena.v940 #mact .v922-dodge{display:none !important}
+.arena.v96-fight.v940 #mact .v96-row{position:static; display:block}
+.arena.v96-fight.v940 #mact .v96-pad-l{position:absolute; left:20px; top:66px; right:auto; bottom:auto; width:116px; height:116px}
+.arena.v96-fight.v940 #mact .v96-stick{position:absolute; inset:0; display:block !important; width:116px; height:116px; border-radius:50%; touch-action:none; border:2.5px solid #e4b866;
+  background:radial-gradient(circle at 50% 42%,#33210f 0%,#190e06 62%,#0c0602 100%); box-shadow:0 0 0 1px #120904, 0 8px 18px -8px #000, inset 0 0 18px #000}
+.arena.v940 #mact .v96-stick:before{content:""; position:absolute; inset:14px; border:1px dashed rgba(228,184,102,.4); border-radius:50%}
+.v940-arr{position:absolute; width:0; height:0; border:5px solid transparent; pointer-events:none}
+.v940-arr.n{left:50%; top:1px; margin-left:-5px; border-bottom-color:#c9964a} .v940-arr.s{left:50%; bottom:1px; margin-left:-5px; border-top-color:#c9964a}
+.v940-arr.w{left:1px; top:50%; margin-top:-5px; border-right-color:#c9964a} .v940-arr.e{right:1px; top:50%; margin-top:-5px; border-left-color:#c9964a}
+.arena.v96-fight.v940 #mact .v96-knob{position:absolute; left:50%; top:50%; width:52px; height:52px; margin:-26px 0 0 -26px; border:0; border-radius:50%;
+  background:radial-gradient(circle at 36% 28%,#fff6d8 0%,#ffdc8c 26%,#d79c3e 68%,#8d5f1d 100%); box-shadow:0 5px 12px -3px #000, inset 0 -3px 6px rgba(92,54,10,.55), inset 0 0 0 1px rgba(255,244,212,.6)}
+.arena.v96-fight.v940 #mact .v96-pad-r{position:absolute; right:14px; top:12px; bottom:auto; left:auto; display:grid; grid-template-columns:62px 62px; grid-template-rows:44px 62px 62px; gap:9px; width:auto; height:auto; padding:0; margin:0}
+.arena.v96-fight.v940 #mact .v96-sp{display:block; grid-column:1 / 3; grid-row:1; width:100%; height:44px; opacity:1; background:none; border:0; box-shadow:none}
+.arena.v940 #mact .v96-sp:empty{display:none}
+.arena.v96-fight.v940 #mact .v96-spbtn{position:relative; display:block; width:100%; height:44px; margin:0; padding:0; border:0; border-radius:99px; background:none; box-shadow:none; animation:none; transform:none; font-size:0; opacity:1; overflow:visible; cursor:pointer}
+/* 필살 알약 — 어두운 바탕 위로 금빛이 게이지만큼 차오른다 */
+.arena.v940 #mact .v96-spbtn:before{content:"★ 필살"; white-space:nowrap; position:absolute; inset:5px 18px; display:grid; place-items:center; border-radius:99px; border:1px solid rgba(255,226,170,.55);
+  background:linear-gradient(90deg,#d99a35 0 var(--v940g,0%),#3b2410 var(--v940g,0%) 100%); color:#ffe9bd; font-family:var(--body); font-weight:900; font-size:14px; line-height:1; letter-spacing:.02em; text-shadow:0 1px 2px rgba(40,18,2,.8)}
+.arena.v940 #mact .v96-spbtn.on:before, .arena.v940 #mact .v96-spbtn.v922-fin:before{inset:4px 12px; border:1.5px solid #fff3cc; background:linear-gradient(180deg,#fff0ae 0%,#ffcf55 46%,#e79a24 100%); color:#4a2504; text-shadow:0 1px 0 rgba(255,250,220,.7);
+  box-shadow:0 0 0 3px rgba(255,204,92,.35), 0 0 20px 3px rgba(255,186,60,.75); animation:v940glow 1s ease-in-out infinite alternate}
+.arena.v940 #mact .v96-spbtn.v922-fin:before{content:"★ 필살 피니시"}
+@keyframes v940glow{from{box-shadow:0 0 0 2px rgba(255,204,92,.3),0 0 12px 1px rgba(255,186,60,.55)} to{box-shadow:0 0 0 4px rgba(255,204,92,.4),0 0 26px 5px rgba(255,186,60,.9)}}
+.arena.v96-fight.v940 #mact .v96-c{position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; width:62px; height:62px; margin:0; padding:0; border-radius:50%; overflow:hidden; touch-action:none; opacity:1; color:#fff;
+  border:1.5px solid #d8ab5c; box-shadow:0 0 0 1px #160b04, 0 7px 14px -6px #000, inset 0 -8px 14px rgba(0,0,0,.34)}
+.arena.v940 #mact .v96-c:after{content:""; position:absolute; left:9px; right:9px; top:4px; height:17px; border-radius:50%; background:linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,.06)); pointer-events:none}
+.arena.v96-fight.v940 #mact .v96-c.jab{grid-column:1; grid-row:2; background:radial-gradient(circle at 50% 30%,#5fc3c4,#23777f 72%,#155058)}
+.arena.v96-fight.v940 #mact .v96-c.hook{grid-column:2; grid-row:2; background:radial-gradient(circle at 50% 30%,#d9a350,#9a6520 72%,#6a4110)}
+.arena.v96-fight.v940 #mact .v96-c.up{grid-column:1; grid-row:3; background:radial-gradient(circle at 50% 30%,#a582cc,#654190 72%,#432866)}
+.arena.v96-fight.v940 #mact .v96-c.guard{grid-column:2; grid-row:3; background:radial-gradient(circle at 50% 30%,#6c9ada,#2f5796 72%,#1d3969)}
+.arena.v940 #mact .v96-c .ic{position:relative; z-index:1; display:block; width:18px; height:18px; margin:2px 0 0; color:#fff} .arena.v940 #mact .v96-c .ic svg{display:block; width:18px; height:18px; stroke:#fff; fill:none; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round}
+.arena.v96-fight.v940 #mact .v96-c b{position:relative; z-index:1; font-family:var(--body); font-weight:800; font-size:14px; line-height:17px; color:#fff; text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.arena.v96-fight.v940 #mact .v96-c.guard b{font-size:11px; letter-spacing:-.03em}
+.arena.v940 #mact .v96-c em{display:none}
+.arena.v96-fight.v940 #mact .v96-c.reach{border-color:#fff0c0; box-shadow:0 0 0 1px #160b04, 0 0 12px 1px rgba(255,214,130,.55), inset 0 -8px 14px rgba(0,0,0,.28)}
+.arena.v96-fight.v940 #mact .v96-c.cool{filter:saturate(.45) brightness(.72)} .arena.v96-fight.v940 #mact .v96-c:disabled{opacity:.62}
+.arena.v96-fight.v940 #mact .v96-c.on, .arena.v96-fight.v940 #mact .v96-c.hold, .arena.v96-fight.v940 #mact .v96-c:active{transform:scale(.94); filter:brightness(1.18)}
+.arena.v96-fight.v940 #mact .v96-c.just{box-shadow:0 0 0 3px #cfe6ff, 0 0 22px #8ec2ff}
+/* 배속은 조작판 왼쪽 위 작은 알약 */
+.arena.v96-fight.v940 #mact .v96-panel .v930-x2{position:absolute; left:20px; right:auto; top:9px; bottom:auto; display:inline-flex; align-items:center; justify-content:center; gap:3px; width:56px; height:44px; padding:0; border:0; background:none; box-shadow:none; transform:none; color:#e3c594; font-family:var(--body); font-size:11px; font-weight:800; letter-spacing:0}
+.arena.v940 #mact .v96-panel .v930-x2:before{content:""; position:absolute; inset:10px 2px; border:1px solid rgba(217,178,122,.5); border-radius:99px; background:rgba(12,6,2,.5); z-index:-1}
+.arena.v96-fight.v940 #mact .v96-panel .v930-x2.on{color:#3b1d05} .arena.v940 #mact .v96-panel .v930-x2.on:before{background:linear-gradient(180deg,#ffdc8c,#dc9a38); border-color:#ffefc4}
+.arena.v96-fight.v940 #mact .v96-panel .v930-x2 .tri{font-size:8px; color:inherit}
+.arena.v940[data-v940-tray="free"] #mact .v930-x2{display:none !important}
+/* 콤보 칩은 무대 밖(조작판 위 가운데) */
+.arena.v940 .v932-dock{position:relative; z-index:24; flex:none; height:0; margin:0; display:block}
+.arena.v940 .v932-dock .v931-combochip{position:absolute !important; left:86px !important; right:auto !important; top:13px !important; flex-direction:column; align-items:flex-start; gap:0; padding:3px 12px 4px; border-radius:14px; white-space:nowrap}
+.arena.v940 .v932-dock .v931-combochip b, .arena.v940 .v932-dock .v931-combochip.big b{font-size:14px; line-height:16px} .arena.v940 .v932-dock .v931-combochip span{padding:0; background:none; font-size:9px; line-height:11px}
+/* 첫 스파링 안내 — 상단 바 바로 아래 한 줄. AUTO 는 상단 바에 있으니 목표와 '그만'만 남긴다 */
+.arena.v940 .v914-tut{position:absolute; left:50%; right:auto; top:calc(94px + env(safe-area-inset-top)); z-index:14; display:flex; flex-direction:row-reverse; align-items:center; gap:8px; width:max-content; max-width:calc(100% - 20px); margin:0; padding:0 0 0 12px; transform:translateX(-50%); border:1px solid rgba(217,178,122,.55); border-radius:99px; background:rgba(26,14,6,.86); box-shadow:none}
+.arena.v940 .v914-tut .v914-auto{display:none} .arena.v940 .v914-tut .v914-tut-h > b, .arena.v940 .v914-tut .hk{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%)}
+.arena.v940 .v914-quit{min-width:48px; height:44px; padding:0 12px 0 6px; border:0; background:none; font-size:12px; letter-spacing:0; color:#ffd889}
+.arena.v940 .v921-tutgoal{margin:0; padding:0; border:0; background:none; font-size:12px; line-height:1.35; color:#fff0d6; box-shadow:none} .arena.v940 .v921-tutgoal.cue{color:#ffd76a; animation:none} .arena.v940 .v921-tutgoal.cue b{color:#ffd76a}
+/* 조작판이 아닌 화면(코너 · 종료)의 안내 글 */
+.arena.v940[data-v940-tray="free"] #mact .v96-panel{display:block; height:auto; min-height:0; overflow:visible}
+.arena.v940[data-v940-tray="free"] #mact .v96-cap{position:static; transform:none; display:block; height:auto; min-height:0; margin:0 0 10px; line-height:1.3; white-space:normal; overflow:visible; text-align:center; font-family:var(--display); font-size:22px; color:#ffe2a4 !important; background:none; border:0; box-shadow:none}
+.arena.v940 #mact .v96-panel > .big-btn{position:static; display:flex; width:100%; min-height:54px; margin:0; pointer-events:auto}
+
+.arena.v940 #mact .round-end{border:0; padding:0; background:none; box-shadow:none; color:#ffeccb}
+.arena.v940 #mact .re-k{font-size:10.5px; letter-spacing:0; color:#e3b767} .arena.v940 #mact .re-t{font-size:15px; font-weight:800; color:#fff6e4} .arena.v940 #mact .re-s{font-size:11px; color:#d9bd90}
+.arena.v940 #mact .v9-tac{min-height:62px; border:1px solid rgba(217,178,122,.55); background:linear-gradient(180deg,#6b4522,#3d2411); color:#fff0d2} .arena.v940 #mact .v9-tac small{color:#e2c391; font-size:9.5px}
+.arena.v940 #mact .v9-tac.on, .arena.v940 #mact .v9-tac.sel{border-color:#ffe3a0; background:linear-gradient(180deg,#a8742c,#6a4315)}
+.arena.v940 #mact .tg-pat{border-color:rgba(217,178,122,.4); background:rgba(14,7,2,.45)}
+
+.arena.v940 .stage [data-v931-zone]{white-space:nowrap}
+
+@media (max-height:640px){
+  .arena.v940[data-v940-tray="pad"] #mact .v96-panel{height:204px}
+  .arena.v96-fight.v940 #mact .v96-pad-r{grid-template-rows:44px 54px 54px; grid-template-columns:54px 54px; gap:7px 10px; top:7px}
+  .arena.v96-fight.v940 #mact .v96-c{width:54px; height:54px} .arena.v96-fight.v940 #mact .v96-pad-l{top:58px}
+}
+@media (max-height:480px){                                   /* 가로로 눕힌 폰: 조작판을 무대 위에 투명하게 얹는다 */
+  .arena.v96-fight.v940[data-v940-tray="pad"] #mact{position:absolute; left:0; right:0; bottom:0; border:0; background:none; box-shadow:none; pointer-events:none}
+  .arena.v940[data-v940-tray="pad"] #mact .v96-panel{max-width:none} .arena.v940[data-v940-tray="pad"] #mact button, .arena.v940[data-v940-tray="pad"] #mact .v96-stick{pointer-events:auto}
+}
+@media (hover:hover) and (pointer:fine) and (min-width:700px){                     /* PC: 버튼에 단축키를 함께 보여 준다 */
+  .arena.v940 #mact .v96-c em{position:relative; z-index:1; display:block; margin-top:-1px; font-size:8px; font-style:normal; line-height:9px; padding:0; background:none; border:0; color:#ffe7b4; opacity:.9}
+}
+
+/* ---------------------------------------------------------------- 2. XP — 로비 바 · 프로필 · Lv.UP */
+.v7-lobby .v7-me > .v940-xp{position:absolute; left:50px; bottom:-6px; display:flex; align-items:center; gap:4px; width:86px; height:9px; margin:0; pointer-events:none}
+.v940-xp b{flex:none; font-family:var(--body) !important; font-weight:800 !important; font-size:9px !important; line-height:9px !important; letter-spacing:-.02em; color:#ffe2a0 !important; text-shadow:0 1px 1px #2a1505 !important}
+.v940-xp i{position:relative; flex:1; height:4px !important; margin:0 !important; overflow:hidden; border-radius:99px; background:rgba(22,11,4,.75); box-shadow:0 0 0 1px rgba(255,216,137,.35)}
+.v940-xp i em{position:absolute; left:0; top:0; bottom:0; border-radius:99px; background:linear-gradient(90deg,#d99a35,#ffe39a); transition:width .5s ease-out}
+
+.v940-prof{margin:10px 0 2px; padding:12px 14px; border:1.5px solid var(--v940-brass); border-radius:16px; background:linear-gradient(180deg,#5d3a1c,#2b180b); color:#fff1d6}
+.v940-prof .r{display:flex; align-items:baseline; justify-content:space-between; gap:8px} .v940-prof .r b{font-family:var(--display); font-weight:400; font-size:21px; color:#ffe2a0} .v940-prof .r span{font-size:12px; color:#ecd0a0}
+.v940-prof .bar{height:7px; margin:7px 0 10px; overflow:hidden; border-radius:99px; background:#160b04} .v940-prof .bar i{display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,#d99a35,#ffe39a)}
+.v940-prof .ts{display:flex; flex-wrap:wrap; gap:6px} .v940-prof .ts span{padding:4px 10px; border-radius:99px; border:1px solid rgba(255,216,137,.6); background:linear-gradient(180deg,#8a5a1c,#55330f); font-size:12px; font-weight:700; color:#ffeabd}
+.v940-prof .ts span.no{border-style:dashed; border-color:rgba(255,216,137,.32); background:none; color:#c3a679; font-weight:400}
+
+.v940-lvup{position:fixed; inset:0; z-index:138; display:grid; place-items:center; padding:20px; background:radial-gradient(circle at 50% 42%,rgba(94,58,18,.72),rgba(10,5,2,.86) 70%); animation:v940fade .2s both}
+.v940-lvup .cd{position:relative; width:100%; max-width:320px; padding:30px 20px 18px; border:2px solid var(--v940-gold); border-radius:22px; text-align:center; background:linear-gradient(180deg,#6b431f,#2a170a); color:#fff4e0; box-shadow:0 0 0 3px #2a1508, 0 0 44px rgba(255,196,84,.55); animation:v940pop .42s cubic-bezier(.2,1.5,.4,1) both}
+.v940-lvup .rays{position:absolute; left:50%; top:62px; width:520px; height:520px; margin:-260px 0 0 -260px; pointer-events:none; opacity:.5; background:repeating-conic-gradient(rgba(255,214,120,.5) 0 7deg,transparent 7deg 18deg); -webkit-mask:radial-gradient(circle,#000 12%,transparent 66%); mask:radial-gradient(circle,#000 12%,transparent 66%); animation:v940spin 16s linear infinite}
+.v940-lvup .cd > *{position:relative}
+.v940-lvup h2{margin:0; font-family:var(--display); font-weight:400; font-size:46px; line-height:1; color:#ffd65e; text-shadow:0 3px 0 #7a4408, 0 0 22px rgba(255,200,84,.8)}
+.v940-lvup .lv{margin:8px 0 14px; font-size:16px; font-weight:800; color:#ffeccb} .v940-lvup .lv b{font-family:var(--display); font-weight:400; font-size:26px; color:#fff}
+.v940-lvup .gt{display:grid; grid-template-columns:1fr 1fr; gap:8px} .v940-lvup .gt div{padding:9px 6px; border-radius:13px; background:linear-gradient(170deg,#fff8ea,#f1deba); color:#4a2f14} .v940-lvup .gt small{display:block; font-size:11.5px; color:#8a6334} .v940-lvup .gt b{font-size:17px; font-weight:800}
+.v940-lvup .tt{margin-top:8px; padding:9px; border:1px dashed var(--v940-gold); border-radius:13px; font-size:12.5px; color:#ffe7b4} .v940-lvup .tt b{display:block; font-family:var(--display); font-weight:400; font-size:20px; color:#fff3cf}
+.v940-btn{display:block; min-height:48px; text-align:center; border:0; border-radius:14px; padding:0 14px; font-family:var(--body); font-weight:800; font-size:16px; cursor:pointer; background:linear-gradient(180deg,#ffe39a,#e2a03c); color:#432204; box-shadow:0 4px 0 #8a5716, inset 0 1px 0 #fff3cf}
+.v940-btn.gh{background:rgba(255,236,200,.1); color:#f1dcb6; box-shadow:inset 0 0 0 1px rgba(255,216,137,.4)}
+.v940-lvup .v940-btn{width:100%; margin-top:15px}
+@keyframes v940fade{from{opacity:0} to{opacity:1}} @keyframes v940pop{from{opacity:0; transform:scale(.7)} to{opacity:1; transform:none}} @keyframes v940spin{to{transform:rotate(360deg)}}
+
+/* ---------------------------------------------------------------- 3. 가이드 카드 · "?" */
+.v940-q{display:grid; place-items:center; flex:none; width:44px; height:44px; padding:0; border:0; background:none; cursor:pointer; -webkit-tap-highlight-color:transparent}
+.v940-q i{display:grid; place-items:center; width:26px; height:26px; border-radius:50%; border:1.5px solid #ffe3a6; background:linear-gradient(180deg,#8a5a26,#4a2a10); color:#ffe9b8; font-family:var(--body); font-style:normal; font-weight:900; font-size:15px; line-height:1; box-shadow:0 0 0 1px #2a1508, 0 3px 7px rgba(0,0,0,.45)}
+.v914mg-top .v940-q, .v93mg-top .v940-q, .v926tg-top .v940-q{margin:-8px -10px -8px -2px} .v933-tr .top .v940-q{margin:-10px -8px -10px 0}
+.v934-mitt .v940-q{position:absolute; right:6px; top:calc(87px + env(safe-area-inset-top)); z-index:6}
+.v940-g{position:fixed; inset:0; z-index:140; display:grid; place-items:center; padding:calc(16px + env(safe-area-inset-top)) 18px calc(16px + env(safe-area-inset-bottom)); overflow:auto; background:rgba(12,6,2,.74); animation:v940fade .16s both; touch-action:manipulation}
+.v940-g .cd{width:100%; max-width:348px; padding:0 14px 14px; border:2px solid var(--v940-brass); border-radius:22px; background:repeating-linear-gradient(90deg,rgba(255,214,150,.05) 0 1px,transparent 1px 10px), linear-gradient(180deg,#6a4220,#2a170a); box-shadow:0 0 0 3px #1c0e05, 0 22px 44px -12px #000, inset 0 1px 0 rgba(255,236,196,.5); animation:v940pop .26s cubic-bezier(.2,1.2,.4,1) both}
+.v940-g .k{width:max-content; margin:-1px auto 0; padding:4px 16px 5px; border-radius:0 0 12px 12px; background:linear-gradient(180deg,#e9bd68,#b67d2c); color:#3a1d05; font-size:11.5px; font-weight:800}
+.v940-g h3{margin:12px 0 11px; text-align:center; font-family:var(--display); font-weight:400; font-size:24px; line-height:1.18; color:#ffe7ac; word-break:keep-all}
+.v940-g ul{margin:0; padding:4px 12px; list-style:none; border-radius:15px; background:linear-gradient(170deg,#fff8ea,#f3e1c0); color:#43290f}
+.v940-g li{display:flex; align-items:center; gap:11px; padding:9px 0; font-size:14.5px; line-height:1.4; word-break:keep-all} .v940-g li + li{border-top:1px solid rgba(130,88,44,.2)}
+.v940-g li i{display:grid; place-items:center; flex:none; width:36px; height:36px; border-radius:11px; background:linear-gradient(180deg,#8a5a26,#4e2d11); box-shadow:inset 0 0 0 1px rgba(255,220,150,.5)} .v940-g li svg{width:21px; height:21px; fill:none; stroke:#ffe2a0; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round}
+.v940-g li b{color:#9a4a12; font-weight:800}
+.v940-g .tip{margin:10px 2px 13px; font-size:13px; line-height:1.45; text-align:center; color:#ffdf9c; word-break:keep-all; text-wrap:balance}
+.v940-g .bt{display:grid; grid-template-columns:1fr 1.6fr; gap:9px}
+body.v940-hold .v934-mitt .pz{visibility:hidden}
+
+@media (prefers-reduced-motion:reduce){
+  .v940-rig .bd, .v940-rig .tr, .v940-rig .sw, .v940-hit.go, .v940-lvup, .v940-lvup .cd, .v940-lvup .rays, .v940-g, .v940-g .cd, .arena.v940 #mact .v96-spbtn:before{animation:none !important}
+}

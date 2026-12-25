@@ -1,0 +1,24 @@
+{
+  "version": "v9.40",
+  "schema": 1,
+  "generatedAt": "2026-12-25",
+  "basePath": "assets/v940/",
+  "note": "v9.40 시합·스파링 화면 리디자인용 깨끗한 아레나 배경. 2층 관중석·스포트라이트·후면 얇은 로프만 있고 선수·앞줄 로프·굵은 기둥은 없다(선수는 코드가 그린다). 이 manifest가 기준이며 파일명·경로 변경 금지. 디자인 참고 시안: docs/design/v940/match-redesign-ref.jpg",
+  "designWidth": 390,
+  "designHeight": 844,
+  "references": {
+    "designRef": "docs/design/v940/match-redesign-ref.jpg"
+  },
+  "assets": [
+    {
+      "id": "arena-bg-v940",
+      "name": "아레나 배경 v9.40",
+      "file": "arena-bg-v940.webp",
+      "size": [720, 1280],
+      "bytes": 72260,
+      "format": "webp",
+      "ratio": "9:16",
+      "role": "시합/스파링 풀 배경 — 2층 관중석 + 상단 스포트라이트 + 후면 얇은 로프(빨강·흰·파랑) + 비어 있는 파란 매트. 선수·앞줄 로프·굵은 황동 기둥 없음(clean empty backdrop). 하단은 매트/원목 에이프런이라 하단 컨트롤 트레이 뒤에 깔린다."
+    }
+  ]
+}

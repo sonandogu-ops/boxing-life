@@ -80,7 +80,7 @@ test('v9.34-3 관장 면담: 사무실 배경 · 반실사 아바타 · 흰 실�
   clean(g);
 });
 
-test('v9.34-4 미트치기 화면: 조작 버튼은 하단 3개뿐 · 속이 빈 타이밍 링 · 레일 3줄 · 음표/절 표기 0', async (t) => {
+test('v9.34-4 미트치기 화면: 조작 버튼은 하단 3개뿐(+ 일시정지 · v9.40 도움말) · 속이 빈 타이밍 링 · 레일 3줄 · 음표/절 표기 0', async (t) => {
   const g = await boot(t), p = g.page;
   await p.evaluate(() => { V933.openRhythm(); });
   const pick = await p.$eval('.v934-pick', e => e.innerText);
@@ -105,7 +105,7 @@ test('v9.34-4 미트치기 화면: 조작 버튼은 하단 3개뿐 · 속이 빈
   assert.ok(!/\p{Extended_Pictographic}/u.test(r.text + pick));
   assert.equal(r.bg, BASE + 'bg-mitt-gym.webp'); assert.ok(r.imgs);
   assert.ok(r.bgBox.x <= 0 && r.bgBox.y <= 0 && r.bgBox.r >= r.W && r.bgBox.b >= r.H, '배경이 화면을 꽉 채운다');
-  assert.deepEqual(r.visible, ['일시정지', '왼손 잽', '가드/회피', '오른손 스트레이트'], '중복 조작 버튼 0');
+  assert.deepEqual(r.visible, ['일시정지', '왼손 잽', '가드/회피', '오른손 스트레이트', '조작 방법 다시 보기'], '중복 조작 버튼 0 (v9.40 도움말 ? 하나만 늘었다)');
   assert.deepEqual(r.pads.map(x => [x.n, x.t]), [[0, '왼손 잽 F'], [2, '가드/회피 SPACE'], [1, '오른손 스트레이트 J']]);
   assert.deepEqual(r.pads.map(x => x.img), [BASE + 'glyphs/glove.webp', 'assets/v936/glyph-guard-shield.webp', BASE + 'glyphs/glove.webp']);   /* 가드는 v9.36 방패 */
   r.pads.forEach((b, i) => { assert.ok(b.w >= 100 && b.h >= 100, '터치 영역'); assert.ok(b.x >= 0 && b.r <= r.W && b.b <= r.H); if (i) assert.ok(b.x >= r.pads[i - 1].r, '버튼끼리 겹치지 않는다'); });
