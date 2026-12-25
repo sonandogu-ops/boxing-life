@@ -45,11 +45,13 @@ test('① 출생 화면: 우드 톤 · 한국어 머리글 · 핵심 셋만 보�
   });
 });
 
-test('② 내 선수 만들기: 빈칸은 막고 8자까지 · 얼굴/방식이 실제로 반영된다', async () => {
+test('② 내 선수 만들기: 빈칸은 막고 8자까지 · 프로필/방식이 실제로 반영된다', async () => {
   await withGame(async p => {
     await toCard(p);
     assert.ok(await fits(p, '.v938-ob'), '한 화면에 다 들어온다');
     assert.doesNotMatch(await p.innerText('#app'), /히든|송곳|네온/, '히든 특성을 미리 알리지 않는다');
+    const w = await p.evaluate(() => ({ h: [...document.querySelectorAll('.v938-ob h4')].map(e => e.textContent), al: document.querySelector('.v938-avs').getAttribute('aria-label'), alt: document.querySelector('#v938face').alt, all: document.querySelector('.v938-ob').innerText }));
+    assert.deepEqual(w.h, ['프로필', '싸우는 방식']); assert.equal(w.al, '프로필'); assert.equal(w.alt, '고른 프로필'); assert.doesNotMatch(w.all, /얼굴/);
     await p.fill('#nameInput', '   '); await p.click('.v938-go');
     assert.equal(await p.evaluate(() => G2.create.step), 0); assert.match(await p.innerText('#v938err'), /이름을/);
     await p.click('[data-v938-dice]'); assert.match(await p.inputValue('#nameInput'), /^[가-힣]{2,8}$/);
@@ -62,6 +64,24 @@ test('② 내 선수 만들기: 빈칸은 막고 8자까지 · 얼굴/방식이 
     const r = await p.evaluate(() => ({ n: S.name, av: S.v933.avatarId, st: S.v938.style, hud: document.querySelector('.v933-hud .av img').getAttribute('src'), call: V938.call(), t: V933.talkLog()[0].t }));
     assert.equal(r.n, '번개'); assert.equal(r.av, 'base-06-tanned'); assert.equal(r.st, 'out'); assert.match(r.hud, /base-06-tanned/);
     assert.equal(r.call, '번개야'); assert.match(r.t, /번개야.*거리 싸움/);
+  });
+});
+
+test('② 커스텀: 만들기 화면에서 외형 편집기를 열고, 닫으면 이름·프로필·방식·출생지가 그대로다', async () => {
+  await withGame(async p => {
+    await toCard(p, { city: '부산', dec: 4 });
+    await p.fill('#nameInput', '번개'); await p.click('[data-v938-av="base-06-tanned"]'); await p.click('[data-v938-style="out"]');
+    const state = () => p.evaluate(() => ({ n: document.querySelector('#nameInput').value, av: document.querySelector('[data-v938-av].on').dataset.v938Av, st: document.querySelector('[data-v938-style].on').dataset.v938Style, face: document.querySelector('#v938face').src, birth: JSON.stringify(G2.create.birth), step: G2.create.step }));
+    const was = await state(), look = () => p.evaluate(() => ({ ...G2.create.look, h: G2.create.body.height })), l0 = await look();
+    const b = await p.$eval('[data-v938-custom]', e => { const r = e.getBoundingClientRect(); return [e.innerText.trim(), r.height, r.right <= innerWidth]; }); assert.deepEqual(b, ['커스텀', 44, true]);
+    const turn = async () => { await p.click('[data-v938-custom]'); await p.waitForSelector('.v938-look .polaroid'); await unlock(p); for (const k of ['hair', 'skin', 'height']) await p.click(`.v938-look [onclick="UI.lookPart('${k}',1)"]`); };
+    await turn();
+    assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('.v938-look button')].every(e => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; })), '가로로 넘치지 않는다');
+    await p.click('[data-v938-look="cancel"]'); assert.equal(await p.$('.v938-look'), null); assert.deepEqual(await look(), l0, '되돌리기'); assert.deepEqual(await state(), was); await unlock(p);
+    await turn(); const l1 = await look(); assert.notEqual(l1.hair, l0.hair); assert.notEqual(l1.skin, l0.skin); assert.equal(l1.h, l0.h + 2);
+    await p.click('[data-v938-look="ok"]'); assert.equal(await p.$('.v938-look'), null); assert.deepEqual(await look(), l1); assert.deepEqual(await state(), was);
+    await unlock(p); await completeCreate(p);
+    assert.deepEqual(await p.evaluate(() => [S.name, S.v938.style, S.v933.avatarId, S.look.hair, S.look.skin, S.body.height]), ['번개', 'out', 'base-06-tanned', l1.hair, l1.skin, l1.h]);
   });
 });
 
