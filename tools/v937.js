@@ -218,7 +218,7 @@
   };
 
   /* v9.31 의 거처 승급은 달이 넘어갈 때 저절로 이사비를 빼 갔다. 집은 여기 하나이므로 자동 차감은 멈추고,
-     직접 사는 '살림(휴식 · 부재중 수입)'으로만 남긴다. 이미 올려 둔 단계와 효과는 그대로다 */
+     직접 사는 '살림(휴식 · 알바 수입)'으로만 남긴다. 이미 올려 둔 단계와 효과는 그대로다 */
   var _end = window.endMonth;
   window.endMonth = function () {
     var v = window.S && S.v931, m = window.S ? S.months : 0, p = v ? v.resProg : 0;
@@ -467,7 +467,7 @@
     var i = num(c.getAttribute('data-v931-res')), tag = $('.v931-rescard-tag', c), nx = $('.v931-rescard-next > span', c), up = $('[data-v931-up]', c);
     if (tag) tag.textContent = '살림 · ' + (i + 1) + ' / 5';
     $('.nm', c).textContent = '살림 ' + (i + 1) + '단계';
-    if (nx) nx.textContent = i < 4 ? '가구와 가전을 들이면 휴식과 부재중 수입이 늘어요' : '더 들일 살림이 없어요';
+    if (nx) nx.textContent = i < 4 ? '가구와 가전을 들이면 휴식과 알바 수입이 늘어요' : '더 들일 살림이 없어요';
     var bf = $('.buff', c); if (bf) bf.textContent = bf.textContent.replace('기본 거처 · ', '');
     if (up) up.textContent = up.textContent.replace('이사하기', '들이기');
     if (!$('.v937-to', b)) c.insertAdjacentHTML('beforebegin', '<button type="button" class="v937-to" onclick="V937.open()"><img src="' + V.exterior(V.home().tier) + '" alt=""><span><b>' + TIERS[V.home().tier].name + '</b><small>' + homeTxt(V.home()) + '</small></span><em>부동산 ›</em></button>');
@@ -494,13 +494,6 @@
     } catch (e) { warn('passive', e); }
     return a;
   };
-  var _idle = V931U.checkIdle;
-  V931U.checkIdle = function () {
-    var r = _idle.apply(this, arguments), s = $('.v931-idle-amt span', OV);
-    if (s) s.textContent = s.textContent.replace(/^.*거처 패시브/, '살림 ' + (V931U.resInfo().idx + 1) + '단계');
-    return r;
-  };
-
   /* ======================================================================
      8. 출발 집안 — 출생 카드 안에서 고르거나 뽑는다
      ====================================================================== */

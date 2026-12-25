@@ -562,7 +562,7 @@
     Object.keys(TECHNIQUES).forEach(function (k) { var t = TECHNIQUES[k]; add('🥊', t.name, (S.techs || []).indexOf(k) >= 0, t.desc, '훈련으로 능력치가 오르면 익혀요'); });
     v9TraitList().forEach(function (t) { add('✨', t.name, 1, t.good || t.desc || '타고난 특성'); });
     var res = V931U.resInfo();
-    add('🏠', '거처 · ' + res.cur.name, res.idx > 0, '휴식 +' + Math.round((res.cur.rest - 1) * 100) + '% · 부재중 수입 증가', '반지하로 이사하면 열려요');
+    add('🏠', '거처 · ' + res.cur.name, res.idx > 0, '휴식 +' + Math.round((res.cur.rest - 1) * 100) + '% · 알바 수입 +' + Math.round((res.cur.income - 1) * 100) + '%', '반지하로 이사하면 열려요');
     add('🏋️', '체육관 시설 Lv.' + num(S.gymInvest), num(S.gymInvest) > 0, '훈련 효율 +' + num(S.gymInvest) * 4 + '%', '시설에 투자하면 열려요');
     var hired = Object.keys(d.staff).length;
     add('📋', '코치진 ' + hired + '명', hired, '시간이 지나면 저절로 성장', '코치를 영입하면 열려요');

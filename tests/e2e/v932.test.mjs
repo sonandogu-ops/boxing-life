@@ -326,7 +326,7 @@ test('v9.32-5 우드/양피지 테마 + 둥근 게임 폰트(Jua·NanumSquareRou
     assert.match(r.bubbleBg, /linear-gradient/, '말풍선 양피지 그라데이션');
     assert.equal(r.newKeys.length, 0, '새 localStorage 키 없음');
     assert.equal(r.hasV932, false, 'S.v932 새 세이브 필드 없음(표시 전용)');
-    assert.ok(r.v931.includes('res') && r.v931.includes('growth') && r.v931.includes('idle'), 'S.v931 그대로');
+    assert.ok(r.v931.includes('res') && r.v931.includes('growth') && !r.v931.includes('idle'), 'S.v931 그대로(부재중 필드 없음)');
     assert.match(r.code, /^BOX96-[0-9A-F]{4}-[A-Za-z0-9+/=]+$/, 'BOX96 형식 유지');
     assert.deepEqual(g.errors, []);
     assert.deepEqual(g.bad, []);
