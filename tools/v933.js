@@ -59,7 +59,7 @@
   var FIXED = { bora: 'd-01', seoa: 'b-02' };
 
   /* 대회 레벨별 [승, 패] 기본 상금 — 현재 prizeFor 의 기본값과 같다(보너스 제외). 옛 전적 추정에만 쓴다 */
-  var PRIZE = [[25000, 8000], [45000, 14000], [90000, 25000], [220000, 60000], [380000, 110000], [600000, 170000], [900000, 250000]];
+  var PRIZE = [[10000, 3500], [20000, 6000], [40000, 11000], [95000, 25000], [160000, 50000], [260000, 80000], [400000, 120000]];
   function obj(o, k) { if (!o[k] || typeof o[k] !== 'object' || Array.isArray(o[k])) o[k] = {}; return o[k]; }
   function boot(st) {
     if (!st || typeof st !== 'object') return st;
@@ -787,7 +787,7 @@
   /* ======================================================================
      3-5. 지도 — 지역 요약 패널
      ====================================================================== */
-  var CHEST = { money: 100000, sp: 2 };
+  var CHEST = { money: 40000, sp: 2 };
   V.regionInfo = function () {
     var data = V930U.regionsData(), city = data.peers[V930U.region] ? V930U.region : data.myCity;
     var s = V930U.regionState(city, data), pv = V930U.previewOpp(s.peer), gap = pv.ovr - ovrOf();

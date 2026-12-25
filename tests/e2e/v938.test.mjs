@@ -199,7 +199,7 @@ test('⑦ 히든 특성: 출발 지역이 하나를 정하고, 한 번만 드러
     const A = r.local, B = r.seoul;
     assert.ok(A.a.tm / A.b.tm >= 1.04 && A.a.tm / A.b.tm < 1.046 && A.a.sta - A.b.sta === 2 && A.a.fame - A.b.fame === 2 && A.a.sp - A.b.sp === 5000 && A.mb.fat - A.ma.fat === 2, JSON.stringify(A));
     assert.ok(B.a.tm / B.b.tm < 1.006 && B.a.spd - B.b.spd === 1 && B.a.def - B.b.def === 1 && B.a.fame - B.b.fame === 3 && B.a.sp - B.b.sp === 6000 && B.ma.fans - B.mb.fans === 3, JSON.stringify(B));
-    assert.equal(r.moved, 'awl'); assert.equal(r.half.fans, 1); assert.equal(r.half.sponsor, 3); assert.equal(r.sub1, 300000); assert.equal(r.sub2, 0);
+    assert.equal(r.moved, 'awl'); assert.equal(r.half.fans, 1); assert.equal(r.half.sponsor, 3); assert.equal(r.sub1, 150000); assert.equal(r.sub2, 0);
   });
 });
 
