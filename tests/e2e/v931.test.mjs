@@ -1,7 +1,7 @@
 // v9.31 — 모바일 세로 전용(390×844) · 참고3종(드래곤 나이트 / 축구선수 키우기 / 서울에서 살아남기) 통합 개편
 //  1) 세로 전용 레이아웃(하단 6탭·컴팩트 HUD·말풍선 안 잘림·PC 430px 중앙 프레임)
 //  2) 거처 업그레이드(고시원→반지하→원룸→아파트→펜트하우스)·방 배경·보너스
-//  3) 부재중 수익 정산(최대 2시간 · [그대로 받기] / [광고 2배 받기] 준비 슬롯)
+//  3) 부재중 수익 정산 없음(제거) — 오래 비워도 정산 모달·토스트 없음 
 //  4) 알바 레벨(1개/10개/MAX) · 마일스톤 Lv.10·25·50 수익 x2
 //  5) 연타 COMBO · FEVER x1.2 (코인·스파크 효과)
 //  6) 성장 카드 3택1 + 리롤(일반/레어/에픽)
@@ -170,7 +170,7 @@ test('v9.31-2 거처 업그레이드: 고시원→반지하→원룸→아파트
     const a = await p.evaluate(() => ({
       res: S.v931.res, name: V931U.resInfo().cur.name, bar: !!document.querySelector('.v931-resbar'),
       stages: V931.RES.map(r => r.name), pct: document.querySelector('.v931-resbar').getAttribute('data-v931-prog'),
-      rate: V931U.idleRate(), bg: v8RoomArt(0)
+      bg: v8RoomArt(0)
     }));
     assert.equal(a.name, '고시원');
     assert.deepEqual(a.stages, ['고시원', '반지하', '원룸', '아파트', '펜트하우스'], '5단계 거처');
@@ -183,7 +183,7 @@ test('v9.31-2 거처 업그레이드: 고시원→반지하→원룸→아파트
       const fail = V931U.upgradeRes();
       S.money = 200000; save();
       const ok = V931U.upgradeRes();
-      return { fail, ok, res: S.v931.res, money: S.money, name: V931U.resInfo().cur.name, rate: V931U.idleRate(),
+      return { fail, ok, res: S.v931.res, money: S.money, name: V931U.resInfo().cur.name,
         bg: v8RoomArt(0), rest: V931U.resInfo().cur.rest, incomeMul: V931U.resInfo().cur.income };
     });
     assert.equal(b.fail, false, '이사비 부족하면 승급 불가');
@@ -193,7 +193,6 @@ test('v9.31-2 거처 업그레이드: 고시원→반지하→원룸→아파트
     assert.equal(b.bg, 'assets/room-t1.jpg', '승급 시 방 배경이 바뀐다');
     assert.equal(b.incomeMul, 1.05, '수입 보너스 +5%');
     assert.ok(b.rest > 1, '회복 보너스');
-    assert.ok(Math.abs(b.rate - 14.7) < 0.11, '부재중 수입 분당 14×1.05=14.7: ' + b.rate);
 
     /* 방 씬: 새 거처 카드 + 카드 안 배경·다음 단계 */
     await p.evaluate(() => { v7CloseAllScenes(); v7Open('room'); }); await p.waitForTimeout(650);
@@ -222,52 +221,56 @@ test('v9.31-2 거처 업그레이드: 고시원→반지하→원룸→아파트
     /* 그 달 살림(수입−지출)만 반영 */
     assert.ok(c.money <= 600000 + 40000 && c.money >= 600000 - 40000, '이사비 자동 차감 없음: ' + c.money);
     assert.deepEqual(g.errors, []);
+
+    /* 거처의 알바 수입 보너스(반지하 +5%)는 알바 일당에 실제로 붙는다 */
+    const j = await p.evaluate(() => {
+      S.age = 18; S.ap = 3; S.injury = 0; S.money = 100000; S.fatigue = 0; V931.feverUntil = 0;
+      S.v910 = S.v910 || {}; S.v910.jobs = 0; S.v910.earned = 0; S.v910.firstJob = 1; S.v910.firstPay = 1;
+      S.v931.res = 1; save();
+      const pay = V910.job('kr_conv').pay, m0 = S.money;
+      V910.doJob('kr_conv'); closeSheet();
+      return { pay, d: S.money - m0, resInc: V931.lastJobBonus && V931.lastJobBonus.resInc };
+    });
+    assert.equal(j.resInc, 1.05, '반지하 알바 수입 배율 1.05');
+    assert.equal(j.d, j.pay + Math.round(j.pay * 0.05), '알바 일당 +5%: ' + j.d + ' vs ' + j.pay);
   });
 });
 
-/* ------------------------------------------------------------------ 3. 부재중 수익 정산 */
-test('v9.31-3 부재중 수익 정산: 최대 2시간 상한 · [그대로 받기] · [광고 2배 받기] 준비 슬롯 비활성', async (t) => {
+/* ------------------------------------------------------------------ 3. 부재중 수익 정산 제거 */
+test('v9.31-3 부재중 수익 정산 제거: 오래 비운 세이브에도 정산 모달·토스트 없음 · 옛 idle/lastSeen 값은 무시', async (t) => {
   await boot(async (p, g) => {
-    /* 1분 미만은 정산 없음 */
-    const short = await p.evaluate(() => {
-      const d = V931U.simulateIdle(0.5);
-      return { pending: d && d.pending, modal: !!document.querySelector('.v931-idle') };
-    });
-    assert.equal(short.modal, false, '1분 미만은 정산 모달 없음');
-    assert.ok(!short.pending, '정산액 0');
+    const api = await p.evaluate(() => ({
+      rate: typeof V931U.idleRate, check: typeof V931U.checkIdle, show: typeof V931U.showIdle,
+      claim: typeof V931U.claimIdle, sim: typeof V931U.simulateIdle
+    }));
+    assert.deepEqual(api, { rate: 'undefined', check: 'undefined', show: 'undefined', claim: 'undefined', sim: 'undefined' }, '부재중 수익 API 없음');
+    assert.deepEqual(g.errors, []);
 
-    /* 3시간 → 2시간 상한 */
-    const r = await p.evaluate(() => {
-      const before = S.money;
-      const rate = V931U.idleRate();
-      const d = V931U.simulateIdle(180);
-      const modal = document.querySelector('.v931-idle');
-      const ad = document.querySelector('[data-v931-idle-ad]');
-      const claimBtn = document.querySelector('[data-v931-idle-claim]');
-      return { before, rate, pending: d.pending, mins: d.mins, modal: !!modal,
-        amtTxt: modal.querySelector('[data-v931-idle-amt]').textContent,
-        adText: ad ? ad.textContent : '', adDisabled: ad ? ad.disabled : null,
-        claimText: claimBtn ? claimBtn.textContent : '', modalInOverlay: !!document.querySelector('#overlay .v931-idle') };
+    /* 옛 세이브: 3시간 전에 꺼 두고 미정산 12,345원이 남아 있던 상태 */
+    const before = await p.evaluate(() => {
+      S.money = 500000;
+      S.v931.t = { lastSeen: Date.now() - 3 * 3600 * 1000 };
+      S.v931.idle = { pending: 12345, mins: 120, rate: 14, at: Date.now() - 3 * 3600 * 1000, claimed: 0 };
+      save();
+      return S.money;
     });
-    assert.equal(r.modal, true, '복귀 시 정산 모달');
-    assert.equal(r.modalInOverlay, true, '오버레이 시트로 표시');
-    assert.equal(r.mins, 120, '최대 2시간(120분) 상한');
-    assert.equal(r.pending, Math.floor(120 * r.rate), '정산액 = 분당 수입 × 120분');
-    assert.match(r.amtTxt, new RegExp('\\+' + r.pending.toLocaleString('en-US')), '정산 금액 표시: ' + r.amtTxt);
-    assert.match(r.adText, /광고 2배 받기/, '광고 2배 받기 슬롯');
-    assert.match(r.adText, /준비 중/, '추후 수익화 준비 슬롯');
-    assert.equal(r.adDisabled, true, '광고 슬롯은 비활성(준비 중)');
-    assert.match(r.claimText, /그대로 받기/, '그대로 받기 버튼');
-
-    const c = await p.evaluate(() => {
-      const b = S.money, pend = S.v931.idle.pending;
-      const got = V931U.claimIdle(1);
-      return { b, pend, got, a: S.money, left: S.v931.idle.pending, modal: !!document.querySelector('.v931-idle') };
+    await p.reload({ waitUntil: 'networkidle' });
+    await p.waitForTimeout(300);
+    const after = await p.evaluate(async () => {
+      UI.continueGame();
+      await new Promise(r => setTimeout(r, 900));
+      return {
+        money: S.money, view: G2.view,
+        modal: !!document.querySelector('.v931-idle, .v931-idle-ov'),
+        overlay: (document.getElementById('overlay') || {}).innerHTML || '',
+        bodyTxt: document.body.innerText
+      };
     });
-    assert.equal(c.got, c.pend, '받은 금액 = 정산액');
-    assert.equal(c.a, c.b + c.pend, '소지금 증가');
-    assert.equal(c.left, 0, '정산 대기 소진');
-    assert.equal(c.modal, false, '받으면 닫힘');
+    assert.equal(after.view, 'game', '로비까지 들어옴');
+    assert.equal(after.modal, false, '부재중 수익 정산 모달 없음');
+    assert.doesNotMatch(after.overlay, /v931-idle|부재중|OFFLINE REWARD/, '오버레이에 정산 시트 없음');
+    assert.equal(after.bodyTxt.includes('부재중'), false, '부재중 문구 없음');
+    assert.equal(after.money, before, '돈이 저절로 늘지 않음');
     assert.deepEqual(g.errors, []);
   });
 });
@@ -741,7 +744,7 @@ test('v9.31-10 세이브 5키·BOX96 호환: 새 저장 키 없음 · S.v931 은
     });
     assert.equal(a.save, true, 'boxing-life.save.v1 그대로');
     assert.deepEqual(a.newKeys, [], '새 localStorage 키 없음');
-    assert.ok(a.v931.includes('res') && a.v931.includes('growth') && a.v931.includes('idle'), 'S.v931 필드는 기존 save 키 안에');
+    assert.ok(a.v931.includes('res') && a.v931.includes('growth') && !a.v931.includes('idle'), 'S.v931 필드는 기존 save 키 안에(부재중 필드 없음)');
     assert.match(a.code, /^BOX96-[0-9A-F]{4}-[A-Za-z0-9+/=]+$/, 'BOX96 형식 유지');
 
     const dec = BoxCodec.decode(a.code, { strict: true });
@@ -754,12 +757,13 @@ test('v9.31-10 세이브 5키·BOX96 호환: 새 저장 키 없음 · S.v931 은
     const old = await p.evaluate(() => {
       delete S.v931;
       ensureState(S);
-      return { made: !!S.v931, res: S.v931.res, growth: S.v931.growth.pending, idle: S.v931.idle.pending, t: S.v931.t.lastSeen };
+      return { made: !!S.v931, res: S.v931.res, growth: S.v931.growth.pending, idle: 'idle' in S.v931, t: 't' in S.v931 };
     });
     assert.equal(old.made, true, '옛 세이브에 S.v931 자동 생성');
     assert.equal(old.res, 0, '거처 기본 고시원');
     assert.equal(old.growth, 0);
-    assert.equal(old.idle, 0);
+    assert.equal(old.idle, false, '옛 세이브에도 부재중 필드를 새로 만들지 않음');
+    assert.equal(old.t, false, '옛 세이브에도 lastSeen 칸을 새로 만들지 않음');
 
     /* BOX96 왕복: 진행한 v931 값이 코드에 실려 복원된다 */
     const rt = await p.evaluate(() => {

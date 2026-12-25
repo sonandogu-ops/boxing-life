@@ -3,8 +3,8 @@
    키우기 / 서울에서 살아남기) 핵심 재미 통합 개편
    ① PC·가로에서도 430px 이내 세로 프레임 중앙 ② 세로 로비(컴팩트 HUD·말풍선 안 잘림·
    하단 6탭 고정) ③ 시합 모션·궤적 아크·충격파·스파크·콤보 숫자 ④ 성장 카드 3택1·리롤
-   ⑤ 결정적 순간 직접 탭 ⑥ 커리어 카드·명예의 전당 포디움 ⑦ 거처 업그레이드·부재중
-   수익 정산·알바 레벨/마일스톤·연타 콤보/피버
+   ⑤ 결정적 순간 직접 탭 ⑥ 커리어 카드·명예의 전당 포디움 ⑦ 거처 업그레이드·
+   알바 레벨/마일스톤·연타 콤보/피버
    원칙: 기존 자산(v930 파츠·v925 머리·v926 보상 루프)과 세이브 5키/BOX96 는 그대로.
    새 값은 S.v931 하나에만 모은다.
    ========================================================================== */
@@ -452,28 +452,6 @@ body.v7{overflow:hidden}
   border:1px solid rgba(150,110,70,.18); font-size:8.5px; font-weight:900; color:#5b4330;
   white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .v931-podium-rest b{color:#c2603a; margin-right:3px}
-
-/* ============================================================================
-   7. 부재중 수익 정산 모달
-   ========================================================================== */
-.v931-idle{background:linear-gradient(180deg,#fffaf0,#f5e8cf) !important; color:#3f3125 !important}
-.v931-idle .k{font-size:9px; font-weight:900; letter-spacing:.16em; color:#c2603a}
-.v931-idle h3, .overlay.dark5 .sheet.v931-idle h3{font-family:var(--voice); font-size:21px; color:#3f3125; margin:2px 0 6px}
-.v931-idle-amt{margin:4px 0 8px; padding:12px 10px; border-radius:16px; text-align:center;
-  background:linear-gradient(180deg,#fff6e2,#ffe8c4); border:1px solid rgba(232,120,74,.34)}
-.v931-idle-amt b{display:block; font-family:var(--num); font-size:30px; font-weight:900; color:#e27148; line-height:1.05}
-.v931-idle-amt span{display:block; font-size:9.5px; font-weight:800; color:#7a6552; margin-top:3px}
-.v931-idle-rows{display:flex; flex-direction:column; gap:4px; margin-bottom:9px}
-.v931-idle-rows div{display:flex; justify-content:space-between; padding:6px 9px; border-radius:9px;
-  background:rgba(255,255,255,.6); font-size:10px; font-weight:800; color:#5b4330}
-.v931-idle-rows b{color:#3f3125; font-family:var(--num)}
-.v931-idle-btn{width:100%; height:46px; border-radius:14px; border:1px solid #e27148; margin-top:6px;
-  background:linear-gradient(180deg,#f89a6b,#e27148); color:#fff; font-family:inherit; font-size:14px; font-weight:900;
-  box-shadow:0 12px 22px -14px rgba(220,110,70,.9)}
-.v931-idle-btn.ad{display:flex; align-items:center; justify-content:center; gap:6px; border-color:rgba(150,110,70,.3);
-  background:rgba(255,255,255,.55); color:#a08a72; box-shadow:none}
-.v931-idle-btn.ad[disabled]{opacity:.75}
-.v931-idle-btn.ad small{font-size:9px; font-weight:900; color:#c2603a; background:rgba(232,120,74,.14); padding:1px 6px; border-radius:6px}
 
 /* ============================================================================
    8. 시합 모션·이펙트 — 돌진/스텝/넉백 · 궤적 아크 · 충격파 · 스파크 · 콤보 숫자

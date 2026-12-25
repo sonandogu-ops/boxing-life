@@ -1,6 +1,6 @@
 /* ============================================================================
    v9.31 — 모바일 세로 전용(390×844) · 참고3종 개편
-   ① 거처 업그레이드(고시원→반지하→원룸→아파트→펜트하우스) · 부재중 수익 정산
+   ① 거처 업그레이드(고시원→반지하→원룸→아파트→펜트하우스)
    ② 알바 레벨업(1개 / 10개 / MAX · Lv.10·25·50 수익 x2) · 연타 COMBO · FEVER x1.2
    ③ 성장 카드 3택1 + 리롤(일반/레어/에픽)
    ④ 결정적 순간 직접 탭 피니시 찬스
@@ -51,12 +51,6 @@
     if (typeof g.rerollsLeft !== 'number') g.rerollsLeft = 2;
     if (typeof g.autoShownFor !== 'number') g.autoShownFor = -1;
     if (typeof g.lastOfferMonth !== 'number') g.lastOfferMonth = -1;
-    if (!d.t || typeof d.t !== 'object') d.t = {};
-    if (typeof d.t.lastSeen !== 'number') d.t.lastSeen = 0;
-    if (!d.idle || typeof d.idle !== 'object') d.idle = {};
-    if (typeof d.idle.pending !== 'number') d.idle.pending = 0;
-    if (typeof d.idle.mins !== 'number') d.idle.mins = 0;
-    if (typeof d.idle.claimed !== 'number') d.idle.claimed = 0;
     if (typeof d.maxOvr !== 'number') d.maxOvr = 0;
     if (typeof d.jobLvMax !== 'number') d.jobLvMax = 1;
     if (typeof d.feverBest !== 'number') d.feverBest = 0;
@@ -85,16 +79,16 @@
      1. 거처 업그레이드 — 고시원 → 반지하 → 원룸 → 아파트 → 펜트하우스
      ====================================================================== */
   var RES = [
-    { id: 'goshiwon', name: '고시원', bg: 'assets/room-t0.jpg', cost: 0, idle: 8, rest: 1.00, income: 1.00,
-      buff: '기본 거처 · 부재중 수입 분당 8원 · 휴식 100%' },
-    { id: 'banjiha', name: '반지하', bg: 'assets/room-t1.jpg', cost: 120000, idle: 14, rest: 1.05, income: 1.05,
-      buff: '휴식 +5% · 부재중 수입 +5% · 분당 14원' },
-    { id: 'oneroom', name: '원룸', bg: 'assets/room-t2.jpg', cost: 450000, idle: 24, rest: 1.10, income: 1.10,
-      buff: '휴식 +10% · 부재중 수입 +10% · 분당 24원' },
-    { id: 'apt', name: '아파트', bg: 'assets/room-t4.jpg', cost: 1600000, idle: 40, rest: 1.18, income: 1.20,
-      buff: '휴식 +18% · 부재중 수입 +20% · 분당 40원' },
-    { id: 'penthouse', name: '펜트하우스', bg: 'assets/room-t5.jpg', cost: 6000000, idle: 70, rest: 1.30, income: 1.35,
-      buff: '휴식 +30% · 부재중 수입 +35% · 분당 70원' }
+    { id: 'goshiwon', name: '고시원', bg: 'assets/room-t0.jpg', cost: 0, rest: 1.00, income: 1.00,
+      buff: '기본 거처 · 휴식 100% · 알바 수입 100%' },
+    { id: 'banjiha', name: '반지하', bg: 'assets/room-t1.jpg', cost: 120000, rest: 1.05, income: 1.05,
+      buff: '휴식 +5% · 알바 수입 +5%' },
+    { id: 'oneroom', name: '원룸', bg: 'assets/room-t2.jpg', cost: 450000, rest: 1.10, income: 1.10,
+      buff: '휴식 +10% · 알바 수입 +10%' },
+    { id: 'apt', name: '아파트', bg: 'assets/room-t4.jpg', cost: 1600000, rest: 1.18, income: 1.20,
+      buff: '휴식 +18% · 알바 수입 +20%' },
+    { id: 'penthouse', name: '펜트하우스', bg: 'assets/room-t5.jpg', cost: 6000000, rest: 1.30, income: 1.35,
+      buff: '휴식 +30% · 알바 수입 +35%' }
   ];
   V.RES = RES;
   function resIdx() { var d = ck(); return d ? cl(d.res, 0, 4) : 0; }
@@ -164,75 +158,6 @@
         (ri.canUp ? '' : ' disabled') + '>이사하기 ₩' + wonTxt(next.cost) + '</button>' : '') +
       '</div></div></div>';
   }
-
-  /* ======================================================================
-     2. 부재중 수익 정산 (최대 2시간 · [그대로 받기] / [광고 2배 받기] 준비 슬롯)
-     ====================================================================== */
-  var IDLE_CAP_MIN = 120, IDLE_MIN_SEC = 60;
-  U.idleRate = function () {
-    var r = resDef();
-    var rate = r.idle * r.income;
-    /* 알바 레벨 보정: Lv.10/25/50 마일스톤마다 +10% */
-    rate *= 1 + 0.1 * U.jobMilestones();
-    return Math.round(rate * 10) / 10;   /* 분당 코인 */
-  };
-  function idleModalHTML(amt, mins, rate) {
-    return '<div class="overlay dark5 v931-idle-ov"><div class="sheet v931-idle" data-v931-idle="1">' +
-      '<div class="k">OFFLINE REWARD · 부재중 수익</div>' +
-      '<h3>다녀오신 사이 이만큼 모았어요</h3>' +
-      '<div class="v931-idle-amt"><b data-v931-idle-amt="1">+' + wonTxt(amt) + '</b>' +
-      '<span>' + esc(resDef().name) + ' 거처 패시브 · ' + mins + '분치 (최대 2시간)</span></div>' +
-      '<div class="v931-idle-rows"><div><span>분당 수입</span><b>' + rate + '원</b></div>' +
-      '<div><span>경과 시간</span><b>' + mins + '분</b></div>' +
-      '<div><span>정산 상한</span><b>120분</b></div></div>' +
-      '<button type="button" class="v931-idle-btn" data-v931-idle-claim="1" onclick="V931U.claimIdle(1)">그대로 받기 · +' + wonTxt(amt) + '</button>' +
-      '<button type="button" class="v931-idle-btn ad" data-v931-idle-ad="1" disabled title="보상형 광고 연동은 출시 단계에서 준비됩니다">광고 2배 받기 · +' + wonTxt(amt * 2) + '<small>준비 중</small></button>' +
-      '</div></div>';
-  }
-  U.checkIdle = function (force) {
-    if (!S || S.ended) return null;
-    var d = ck(); var now = nowMs();
-    var last = num(d.t.lastSeen);
-    var carry = num(d.idle.pending);
-    /* 짧은 틈이면 저장을 건드리지 않는다(세이브 해시 안정 — BOX96·동기화 비교용) */
-    if (last <= 0) { d.t.lastSeen = now; return d.idle; }
-    var elapsed = now - last;
-    if (elapsed < IDLE_MIN_SEC * 1000) return d.idle;
-    var mins = Math.min(IDLE_CAP_MIN, elapsed / 60000);
-    var rate = U.idleRate();
-    var pay = Math.floor(mins * rate) + carry;
-    if (pay < 1) return d.idle;
-    d.idle = { pending: pay, mins: Math.floor(mins), rate: rate, at: now, claimed: num(d.idle.claimed) };
-    d.t.lastSeen = now;
-    saveNow();
-    if (!hasOverlay()) U.showIdle();
-    return d.idle;
-  };
-  U.showIdle = function () {
-    var d = ck(); if (!d || !(d.idle.pending > 0)) return false;
-    var o = ovEl(); if (!o) return false;
-    o.innerHTML = idleModalHTML(d.idle.pending, d.idle.mins || 0, d.idle.rate || U.idleRate());
-    return true;
-  };
-  U.claimIdle = function (mul) {
-    var d = ck(); if (!d) return 0;
-    var pay = num(d.idle.pending); if (pay <= 0) { closeOverlay(); return 0; }
-    mul = mul === 2 ? 2 : 1;   /* 광고 2배는 출시 단계 슬롯 — 현재는 1배만 */
-    S.money = num(S.money) + pay * mul;
-    d.idle.pending = 0; d.idle.claimed = num(d.idle.claimed) + pay * mul;
-    d.t.lastSeen = nowMs();
-    saveNow(); sfx('coin');
-    toastNow('부재중 수익 +' + wonTxt(pay * mul) + '원 받았어요', '정산');
-    closeOverlay();
-    try { if ($('.v7-lobby')) renderHome(); } catch (e) { }
-    return pay * mul;
-  };
-  U.simulateIdle = function (minsAgo) {
-    var d = ck(); if (!d) return null;
-    d.t.lastSeen = nowMs() - Math.max(0, num(minsAgo) || 60) * 60000;
-    saveNow();
-    return U.checkIdle(true);
-  };
 
   /* ======================================================================
      3. 알바 레벨업 (1개 / 10개 / MAX) · 마일스톤 Lv.10·25·50 수익 x2
@@ -1071,7 +996,7 @@
       try {
         if (window.S && num(S.months) > bm) {
           var d = ck();
-          /* 거처 패시브: 회복 보너스(달마다 추가 피로 회수). 수입 보너스는 부재중 수입(idleRate)에 반영된다. */
+          /* 거처 패시브: 회복 보너스(달마다 추가 피로 회수). 알바 수입 보너스는 알바 결과 훅에서 반영된다. */
           var rd = resDef();
           S.fatigue = cl(num(S.fatigue) - Math.round(4 * (rd.rest - 1)), 0, 100);
           /* 거처 진행률: 달마다 +25% (알바 1회 +10%) — 100% 면 자동 승급 */
@@ -1086,9 +1011,8 @@
               sfx('level');
             } else { d.resProg = 99; }
           }
-          /* 최고 OVR · 마지막 확인 시각 */
+          /* 최고 OVR */
           d.maxOvr = Math.max(num(d.maxOvr), safeOvr());
-          d.t.lastSeen = nowMs();
           /* 성장 카드: 4개월마다 또는 체급 승급 시 */
           var due = (num(S.months) % 4 === 0) || (num(S.tier) > bt);
           if (due) {
@@ -1151,7 +1075,7 @@
   U.decorateLobby = decorateLobby931;
   U.decorateScene = decorateScene931;
 
-  /* v7Lobby 래퍼 — 장식 + 부재중 정산 + 성장 카드 자동 열기 */
+  /* v7Lobby 래퍼 — 장식 + 성장 카드 자동 열기 */
   if (typeof window.v7Lobby === 'function' && !window.v7Lobby.__v931) {
     var _lob = window.v7Lobby;
     var lob931 = function () {
@@ -1160,7 +1084,6 @@
         if (window.S) {
           ck();
           decorateLobby931();
-          if (!V.idleChecked) { V.idleChecked = true; try { U.checkIdle(false); } catch (e) { } }
           maybeAutoGrowth();
         }
       } catch (e) { if (window.console) console.warn('[v931 lobby]', e); }
@@ -1225,7 +1148,9 @@
         var after = jobCount();
         if (after > before && window.S) {
           var d = ck();
+          var incMul = num(resDef().income) || 1;   /* 거처 알바 수입 보너스 */
           var extra = Math.round(pay * (mulBefore - 1));
+          if (incMul > 1) extra += Math.round(pay * mulBefore * (incMul - 1));
           if (U.feverActive()) extra += Math.round(pay * 0.2);
           if (extra > 0) { S.money = num(S.money) + extra; }
           var lvB = Math.min(JOB_MAX_LV, Math.floor(before / JOB_STEP) + 1);
@@ -1236,10 +1161,10 @@
             toastNow('마일스톤 Lv.' + lvA + ' 달성 · 알바 수익 x' + U.jobMul() + '!', 'MILESTONE');
             sfx('level');
           }
-          if (extra > 0) toastNow('알바 보너스 +' + wonTxt(extra) + '원 (수익 x' + mulBefore + (U.feverActive() ? ' · FEVER +20%' : '') + ')', 'BONUS');
+          if (extra > 0) toastNow('알바 보너스 +' + wonTxt(extra) + '원 (수익 x' + (Math.round(mulBefore * incMul * 100) / 100) + (U.feverActive() ? ' · FEVER +20%' : '') + ')', 'BONUS');
           d.resProg = cl(num(d.resProg) + 10, 0, 100);
           saveNow();
-          V.lastJobBonus = { pay: pay, extra: extra, mul: mulBefore, lv: lvA, fever: U.feverActive() };
+          V.lastJobBonus = { pay: pay, extra: extra, mul: mulBefore, resInc: incMul, lv: lvA, fever: U.feverActive() };
         }
       } catch (e) { if (window.console) console.warn('[v931 job]', e); }
       return r;
@@ -1265,19 +1190,6 @@
     };
     UI.v7Run.__v931 = true;
   }
-
-  /* 복귀 시 부재중 수익 확인 · 앱을 닫거나 배경으로 보낼 때 마지막 시각 기록 */
-  /* 저장은 건드리지 않고 메모리 시각만 갱신한다(세이브 해시·클라우드 비교 안정) */
-  function stampSeen() { try { if (window.S) { ck(); S.v931.t.lastSeen = nowMs(); } } catch (e) { } }
-  try {
-    document.addEventListener('visibilitychange', function () {
-      if (document.visibilityState === 'hidden') { stampSeen(); return; }
-      if (window.S && V.idleChecked) { try { U.checkIdle(false); } catch (e) { } }
-    });
-    window.addEventListener('pageshow', function () {
-      if (window.S && V.idleChecked && !document.hidden) { try { U.checkIdle(false); } catch (e) { } }
-    });
-  } catch (e) { }
 
   /* 테스트·디버그용 최소 API */
   U.version = '9.31.0';

@@ -59,12 +59,6 @@ await p.evaluate(() => {
 await shot(p, '06-residence-room.png');
 await p.evaluate(() => { v7Back(); }); await p.waitForTimeout(400);
 
-// 07 부재중 수익 정산 모달
-await p.evaluate(() => { UI.tab = 'home'; renderHome(); }); await p.waitForTimeout(400);
-await p.evaluate(() => { V931U.simulateIdle(95); }); await p.waitForTimeout(400);
-await shot(p, '07-idle-settlement.png');
-await p.evaluate(() => { V931U.claimIdle(1); }); await p.waitForTimeout(300);
-
 // 08 성장 카드 3택1 + 리롤 (일반/레어/에픽이 모두 보이도록 구성)
 await p.evaluate(() => {
   S.v931.growth.pending = 1; S.v931.growth.autoShownFor = -1;
