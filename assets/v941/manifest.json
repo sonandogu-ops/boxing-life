@@ -1,0 +1,35 @@
+{
+  "version": "v9.41",
+  "schema": 1,
+  "generatedAt": "2026-12-25",
+  "basePath": "assets/v941/",
+  "note": "v9.41 뽑기 포털·4단계 폭발 연출용 봉인 캡슐 2종. 512x640 RGBA WebP, 투명 배경(흰 바탕 제거·가장자리 색 번짐 보정). 두 파일은 같은 캔버스·같은 위치에 정합(IoU 0.9938)되어 CSS 교차페이드 한 번으로 closed→cracked 전환이 겹침 없이 맞는다. 이 manifest가 기준이며 파일명·경로 변경 금지. 추가 대용량 이미지를 만들지 말고 CSS/SVG/Canvas 실시간 이펙트로 구현한다. 디자인 참고 시안: docs/design/v941/gacha-4step-ref.jpg, docs/design/v941/gacha-tiers-ref.jpg",
+  "designWidth": 390,
+  "designHeight": 844,
+  "references": {
+    "designRefStep": "docs/design/v941/gacha-4step-ref.jpg",
+    "designRefTiers": "docs/design/v941/gacha-tiers-ref.jpg"
+  },
+  "assets": [
+    {
+      "id": "capsule-closed-v941",
+      "name": "봉인 캡슐 (닫힘)",
+      "file": "capsule-closed.webp",
+      "size": [512, 640],
+      "bytes": 30648,
+      "format": "webp",
+      "alpha": true,
+      "role": "뽑기 포털 중앙 캡슐 · 4단계 연출 ①~② 왼쪽. 짙은 남색 유리 캡슐 + 황동 테두리·밴드 + 밧줄 원 안의 복싱글러브 엠블럼. 어두운 우드/브라스 배경 위에 그대로 얹는다."
+    },
+    {
+      "id": "capsule-cracked-v941",
+      "name": "봉인 캡슐 (균열·발광)",
+      "file": "capsule-cracked.webp",
+      "size": [512, 640],
+      "bytes": 38902,
+      "format": "webp",
+      "alpha": true,
+      "role": "4단계 연출 ②~③ 균열 캡슐. 닫힘 캡슐과 같은 픽셀 배치로 금 간 틈에서 금빛이 새어 나온다. closed 위에 opacity 0→1 교차페이드로 겹쳐 쓰고, 등급 색 광선·섬광·파편은 CSS/SVG/Canvas로 얹는다."
+    }
+  ]
+}
