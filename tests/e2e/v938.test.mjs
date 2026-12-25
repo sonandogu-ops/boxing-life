@@ -75,7 +75,7 @@ test('② 방식마다 시작 능력치가 다르고, 올라운더는 훈련 효
     }
     assert.ok(got.inf.pow - got.out.pow > 2.9 && got.inf.sta - got.out.sta > 1.9, JSON.stringify(got));
     assert.ok(got.out.spd - got.inf.spd > 2.9 && got.out.def - got.inf.def > 1.9);
-    assert.ok(Math.abs(got.all.tec - got.inf.tec - 1) < .05); assert.ok(Math.abs(got.all.tm - 1.02) < 1e-6);
+    assert.ok(Math.abs(got.all.tec - got.inf.tec - 1) < .05); assert.ok(Math.abs(got.all.tm - 1.01) < 1e-6);
   });
 });
 
