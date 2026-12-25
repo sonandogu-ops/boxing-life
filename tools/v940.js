@@ -184,19 +184,22 @@
       return '<img src="' + i[0] + '"' + (i[1] ? ' class="' + i[1] + '"' : '') + ' alt="" draggable="false">';
     }).join('') + '</div>';
   }
-  function meLayers(o, tone) {
-    var own = !!V932.POSE_OUTFITS[o], b = own ? o : 't2';       /* 포즈 원화가 없는 의상은 같은 색 링 경기복을 덧입힌다 */
+  /* 내 선수도 상대도 같은 순서로 쌓는다: 몸 원화 → (옷) → 피격 표정. 표정은 눈 · 입만 덮고 턱선은 건드리지 않는다 */
+  function figure(base, hurt, left, wear) {
     return POSES.map(function (p) {
-      var a = [[V932.DIR + p + '-' + b + '-' + tone + '.webp', 'bs']];
-      if (!own) a.push([ART + 'wear-' + o + '-' + p + '.webp', 'wr']);
-      if (p === 'guard') a.push([ART + 'hurt-' + b + '-' + tone + '.webp', 'ht']);
-      return layer(p, facesLeft(b, p), a);
+      var a = [[base(p), 'bs']];
+      if (wear) a.push([wear(p), 'wr']);
+      if (p === 'guard') a.push([ART + 'hurt-' + hurt + '.webp', 'ht']);
+      return layer(p, left(p), a);
     }).join('');
   }
+  function meLayers(o, tone) {
+    var own = !!V932.POSE_OUTFITS[o], b = own ? o : 't2';       /* 포즈 원화가 없는 의상은 같은 색 링 경기복을 덧입힌다 */
+    return figure(function (p) { return V932.DIR + p + '-' + b + '-' + tone + '.webp'; }, b + '-' + tone, function (p) { return facesLeft(b, p); },
+      own ? null : function (p) { return ART + 'wear-' + o + '-' + p + '.webp'; });
+  }
   function opLayers(id) {
-    return POSES.map(function (p) {
-      return layer(p, true, [[ART + id + '-' + p + '.webp', 'bs']].concat(p === 'guard' ? [[ART + 'hurt-' + id + '.webp', 'ht']] : []));
-    }).join('');
+    return figure(function (p) { return ART + id + '-' + p + '.webp'; }, id, function () { return true; });
   }
   var TRAIL = '<svg class="tr" viewBox="0 0 415 600" aria-hidden="true"><path class="s" d="M150 214 Q290 190 412 208 Q300 214 168 246Z" fill="#fff6d8"/><path class="s" d="M196 232 Q310 216 404 224 Q300 232 206 246Z" fill="#ffd36a"/>' +
     '<path class="h" d="M-6 258 Q38 330 168 322 Q62 316 18 246Z" fill="#fff" opacity=".85"/><path class="u" d="M250 420 Q372 380 398 232 Q352 344 246 392Z" fill="#fff" opacity=".85"/></svg>' +

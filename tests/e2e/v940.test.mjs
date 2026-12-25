@@ -132,6 +132,25 @@ test('② 피격 컷: 얼굴 위에는 파편이 없고, 알갱이는 네모가 
   });
 });
 
+test('② 상대 얼굴: 모든 포즈의 턱선이 끊김 없이 이어지고, 피격 표정은 턱선을 건드리지 않는다', async () => {
+  const jaw = JSON.parse(readFileSync('tests/e2e/v940-jaw.json', 'utf8'));
+  assert.deepEqual(Object.keys(jaw).sort(), ['opp-a', 'rival-a', 'rival-b'].flatMap(o => ['cross', 'guard', 'jab', 'weave'].map(p => o + '-' + p)));
+  await withGame(async p => {
+    const bad = await p.evaluate(async jaw => {
+      const px = async n => { const i = new Image(); i.src = 'assets/v940/fight/' + n + '.webp'; await i.decode(); const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight; const x = c.getContext('2d'); x.drawImage(i, 0, 0); return x.getImageData(0, 0, c.width, c.height); };
+      const out = [];
+      for (const [n, pts] of Object.entries(jaw)) {
+        const im = await px(n), at = (d, x, y) => d.data.subarray((Math.round(y) * d.width + Math.round(x)) * 4), lum = q => q[0] * .3 + q[1] * .59 + q[2] * .11;
+        if (pts.length < 20) out.push(n + ' 점 ' + pts.length);
+        for (const [x, y] of pts) { let ok = 0; for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) { const q = at(im, x + i, y + j); if (q[3] > 200 && lum(q) < 100) ok = 1; } if (!ok) out.push(`${n} ${x},${y} 선이 끊김`); }
+        if (/guard/.test(n)) { const h = await px('hurt-' + n.replace('-guard', '')); for (const [x, y] of pts) if (at(h, x, y)[3] > 40) out.push(`${n} ${x},${y} 표정이 턱선을 덮음`); }
+      }
+      return out;
+    }, jaw);
+    assert.deepEqual(bad, []);
+  });
+});
+
 test('③ 시합 화면: 걷어낸 것들은 안 보이고, 배경 · 한 줄 상단 바 · 조작판이 390 안에 든다', async () => {
   await withGame(async p => {
     await match(p);
