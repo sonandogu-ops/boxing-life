@@ -113,7 +113,7 @@
     tiredMs: 2500, back: 40, tight: 20,             /* 바닥나면 2.5초 동안 판정이 20ms 빡빡해지고, 40까지 저절로 돌아온다 */
     perfect: 9, good: 6, combo: 0.5,                /* 러시 충전: 완벽 9 · 좋음 6 + 콤보(최대 10)마다 0.5 */
     rushMs: 5000, mul: 2,
-    money: 10000, stat: 0.2                         /* 목표 달성 보너스 */
+    money: 3000, stat: 0.2                          /* 목표 달성 보너스 — 게임 한 달에 한 번만(S.v936.mittAt) */
   };
   var M = B.mittView, g = null;
   V.mitt = function () { return g && { sta: g.sta, rush: g.rush, on: g.on > 0, tired: g.tired > 0, bonus: g.bonus, rushes: g.rushes }; };
@@ -225,15 +225,20 @@
   };
   var _fin = B.finishRhythm;
   B.finishRhythm = function (k, p, o, best, paid) {
-    var x = V4.last, hit = !!(x && x.score >= x.goal);
+    var x = V4.last, hit = !!(x && x.score >= x.goal), month = num(window.S ? S.months : 0);
     V.goal = null;
     if (x) {
-      V.goal = { hit: hit, paid: !!paid, left: Math.max(0, x.goal - x.score), money: 0, stat: '', gain: 0 };
+      V.goal = { hit: hit, paid: !!paid, left: Math.max(0, x.goal - x.score), money: 0, stat: '', gain: 0, capped: false };
       if (hit && paid) {
         var st = B.RH.modes[k].main, b = num(S.stats[st]);
         addStat(st, R.stat * cl(1.1 - b / 100, 0.15, 1));      /* v9.33 훈련과 같은 체감 곡선 */
-        S.money = num(S.money) + R.money;
-        V.goal.money = R.money; V.goal.stat = st; V.goal.gain = S.stats[st] - b;
+        V.goal.stat = st; V.goal.gain = S.stats[st] - b;
+        /* 보너스 돈은 게임 한 달에 한 번만 — 같은 달에 또 넘겨도 점수·능력치만 오른다 */
+        if (store().mittAt !== month) {
+          store().mittAt = month;
+          S.money = num(S.money) + R.money;
+          V.goal.money = R.money;
+        } else V.goal.capped = true;
       }
     }
     var r = _fin.apply(this, arguments);                       /* 저장은 원본이 한다 */
@@ -245,7 +250,10 @@
     var h = _result.apply(this, arguments), q = V.goal, u = V.run, add = '';
     V.goal = V.run = null;
     if (q) add += q.hit
-      ? (q.paid ? '<div class="v936-goal" data-v936-goal="1"><b>목표 달성 보너스</b><span>₩' + comma(q.money) + ' · ' + STAT_NAMES[q.stat] + ' +' + (Math.round(q.gain * 100) / 100) + '</span></div>'
+      ? (q.paid
+        ? (q.money
+          ? '<div class="v936-goal" data-v936-goal="1"><b>목표 달성 보너스</b><span>₩' + comma(q.money) + ' · ' + STAT_NAMES[q.stat] + ' +' + (Math.round(q.gain * 100) / 100) + '</span></div>'
+          : '<div class="v936-goal" data-v936-goal="1" data-v936-capped="1"><b>이번 달 보너스 수령 완료</b><span>' + STAT_NAMES[q.stat] + ' +' + (Math.round(q.gain * 100) / 100) + ' · 보너스 금액은 한 달에 한 번</span></div>')
         : '<div class="v936-goal off" data-v936-goal="0">목표를 넘겼어요. 연습이라 보너스는 없어요</div>')
       : '<div class="v936-goal off" data-v936-goal="0">목표까지 ' + comma(q.left) + '점 남았어요</div>';
     if (u && u.rushes) add += '<p class="v936-rushn">러시 타임 ' + u.rushes + '번 · 추가 점수 +' + comma(u.bonus) + '</p>';

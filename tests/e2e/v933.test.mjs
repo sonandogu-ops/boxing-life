@@ -185,7 +185,7 @@ test('v9.33-6 v9.32 세이브 마이그레이션: 기존 값 불변 · 저장 �
   assert.equal(r.v.avatarId, 'base-01-boyish'); assert.equal(r.v.frameId, 'f01-wood');
   assert.deepEqual(Object.keys(r.v.owned).sort(), ['a-01', 'b-02', 'd-01']);
   assert.deepEqual(r.aff, [63, 41], '기존 호감도를 그대로 보여 준다');
-  assert.equal(r.v.purse, 45000 + 8000 + 25000, '옛 전적으로 통산 상금을 한 번 추정'); assert.equal(r.v.pity, 0);
+  assert.equal(r.v.purse, 20000 + 3500 + 10000, '옛 전적으로 통산 상금을 한 번 추정'); assert.equal(r.v.pity, 0);
   /* BOX96 코드에 실려 나갔다가 그대로 돌아온다 */
   const code = await p.evaluate(() => { S.v933.pity = 33; V933.equip('base-02-cool'); UI.v96CodeSheet(); const c = document.getElementById('v96out').value; UI.closeSheet(); return c; });
   assert.match(code, /^BOX96-[0-9A-F]{4}-[A-Za-z0-9+/=]+$/); assert.equal(BoxCodec.CODE_KEYS.length, 8);
@@ -418,7 +418,7 @@ test('v9.33-15 지도: 지역을 고르면 보상·난이도·해금 조건 패�
   assert.notEqual(r.a.c, r.other); assert.equal(r.b.c, r.other);
   for (const x of ['난이도', '승리 상금', '예상 승률', '해금 조건', '시합 입장', '보상 상자']) assert.ok(r.b.t.includes(x), x);
   assert.ok(r.a.t.includes(r.win.toLocaleString('en-US')));
-  assert.deepEqual([r.early, r.dm, r.dsp, r.again, r.btn], [false, 100000, 2, false, false]);
+  assert.deepEqual([r.early, r.dm, r.dsp, r.again, r.btn], [false, 40000, 2, false, false]);
   clean(g);
 });
 

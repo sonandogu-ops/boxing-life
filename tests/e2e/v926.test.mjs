@@ -327,7 +327,7 @@ test('v9.26-5 랭킹전: 8인 래더 · 1 AP · 한 달 1회 · 승리 시 순�
   assert.equal(after.last.kind, 'rank');
   assert.equal(after.last.rankAfter, 6);
   assert.ok(after.last.gained.money > 0, '파이트머니 지급');
-  assert.equal(after.money - before.money, after.last.gained.money + Math.round(25000 * 0.35), '장려금(35%) + 파이트머니');
+  assert.equal(after.money - before.money, after.last.gained.money + Math.round(10000 * 0.35), '장려금(35%) + 파이트머니');
   assert.ok(after.fans > before.fans, '명성(팬) 상승');
   assert.ok(after.sp > before.sp, 'SP 상승');
   assert.equal(after.titles, before.titles, '랭킹전 승리는 타이틀을 주지 않는다');
@@ -402,7 +402,7 @@ test('v9.26-6 타이틀전 승리 → 챔피언 벨트 획득 · 방어전 승�
   assert.ok(a1.ticket.includes('지역 신인 벨트 획득'), '리포트 벨트 티켓: ' + a1.ticket);
   assert.ok(a1.ticket.includes('파이트머니+80,000원'), '파이트머니 보상: ' + a1.ticket);
   assert.ok(a1.ticket.includes('명성+30') && a1.ticket.includes('SP+2') && a1.ticket.includes('기술+1.5'), '보상 표기: ' + a1.ticket);
-  assert.equal(a1.money - b0.money, 15000 + 80000, '장려금 60%(15,000) + 벨트 보너스 80,000');
+  assert.equal(a1.money - b0.money, 6000 + 80000, '장려금 60%(6,000) + 벨트 보너스 80,000');
   assert.equal(a1.fans - b0.fans, 14 + 30, '명성: 경기 + 벨트 30');
   assert.ok(Math.abs((a1.tec - b0.tec) - 1.5) < 1e-6, '기술 +1.5: ' + (a1.tec - b0.tec));
   assert.equal(a1.rank, 1, '타이틀전 승리 후 #1 유지');
@@ -442,7 +442,7 @@ test('v9.26-6 타이틀전 승리 → 챔피언 벨트 획득 · 방어전 승�
   assert.equal(a2.kind, 'defense');
   assert.ok(a2.ticket.includes('방어 성공'), '방어 티켓: ' + a2.ticket);
   assert.ok(a2.ticket.includes('파이트머니+48,000원'), '방어 파이트머니 60%: ' + a2.ticket);
-  assert.equal(a2.money - b1.money, 15000 + 48000, '장려금 60% + 방어 보너스 60%');
+  assert.equal(a2.money - b1.money, 6000 + 48000, '장려금 60% + 방어 보너스 60%');
   assert.equal(a2.fans - b1.fans, 14 + 15, '명성 + 경기 + 방어 50%');
   assert.ok(Math.abs((a2.tec - b1.tec) - 0.5) < 1e-6, '방어 스탯 +0.5: ' + (a2.tec - b1.tec));
   assert.equal(a2.title, 1, '타이틀 수는 그대로');

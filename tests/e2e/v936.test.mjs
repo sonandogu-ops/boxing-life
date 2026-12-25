@@ -133,9 +133,9 @@ test('v9.36-6 러시 타임: 100% 에서 발동 · 5초 · 점수 ×2 · 리본 
   const step = i => r.log[i].score - r.log[i - 1].score, raw = i => (r.log[i].g === 'perfect' ? 100 : 60) + Math.min(i, 10) * 10;
   assert.equal(step(k), raw(k), '발동시킨 타격은 원래 점수'); assert.equal(step(k + 1), raw(k + 1) * 2, '러시 중에는 두 배');
   const total = r.log.at(-1).score; assert.ok(total >= 2650);
-  assert.equal(r.goal, '1'); assert.match(r.fin, /목표 달성 보너스/); assert.match(r.fin, /₩10,000/);
-  const a = await p.evaluate(() => ({ money: S.money, pow: S.stats.pow, ap: S.ap, best: S.v934.mitt.bag, saved: JSON.parse(JSON.stringify(S)).v934.mitt.bag, v936: S.v936 }));
-  assert.equal(a.money, b.money + 10000); assert.equal(a.ap, 2); assert.equal(a.best, total); assert.equal(a.v936, undefined, '미트는 S.v936 을 만들지 않는다');
+  assert.equal(r.goal, '1'); assert.match(r.fin, /목표 달성 보너스/); assert.match(r.fin, /₩3,000/);
+  const a = await p.evaluate(() => ({ money: S.money, pow: S.stats.pow, ap: S.ap, best: S.v934.mitt.bag, saved: JSON.parse(JSON.stringify(S)).v934.mitt.bag, v936: S.v936, months: S.months }));
+  assert.equal(a.money, b.money + 3000); assert.equal(a.ap, 2); assert.equal(a.best, total); assert.deepEqual(a.v936, { ad: {}, mittAt: a.months }, '미트 보너스 수령 월은 S.v936.mittAt 에만');
   const plain = b.gain.main; assert.ok(a.pow > b.pow + plain * 0.5, '원래 보상 위에 더해진다: ' + (a.pow - b.pow));
   /* 다음 목표 = 최고 점수. 다시 열면 새로 시작한다 */
   const n = await p.evaluate(() => { UI.closeSheet(); V933.startRhythm('bag'); const v = [document.querySelector('.v934-mitt .go b').textContent, V936.mitt()]; V933.stopGames(); return v; });
@@ -151,7 +151,17 @@ test('v9.36-7 목표 보너스는 연습(AP 없음)·미달이면 없다 · 일�
       const o = [S.money - m0, document.querySelector('[data-v936-goal]')?.dataset.v936Goal]; UI.closeSheet(); return o; };
     return [run(3, 3000), run(0, 3000), run(3, 1000)];
   });
-  assert.deepEqual(res, [[10000, '1'], [0, '0'], [0, '0']]);
+  assert.deepEqual(res, [[3000, '1'], [0, '0'], [0, '0']]);
+  /* 같은 달에 또 넘기면 돈은 없고 '이번 달 보너스 수령 완료', 다음 달에는 다시 받는다 */
+  const cap = await p.evaluate(() => {
+    const run = (score) => { S.ap = 3; S.fatigue = 10; S.v934.mitt.bag = 0; const m0 = S.money;
+      V934.last = { score, goal: 2650, best: false }; V933.finishRhythm('bag', 24, 0, 24, true);
+      const el = document.querySelector('[data-v936-goal]'), o = [S.money - m0, el && el.dataset.v936Goal, el && el.dataset.v936Capped, el && el.innerText]; UI.closeSheet(); return o; };
+    const same = run(3000), next = (S.months += 1, run(3000));
+    return { same, next };
+  });
+  assert.equal(cap.same[0], 0); assert.equal(cap.same[1], '1'); assert.equal(cap.same[2], '1'); assert.match(cap.same[3], /이번 달 보너스 수령 완료/);
+  assert.equal(cap.next[0], 3000); assert.equal(cap.next[2], undefined); assert.match(cap.next[3], /목표 달성 보너스/);
   const z = await p.evaluate(async () => {
     V933.startRhythm('bag'); const G = V933.games().rh, N = G.notes; let i = 0;
     while (!V936.mitt().on) { G.t0 = performance.now() - N[i].at; V933.rhTap(N[i].ln); i++; }
