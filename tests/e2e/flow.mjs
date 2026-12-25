@@ -51,18 +51,18 @@ export const press = (p, oc) => p.evaluate(oc => {
 }, oc);
 
 /** 첫 화면에서 '시작하기' → 출생 카드 → 이름 → 사진 → 특성 → 질문 4개 → 체육관 → 오프닝 컷신까지 */
-export async function createCharacter(p, { onStep, birth = {} } = {}) {
+export async function createCharacter(p, { onStep, birth = {}, keepIntro = false } = {}) {
   await p.click('text=시작하기');
   await p.waitForTimeout(400);
   if (onStep) await onStep('birth');
   await birthStep(p, birth);
   await p.waitForTimeout(300);
   if (onStep) await onStep('create');
-  await completeCreate(p);
+  await completeCreate(p, { keepIntro });
 }
 
 /** 출생 카드를 확정한 뒤 이름 → 사진 → 특성 → 질문 4개 → 체육관 → 오프닝 컷신 */
-export async function completeCreate(p) {
+export async function completeCreate(p, { keepIntro = false } = {}) {
   const steps = ["UI.saveName()", "UI.createLookDone()", "UI.pickTrait('complete')", "UI.traitDone()",
     "UI.pickAnswer(0)", "UI.pickAnswer(0)", "UI.pickAnswer(0)", "UI.pickAnswer(0)", "UI.pickGym('daeseong')"];
   for (const oc of steps) {
@@ -78,12 +78,24 @@ export async function completeCreate(p) {
   await p.waitForTimeout(500);
   const view = await p.evaluate(() => window.G2 && G2.view);
   if (view !== 'game') throw new Error('로비에 도착하지 못함: view=' + view);
+  if (!keepIntro) await settleLobby(p);
 }
 
-const SKIP = /v9Bgm|sound|help|v7Menu|openAPInfo|openMoney|go\('|v7Talk|v93Chapters|v7Mission|openMatchDetail|v7CoachClose|v7CoachGo|pickTraining\(\)|replay|Gallery|Cards|Hall/;
+/** v9.38 — 새 인생 첫 로비의 3스텝 안내를 건너뛰고 첫 면담까지 마쳐 평범한 로비로 만든다 */
+export async function settleLobby(p) {
+  if (!(await p.evaluate(() => !!(window.V938 && S && S.v938 && S.v938.onboarded && !S.v938.tutDone)))) return;
+  await p.waitForSelector('.v938-tut', { state: 'attached', timeout: 5000 });
+  await press(p, 'UI.v938TutSkip()');
+  await p.waitForSelector('[data-v938-cut="interview"]', { timeout: 5000 });
+  await press(p, 'UI.v938Cut(2)');
+  await press(p, 'UI.v938CutEnd()');
+}
+
+const SKIP = /v9Bgm|sound|help|v7Menu|openAPInfo|openMoney|go\('|v7Talk|v93Chapters|v7Mission|openMatchDetail|v7CoachClose|v7CoachGo|pickTraining\(\)|replay|Gallery|Cards|Hall|v938Tut/;
 const PRI = [
   /weighPick\('sauna'\)/, /weighDone/, /v94ScoutSkip/,
   /chooseV5\(0\)|pickAnswer\(0\)/,
+  /v938Cut\(0\)|v938CutEnd/,
   /cineNext|cineEnd|finishSummary|closeSheet|v93AfterMonth/,
   /advance/
 ];

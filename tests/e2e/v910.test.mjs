@@ -96,6 +96,7 @@ test('출생 카드에 "0원 · 자립"이 뜨고, 시작하면 용돈 0원으�
     await p.waitForTimeout(500);
     await p.evaluate(() => { UI.birthDirect('KOR', '목포', 1); if (window.V99B && V99B.renderBirth) V99B.renderBirth(); });
     await p.waitForTimeout(300);
+    await p.click('[data-v938-more] summary');   // v9.38 — 상세 수치는 '자세히 보기' 안에 있다
     const card = await p.evaluate(() => (document.querySelector('.bp-wrap') || {}).innerText || '');
     assert.match(card, /월 용돈/);
     assert.match(card, /0원 · 자립/);

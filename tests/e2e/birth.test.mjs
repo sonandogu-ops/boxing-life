@@ -78,6 +78,7 @@ test('새 게임 첫 화면: 출생 카드에 나라·도시·시각·소득 분
   await p.waitForTimeout(500);
   assert.equal(await p.evaluate(() => G2.view), 'birth', '첫 화면이 출생');
   const card = await p.evaluate(() => {
+    const more = document.querySelector('[data-v938-more]'); if (more) more.open = true;   /* v9.38 — 상세 수치는 '자세히 보기' 안에 있다 */
     const w = document.querySelector('.bp-wrap');
     return {
       text: w ? w.innerText : '',
