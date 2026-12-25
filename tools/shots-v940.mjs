@@ -31,7 +31,7 @@ await p.waitForFunction(() => V96.live);
 const near = (me, op) => ev(([me, op]) => { const R = V96.R; R.me.x = me; R.op.x = op; R.me.cd = R.me.stunT = R.op.stunT = R.op.guardT = 0; R.op.cd = R.op.dangerAt = 1e9; M.stamina = 100; M.oppHp = 78; M.myHp = 88; M.hyper = 60; S.v938 && document.querySelector('.v938-pop')?.remove(); }, [me, op]);
 await near(34, 72); await snap('10-match-idle');
 await near(40, 62); await ev(() => V96.api.punch('jab')); await p.waitForFunction(() => { const x = V96.R.me.punch; return !x || x.done; }, null, { polling: 'raf' }); await snap('11-match-my-jab', 25);
-await wait(700); await near(42, 54); await ev(() => V96.api.punch('upper')); await p.waitForFunction(() => { const x = V96.R.me.punch; return !x || x.done; }, null, { polling: 'raf' }); await snap('12-match-my-upper', 110);
+await wait(700); await near(42, 54); await ev(() => V96.api.punch('upper')); await p.waitForFunction(() => { const x = V96.R.me.punch; return !x || x.done; }, null, { polling: 'raf' }); await snap('12-match-my-upper', 45);
 await wait(800); await near(40, 58);
 await ev(() => new Promise(ok => { M.pat = { id: 's', pool: ['잽'] }; let seen = 0; (function go() { const R = V96.R; if (R.op.windup) { seen = 1; R.op.cd = 1e9; } else if (seen) return ok(); else { R.op.aggr = 1; R.op.cd = 0; } requestAnimationFrame(go); })(); })); await snap('13-match-opponent-jab', 25);
 await wait(700); await near(34, 70); await ev(() => { M.hyper = 100; }); await snap('14-match-special-ready');

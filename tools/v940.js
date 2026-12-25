@@ -213,7 +213,7 @@
     if (r && r.__key === key) return r;
     if (r) r.remove();
     r = document.createElement('div'); r.className = 'v940-rig'; r.__key = key; r.setAttribute('data-pose', 'guard'); r.setAttribute('data-act', 'idle'); r.setAttribute('data-who', me ? 'me' : 'op');
-    r.innerHTML = '<i class="sh"></i><div class="bd">' + (me ? meLayers(key.split('|')[0], key.split('|')[1]) : opLayers(key)) + TRAIL + '</div>';
+    r.innerHTML = '<i class="sh"></i><div class="bd">' + (me ? meLayers(key.split('|')[0], key.split('|')[1]) : opLayers(key)) + TRAIL + '<i class="fist"></i></div>';
     an.appendChild(r);
     var g = $('.lay[data-p="guard"] img', r), on = function () { an.classList.add('v940-on'); };
     if (g.complete && g.naturalWidth) on(); else g.addEventListener('load', on);     /* 첫 장을 읽기 전엔 옛 그림을 둔다 */
@@ -280,6 +280,32 @@
     e.className = 'v940-hit' + (big ? ' big' : kind === 'jab' ? ' sm' : ''); void e.offsetWidth;
     e.style.left = c.x.toFixed(1) + 'px'; e.style.top = c.y.toFixed(1) + 'px'; e.setAttribute('data-on', onOpp ? 'op' : 'me');
     e.classList.add('go');
+    e.__by = $((onOpp ? '#fme' : '#fopp') + ' .v940-rig', st); e.__till = real() + 150;
+  }
+  /* 별은 때린 글러브 끝에 붙는다 — 주먹이 뻗는 동안만 따라가고 그 뒤엔 그 자리에 남는다 */
+  function follow(st) {
+    var e = $('.v940-hit.go', st), r = e && e.__by; if (!r || e.__till < real()) return;
+    if (['jab', 'hook', 'upper'].indexOf(r.getAttribute('data-act')) < 0) return;
+    var b = $('.fist', r).getBoundingClientRect(), s = st.getBoundingClientRect(); if (!s.width) return;
+    e.style.left = (b.left + b.width / 2 - s.left).toFixed(1) + 'px'; e.style.top = (b.top + b.height / 2 - s.top).toFixed(1) + 'px';
+  }
+  /* v9.8 캔버스의 네모 조각 · 굵은 막대가 얼굴 위에서 깨진 픽셀처럼 보였다
+     → 이 화면의 캔버스에서만 둥근 알갱이 · 가는 선으로 그리고, 두 선수의 얼굴 위에는 그리지 않는다 */
+  var faces = [];
+  function soften(st) {
+    var c = $('.v98-fx', st), x = c && c.getContext('2d'); if (!x || x.__v940) return;
+    x.__v940 = 1;
+    var skip = false, line = x.lineTo;
+    var onFace = function (px, py) {
+      var m = x.getTransform(), d = c.width / (c.clientWidth || c.width) || 1, X = (m.a * px + m.c * py + m.e) / d, Y = (m.b * px + m.d * py + m.f) / d;
+      return faces.some(function (f) { var u = (X - f[0]) / f[2], v = (Y - f[1]) / f[3]; return u * u + v * v < 1; });
+    };
+    x.fillRect = function (a, b, w, h) {
+      var px = a + w / 2, py = b + h / 2; if (onFace(px, py)) return;
+      x.beginPath(); x.arc(px, py, Math.min(3, Math.max(1, Math.min(w, h) * 0.45)), 0, 6.2832); x.fill();
+    };
+    x.moveTo = function (a, b) { skip = onFace(a, b); if (!skip) { x.lineWidth = 1.6; x.lineCap = 'round'; CanvasRenderingContext2D.prototype.moveTo.call(x, a, b); } };
+    x.lineTo = function (a, b) { if (!skip && !onFace(a, b)) line.call(x, a, b); };
   }
   var _hit = W.v8Hit, onMeAt = -1e9;
   W.v8Hit = function (st, x, y, kind, grade) {
@@ -381,10 +407,11 @@
   V.dodge = function () { V96.keys.s = true; _ct.call(W, dodgeT); dodgeT = later(function () { V96.keys.s = false; }, 260); };
 
   /* ---------------------------------------------------------------- 자리 — 판정 거리는 그대로 두고 보이는 간격만 그림 폭에 맞춘다 */
+  var FOOT = 0.07;                                                /* 발끝 높이(무대 바닥에서) — 링 매트 한가운데 */
   function place(a) {
     var st = $('#stage', a), f = $('#fme', a), o = $('#fopp', a); if (!st || !f || !o) return;
     var W0 = st.clientWidth, H0 = st.clientHeight; if (!W0 || !H0) return;
-    var h = Math.round(Math.min(H0 * 0.66, W0 * 0.77, 420)), w = h * 415 / 600, R = V96.R;
+    var h = Math.round(Math.min(H0 * 0.66, W0 * 0.77, 420)), w = h * 415 / 600, R = V96.R, foot = H0 * (W.innerHeight < 480 ? 0.155 : FOOT);   /* 가로로 눕힌 폰은 조작 버튼이 바닥에 겹쳐 떠 있어 조금 더 위에 선다 */
     var mx = R ? R.me.x : 32, ox = R ? R.op.x : 68, D = ox - mx;
     /* 잽이 닿는 24에서 주먹 끝이 상대 얼굴에 닿고, 멀어질수록 벌어진다 */
     var gap = w * (D <= 24 ? 0.62 + (D - 12) / 12 * 0.11 : 0.73 + (D - 24) / 26 * 0.3), room = W0 - w * 0.84;
@@ -392,12 +419,13 @@
     var mid = W0 / 2 + ((mx + ox) / 2 - 50) / 100 * Math.min(W0, 480) * 0.4, half = (room - gap) / 2;
     mid = cl(mid, W0 / 2 - half, W0 / 2 + half);
     css(st, '--v940w', (w * 0.8).toFixed(1) + 'px');   /* 상자는 몸통 폭, 뻗은 팔은 상자 밖으로 나간다 */
-    css(st, '--v940h', h + 'px'); css(st, '--v940b', Math.round(H0 * 0.155) + 'px');
+    css(st, '--v940h', h + 'px'); css(st, '--v940b', Math.round(foot) + 'px');
     var fx = mid - gap / 2, ox2 = mid + gap / 2;
     if (M.finished && M.method === 'KO') { if (M.result === 'win') ox2 = Math.min(ox2, W0 - h * 0.74); else fx = Math.max(fx, h * 0.74); }   /* 누운 선수가 화면 밖으로 나가지 않게 */
     css(f, '--v940x', fx.toFixed(1) + 'px'); css(o, '--v940x', ox2.toFixed(1) + 'px');
-    css(st, '--v940ox', (mid + gap / 2).toFixed(1) + 'px'); css(st, '--v940wy', Math.round(H0 - H0 * 0.155 - h - 24) + 'px');
-    var dz = $('.v931-decide', st); if (dz) zones(dz, mid + gap / 2, H0 - H0 * 0.155 - h, w, h, W0);
+    css(st, '--v940ox', (mid + gap / 2).toFixed(1) + 'px'); css(st, '--v940wy', Math.round(H0 - foot - h - 24) + 'px');
+    var dz = $('.v931-decide', st); if (dz) zones(dz, mid + gap / 2, H0 - foot - h, w, h, W0);
+    faces = [fx, ox2].map(function (x, i) { return [x + (i ? -1 : 1) * w * 0.05, H0 - foot - h * 0.76, w * 0.36, h * 0.23]; }); soften(st); follow(st);
     [['me', f, 1], ['op', o, 0]].forEach(function (x) {
       var r = dress(x[1], x[2]), k = F[x[0]]; if (!r) return;
       var p = pose(x[0], R), same = r.getAttribute('data-act') === p[1];

@@ -8,6 +8,8 @@
 /* ---------------------------------------------------------------- 1. 시합 — 판 */
 .arena.v96-fight.v940{position:fixed; inset:0; z-index:20; overflow:hidden; padding:0 !important; margin:0; max-width:none; color:#fff4df;
   background:#120b06 url(assets/v940/arena-bg-v940.webp) center/cover no-repeat !important}
+/* 세로 화면에서는 배경을 살짝 줄여 위에 붙인다 — 조작판에 가려 있던 매트가 드러나 발 디딜 바닥이 넓어진다 */
+@media (max-aspect-ratio:3/5){.arena.v96-fight.v940{background-size:max(100vw,50.6dvh) auto !important; background-position:center top !important}}
 .arena.v940 .arena-inner{position:relative; display:flex; flex-direction:column; gap:0; width:100%; max-width:none; height:100%; margin:0; padding:0}
 .arena.v940 .arena-top, .arena.v940 #hpwrap, .arena.v940 #mlog, .arena.v940 .roundbanner{display:none !important}
 /* 옛 링(단색 띠 · 앞줄 로프 · 굵은 기둥)과 그 위에 떠 있던 표시들 */
@@ -71,7 +73,7 @@
 .arena.v96-fight.v940 .stage #fme .v932-rig[data-v932-pose="weave"]:not([data-v932-outfit="t2"]) .v932-fig{transform:scaleX(-1)}
 
 .v940-rig{position:absolute; inset:0; pointer-events:none}
-.v940-rig .sh{position:absolute; left:4%; right:4%; bottom:-3%; height:9%; border-radius:50%; background:radial-gradient(closest-side,rgba(6,8,16,.62),rgba(6,8,16,.32) 60%,transparent)}
+.v940-rig .sh{position:absolute; left:3%; right:3%; bottom:-3.2%; height:10%; border-radius:50%; background:radial-gradient(closest-side,rgba(6,8,16,.7),rgba(6,8,16,.36) 55%,transparent)}
 .v940-rig .bd{position:absolute; inset:0; transform-origin:50% 97%; will-change:transform}
 .v940-rig .lay{position:absolute; inset:0; visibility:hidden}
 .v940-rig .lay.f{transform:scaleX(-1)}
@@ -109,10 +111,12 @@
 @keyframes v940sw{0%{opacity:0; transform:none} 20%{opacity:1} 100%{opacity:0; transform:translate(-26%,-18%)}}
 
 /* 골든 임팩트 */
-.v940-hit{position:absolute; z-index:9; width:150px; height:150px; margin:-75px 0 0 -75px; pointer-events:none; opacity:0}
+.v940-hit{position:absolute; z-index:9; width:104px; height:104px; margin:-52px 0 0 -52px; pointer-events:none; opacity:0}
 .v940-hit svg{display:block; width:100%; height:100%; overflow:visible}
 .v940-hit.go{animation:v940hit .3s cubic-bezier(.15,.9,.3,1) both} .v940-hit.big.go{animation-duration:.4s}
-.v940-hit.sm{width:104px; height:104px; margin:-52px 0 0 -52px} .v940-hit.big{width:190px; height:190px; margin:-95px 0 0 -95px}
+.v940-hit.sm{width:74px; height:74px; margin:-37px 0 0 -37px} .v940-hit.big{width:132px; height:132px; margin:-66px 0 0 -66px}
+/* 포즈마다 뻗은 글러브 끝 (그림 415x600 기준, 오른쪽을 보게 뒤집은 뒤) */
+.v940-rig .fist{position:absolute; left:92%; top:37%; width:2px; height:2px; margin:-1px; visibility:hidden}
 @keyframes v940hit{0%{opacity:0; transform:scale(.35) rotate(-14deg)} 20%{opacity:1; transform:scale(1.06) rotate(0)} 60%{opacity:1; transform:scale(1) rotate(3deg)} 100%{opacity:0; transform:scale(1.18) rotate(6deg)}}
 .arena.v940 .v96-warn{left:var(--v940ox,68%) !important; top:var(--v940wy,20%) !important; z-index:12; white-space:nowrap}
 .arena.v940 .stage .v98-aura{bottom:-5%}

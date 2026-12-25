@@ -111,6 +111,27 @@ test('② 방향은 옷·피부·상대가 바뀌어도 같고, 이펙트는 맞
   });
 });
 
+test('② 피격 컷: 얼굴 위에는 파편이 없고, 알갱이는 네모가 아니며, 별은 글러브 끝에 작게 붙는다', async () => {
+  await withGame(async p => {
+    await match(p); await near(p);
+    /* 캔버스에 실제로 그려지는 것을 기록한다 */
+    await p.evaluate(() => { const P = CanvasRenderingContext2D.prototype, L = window.__draw = { rect: 0, dot: [], line: [] }, fr = P.fillRect, arc = P.arc, mv = P.moveTo;
+      V98.setQuality('high'); P.fillRect = function () { if (this.canvas.className === 'v98-fx') L.rect++; return fr.apply(this, arguments); };
+      P.arc = function (x, y, r) { if (this.canvas.className === 'v98-fx' && r <= 3) { const m = this.getTransform(), d = this.canvas.width / this.canvas.clientWidth; L.dot.push([(m.a * x + m.c * y + m.e) / d, (m.b * x + m.d * y + m.f) / d]); } return arc.apply(this, arguments); };
+      P.moveTo = function (x, y) { if (this.canvas.className === 'v98-fx') L.line.push([x, y]); return mv.apply(this, arguments); }; });
+    for (const c of ['jab', 'hook', 'upper']) {
+      await near(p); await p.evaluate(c => { if (c === 'upper') { V96.R.me.x = 42; V96.R.op.x = 54; } V96.api.punch(c); }, c);
+      await p.waitForFunction(() => document.querySelector('.v940-hit.go')?.dataset.on === 'op' && document.querySelector('#fopp .v940-rig').dataset.act === 'hurt', null, { polling: 'raf' });
+      const s = await p.evaluate(() => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(() => { const b = e => e.getBoundingClientRect(), h = document.querySelector('.v940-hit'), f = b(document.querySelector('#fme .fist')), st = b(document.querySelector('#stage')); ok({ w: h.offsetWidth, dx: parseFloat(h.style.left) - (f.left + 1 - st.left), dy: parseFloat(h.style.top) - (f.top + 1 - st.top) }); }))));
+      assert.ok(s.w <= 133, '별 크기 ' + s.w); assert.ok(Math.hypot(s.dx, s.dy) < 40, `${c}: 별이 글러브 끝에 ${JSON.stringify(s)}`);
+      await p.waitForTimeout(520);
+    }
+    const r = await p.evaluate(() => { const st = document.querySelector('#stage').getBoundingClientRect(), o = document.querySelector('#fopp'), x = parseFloat(o.style.getPropertyValue('--v940x')), b = o.getBoundingClientRect(), h = b.height, cy = b.top - st.top + h * 0.24;
+      const on = q => ((q[0] - x) / (h * 0.16)) ** 2 + ((q[1] - cy) / (h * 0.16)) ** 2 < 1; return { rect: __draw.rect, dots: __draw.dot.length, lines: __draw.line.length, on: __draw.dot.concat(__draw.line).filter(on).length }; });
+    assert.equal(r.rect, 0, '네모 조각'); assert.ok(r.dots > 20, '알갱이는 남아 있다 ' + r.dots); assert.equal(r.on, 0, '얼굴 위 파편');
+  });
+});
+
 test('③ 시합 화면: 걷어낸 것들은 안 보이고, 배경 · 한 줄 상단 바 · 조작판이 390 안에 든다', async () => {
   await withGame(async p => {
     await match(p);
@@ -121,14 +142,16 @@ test('③ 시합 화면: 걷어낸 것들은 안 보이고, 배경 · 한 줄 �
       /* 두 선수 위에 겹쳐 보이는 요소(빈 캔버스 제외) */
       const over = [...document.querySelectorAll('#stage > *')].filter(e => !/^f(me|opp)$/.test(e.id) && e.tagName !== 'CANVAS' && +getComputedStyle(e).opacity > 0.05 && e.getBoundingClientRect().height > 0 && getComputedStyle(e).display !== 'none' && (e.childNodes.length || getComputedStyle(e).backgroundImage !== 'none')).map(e => e.className);
       return { gone: Object.fromEntries(['.arena-top', '#hpwrap', '#v922gp', '#v922og', '#v922os', '#v922ot', '.ring', '.crowd', '.stage>.canvas', '.roundbadge', '.vs', '.v96-cap', '.v922-chips', '.v96-clock', '.roundbanner', '.v96-dpad'].map(s => [s, vis(s)])),
-        bg: getComputedStyle(document.querySelector('.arena')).backgroundImage, size: getComputedStyle(document.querySelector('.arena')).backgroundSize, over, sw: document.documentElement.scrollWidth, tray: box('#mact'), hud: box('#v940hud'), ih: innerHeight, foot: f.b, stage: st.bottom,
+        bg: getComputedStyle(document.querySelector('.arena')).backgroundImage, size: (() => { const w = Math.max(innerWidth, innerHeight * 0.506); return [w, w * 1280 / 720]; })(), css: getComputedStyle(document.querySelector('.arena')).backgroundSize, over, sw: document.documentElement.scrollWidth, tray: box('#mact'), hud: box('#v940hud'), ih: innerHeight, foot: f.b, stage: st.bottom,
         me: document.querySelector('#v940hud .me').innerText, op: document.querySelector('#v940hud .op').innerText, name: M.opp.name || '연습 상대',
         btn: ['.v96-c.jab', '.v96-c.hook', '.v96-c.up', '.v96-c.guard', '#v96sp,.v96-spbtn', '.v96-stick', '.v930-x2', '#v940hud .au', '#v940hud .sk', '#v940hud .v940-q'].map(s => { const b = document.querySelector('.arena ' + s.split(',').pop()).getBoundingClientRect(); return [s, b.width, b.height, b.left >= 0 && b.right <= innerWidth && b.bottom <= innerHeight]; }),
         lab: [...document.querySelectorAll('.v96-c b')].filter(b => b.getBoundingClientRect().width).map(b => b.textContent), cv: document.querySelectorAll('#stage canvas').length };
     });
     for (const [k, n] of Object.entries(r.gone)) assert.equal(n, 0, k + ' 가 보인다');
-    assert.match(r.bg, /arena-bg-v940\.webp/); assert.equal(r.size, 'cover'); assert.deepEqual(r.over, [], '선수 앞을 가리는 것');
-    assert.ok(r.sw <= 390); assert.ok(Math.abs(r.tray.b - r.ih) < 1 && r.tray.w === 390, '조작판은 바닥 고정'); assert.ok(r.hud.h < 104); assert.ok(r.foot < r.stage - 20);
+    assert.match(r.bg, /arena-bg-v940\.webp/); { const [w, h] = r.size; assert.ok(w >= 390 && r.hud.t + h >= r.tray.t, '배경이 조작판까지 빈틈없이 찬다 ' + r.size); } assert.deepEqual(r.over, [], '선수 앞을 가리는 것');
+    assert.ok(r.sw <= 390); assert.ok(Math.abs(r.tray.b - r.ih) < 1 && r.tray.w === 390, '조작판은 바닥 고정'); assert.ok(r.hud.h < 104); assert.match(r.css, /auto/);
+    /* 발은 매트 가운데 — 매트 뒤끝(배경 높이의 약 62%)과 조작판 윗선 사이 45~85% 지점, 조작판에는 가리지 않는다 */
+    { const back = r.size[1] * 0.62, k = (r.foot - back) / (r.tray.t - back); assert.ok(k > 0.45 && k < 0.85, '발 위치 ' + k.toFixed(2)); assert.ok(r.tray.t - r.foot >= 20, '조작판 위 여유 ' + (r.tray.t - r.foot)); }
     assert.match(r.me, /김도윤|\S+\s*\d+승 \d+패/); assert.ok(r.op.includes(r.name));
     for (const [s, w, h, ok] of r.btn) { assert.ok(w >= 44 && h >= 43.9, `${s} 터치 영역 ${w}×${h}`); assert.ok(ok, s + ' 화면 안'); }
     assert.deepEqual(r.lab, ['어퍼', '잽', '훅', '가드/회피']); assert.ok(r.cv <= 3, '새 캔버스 없음');

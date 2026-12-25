@@ -8,6 +8,7 @@
 필요  pillow · numpy · scipy   사용  python3 tools/v940-art.py
 """
 import os
+from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 from PIL import Image, ImageDraw
@@ -17,6 +18,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'assets', 'v940', 'fight')
 os.makedirs(OUT, exist_ok=True)
 W, H = 415, 600
+POOL, JOBS = ThreadPoolExecutor(4), []            # webp 압축이 오래 걸려 나눠 저장한다
 
 # 포즈별: 바라보는 쪽 · 글러브가 있는 상자들 · 턱 · 머리를 지우는 높이 · 허리선(y = a + b*(x-x0))
 POSE = {
@@ -90,7 +92,7 @@ def trims(a, kind, C):
     yy = np.mgrid[0:H, 0:W][0]
     white &= (yy > 212) & (yy < 452)
     lab, n = nd.label(white)
-    keep = np.isin(lab, [i for i in range(1, n + 1) if (lab == i).sum() > 12])
+    keep = (np.bincount(lab.ravel()) > 12)[lab] & (lab > 0)
     near = nd.distance_transform_edt(~((kind == 2) | (kind == 3))) < 14
     m = white & keep & near & (kind == 0)
     o = a.copy()
@@ -102,7 +104,13 @@ def trims(a, kind, C):
 
 def save(a, name, q=84):
     im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), 'RGBA')
-    im.save(os.path.join(OUT, name + '.webp'), quality=q, method=6, exact=False)
+    JOBS.append(POOL.submit(im.save, os.path.join(OUT, name + '.webp'), quality=q, method=6, exact=False))
+
+
+def flush():
+    for j in JOBS:
+        j.result()
+    JOBS.clear()
 
 
 def head(o):
@@ -124,29 +132,49 @@ def head(o):
     return Image.fromarray(a.astype(np.uint8), 'RGBA')
 
 
-# 피격 표정(눈 질끈 · 이 악묾) — guard 그림 좌표. eye = (중심x, 중심y, 반폭, 반높이), 첫째가 화면 왼쪽 눈
+# 피격 표정(눈 질끈 · 이 악묾) — guard 그림 좌표
+# wipe = 피부로 메울 자리(눈 · 입). 눈썹은 원화 그대로 두려고 눈썹 아래 선을 따라 자른다
+# eye = (중심x, 중심y, 반폭, 반높이), 첫째가 화면 왼쪽 눈 · mouth = 같은 순서
 FACE = {
-    'me': dict(eye=[(202, 151, 24, 19), (262, 151, 18, 18)], mouth=(231, 187, 16, 6), brow=[]),
-    'opp-a': dict(eye=[(157, 163, 21, 17), (215, 157, 20, 17)], mouth=(188, 197, 15, 6), brow=[]),
-    'rival-a': dict(eye=[(141, 163, 19, 12), (201, 154, 21, 14)], mouth=(180, 194, 19, 7), brow=[((116, 142), (152, 160)), ((165, 153), (211, 129))]),
-    'rival-b': dict(eye=[(150, 164, 21, 13), (212, 159, 23, 14)], mouth=(183, 199, 14, 5), brow=[((124, 148), (160, 162)), ((177, 159), (226, 137))]),
+    'me': dict(eye=[(199, 153, 15, 10), (262, 153, 11, 9)], mouth=(231, 190, 13, 5.5), wipe=[
+        [(178, 152), (184, 143), (192, 137.5), (204, 135.5), (214, 139.5), (219, 146), (218, 160), (210, 170), (196, 170), (183, 162)],
+        [(245, 158), (246, 148), (252, 140), (262, 135.5), (270, 137.5), (275.5, 146), (275, 158), (270, 167), (258, 169), (249, 165)],
+        [(219, 187), (245, 187), (245, 196), (219, 196)]]),
+    # t1 · t2 원화는 눈썹이 조금 더 높고 쌍꺼풀 선이 있다
+    'me2': dict(eye=[(199, 152, 15, 10), (261, 152, 11, 9)], mouth=(231, 188, 13, 5.5), wipe=[
+        [(178.5, 152), (184, 141), (192, 135), (203, 132.5), (211, 131.5), (218, 134.5), (221, 141), (219, 160), (210, 170), (196, 170), (183, 162)],
+        [(248, 160), (247, 146), (249, 138), (255, 134.5), (263, 132.5), (271, 135), (276, 146), (274, 159), (267, 168), (258, 169), (250, 166)],
+        [(213, 183), (247, 183), (247, 194), (213, 194)]]),
+    'opp-a': dict(eye=[(156, 167, 14, 9), (216, 158, 15, 9.5)], mouth=(188, 198, 12, 5), wipe=[
+        [(138, 165), (139, 157), (144, 152), (151, 151.5), (160, 157), (170, 162.5), (173, 170), (170, 180), (160, 183), (148, 178)],
+        [(195, 160), (202, 153), (210, 146), (220, 141), (230, 142), (237, 149), (237, 162), (228, 172), (215, 174), (203, 168)],
+        [(177, 194), (201, 194), (201, 203), (177, 203)]]),
+    'rival-a': dict(eye=[(138, 166, 14, 7.5), (201, 154, 15, 8.5)], mouth=(177, 194, 14, 5.5), wipe=[
+        [(117, 157), (122, 154.5), (131, 154.5), (141, 157.5), (152, 161), (155, 166), (150, 175), (138, 176), (125, 167)],
+        [(176, 161), (184, 152), (195, 145), (206, 140), (219, 138.5), (220, 146), (214, 157), (204, 165), (190, 167), (180, 165)],
+        [(157, 191), (180, 185), (196, 181), (198, 190), (189, 202), (172, 203), (160, 198)]]),
+    'rival-b': dict(eye=[(148, 169, 14, 8), (213, 160, 16, 9)], mouth=(183, 200, 12, 5), wipe=[
+        [(127, 158), (133, 157), (143, 158.5), (157, 161.5), (165, 165), (164, 176), (155, 180), (143, 177), (133, 166)],
+        [(190, 163), (194, 157.5), (205, 152), (216, 147.5), (235, 145), (236, 151), (229, 162), (218, 173), (204, 174), (193, 168)],
+        [(172, 196), (195, 196), (195, 204), (172, 204)]]),
 }
 
 
 def hurt_face(img, F):
     a = np.asarray(img.convert('RGBA')).astype(np.float32)
-    yy, xx = np.mgrid[0:H, 0:W]
-    out = np.zeros_like(a)
-    for cx, cy, rx, ry in F['eye'] + [F['mouth'][:2] + (F['mouth'][2] + 6, F['mouth'][3] + 3)]:
-        d = ((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2
-        around = (d > 1.0) & (d < 1.9) & (yy > cy)
-        px = a[around][:, :3]
-        px = px[px.sum(1) > np.percentile(px.sum(1), 45)]
-        m = np.clip((1.18 - np.sqrt(d)) * 7, 0, 1)
-        out[..., :3] = np.where(m[..., None] > 0, np.median(px, 0), out[..., :3])
-        out[..., 3] = np.maximum(out[..., 3], m * 255)
     K = 4
-    lay = Image.fromarray(out.astype(np.uint8), 'RGBA').resize((W * K, H * K), Image.BICUBIC)
+    m = Image.new('L', (W * K, H * K), 0)
+    for poly in F['wipe']:
+        ImageDraw.Draw(m).polygon([(x * K, y * K) for x, y in poly], fill=255)
+    m = np.asarray(m.resize((W, H), Image.LANCZOS)).astype(np.float32) / 255
+    # 둘레의 피부색을 부드럽게 번지게 해서 메운다 (선 · 눈동자 색은 섞지 않는다)
+    near = (nd.maximum_filter(m, 17) > .02) & (nd.maximum_filter(m, 5) < .02) & (a[..., 3] > 250)
+    tone = np.median(a[near][:, :3], 0)                # 피부 톤 셋 모두에서 통하게, 둘레에서 가장 흔한 색을 기준으로 삼는다
+    skin = (a[..., 3] > 250) & (np.abs(a[..., :3] - tone).max(-1) < 32) & (nd.maximum_filter(m, 5) < .02)
+    w = nd.gaussian_filter(skin.astype(np.float32), 7)
+    fill = np.stack([nd.gaussian_filter(a[..., i] * skin, 7) / np.maximum(w, 1e-5) for i in range(3)], -1)
+    out = np.dstack([fill, np.clip(nd.gaussian_filter(m, .6) * 255, 0, 255)])
+    lay = Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), 'RGBA').resize((W * K, H * K), Image.BICUBIC)
     d = ImageDraw.Draw(lay)
 
     def stroke(pts, w, c=(46, 26, 22, 255)):
@@ -157,16 +185,13 @@ def hurt_face(img, F):
             d.ellipse((x - r, y - r, x + r, y + r), fill=c)
     for i, (cx, cy, rx, ry) in enumerate(F['eye']):
         s = 1 if i == 0 else -1                        # 왼눈 '>' · 오른눈 '<'
-        w = rx * .72
-        stroke([(cx - s * w, cy - ry * .42), (cx + s * w * .8, cy + ry * .12), (cx - s * w, cy + ry * .62)], 4.4)
-    for p, q in F['brow']:
-        stroke([p, ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2 - 1), q], 6)
+        stroke([(cx - s * rx, cy - ry * .8), (cx + s * rx * .8, cy), (cx - s * rx, cy + ry * .8)], 4)
     cx, cy, rx, ry = F['mouth']
     box = [(cx - rx) * K, (cy - ry) * K, (cx + rx) * K, (cy + ry) * K]
-    d.rounded_rectangle(box, radius=ry * K, fill=(255, 252, 246, 255), outline=(58, 28, 24, 255), width=int(2.4 * K))
-    d.line([(box[0] + 8, cy * K), (box[2] - 8, cy * K)], fill=(120, 92, 88, 255), width=int(1.2 * K))
-    for t in (-.45, 0, .45):
-        d.line([((cx + t * rx) * K, box[1] + 8), ((cx + t * rx) * K, box[3] - 8)], fill=(150, 124, 118, 255), width=int(1 * K))
+    d.rounded_rectangle(box, radius=ry * K, fill=(255, 252, 246, 255), outline=(58, 28, 24, 255), width=int(2.2 * K))
+    d.line([(box[0] + 8, cy * K), (box[2] - 8, cy * K)], fill=(150, 124, 118, 255), width=K)
+    for t in (-.42, 0, .42):
+        d.line([((cx + t * rx) * K, box[1] + 8), ((cx + t * rx) * K, box[3] - 8)], fill=(170, 146, 140, 255), width=K)
     return lay.resize((W, H), Image.LANCZOS)
 
 
@@ -178,15 +203,20 @@ def main():
             o, tm = trims(tint(src, kind, lum, C), kind, C)
             o[..., 3] = np.where((kind > 0) | tm, o[..., 3], 0)
             save(o, 'wear-%s-%s' % (w, pose), 80)
-        glove = nd.binary_dilation(kind == 1, iterations=3) & (src[..., 3] > 0)
+        # 글러브 + 그 외곽선(어두운 색)만. 옆에 붙은 원화의 턱 · 머리카락 조각까지 따라오지 않게 한다
+        core = nd.binary_fill_holes(kind == 1)
+        ring = nd.binary_dilation(core, iterations=3) & (src[..., :3].max(-1) < 120)
+        glove = nd.binary_opening(core | ring, iterations=2) | core
+        glove &= src[..., 3] > 0
         for name, C in OPP.items():
             o, _ = trims(tint(src, kind, lum, C), kind, C)
             body = o.copy()
             yy, xx = np.mgrid[0:H, 0:W]
-            gone = (yy < P['cut'])
+            gone = (yy < P['cut']) | (pose == 'guard') & ((yy < P['chin'][1] + 1) & (np.abs(xx - P['chin'][0]) > 8) & (np.abs(xx - P['chin'][0]) < 34))
             if pose == 'weave':
                 gone |= (yy < 252) & (xx > 214)
                 gone |= (yy < 246) & (xx > 330)
+                gone |= (xx > 190 + (yy - 224) * .85) & (yy < 252)      # 어깨 끈이 계단처럼 잘리지 않게 비스듬히
             body[..., 3] = np.where(gone & ~glove, 0, body[..., 3])
             front = o.copy()
             front[..., 3] = np.where(glove, front[..., 3], 0)
@@ -204,11 +234,13 @@ def main():
                 lay = lay.rotate(-P['tilt'], Image.BICUBIC, center=chin)
             out = Image.alpha_composite(Image.alpha_composite(body, lay), front)
             save(np.asarray(out).astype(np.float32), '%s-%s' % (name, pose))
+    flush()
     for name in OPP:
         save(np.asarray(hurt_face(Image.open(os.path.join(OUT, name + '-guard.webp')), FACE[name])).astype(np.float32), 'hurt-' + name, 86)
     for w in ('base', 't1', 't2'):
         for t in ('lt', 'md', 'dk'):
-            save(np.asarray(hurt_face(Image.open(os.path.join(ROOT, 'assets/v932/guard-%s-%s.webp' % (w, t))), FACE['me'])).astype(np.float32), 'hurt-%s-%s' % (w, t), 86)
+            save(np.asarray(hurt_face(Image.open(os.path.join(ROOT, 'assets/v932/guard-%s-%s.webp' % (w, t))), FACE['me' if w == 'base' else 'me2'])).astype(np.float32), 'hurt-%s-%s' % (w, t), 86)
+    flush()
     n = sorted(os.listdir(OUT))
     print(len(n), 'files', sum(os.path.getsize(os.path.join(OUT, f)) for f in n), 'bytes')
 
