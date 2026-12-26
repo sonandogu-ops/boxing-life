@@ -8629,7 +8629,7 @@ function setPose(hostId, pose) {
   }
 }
 function preloadPoses() {
-  ['assets/hero-sd.png', 'assets/hero-hook.png', 'assets/hero-guard.png', 'assets/rival-a.png', 'assets/rival-b.png', 'assets/opp-a.png'].forEach(function (s) {
+  ['assets/hero-sd.png', 'assets/rival-a.png', 'assets/rival-b.png', 'assets/opp-a.png'].forEach(function (s) {
     try { var i = new Image(); i.src = s; } catch (e) { }
   });
 }
@@ -21718,20 +21718,14 @@ img.v99-ph.v99-wait{filter:blur(3px) saturate(.9)}
     });
   };
   V99F.ready = function (u) { var im = cache[u]; return !!(im && im.complete && im.naturalWidth); };
-  function faceUrls() {
-    var out = [];
-    try {
-      var tone = ['light', 'mid', 'dark'][clamp((S && S.look ? S.look.skin : 1) | 0, 0, 2)];
-      for (var h = 0; h < 4; h++) out.push('assets/face-h' + h + '-' + tone + '-e1.jpg');
-    } catch (err) { }
-    return out;
-  }
+  /* v9.44 — 옛 사진 에셋(assets/face-h*-e1.jpg, 12장)은 v9.23 증명사진(lookPortraitHTML)이 쓰이면서
+     아무도 그리지 않는다. 미리 받기 목록에서도 parts0·parts1(옛 종이인형 시트)과 함께 뺀다. */
   function roomUrls() {
     var t = (window.S && S.house) | 0;
     return ['assets/room-t' + t + '.jpg', 'assets/room-t' + Math.min(5, t + 1) + '.jpg'];
   }
   V99F.warm = function () {
-    V99F.preload(['assets/v92/parts0.webp', 'assets/v92/parts1.webp', 'assets/v92/parts2.webp', 'assets/v92/icons.webp'].concat(roomUrls(), faceUrls()));
+    V99F.preload(['assets/v92/parts2.webp', 'assets/v92/icons.webp'].concat(roomUrls()));
   };
   var lastPhoto = '';
   function markWait(root) {
@@ -41153,8 +41147,18 @@ body.v940-hold .v934-mitt .pz{visibility:hidden}
     var c = $('.v98-fx', st), x = c && c.getContext('2d'); if (!x || x.__v940) return;
     x.__v940 = 1;
     var skip = false, line = x.lineTo;
+    /* v9.44 — 파티클 하나마다 getTransform()(새 DOMMatrix) 와 clientWidth(레이아웃 읽기)를 다시 읽던 것을 캐시한다.
+       행렬은 이 ctx 의 행렬을 바꾸는 메서드가 불렸을 때만, 비율은 캔버스 폭·창 폭이 바뀔 때만 다시 읽는다. 결과 픽셀은 같다. */
+    var dirty = true, ma = 1, mb = 0, mc = 0, md = 1, me = 0, mf = 0, ratio = 1, rw = -1, rww = -1;
+    ['setTransform', 'resetTransform', 'translate', 'rotate', 'scale', 'transform', 'save', 'restore'].forEach(function (k) {
+      var o = x[k]; if (typeof o !== 'function') return;
+      x[k] = function () { dirty = true; return o.apply(this, arguments); };
+    });
     var onFace = function (px, py) {
-      var m = x.getTransform(), d = c.width / (c.clientWidth || c.width) || 1, X = (m.a * px + m.c * py + m.e) / d, Y = (m.b * px + m.d * py + m.f) / d;
+      if (dirty) { var m = x.getTransform(); ma = m.a; mb = m.b; mc = m.c; md = m.d; me = m.e; mf = m.f; dirty = false; }
+      var w = c.width, iw = W.innerWidth;
+      if (w !== rw || iw !== rww) { rw = w; rww = iw; ratio = w / (c.clientWidth || w) || 1; }
+      var X = (ma * px + mc * py + me) / ratio, Y = (mb * px + md * py + mf) / ratio;
       return faces.some(function (f) { var u = (X - f[0]) / f[2], v = (Y - f[1]) / f[3]; return u * u + v * v < 1; });
     };
     x.fillRect = function (a, b, w, h) {
@@ -42830,6 +42834,88 @@ return r;
 })();
 </script>
 <!-- V943E -->
+
+<!-- V944S -->
+<style id="v944css">
+/* 원본: tools/v944.css */
+
+.v943-hd small{letter-spacing:.06em}
+.v943-sum p[data-v944-flash]{color:#ffe2a8}
+.v943-sum p[data-v944-flash] b{display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:11px !important; color:#ffd98a}
+.arena.v940[data-v940-tray="free"] .v932-dock .v931-combochip{display:none !important}
+</style>
+<script id="v944js">
+/* v9.44 원본: tools/v944.js — 고친 뒤 python3 tools/v944-embed.py */
+(function () {
+'use strict';
+var W = window;
+if (W.__v944) return;
+W.__v944 = true;
+function $(s, r) { try { return (r || document).querySelector(s); } catch (e) { return null; } }
+function esc(s) {
+return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+});
+}
+function sheet() { return $('.v943-sheet'); }
+if (W.V943 && typeof V943.html === 'function' && !V943.html.__v944) {
+var _html = V943.html;
+var html944 = function () {
+var h = _html.apply(this, arguments);
+return String(h).replace('<small>COACHING STAFF</small>', '<small>전문 코칭진</small>');
+};
+html944.__v944 = true;
+V943.html = html944;
+}
+var flashT = 0;
+function flash(msg) {
+var b = sheet(), p = b && $('.v943-sum p', b); if (!p) return false;
+if (!p.getAttribute('data-v944-base')) p.setAttribute('data-v944-base', p.innerHTML);
+if (!p.getAttribute('data-v944-flash')) {
+p.setAttribute('data-v944-flash', '1');
+p.innerHTML = '<b data-v944-msg="1">' + esc(msg) + '</b>';
+} else {
+var m = $('[data-v944-msg]', p); if (m) m.textContent = String(msg == null ? '' : msg);
+}
+clearTimeout(flashT);
+flashT = setTimeout(function () {
+var q = sheet(), r = q && $('.v943-sum p[data-v944-flash]', q);
+if (!r) return;
+r.innerHTML = r.getAttribute('data-v944-base') || '';
+r.removeAttribute('data-v944-flash');
+r.removeAttribute('data-v944-base');
+}, 2400);
+return true;
+}
+W.V944 = W.V944 || {};
+W.V944.flash = flash;
+var _toast = W.toast;
+if (typeof _toast === 'function' && !_toast.__v944) {
+var toast944 = function (msg, kind) {
+try { if (sheet() && flash(msg)) return; } catch (e) { }
+return _toast.apply(this, arguments);
+};
+toast944.__v944 = true;
+W.toast = toast944;
+if (W.UI && UI.toast) UI.toast = W.toast;
+}
+function clearCombo() {
+var list = document.querySelectorAll('.v931-combochip.on');
+for (var i = 0; i < list.length; i++) list[i].classList.remove('on');
+}
+var _corner = W.v9CornerPanel;
+if (typeof _corner === 'function' && !_corner.__v944) {
+var corner944 = function () {
+var h = _corner.apply(this, arguments);
+try { clearCombo(); } catch (e) { }
+return h;
+};
+corner944.__v944 = true;
+W.v9CornerPanel = corner944;
+}
+})();
+</script>
+<!-- V944E -->
 
 </body>
 </html>
