@@ -173,6 +173,7 @@ test('v9.26-4 SPECIAL 사용은 다운을 올리지 않는다 — 비KO 0유지 
     const out = [];
     for (let i = 0; i < 2; i++) {
       var R = V96.R;
+      R.op.x = 60;   /* v9.42: 필살기를 맞으면 6만큼 밀려나므로 매번 같은 자리에서 시작한다 */
       R.me.x = Math.max(14, Math.min(48, R.op.x - 10));
       R.op.stunT = R.w + 2; R.op.guardT = 0; R.op.windup = null;
       M.oppHp = 95; M.hyper = 100;
@@ -191,6 +192,7 @@ test('v9.26-4 SPECIAL 사용은 다운을 올리지 않는다 — 비KO 0유지 
   // (b) 필살기로 KO → 다운 1 (예전엔 2로 부풀었다)
   const b = await p.evaluate(() => {
     var R = V96.R;
+    R.op.x = 60;
     R.me.x = Math.max(14, Math.min(48, R.op.x - 10));
     R.op.stunT = R.w + 2;
     M.oppHp = 0.5; M.hyper = 100;

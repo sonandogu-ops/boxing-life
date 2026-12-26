@@ -417,9 +417,9 @@
     var h = Math.round(Math.min(H0 * 0.66, W0 * 0.77, 420)), w = h * 415 / 600, R = V96.R, foot = H0 * (W.innerHeight < 480 ? 0.155 : FOOT);   /* 가로로 눕힌 폰은 조작 버튼이 바닥에 겹쳐 떠 있어 조금 더 위에 선다 */
     var mx = R ? R.me.x : 32, ox = R ? R.op.x : 68, D = ox - mx;
     /* 잽이 닿는 24에서 주먹 끝이 상대 얼굴에 닿고, 멀어질수록 벌어진다 */
-    var gap = w * (D <= 24 ? 0.62 + (D - 12) / 12 * 0.11 : 0.73 + (D - 24) / 26 * 0.3), room = W0 - w * 0.84;
+    var gap = w * (D <= 24 ? 0.62 + (D - 12) / 12 * 0.11 : 0.73 + (D - 24) / 17 * 0.3), room = W0 - w * 0.84;
     gap = Math.min(gap, room);
-    var mid = W0 / 2 + ((mx + ox) / 2 - 50) / 100 * Math.min(W0, 480) * 0.4, half = (room - gap) / 2;
+    var mid = W0 / 2 + ((mx + ox) / 2 - 50) / 100 * Math.min(W0, 480) * 0.5, half = (room - gap) / 2;
     mid = cl(mid, W0 / 2 - half, W0 / 2 + half);
     css(st, '--v940w', (w * 0.8).toFixed(1) + 'px');   /* 상자는 몸통 폭, 뻗은 팔은 상자 밖으로 나간다 */
     css(st, '--v940h', h + 'px'); css(st, '--v940b', Math.round(foot) + 'px');

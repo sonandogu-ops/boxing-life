@@ -1,0 +1,73 @@
+/* v9.42 — 전부 무대(#stage) 안에서만 산다. 뒤(aura 2) → 선수(3~5) → 로프 6 → 표시 11~13 */
+.v942-aura, .v942-mark, .v942-corner, .v942-rope, .v942-counter{position:absolute; pointer-events:none; opacity:0}
+
+/* 예고 — 발밑과 몸 둘레의 빛 */
+.v942-aura{--c:255,74,46; z-index:2; left:var(--v940ox,68%); bottom:calc(var(--v940b,16%) - 26px); width:calc(var(--v940w,170px)*1.5); height:calc(var(--v940h,290px)*1.12); transform:translateX(-50%);
+  background:radial-gradient(50% 9% at 50% 91%,rgba(var(--c),.95),rgba(var(--c),.4) 60%,transparent), radial-gradient(48% 47% at 50% 50%,rgba(var(--c),.62),rgba(var(--c),.26) 55%,transparent)}
+.v942-aura[data-k=upper]{--c:255,190,48} .v942-aura[data-k=straight]{--c:255,132,34}
+.v942-telling .v942-aura{opacity:.8; animation:v942pulse .24s ease-in-out infinite alternate}
+.v942-telling .v942-aura.hot{opacity:1; filter:brightness(1.35)}
+@keyframes v942pulse{from{transform:translateX(-50%) scale(.94)} to{transform:translateX(-50%) scale(1.05)}}
+
+/* 예고 — 머리 위 ! 와 줄어드는 고리 */
+.v942-mark{--c:#ff4a2e; --p:100; z-index:13; left:var(--v940ox,68%); top:calc(var(--v940wy,20%) + 14px); width:60px; height:60px; transform:translate(-50%,-100%)}
+.v942-mark[data-v942-tell=upper]{--c:#ffbe30} .v942-mark[data-v942-tell=straight]{--c:#ff8a24}
+.v942-telling .v942-mark{opacity:1}
+.v942-mark svg{display:block; width:100%; height:100%; transform:rotate(-90deg)}
+.v942-mark .bg{fill:rgba(20,8,4,.86); stroke:rgba(255,255,255,.22); stroke-width:6}
+.v942-mark .tm{fill:none; stroke:var(--c); stroke-width:6; stroke-dasharray:var(--p) 100}
+.v942-mark b{position:absolute; inset:0; display:grid; place-items:center; font:900 34px/1 var(--body,sans-serif); color:var(--c)}
+.v942-mark em{position:absolute; left:50%; bottom:100%; transform:translateX(-50%); margin-bottom:1px; padding:1px 7px; border-radius:7px; background:rgba(20,8,4,.86); font:800 12px/17px var(--body,sans-serif); color:#fff; white-space:nowrap}
+.v942-mark.hot .bg{fill:var(--c); stroke:#fff} .v942-mark.hot .tm{stroke:#fff} .v942-mark.hot b{color:#fff; text-shadow:0 1px 3px rgba(60,10,0,.8)}
+.v942-mark.hot{filter:drop-shadow(0 0 9px var(--c)); animation:v942pop .14s ease-out}
+@keyframes v942pop{from{transform:translate(-50%,-100%) scale(1.4)}}
+.stage.v942-telling .v96-warn{visibility:hidden}
+
+/* 몸을 뒤로 당기는 예비동작 — v940 이 '당김' 포즈일 때만 */
+.v942-wind .v940-rig[data-act=wind] .bd{animation:v942wind var(--v942t,.55s) cubic-bezier(.2,.7,.4,1) both}
+.v942-wind[data-v942-k=upper] .v940-rig[data-act=wind] .bd{animation-name:v942windU}
+@keyframes v942wind{0%{transform:none} 45%{transform:translate(-13%,1.5%) rotate(-11deg)} 60%{transform:translate(-11.500%,1.5%) rotate(-10deg)} 75%{transform:translate(-14%,1.5%) rotate(-12deg)} 100%{transform:translate(-13%,2%) rotate(-13deg)}}
+@keyframes v942windU{0%{transform:none} 45%{transform:translate(-8%,4%) rotate(-6deg) scale(1.03,.92)} 60%{transform:translate(-7%,4%) rotate(-5deg) scale(1.03,.92)} 100%{transform:translate(-9%,5%) rotate(-8deg) scale(1.04,.89)}}
+
+/* 발놀림(주먹 · 피격 그림은 건드리지 않는다) · 밀려남 */
+#fopp .v940-rig{transform-origin:50% 97%}
+#fopp[data-v942-foot=fwd] .v940-rig[data-act=idle]{animation:v942fwd .3s ease-in-out infinite}
+#fopp[data-v942-foot=back] .v940-rig[data-act=idle]{animation:v942back .24s ease-in-out infinite}
+#fopp.v942-kb .v940-rig{animation:v942kb .32s cubic-bezier(.15,.8,.3,1)}
+@keyframes v942fwd{0%,100%{transform:rotate(3deg)} 50%{transform:translateY(-1.6%) rotate(4deg)}}
+@keyframes v942back{0%,100%{transform:rotate(-4deg)} 50%{transform:translateY(-1.8%) rotate(-5deg)}}
+@keyframes v942kb{0%{transform:none} 25%{transform:translateX(-7%) rotate(-7deg)} 100%{transform:none}}
+
+/* 코너 */
+.v942-corner{z-index:12; top:calc(var(--v940wy,20%) + 12px); display:flex; align-items:center; gap:3px; transform:translate(-50%,-100%); white-space:nowrap; font:900 19px/1 var(--body,sans-serif)}
+.v942-corner b{padding:5px 9px; border-radius:8px; background:#d42a17; color:#fff; box-shadow:0 0 0 2px #ffd9a0,0 4px 12px rgba(0,0,0,.5)}
+.v942-corner svg{width:22px; height:22px; fill:#ff4a2e; stroke:#ffd9a0; stroke-width:5; animation:v942spark .3s steps(2) infinite}
+.v942-corner.op{left:min(var(--v940ox,68%),calc(100% - 80px))}
+.v942-telling .v942-corner.op{top:calc(var(--v940wy,20%) - 69px)}
+.v942-corner.me{left:max(calc(var(--v940w,170px)*.5),70px); font-size:16px}
+.v942-corner[data-v942-corner]{opacity:1}
+.v942-corner[data-v942-corner=groggy] b{background:#ffbe30; color:#2a0f04}
+@keyframes v942spark{0%{transform:scale(.8) rotate(0)} 100%{transform:scale(1.25) rotate(40deg)}}
+.v942-rope{z-index:2; top:48%; bottom:27%; width:52%; display:flex; flex-direction:column; justify-content:space-between}
+.v942-rope.r{right:-8px; -webkit-mask-image:linear-gradient(270deg,#000 55%,transparent); mask-image:linear-gradient(270deg,#000 55%,transparent)}
+.v942-rope.l{left:-8px; -webkit-mask-image:linear-gradient(90deg,#000 55%,transparent); mask-image:linear-gradient(90deg,#000 55%,transparent)}
+.v942-rope i{display:block; height:7px; border-radius:7px; background:linear-gradient(#ffb09a,#e2331d 45%,#7d140a); box-shadow:0 0 12px rgba(255,74,46,.8)}
+.v942-rope i:nth-child(2){background:linear-gradient(#fff,#ffd9c8 45%,#a8705c)}
+/* 로프에 기댄 자세 — 맞고 젖혀져도 화면 밖으로 나가지 않게 안쪽으로 당겨 세운다 */
+.v942-cr #fopp .v940-rig{animation:none !important; transform:translateX(13%) rotate(5deg); transition:transform .15s ease-out}
+.v942-cl #fme .v940-rig{transform-origin:50% 97%; transform:translateX(6%) rotate(3deg); transition:transform .15s ease-out}
+.v942-cr .v942-rope.r, .v942-cl .v942-rope.l{opacity:.92; animation:v942rope .16s linear infinite}
+@keyframes v942rope{0%,100%{transform:translate(0,0)} 25%{transform:translate(4px,-3px)} 75%{transform:translate(-3px,3px)}}
+
+/* 퍼펙트 카운터 */
+.v942-counter{z-index:13; left:50%; top:3%; transform:translateX(-50%); display:grid; justify-items:center; gap:2px; opacity:1; white-space:nowrap}
+.v942-counter b{font:italic 900 36px/1 var(--body,sans-serif); color:#fff6cf; -webkit-text-stroke:6px #7a1d06; paint-order:stroke fill; filter:drop-shadow(0 0 10px #ffc23a)}
+.v942-counter span{padding:2px 10px; border-radius:9px; background:#ffc23a; color:#3a1504; font:900 14px/19px var(--body,sans-serif)}
+.v942-counter.go{animation:v942ctr .2s cubic-bezier(.2,1.6,.4,1)}
+.stage:has(> .v942-counter) .combo-call{visibility:hidden}
+@keyframes v942ctr{from{transform:translateX(-50%) scale(1.7)}}
+
+@media (prefers-reduced-motion:reduce){
+  .v942-telling .v942-aura, .v942-mark.hot, .v942-corner svg, .v942-cr .v942-rope.r, .v942-cl .v942-rope.l, .v942-counter.go, #fopp .v940-rig{animation:none !important}
+  .v942-telling .v942-aura{opacity:.5} .v942-telling .v942-aura.hot{filter:none}
+}

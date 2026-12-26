@@ -25,7 +25,7 @@ const seq = (p, ...q) => p.evaluate(q => { V933.rng = () => q.length ? q.shift()
 test('v9.41-1 블록: V940 바로 뒤 한 번 · embed 멱등 · 외부 주소/캔버스/새 저장 키 없음 · 추가 용량 120KB 이하', () => {
   const i = HTML.indexOf('<!-- V941S -->'), j = HTML.indexOf('<!-- V941E -->');
   assert.equal(HTML.split('<!-- V941S -->').length, 2); assert.equal(HTML.split('<!-- V941E -->').length, 2);
-  assert.match(HTML.slice(0, i), /<!-- V940E -->\s*$/); assert.match(HTML.slice(j), /^<!-- V941E -->\s*<\/body>\s*<\/html>\s*$/);
+  assert.match(HTML.slice(0, i), /<!-- V940E -->\s*$/); assert.match(HTML.slice(j), /^<!-- V941E -->\s*(?:<!-- V942S -->[\s\S]*<!-- V942E -->\s*)?<\/body>\s*<\/html>\s*$/);
   const b = HTML.slice(i, j);
   assert.ok(!/https?:|localStorage|sessionStorage|<canvas|createElement\('canvas'\)|data:image/.test(b));
   const kb = Buffer.byteLength(b) + ['capsule-closed.webp', 'capsule-cracked.webp', 'manifest.json'].reduce((n, f) => n + statSync('assets/v941/' + f).size, 0);

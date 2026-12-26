@@ -18072,7 +18072,9 @@ UI.help = function () {
   var T_UP = { jab: 0.11, hook: 0.18, upper: 0.24 };
   var T_END = { jab: 0.27, hook: 0.43, upper: 0.57 };
   var NAME = { jab: '잽', hook: '훅', upper: '어퍼' };
-  var SEQ_CMD = { '잽': 'jab', '원투': 'jab', '스트레이트': 'jab', '바디': 'hook', '훅': 'hook', '오버핸드': 'hook', '어퍼': 'upper', '어퍼컷': 'upper' };
+  var SEQ_CMD = { '잽': 'jab', '원투': 'jab', '스트레이트': 'jab', '바디': 'hook', '훅': 'hook', '오버핸드': 'hook', '어퍼': 'upper', '어퍼컷': 'upper',
+    /* v9.42 — 실제 패턴표(V9_PAT.pool)는 영어 이름이라 전부 잽으로만 떨어지던 것 */
+    'feint': 'jab', 'straight': 'jab', 'hook': 'hook', 'body': 'hook', 'upper': 'upper' };
   var ROUND_SEC = 40;
 
   function g(id) { return document.getElementById(id); }
@@ -18466,7 +18468,9 @@ UI.help = function () {
     var stage = stageEl();
     var D = Math.min(R.op.x - me.x, p.d0 || 999);
     var counter = me.counterUntil > R.w;
-    var reach = REACH[p.cmd] + (counter ? 6 : 0) + (effStats().spd > 60 ? 1.5 : 0);
+    var hk = V96.hk, pc = !!(hk && hk.parry());      /* v9.42 퍼펙트 카운터 — 아래 1.85 배 대신 정확히 1.8 배 하나만 곱한다 */
+    if (pc) counter = false;
+    var reach = REACH[p.cmd] + (counter || pc ? 6 : 0) + (effStats().spd > 60 ? 1.5 : 0);
 
     if (D > reach + 1.2) {
       M.stats.thrown++;
@@ -18487,7 +18491,7 @@ UI.help = function () {
     if (p.low) mult *= 0.55;
     if (M.tactic && M.tactic.r === M.round && M.tactic.id === 'press') mult *= 1.10;
     if (M.round === 1 && M.scout && M.scout.plan === 'body' && counter) mult *= 1.20;
-    if (R.op.stunT > R.w) mult *= 1.15;
+    if (R.op.stunT > R.w && !pc) mult *= 1.15;
     var stl = STYLES[S.styleId];
     if (stl) {
       if (stl.id === 'slug') mult *= 1.15;
@@ -18501,7 +18505,9 @@ UI.help = function () {
 
     var guarded = R.op.guardT > R.w;
     var dmg = pBase(MULT[p.cmd]) * mult * (0.92 + rnd() * 0.16) * (1 - (o.def || 20) / 330);
-    if (guarded && !counter) dmg *= 0.2;
+    if (guarded && !counter && !pc) dmg *= 0.2;
+    if (hk) dmg = hk.dealt(dmg, pc);
+    if (pc) counter = true;                          /* 연출 · 기록은 원래 카운터 그대로 */
     dmg = Math.max(0.7, dmg);
 
     M.oppHp = clamp(M.oppHp - dmg, 0, 100);
@@ -18543,6 +18549,7 @@ UI.help = function () {
     say(pick(['-' + Math.round(dmg) + ' · ' + NAME[p.cmd] + '이 꽂힌다.', NAME[p.cmd] + '이 정확히 들어간다.', '상대 고개가 옆으로 꺾인다.']), counter ? 'hit' : '');
     paintHud();
 
+    if (hk) hk.landed(p.cmd, guarded && !counter, pc);
     if (M.oppHp <= 0) { ko(true); return; }
   }
 
@@ -18568,14 +18575,15 @@ UI.help = function () {
     if (r < op.aggr) {
       var cmd = opPickCmd();
       /* 지금 거리에서 닿지 않는 펀치는 허공만 가른다 — 사거리 안 펀치로 바꾼다 */
-      if (D > REACH[cmd] - 1) cmd = 'jab';
+      var far = D > REACH[cmd] - 1;
+      if (far) cmd = 'jab';
       var lvl = M.level || 1;
       op.windup = { cmd: cmd, at: R.w + Math.max(0.24, 0.38 - lvl * 0.018), fin: false, danger: false };
-      v8Move('fopp', cmd, 320);
-      warn(NAME[cmd] + '!', false, 420);
+      var tl = V96.hk && V96.hk.tell(op.windup, far);       /* v9.42 강공격은 0.48~0.62초 예고 */
+      if (!tl) { v8Move('fopp', cmd, 320); warn(NAME[cmd] + '!', false, 420); }
       R.ev.push({ at: op.windup.at, fn: opResolve });
-      op.cd = R.w + 0.52 + rnd() * 0.34;
-      SFX.play('whoosh');
+      op.cd = Math.max(R.w + 0.52, op.windup.at + 0.14) + rnd() * 0.34;
+      if (!tl) SFX.play('whoosh');
     } else if (r < op.aggr + 0.22) {
       op.guardT = R.w + 0.45 + rnd() * 0.55;
       op.cd = op.guardT + 0.05;
@@ -18588,7 +18596,7 @@ UI.help = function () {
     var R = V96.R;
     if (!R || !V96.live) return;
     var op = R.op, w = op.windup;
-    if (!w) return;
+    if (!w || w.at > R.w + 1e-6) return;             /* 끊긴 예비동작이 남긴 예약은 다음 펀치를 앞당기지 않는다 */
     op.windup = null;
     var me = R.me;
     var D = op.x - me.x;
@@ -18613,6 +18621,7 @@ UI.help = function () {
       ev = (sinceG <= win && me.gReady) ? 'just' : 'block';
     }
     var raw = oBase(w.cmd === 'jab' ? 0.82 : (w.cmd === 'upper' ? 1.5 : 1.2)) * (1 - myDef() / 420);
+    if (V96.hk) raw *= V96.hk.taken(w);
 
     if (ev === 'slip') {
       M.stats.oppThrown++;
@@ -18639,7 +18648,7 @@ UI.help = function () {
       M.hyper = clamp((M.hyper || 0) + 20, 0, 100);
       M.momentum = clamp((M.momentum || 0) + 16, 0, 100);
       me.counterUntil = R.w + 1.15;
-      me.x = Math.min(me.x + 2.5, 48, R.op.x - MIN_GAP);
+      me.x = Math.max(me.x, Math.min(me.x + 2.5, V96.hk ? 80 : 48, R.op.x - MIN_GAP));
       me.gReady = false;
       me.guardStreak = 0;
       op.stunT = R.w + 0.55;
@@ -18756,8 +18765,7 @@ UI.help = function () {
     var fin = d.i === d.seq.length - 1;
     op.windup = { cmd: cmd, at: R.w + (fin ? 0.30 : 0.23), fin: fin, danger: true };
     warn((fin ? '마지막 — ' : '') + label + '!', true, 420);
-    v8Move('fopp', cmd, 320);
-    SFX.play('whoosh');
+    if (!(V96.hk && V96.hk.tell(op.windup))) { v8Move('fopp', cmd, 320); SFX.play('whoosh'); }
     R.ev.push({ at: op.windup.at, fn: opResolve });
     d.i++;
     if (d.i < d.seq.length) R.ev.push({ at: R.w + 0.33, fn: dangerSwing });
@@ -18905,7 +18913,7 @@ UI.help = function () {
     var a = S.flags.auto ? V96.inp.axis : axisIn();
     if (me.stunT > R.w) a = 0;
     var sp = meSpeed() * (me.guard ? 0.5 : 1) * (a < 0 ? 0.92 : 1);
-    me.x = clamp(me.x + a * sp * dt, 14, 48);
+    me.x = clamp(me.x + a * sp * dt, 14, V96.hk ? V96.hk.meMax() : 48);
 
     /* 위빙 */
     if ((S.flags.auto ? !!V96.inp.weave : weaveIn()) && me.stunT < R.w) {
@@ -18929,7 +18937,8 @@ UI.help = function () {
     if (M.combo) me.comboT = R.w + 1.3;
 
     /* 상대 교전 거리·이동 */
-    if (op.stunT > R.w || op.windup || op.guardT > R.w) {
+    if (V96.hk) V96.hk.world(dt);                    /* v9.42 풋워크 · 넉백 · 코너 · 퍼펙트 판정 */
+    else if (op.stunT > R.w || op.windup || op.guardT > R.w) {
       /* 제자리 */
     } else {
       var D = op.x - me.x;
@@ -18941,7 +18950,7 @@ UI.help = function () {
 
     /* 겹침 방지 — 그림 몸통 폭(약 24%)보다 안쪽이면 두 캐릭터가 한 덩어리로 보인다.
        어퍼가 닿는 한계(MIN_GAP)까지만 붙게 한다 */
-    if (op.x - me.x < MIN_GAP) {
+    if (!V96.hk && op.x - me.x < MIN_GAP) {
       if (op.x > 54.5) op.x = Math.min(84, me.x + MIN_GAP);
       else me.x = Math.max(14, op.x - MIN_GAP);
     }
@@ -18971,8 +18980,9 @@ UI.help = function () {
       var eta = op.windup.at - R.w;
       if (V96.seekFor !== op.windup) {
         V96.seekFor = op.windup;
-        if (rnd() < 0.6) V96.autoSeek = R.w + Math.max(0.02, eta - 0.12);
-        if (op.windup.cmd !== 'upper' && rnd() < 0.25) V96.autoWeave = R.w + 0.32;
+        if (V96.hk && op.windup.tell) V96.autoSeek = V96.hk.auto(op.windup);
+        else if (rnd() < 0.6) V96.autoSeek = R.w + Math.max(0.02, eta - 0.12);
+        if (!(V96.hk && op.windup.tell) && op.windup.cmd !== 'upper' && rnd() < 0.25) V96.autoWeave = R.w + 0.32;
       }
     }
     if (V96.autoSeek && R.w >= V96.autoSeek) {
@@ -19037,6 +19047,8 @@ UI.help = function () {
     if (R.me.counterUntil > R.w) return { t: 'COUNTER 창 — 지금 때려라!', c: 'ok' };
     if (op.stunT > R.w) return { t: '상대가 휘청인다 — 몰아쳐라', c: 'ok' };
     if (M.stamina < 15) return { t: '스태미나 바닥 — 가드로 숨을 골라', c: 'warn' };
+    var fh = V96.hk && V96.hk.hint();
+    if (fh) return fh;
     var D = R.op.x - R.me.x;
     if (D > REACH.jab) return { t: '거리를 좁혀라 — 오른쪽으로', c: '' };
     if (D > REACH.hook) return { t: '잽 사거리 — 견제하며 들어가', c: '' };
@@ -19144,6 +19156,7 @@ UI.help = function () {
     V96.slow = 0.6;
     var dmg = (26 + effStats().pow * 0.55) * ((STYLES[S.styleId] || {}).id === 'slug' ? 1.25 : 1);
     dmg *= 1 - (M.opp.def || 20) / 380;
+    if (V96.hk) dmg = V96.hk.dealt(dmg, false);
     M.oppHp = clamp(M.oppHp - dmg, 0, 100);
     M.roundMe += dmg;
     M.stats.landed++; M.stats.thrown++; M.stats.kd++;
@@ -19159,6 +19172,7 @@ UI.help = function () {
     setTimeout(function () { try { SFX.play('crowd'); } catch (e) { } }, 150);
     buzz(30);
     say('분노의 한 방이 터진다!', 'hit');
+    if (V96.hk) V96.hk.landed('mega', false, false);
     paintHud();
     if (M.oppHp <= 0) ko(true);
   };
@@ -19293,7 +19307,8 @@ UI.help = function () {
     guard: function () { guardOn(); },
     release: function () { guardOff(); },
     skip: function () { v96Skip(); },
-    halt: function () { v96Halt(); }
+    halt: function () { v96Halt(); },
+    swing: function (w) { V96.R.op.windup = w; V96.R.ev.push({ at: w.at, fn: opResolve }); }
   };
 })();
 </script>
@@ -41256,9 +41271,9 @@ body.v940-hold .v934-mitt .pz{visibility:hidden}
     var h = Math.round(Math.min(H0 * 0.66, W0 * 0.77, 420)), w = h * 415 / 600, R = V96.R, foot = H0 * (W.innerHeight < 480 ? 0.155 : FOOT);   /* 가로로 눕힌 폰은 조작 버튼이 바닥에 겹쳐 떠 있어 조금 더 위에 선다 */
     var mx = R ? R.me.x : 32, ox = R ? R.op.x : 68, D = ox - mx;
     /* 잽이 닿는 24에서 주먹 끝이 상대 얼굴에 닿고, 멀어질수록 벌어진다 */
-    var gap = w * (D <= 24 ? 0.62 + (D - 12) / 12 * 0.11 : 0.73 + (D - 24) / 26 * 0.3), room = W0 - w * 0.84;
+    var gap = w * (D <= 24 ? 0.62 + (D - 12) / 12 * 0.11 : 0.73 + (D - 24) / 17 * 0.3), room = W0 - w * 0.84;
     gap = Math.min(gap, room);
-    var mid = W0 / 2 + ((mx + ox) / 2 - 50) / 100 * Math.min(W0, 480) * 0.4, half = (room - gap) / 2;
+    var mid = W0 / 2 + ((mx + ox) / 2 - 50) / 100 * Math.min(W0, 480) * 0.5, half = (room - gap) / 2;
     mid = cl(mid, W0 / 2 - half, W0 / 2 + half);
     css(st, '--v940w', (w * 0.8).toFixed(1) + 'px');   /* 상자는 몸통 폭, 뻗은 팔은 상자 밖으로 나간다 */
     css(st, '--v940h', h + 'px'); css(st, '--v940b', Math.round(foot) + 'px');
@@ -42018,6 +42033,315 @@ im[im.length - 1].insertAdjacentHTML('afterend', gloveSVG(id, m[1], m[2], m[3], 
 })();
 </script>
 <!-- V941E -->
+
+<!-- V942S -->
+<style id="v942css">
+/* 원본: tools/v942.css */
+.v942-aura, .v942-mark, .v942-corner, .v942-rope, .v942-counter{position:absolute; pointer-events:none; opacity:0}
+.v942-aura{--c:255,74,46; z-index:2; left:var(--v940ox,68%); bottom:calc(var(--v940b,16%) - 26px); width:calc(var(--v940w,170px)*1.5); height:calc(var(--v940h,290px)*1.12); transform:translateX(-50%);
+background:radial-gradient(50% 9% at 50% 91%,rgba(var(--c),.95),rgba(var(--c),.4) 60%,transparent), radial-gradient(48% 47% at 50% 50%,rgba(var(--c),.62),rgba(var(--c),.26) 55%,transparent)}
+.v942-aura[data-k=upper]{--c:255,190,48} .v942-aura[data-k=straight]{--c:255,132,34}
+.v942-telling .v942-aura{opacity:.8; animation:v942pulse .24s ease-in-out infinite alternate}
+.v942-telling .v942-aura.hot{opacity:1; filter:brightness(1.35)}
+@keyframes v942pulse{from{transform:translateX(-50%) scale(.94)} to{transform:translateX(-50%) scale(1.05)}}
+.v942-mark{--c:#ff4a2e; --p:100; z-index:13; left:var(--v940ox,68%); top:calc(var(--v940wy,20%) + 14px); width:60px; height:60px; transform:translate(-50%,-100%)}
+.v942-mark[data-v942-tell=upper]{--c:#ffbe30} .v942-mark[data-v942-tell=straight]{--c:#ff8a24}
+.v942-telling .v942-mark{opacity:1}
+.v942-mark svg{display:block; width:100%; height:100%; transform:rotate(-90deg)}
+.v942-mark .bg{fill:rgba(20,8,4,.86); stroke:rgba(255,255,255,.22); stroke-width:6}
+.v942-mark .tm{fill:none; stroke:var(--c); stroke-width:6; stroke-dasharray:var(--p) 100}
+.v942-mark b{position:absolute; inset:0; display:grid; place-items:center; font:900 34px/1 var(--body,sans-serif); color:var(--c)}
+.v942-mark em{position:absolute; left:50%; bottom:100%; transform:translateX(-50%); margin-bottom:1px; padding:1px 7px; border-radius:7px; background:rgba(20,8,4,.86); font:800 12px/17px var(--body,sans-serif); color:#fff; white-space:nowrap}
+.v942-mark.hot .bg{fill:var(--c); stroke:#fff} .v942-mark.hot .tm{stroke:#fff} .v942-mark.hot b{color:#fff; text-shadow:0 1px 3px rgba(60,10,0,.8)}
+.v942-mark.hot{filter:drop-shadow(0 0 9px var(--c)); animation:v942pop .14s ease-out}
+@keyframes v942pop{from{transform:translate(-50%,-100%) scale(1.4)}}
+.stage.v942-telling .v96-warn{visibility:hidden}
+.v942-wind .v940-rig[data-act=wind] .bd{animation:v942wind var(--v942t,.55s) cubic-bezier(.2,.7,.4,1) both}
+.v942-wind[data-v942-k=upper] .v940-rig[data-act=wind] .bd{animation-name:v942windU}
+@keyframes v942wind{0%{transform:none} 45%{transform:translate(-13%,1.5%) rotate(-11deg)} 60%{transform:translate(-11.500%,1.5%) rotate(-10deg)} 75%{transform:translate(-14%,1.5%) rotate(-12deg)} 100%{transform:translate(-13%,2%) rotate(-13deg)}}
+@keyframes v942windU{0%{transform:none} 45%{transform:translate(-8%,4%) rotate(-6deg) scale(1.03,.92)} 60%{transform:translate(-7%,4%) rotate(-5deg) scale(1.03,.92)} 100%{transform:translate(-9%,5%) rotate(-8deg) scale(1.04,.89)}}
+#fopp .v940-rig{transform-origin:50% 97%}
+#fopp[data-v942-foot=fwd] .v940-rig[data-act=idle]{animation:v942fwd .3s ease-in-out infinite}
+#fopp[data-v942-foot=back] .v940-rig[data-act=idle]{animation:v942back .24s ease-in-out infinite}
+#fopp.v942-kb .v940-rig{animation:v942kb .32s cubic-bezier(.15,.8,.3,1)}
+@keyframes v942fwd{0%,100%{transform:rotate(3deg)} 50%{transform:translateY(-1.6%) rotate(4deg)}}
+@keyframes v942back{0%,100%{transform:rotate(-4deg)} 50%{transform:translateY(-1.8%) rotate(-5deg)}}
+@keyframes v942kb{0%{transform:none} 25%{transform:translateX(-7%) rotate(-7deg)} 100%{transform:none}}
+.v942-corner{z-index:12; top:calc(var(--v940wy,20%) + 12px); display:flex; align-items:center; gap:3px; transform:translate(-50%,-100%); white-space:nowrap; font:900 19px/1 var(--body,sans-serif)}
+.v942-corner b{padding:5px 9px; border-radius:8px; background:#d42a17; color:#fff; box-shadow:0 0 0 2px #ffd9a0,0 4px 12px rgba(0,0,0,.5)}
+.v942-corner svg{width:22px; height:22px; fill:#ff4a2e; stroke:#ffd9a0; stroke-width:5; animation:v942spark .3s steps(2) infinite}
+.v942-corner.op{left:min(var(--v940ox,68%),calc(100% - 80px))}
+.v942-telling .v942-corner.op{top:calc(var(--v940wy,20%) - 69px)}
+.v942-corner.me{left:max(calc(var(--v940w,170px)*.5),70px); font-size:16px}
+.v942-corner[data-v942-corner]{opacity:1}
+.v942-corner[data-v942-corner=groggy] b{background:#ffbe30; color:#2a0f04}
+@keyframes v942spark{0%{transform:scale(.8) rotate(0)} 100%{transform:scale(1.25) rotate(40deg)}}
+.v942-rope{z-index:2; top:48%; bottom:27%; width:52%; display:flex; flex-direction:column; justify-content:space-between}
+.v942-rope.r{right:-8px; -webkit-mask-image:linear-gradient(270deg,#000 55%,transparent); mask-image:linear-gradient(270deg,#000 55%,transparent)}
+.v942-rope.l{left:-8px; -webkit-mask-image:linear-gradient(90deg,#000 55%,transparent); mask-image:linear-gradient(90deg,#000 55%,transparent)}
+.v942-rope i{display:block; height:7px; border-radius:7px; background:linear-gradient(#ffb09a,#e2331d 45%,#7d140a); box-shadow:0 0 12px rgba(255,74,46,.8)}
+.v942-rope i:nth-child(2){background:linear-gradient(#fff,#ffd9c8 45%,#a8705c)}
+.v942-cr #fopp .v940-rig{animation:none !important; transform:translateX(13%) rotate(5deg); transition:transform .15s ease-out}
+.v942-cl #fme .v940-rig{transform-origin:50% 97%; transform:translateX(6%) rotate(3deg); transition:transform .15s ease-out}
+.v942-cr .v942-rope.r, .v942-cl .v942-rope.l{opacity:.92; animation:v942rope .16s linear infinite}
+@keyframes v942rope{0%,100%{transform:translate(0,0)} 25%{transform:translate(4px,-3px)} 75%{transform:translate(-3px,3px)}}
+.v942-counter{z-index:13; left:50%; top:3%; transform:translateX(-50%); display:grid; justify-items:center; gap:2px; opacity:1; white-space:nowrap}
+.v942-counter b{font:italic 900 36px/1 var(--body,sans-serif); color:#fff6cf; -webkit-text-stroke:6px #7a1d06; paint-order:stroke fill; filter:drop-shadow(0 0 10px #ffc23a)}
+.v942-counter span{padding:2px 10px; border-radius:9px; background:#ffc23a; color:#3a1504; font:900 14px/19px var(--body,sans-serif)}
+.v942-counter.go{animation:v942ctr .2s cubic-bezier(.2,1.6,.4,1)}
+.stage:has(> .v942-counter) .combo-call{visibility:hidden}
+@keyframes v942ctr{from{transform:translateX(-50%) scale(1.7)}}
+@media (prefers-reduced-motion:reduce){
+.v942-telling .v942-aura, .v942-mark.hot, .v942-corner svg, .v942-cr .v942-rope.r, .v942-cl .v942-rope.l, .v942-counter.go, #fopp .v940-rig{animation:none !important}
+.v942-telling .v942-aura{opacity:.5} .v942-telling .v942-aura.hot{filter:none}
+}
+</style>
+<script id="v942js">
+/* v9.42 원본: tools/v942.js — 고친 뒤 python3 tools/v942-embed.py */
+(function () {
+'use strict';
+if (window.__v942 || !window.V96 || !window.V922 || !window.V940) return;
+window.__v942 = true;
+var FOOT = {
+lo: 50, hi: 92, gap: 12, meHi: 80,
+want: { in: [12, 16], out: [26, 34], bal: [17, 23], back: [26, 29] },
+retreat: 1.25, tell: 0.16,
+cost: { fwd: 4, back: 13 }, tired: 18, fresh: 42, rest: [0.1, 0.25]
+};
+var RING = { push: { jab: 0.4, hook: 2, upper: 3.5, mega: 6 }, guard: 0.3, dur: 0.28, R: 84, L: 18, bonus: 1.15, danger: 1.1, trap: 0.6, stun: 0.5, hp: 50, combo: 3, cd: 7 };
+var TELL = { min: 0.48, max: 0.62, step: 0.02, straight: 0.35, far: 0.55, straightMul: 1.35 };
+var PARRY = { win: 0.25, open: 1.1, mult: 1.8, stun: 0.6, auto: 0.45 };
+var V = window.V942 = { ver: '9.42.0', FOOT: FOOT, RING: RING, TELL: TELL, PARRY: PARRY, perfectCount: 0, lastParry: null, lastHit: null, lastTell: null, log: { tell: 0, knock: 0, corner: 0, groggy: 0, parry: 0 } };
+var REACH = { jab: 24, hook: 18, upper: 13 }, KO = { jab: '잽', straight: '스트레이트', hook: '훅', upper: '어퍼' };
+function $(s, r) { return (r || document).querySelector(s); }
+function num(v) { v = +v; return isFinite(v) ? v : 0; }
+function cl(v, a, b) { return Math.max(a, Math.min(b, v)); }
+function rnd() { return window.rnd ? window.rnd() : Math.random(); }
+function mix(a) { return a[0] + (a[1] - a[0]) * rnd(); }
+function calm() { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
+function sfx(n) { try { SFX.play(n); } catch (e) { } }
+function safe(fn, dflt) {
+return function () { try { return fn.apply(null, arguments); } catch (e) { if (window.console) console.warn('[v942]', e); return typeof dflt === 'function' ? dflt.apply(null, arguments) : dflt; } };
+}
+function st() {
+var R = V96.R; if (!R) return null;
+return R.v942 || (R.v942 = { next: 0, dir: 0, dirAt: -9, tired: false, kn: null, opAt: -1, meAt: -1, grogAt: -99, push: 0, pcUntil: 0, gAt: R.me.gAt, grd: false, duck: false });
+}
+var who = null, style = 'bal', forced = '';
+function readStyle() {
+if (forced) return forced;
+if (who === M) return style;
+who = M;
+if (M.tutorial) return style = 'bal';
+var o = M.opp || {}, p = num(o.pow) + num(o.def) * 0.3, f = num(o.spd) + num(o.tec) * 0.3, pool = (M.pat && M.pat.pool) || [], h = 0;
+pool.forEach(function (x) { if (/훅|바디|어퍼|오버핸드|hook|body|upper/.test(x)) h++; });
+var a = 0.5 + (p - f) / Math.max(20, p + f) * 1.6 + (pool.length ? h / pool.length - 0.5 : 0) * 0.25 + ((V96.R ? V96.R.op.aggr : 0.5) - 0.55) * 0.5 + (rnd() - 0.5) * 0.24;
+style = a > 0.58 ? 'in' : a < 0.42 ? 'out' : 'bal';
+return style;
+}
+function stam(add) {
+var m = V922.api.mv(); if (!m) return 100;
+if (add) m.opStam = cl(num(m.opStam) + add, 0, 100);
+return num(m.opStam);
+}
+function think(R, x) {
+var op = R.op, k = readStyle(), e = stam(), W = FOOT.want, D = op.x - R.me.x, better = e > M.stamina + 10 || M.oppHp > M.myHp + 8;
+x.next = R.w + 0.35 + rnd() * 0.45;
+if (op.danger) { op.want = 14; x.next = R.w + 0.2; return; }
+if (k === 'bal') {
+var pressed = M.combo >= 2 || num(M.momentum) > 65 || M.oppHp < M.myHp - 14 - 3 * (3 - cl(num(M.round), 1, 3));
+k = (better || M.stamina < 30 || R.me.x <= RING.L) && !M.tutorial ? 'in' : pressed ? 'back' : 'bal';
+}
+if (k === 'in') op.want = e < 25 ? 21 : better ? 12 + rnd() * 1.5 : mix(W.in);
+else if (k === 'out') {
+if (D > 22 && e > 35 && rnd() < 0.42) { op.want = 19; x.next = R.w + 0.7; }
+else op.want = mix(W.out);
+} else op.want = mix(W[k]);
+}
+function step(R, x, dt) {
+var op = R.op, me = R.me, D = op.x - me.x, v = op.spd * dt, dir = 0;
+if (x.kn) return 0;
+if (op.windup) {
+if (op.windup.tell && D > REACH[op.windup.cmd] - 2) op.x -= v * FOOT.tell;
+return 0;
+}
+if (op.stunT > R.w || op.guardT > R.w) return 0;
+if (x.push > R.w) {
+op.x -= v * 0.9; me.x = Math.max(14, Math.min(me.x, op.x - FOOT.gap)); stam(-FOOT.cost.back * dt);
+if (op.x < RING.R - 8) x.push = 0;
+return -1;
+}
+if (R.w >= x.next) think(R, x);
+var e = stam(); x.tired = x.tired ? e < FOOT.fresh : e < FOOT.tired;
+if (D > op.want + 1.5) dir = -1;
+else if (D < op.want - 1.5 && !x.tired && op.x < FOOT.hi) dir = 1;
+if (dir < 0) { op.x -= v * (readStyle() === 'in' ? 1.12 : 1); stam(-FOOT.cost.fwd * dt); }
+if (dir > 0) { op.x += v * FOOT.retreat; stam(-FOOT.cost.back * dt); }
+if (!dir && x.dir) op.cd = Math.max(op.cd, R.w + mix(FOOT.rest));
+return dir;
+}
+function knock(kind, guarded) {
+var R = V96.R, x = st(), a = RING.push[kind]; if (!R || !a) return;
+if (V922.fin && V922.fin.running && kind !== 'mega') return;
+a *= guarded ? RING.guard : 1;
+var left = x.kn ? x.kn.amt - x.kn.done : 0;
+x.kn = { amt: a + left, done: 0, t: 0 };
+V.log.knock++; V.lastKnock = { kind: kind, amt: a, guarded: !!guarded, from: R.op.x };
+if (a >= 1 && !calm()) flick($('#fopp'), 'v942-kb', 320);
+}
+function slide(R, x, dt) {
+var k = x.kn; if (!k) return;
+k.t = Math.min(1, k.t + dt / RING.dur);
+var d = k.amt * (1 - Math.pow(1 - k.t, 3));
+R.op.x += d - k.done; k.done = d;
+if (k.t >= 1) x.kn = null;
+}
+function corner(R, x) {
+var op = R.op, me = R.me, near = op.x - me.x <= 26;
+if (op.x >= RING.R) {
+if (x.opAt < 0) { x.opAt = R.w; x.near = -1; V.log.corner++; sfx('whoosh'); }
+if (!near) x.near = -1; else if (x.near < 0) x.near = R.w;
+var t = x.near < 0 ? 0 : R.w - x.near;
+if (t >= RING.trap && R.w - x.grogAt > RING.cd && (M.oppHp <= RING.hp || M.combo >= RING.combo)) {
+x.grogAt = R.w; V.log.groggy++;
+op.stunT = Math.max(op.stunT, R.w + RING.stun); op.guardT = 0; op.windup = null;
+sfx('crowd');
+} else if (t > 1.3 && op.stunT <= R.w && !op.windup && !op.danger && x.push <= R.w) { x.push = R.w + 0.9; x.near = R.w; }
+} else if (op.x < RING.R - 1) x.opAt = -1;
+if (me.x <= RING.L) { if (x.meAt < 0) { x.meAt = R.w; sfx('whoosh'); } }
+else if (me.x > RING.L + 1) x.meAt = -1;
+}
+function tell(w, force, far) {
+var R = V96.R, k = w.cmd, pool = (M.pat && M.pat.pool) || [];
+if (k === 'jab' && (w.fin || force === 'straight' || (!w.danger && !force && rnd() < (far ? TELL.far : /스트레이트|원투|straight/.test(pool.join()) ? TELL.straight : 0)))) k = 'straight';
+if (k === 'jab' || (w.danger && !w.fin)) return false;
+var dur = cl(TELL.max + TELL.step - num(M.level || 1) * TELL.step, TELL.min, TELL.max);
+w.tell = true; w.kind = k; w.at0 = R.w; w.at = R.w + dur; w.dur = dur;
+V.log.tell++; V.lastTell = { cmd: w.cmd, kind: k, dur: dur, fin: !!w.fin };
+R.ev.push({ at: w.at - 0.11, fn: function () { if (V96.R && V96.R.op.windup === w) { v8Move('fopp', w.cmd, 320); sfx('whoosh'); } } });
+sfx('card');
+return true;
+}
+function watchInput(R, x) {
+var me = R.me, w = R.op.windup, duck = !!V96.duckOn, how = '';
+if (me.gAt !== x.gAt && !x.grd) how = 'guard'; else if (duck && !x.duck) how = 'dodge';
+x.gAt = me.gAt; x.grd = me.guard; x.duck = duck;
+if (!how || !w || !w.tell) return;
+var left = w.at - R.w;
+if (left > PARRY.win || R.op.x - me.x > REACH[w.cmd] + 6) { V.lastParry = { ok: false, how: how, left: left, kind: w.kind }; return; }
+perfect(R, x, w, how, left);
+}
+function perfect(R, x, w, how, left) {
+var me = R.me, op = R.op, stage = $('#stage'), m = V922._rv && V922._rv();
+op.windup = null; op.guardT = 0; op.stunT = Math.max(op.stunT, R.w + PARRY.stun); op.cd = Math.max(op.cd, op.stunT + 0.1); op.streak = 0; x.kn = null;
+me.counterUntil = x.pcUntil = R.w + PARRY.open; me.gReady = false; me.guardStreak = M.guardStreak = 0;
+me.x = Math.max(me.x, Math.min(me.x + 2.5, FOOT.meHi, op.x - FOOT.gap));
+if (w.danger && op.danger) op.danger.avoided = num(op.danger.avoided) + 1;
+M.stats.oppThrown++; M.perfect++; M.roundPerfect++;
+var g = how === 'guard';
+if (g) { M.jg = num(M.jg) + 1; M.stamina = cl(M.stamina + 8, 0, 100); } else V922.stats.dodges++;
+M.hyper = cl(num(M.hyper) + (g ? 20 : 8), 0, 100); M.momentum = cl(num(M.momentum) + (g ? 16 : 12), 0, 100);
+if (m) m.dodgeUntil = -9;
+V.perfectCount++; V.log.parry++;
+V.lastParry = { ok: true, how: how, left: left, kind: w.kind, until: me.counterUntil };
+sfx('heavy'); setTimeout(function () { sfx('crowd'); }, 130);
+try { buzz(24); } catch (e) { }
+if (!stage) return;
+badge(stage, '지금 때려라');
+if (calm()) return;
+V96.slow = Math.max(num(V96.slow), 0.1); v8Hitstop(stage, 100); shakeEl(stage, false);
+try { V98.api.flash('gold', 0.5, 180); } catch (e) { }
+}
+var badgeT = 0;
+function badge(stage, sub) {
+var b = $('.v942-counter', stage) || add(stage, 'v942-counter');
+b.setAttribute('data-v942-counter', V.perfectCount);
+b.innerHTML = '<b>COUNTER!</b><span>' + sub + '</span>';
+flick(b, 'go', 0); clearTimeout(badgeT);
+badgeT = setTimeout(function () { b.remove(); }, 1250);
+}
+function add(p, cls, h) { var e = document.createElement('div'); e.className = cls; e.setAttribute('aria-hidden', 'true'); e.innerHTML = h || ''; p.appendChild(e); return e; }
+function flick(e, c, ms) { if (!e) return; e.classList.remove(c); void e.offsetWidth; e.classList.add(c); if (ms) setTimeout(function () { e.classList.remove(c); }, ms); }
+function attr(e, k, v) { if (e.getAttribute(k) !== v) e.setAttribute(k, v); }
+var SPARK = '<svg viewBox="-50 -50 100 100"><path d="M0-48 8-14 34-34 15-8 48 0 15 8 34 34 8 14 0 48-8 14-34 34-15 8-48 0-15-8-34-34-8-14Z"/></svg>';
+function paint(R, x) {
+var s = $('#stage'), o = $('#fopp'); if (!s || !o) return;
+var u = s.__v942;
+if (!u) u = s.__v942 = {
+aura: add(s, 'v942-aura'),
+mark: add(s, 'v942-mark', '<svg viewBox="0 0 60 60"><circle class="bg" cx="30" cy="30" r="25"/><circle class="tm" cx="30" cy="30" r="25" pathLength="100"/></svg><b>!</b><em></em>'),
+cop: add(s, 'v942-corner op', SPARK + '<b>CORNER!</b>' + SPARK), cme: add(s, 'v942-corner me', '<b>위험! 코너</b>'),
+rr: add(s, 'v942-rope r', '<i></i><i></i><i></i>'), rl: add(s, 'v942-rope l', '<i></i><i></i><i></i>')
+};
+var w = R && R.op.windup, on = !!(w && w.tell), C = s.classList;
+if (on) {
+var left = cl((w.at - R.w) / w.dur, 0, 1), hot = w.at - R.w <= PARRY.win;
+attr(u.mark, 'data-v942-tell', w.kind); attr(u.aura, 'data-k', w.kind);
+u.mark.style.setProperty('--p', (left * 100).toFixed(1)); u.mark.classList.toggle('hot', hot); u.aura.classList.toggle('hot', hot);
+var t = (w.fin ? '마지막 ' : '') + KO[w.kind]; if (u.mark.lastChild.textContent !== t) u.mark.lastChild.textContent = t;
+o.style.setProperty('--v942t', w.dur + 's');
+} else if (u.mark.hasAttribute('data-v942-tell')) u.mark.removeAttribute('data-v942-tell');
+C.toggle('v942-telling', on); attr(o, 'data-v942-k', on ? w.kind : ''); o.classList.toggle('v942-wind', on);
+var grog = !!x && R.w - x.grogAt < RING.stun + 0.3, co = !!x && x.opAt >= 0, cm = !!x && x.meAt >= 0;
+C.toggle('v942-cr', co); C.toggle('v942-cl', cm);
+var tx = grog ? '그로기!' : 'CORNER!', cb = u.cop.children[1]; if (cb.textContent !== tx) cb.textContent = tx;
+if (co) attr(u.cop, 'data-v942-corner', grog ? 'groggy' : 'op'); else u.cop.removeAttribute('data-v942-corner');
+if (cm) attr(u.cme, 'data-v942-corner', 'me'); else u.cme.removeAttribute('data-v942-corner');
+attr(o, 'data-v942-foot', x && x.dir ? (x.dir < 0 ? 'fwd' : 'back') : '');
+V.dirty = on || co || cm || !!(x && x.dir);
+}
+setInterval(function () { if (V.dirty && (!V96.live || !V96.R || V96.R.over)) safe(function () { paint(null, null); V.dirty = false; })(); }, 120);
+function world(dt) {
+var R = V96.R, x = st(), op = R.op, me = R.me;
+slide(R, x, dt);
+var d = step(R, x, dt);
+if (d) { x.dirAt = R.w; x.sign = d; }
+x.dir = d;
+var lo = Math.min(FOOT.lo, me.x + FOOT.gap);
+op.x = cl(op.x, lo, FOOT.hi);
+if (op.x - me.x < FOOT.gap) { op.x = Math.min(FOOT.hi, me.x + FOOT.gap); me.x = Math.max(14, Math.min(me.x, op.x - FOOT.gap)); }
+corner(R, x);
+watchInput(R, x);
+paint(R, x);
+}
+V96.hk = {
+world: safe(world),
+meMax: safe(function () { return Math.max(48, Math.min(FOOT.meHi, V96.R.op.x - FOOT.gap)); }, 48),
+parry: safe(function () { return st().pcUntil > V96.R.w; }, false),
+dealt: safe(function (dmg, pc) {
+var c = st().opAt >= 0 ? RING.bonus : 1, r = dmg * c * (pc ? PARRY.mult : 1);
+V.lastHit = { base: dmg, dmg: r, corner: c, mult: pc ? PARRY.mult : 1, parry: !!pc };
+return r;
+}, function (d) { return d; }),
+landed: safe(function (kind, guarded, pc) { knock(kind, guarded); if (pc && $('#stage')) { badge($('#stage'), '×' + PARRY.mult + ' 반격'); } }),
+taken: safe(function (w) { return (w.kind === 'straight' ? TELL.straightMul : 1) * (st().meAt >= 0 ? RING.danger : 1); }, 1),
+tell: safe(function (w, far) { return tell(w, '', far); }, false),
+auto: safe(function (w) { var r = rnd(); return r < PARRY.auto ? w.at - 0.12 : r < PARRY.auto + 0.2 ? w.at - PARRY.win - 0.07 : 0; }, 0),
+hint: safe(function () {
+var R = V96.R, x = R.v942; if (!x) return null;
+if (x.meAt >= 0) return { t: '위험! 코너에 몰렸다 — 앞으로 밀고 나와라', c: 'danger' };
+if (x.opAt >= 0) return { t: '상대가 코너에 갇혔다 — 몰아쳐라', c: 'ok' };
+if (R.w - x.dirAt > 0.35) return null;
+return x.sign > 0 ? { t: '상대가 거리를 뺀다 — 쫓아가라', c: '' } : { t: '상대가 밀고 들어온다 — 받아칠 준비', c: 'warn' };
+}, null)
+};
+V.state = function () {
+var R = V96.R, x = R && R.v942; if (!x) return null;
+var w = R.op.windup;
+return { style: readStyle(), want: R.op.want, dir: x.dir, stam: stam(), tired: x.tired, op: R.op.x, me: R.me.x, gap: R.op.x - R.me.x, cornerOp: x.opAt >= 0, cornerMe: x.meAt >= 0, knock: !!x.kn,
+tell: w && w.tell ? { cmd: w.cmd, kind: w.kind, left: w.at - R.w, dur: w.dur, hot: w.at - R.w <= PARRY.win } : null, counter: Math.max(0, x.pcUntil - R.w), perfect: V.perfectCount };
+};
+V.setStyle = function (k) { forced = FOOT.want[k] && k !== 'back' ? k : ''; who = null; if (V96.R) st().next = 0; };
+V.telegraph = function (kind) {
+var R = V96.R; if (!R || !V96.live || R.over) return null;
+var w = { cmd: kind === 'straight' ? 'jab' : kind, at: 0, fin: false, danger: false };
+if (!REACH[w.cmd]) return null;
+R.op.stunT = R.op.guardT = 0; tell(w, kind); V96.api.swing(w);
+return w;
+};
+})();
+</script>
+<!-- V942E -->
 
 </body>
 </html>
