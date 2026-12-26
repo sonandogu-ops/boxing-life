@@ -33,7 +33,7 @@ const until = (p, f, a) => p.waitForFunction(f, a, { polling: 'raf' });
 
 test('v9.42-1 블록: V941 바로 뒤 한 번 · embed 멱등 · 80KB 이하 · 외부 주소/캔버스/새 저장 키 없음', () => {
   const s = readFileSync('index.html', 'utf8');
-  assert.match(s, /<!-- V941E -->\s*<!-- V942S -->/); assert.match(s, /<!-- V942E -->\s*<\/body>/);
+  assert.match(s, /<!-- V941E -->\s*<!-- V942S -->/); assert.match(s, /<!-- V942E -->\s*(?:<!-- V943S -->[\s\S]*<!-- V943E -->\s*)?<\/body>/);
   assert.equal(s.split('<!-- V942S -->').length, 2); assert.equal(s.split('<!-- V942E -->').length, 2);
   execFileSync('python3', ['tools/v942-embed.py', '--check']);
   const b = s.slice(s.indexOf('<!-- V942S -->'), s.indexOf('<!-- V942E -->') + 15);
