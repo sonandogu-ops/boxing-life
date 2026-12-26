@@ -21,7 +21,7 @@ async function match(p, { rival, live = true } = {}) {
   await p.waitForFunction(() => document.querySelectorAll('.v940-on').length === 2);
   if (!live) return;
   await p.waitForFunction(() => V96.live, null, { timeout: 9000 });
-  await p.evaluate(() => { const o = V96.R.op; o.cd = o.dangerAt = 1e9; M.pat = { id: 't', pool: ['잽'] }; });
+  await p.evaluate(() => { const o = V96.R.op; o.cd = o.dangerAt = 1e9; M.pat = { id: 't', pool: ['잽'] }; V942.setStyle('in'); /* v9.42: 상대 성향은 시합마다 다르다 → 예전처럼 다가오는 쪽으로 고정 */ });
 }
 const near = p => p.evaluate(() => { const R = V96.R; R.me.x = 40; R.op.x = 62; R.me.cd = R.me.stunT = R.op.stunT = R.op.guardT = 0; R.op.windup = null; M.stamina = 100; M.oppHp = M.myHp = 90; });
 /** 상대 AI 가 그 펀치를 실제로 내게 한다 (가까이 붙여야 어퍼가 닿는다) */
