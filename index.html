@@ -42343,5 +42343,493 @@ return w;
 </script>
 <!-- V942E -->
 
+<!-- V943S -->
+<style id="v943css">
+/* 원본: tools/v943.css */
+
+.overlay.v943-ov{padding:env(safe-area-inset-top) 0 0; align-items:stretch}
+.overlay.dark5 .sheet.v933-sheet.v943-sheet{
+width:100%; max-width:460px; height:100%; max-height:none; border:0; border-radius:0; gap:8px; margin:0;
+padding:10px 10px calc(10px + env(safe-area-inset-bottom)); background:radial-gradient(120% 50% at 50% 0,#4a2e1a,#1d120b 70%) !important}
+.v943-hd{display:flex; align-items:center; justify-content:space-between}
+.v943-hd small{display:block; font:700 10px/1 var(--num); letter-spacing:.14em; color:#e2b765}
+.overlay.dark5 .sheet.v943-sheet .v943-hd h3{margin:3px 0 0; font-size:23px; line-height:1.1; justify-content:flex-start; text-align:left}
+.v943-x{width:44px; height:44px; padding:10px; border-radius:13px; border:1px solid #b98b52; background:linear-gradient(180deg,#5b3d25,#3a2414)}
+.v943-x svg{display:block; width:100%; height:100%; stroke:#ffe9c8; stroke-width:2.2; stroke-linecap:round; fill:none}
+.v943-sum{display:grid; grid-template-columns:1fr 1fr; gap:5px 8px; padding:8px 12px; border-radius:13px; border:1px solid rgba(214,160,88,.5); background:rgba(16,10,6,.7)}
+.v943-sum div{display:flex; align-items:baseline; justify-content:space-between; gap:6px}
+.v943-sum small{font-size:11px; color:#d8c6ab}
+.v943-sum b{font:700 15px/1 var(--num) !important; color:#ffd98a}
+.v943-sum p{grid-column:1 / 3; margin:0; font-size:11.5px; line-height:1.3; color:#d8c6ab}
+.v943-sum p b{font-size:12px !important; color:#ffb469}
+.v943-grid{flex:1 0 auto !important; display:grid; grid-template-columns:1fr 1fr; gap:8px}
+.v943-card{display:flex; flex-direction:column; gap:5px; min-width:0; padding:7px; border-radius:15px; border:1px solid rgba(214,160,88,.36); background:linear-gradient(160deg,rgba(64,43,28,.95),rgba(26,17,11,.96))}
+.v943-card.on{border-color:#ffd77a; box-shadow:0 0 0 1px #ffd77a, 0 0 18px -4px rgba(255,205,110,.65)}
+.v943-card .ph{position:relative; flex:none; align-self:center; width:clamp(104px,calc((100dvh - 482px) * .375),100%); aspect-ratio:3 / 4; border-radius:12px; overflow:hidden; border:2px solid #8a6335; background:#2a1a10; box-shadow:inset 0 0 0 1px #000}
+.v943-card.on .ph{border-color:#ffd77a}
+.v943-card .ph img{display:block; width:100%; height:100%; object-fit:cover}
+.v943-card:not(.on) .ph img{filter:saturate(.72) brightness(.86)}
+.v943-card .lv{position:absolute; left:5px; top:5px; padding:3px 7px; border-radius:20px; font:700 11px/1.1 var(--num); color:#e9d3ae; background:rgba(16,10,6,.86); border:1px solid rgba(214,160,88,.6)}
+.v943-card.on .lv{color:#3d2004; background:linear-gradient(180deg,#ffe9b0,#eda640); border-color:#fff0c8}
+.v943-card .nm{position:absolute; left:0; right:0; bottom:0; padding:20px 6px 6px; text-align:center; background:linear-gradient(180deg,transparent,rgba(16,9,4,.92) 52%)}
+.v943-card .nm b{display:block; font-size:17px; line-height:1.1; color:#fff6e4}
+.v943-card .nm small{display:block; margin-top:2px; font-size:10.5px; line-height:1.1; color:#f0d3a4; white-space:nowrap}
+.v943-card .pay{display:flex; align-items:baseline; justify-content:space-between; padding:0 3px; font-size:11.5px; color:#d8c6ab}
+.v943-card .pay b{font:700 14px/1 var(--num); color:#ffd98a}
+.v943-card .fx{flex:1; display:block; margin:0; padding:4px 0 0; list-style:none; border-top:1px solid rgba(214,160,88,.26)}
+.v943-card .fx li{display:flex; align-items:baseline; gap:4px; padding:0 3px; font-size:11.5px; line-height:1.45; color:#eadbc3; white-space:nowrap}
+.v943-card .fx span{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis}
+.v943-card .fx b{font:700 12.5px/1.2 var(--num); color:#9df0a2}
+.v943-card .fx i{min-width:36px; text-align:right; font-size:10.5px; color:#b8a68c}
+.v943-card .bt{display:flex; gap:6px}
+.v943-card .v933-btn{min-height:44px; padding:3px 4px; font-size:14px; line-height:1.15}
+.v943-card .v933-btn small{margin-top:1px; font-size:10.5px; white-space:nowrap}
+.v943-card .v933-btn.sm{flex:0 0 46px}
+.v943-card .q{margin:0; text-align:center; font-size:11px; line-height:1.3; color:#ffcf8c}
+.v943-fb{position:relative; width:50px; height:50px; padding:0; border-radius:13px; border:2px solid #c9964a; background:linear-gradient(180deg,#5a3a20,#2a180c); box-shadow:0 8px 14px -8px rgba(10,6,2,.9), inset 0 1px 0 rgba(255,236,190,.45); -webkit-tap-highlight-color:transparent}
+.v943-fb:active{transform:scale(.95)}
+.v943-fb svg, .v943-pl svg{fill:none; stroke:#ffe2a4; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round}
+.v943-fb svg{position:absolute; left:11px; top:5px; width:25px; height:25px}
+.v943-fb span{position:absolute; left:0; right:0; bottom:4px; text-align:center; font:700 10px/1 var(--num); color:#fff4dc; text-shadow:0 1px 2px #000}
+.v943-fb i{position:absolute; right:-5px; top:-5px; min-width:17px; height:17px; border-radius:9px; font:700 10px/17px var(--num); text-align:center; color:#3d2004; background:linear-gradient(180deg,#ffe9b0,#eda640)}
+.v943-pl{display:flex; align-items:center; gap:8px; width:100%; min-height:46px; margin:8px 0 0; padding:5px 12px; box-sizing:border-box; border-radius:14px; border:1px solid rgba(214,160,88,.6); background:linear-gradient(160deg,rgba(74,48,29,.96),rgba(26,17,11,.96)); color:#fff4e0; text-align:left}
+.v943-pl i{flex:none; width:26px; height:26px} .v943-pl svg{display:block; width:100%; height:100%}
+.v943-pl b{flex:none; font:400 15px/1 var(--display)}
+.v943-pl span{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:11.5px; color:#d8c6ab}
+.v943-pl em{font-style:normal; color:#ffd98a}
+.v943-say{display:flex; align-items:center; gap:10px; width:100%; margin:8px 0 0; padding:7px 11px 7px 8px; box-sizing:border-box; border-radius:14px; border:1px solid rgba(226,183,101,.75); background:linear-gradient(160deg,rgba(74,48,29,.97),rgba(28,18,11,.97)); color:#fff4e0; text-align:left; animation:v943in .42s cubic-bezier(.2,1.3,.4,1) both}
+.v943-say img{flex:none; width:45px; height:60px; border-radius:9px; object-fit:cover; border:1.5px solid #e2b765; animation:v943pop .5s .06s cubic-bezier(.2,1.5,.4,1) both}
+.v943-say div{flex:1; min-width:0}
+.v943-say b{display:block; font:400 13px/1.2 var(--display); color:#ffd98a}
+.v943-say b i{margin-left:6px; font:400 10.5px/1 var(--num); color:#cdb793}
+.v943-say p{margin:2px 0 0; font-size:13px; line-height:1.35; color:#fff4e0; word-break:keep-all}
+.v943-say em{display:inline-block; margin-top:4px; padding:2px 8px; border-radius:20px; font:700 11px/1.3 var(--num); color:#bff5b8; background:rgba(76,138,74,.3); border:1px solid rgba(140,214,130,.45)}
+.v933-fin .v943-say, .v9-corner .v943-say{margin:0}
+.verdict + .v943-say{margin:0 0 11px}
+.v943-say.still, .v943-say.still img{animation:none}
+@keyframes v943in{from{opacity:0; transform:translateY(12px)} to{opacity:1; transform:none}}
+@keyframes v943pop{from{opacity:0; transform:scale(.7) rotate(-6deg)} to{opacity:1; transform:none}}
+@media (prefers-reduced-motion:reduce){
+.v943-say, .v943-say img{animation:none}
+.v943-fb:active{transform:none}
+}
+</style>
+<script id="v943js">
+/* v9.43 원본: tools/v943.js — 고친 뒤 python3 tools/v943-embed.py */
+(function () {
+'use strict';
+var W = window;
+if (W.__v943 || !W.V933 || !W.V934 || !W.V937 || !W.V7SCENES) return;
+W.__v943 = true;
+var BAL = {
+mitt: { pay: [12000, 26000, 48000], up: [30000, 60000], fx: { score: [0.12, 0.25, 0.4], spd: [0.08, 0.15, 0.25] } },
+trainer: { pay: [14000, 30000, 55000], up: [34000, 68000], fx: { grow: [0.08, 0.15, 0.25], rest: [0.1, 0.2, 0.3], month: [2, 4, 6] } },
+cutman: { pay: [16000, 34000, 62000], up: [38000, 76000], fx: { hp: [4, 8, 12], injury: [0.2, 0.35, 0.5] } },
+manager: { pay: [18000, 38000, 70000], up: [42000, 86000], fx: { purse: [0.08, 0.15, 0.25], fame: [0.1, 0.2, 0.35] } },
+need: [1, 3]
+};
+var DIR = 'assets/v943/', IDS = ['mitt', 'trainer', 'cutman', 'manager'];
+var STAFF = {
+mitt: { name: '한태오', role: '미트 코치', img: 'staff-mitt.webp', fx: [['score', '미트 점수', '%'], ['spd', '스피드 성장', '%']] },
+trainer: { name: '서유진', role: '피지컬 트레이너', img: 'staff-trainer.webp', fx: [['grow', '근력·스태미나', '%'], ['rest', '휴식 회복', '%'], ['month', '월간 회복', '']] },
+cutman: { name: '오승민', role: '컷맨 / 의무닥터', img: 'staff-cutman.webp', fx: [['hp', '라운드 HP', ''], ['injury', '부상 위험', '-%']] },
+manager: { name: '윤지아', role: '매니저 / 에이전트', img: 'staff-manager.webp', fx: [['purse', '대전료', '%'], ['fame', '명성 획득', '%']] }
+};
+var V = W.V943 = { ver: '9.43.0', BAL: BAL, STAFF: STAFF, IDS: IDS, DIR: DIR };
+function $(s, r) { return (r || document).querySelector(s); }
+function num(v) { v = +v; return isFinite(v) ? v : 0; }
+function cl(v, a, b) { return Math.max(a, Math.min(b, v)); }
+function won(n) { return '₩' + Math.round(num(n)).toLocaleString('en-US'); }
+function warn(w, e) { if (W.console) console.warn('[v943] ' + w, e); }
+function safely(w, f) { try { return f(); } catch (e) { warn(w, e); } }
+function sfx(n) { try { SFX.play(n); } catch (e) { } }
+function tell(t) { try { toast(t, '코칭 스태프'); } catch (e) { } }
+function saveNow() { try { save(); } catch (e) { warn('save', e); } }
+function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+V.state = function () {
+var s = W.S; if (!s) return null;
+var d = s.v943;
+if (!d || typeof d !== 'object' || Array.isArray(d)) d = s.v943 = {};
+if (!d.staff || typeof d.staff !== 'object' || Array.isArray(d.staff)) d.staff = {};
+Object.keys(d.staff).forEach(function (id) {
+var x = d.staff[id];
+if (IDS.indexOf(id) < 0 || !x || typeof x !== 'object') { delete d.staff[id]; return; }
+x.lv = cl(Math.floor(num(x.lv)) || 1, 1, 3); x.since = num(x.since); x.months = Math.max(0, Math.floor(num(x.months)));
+});
+if (!d.lastMonth || !Array.isArray(d.lastMonth.paid) || !Array.isArray(d.lastMonth.unpaid)) d.lastMonth = { paid: [], unpaid: [] };
+if (!Array.isArray(d.log)) d.log = [];
+return d;
+};
+function rec(id) { var s = W.S, d = s && s.v943, t = d && d.staff; return IDS.indexOf(id) >= 0 && t && has(t, id) && t[id] || null; }
+V.hired = function (id) { return !!rec(id); };
+V.lv = function (id) { var r = rec(id); return r ? cl(Math.floor(num(r.lv)) || 1, 1, 3) : 0; };
+V.team = function () { return IDS.filter(V.hired); };
+V.salary = function (id) { var l = V.lv(id); return l ? BAL[id].pay[l - 1] : 0; };
+V.bonus = function (id, key) { var l = V.lv(id), f = l && BAL[id].fx[key]; return f ? f[l - 1] : 0; };
+V.due = function (id, m) {
+var r = rec(id); if (!r) return 0;
+m = m === undefined ? num(S.months) : m;
+if (m <= num(r.since)) return 0;
+return BAL[id].pay[(r.upAt === m && r.was ? r.was : V.lv(id)) - 1];
+};
+V.dueSum = function (m) { return V.team().reduce(function (a, id) { return a + V.due(id, m); }, 0); };
+V.mittScore = function (n) { return Math.round(num(n) * (1 + V.bonus('mitt', 'score'))); };
+function note(d, t) { d.log.push({ m: num(S.months), t: t }); if (d.log.length > 12) d.log.shift(); }
+V.hire = function (id) {
+if (!W.S || S.ended || IDS.indexOf(id) < 0 || V.hired(id)) return false;
+var d = V.state(); d.staff[id] = { lv: 1, since: num(S.months), months: 0 };
+note(d, STAFF[id].name + ' 고용'); saveNow(); sfx('level'); changed();
+tell(STAFF[id].name + ' ' + STAFF[id].role + '와 계약했어요 · 첫 급여는 다음 달 마감부터');
+return true;
+};
+V.fire = function (id) {
+if (!V.hired(id)) return false;
+var d = V.state(); delete d.staff[id];
+note(d, STAFF[id].name + ' 해고'); saveNow(); sfx('card'); changed();
+tell(josa(STAFF[id].name, '과', '와') + ' 계약을 끝냈어요');
+return true;
+};
+V.canPromote = function (id) {
+var l = V.lv(id); if (!l) return { ok: false, why: '고용 전' };
+if (l >= 3) return { ok: false, max: true, why: '최고 레벨' };
+var c = BAL[id].up[l - 1], n = BAL.need[l - 1], w = num(rec(id).months), o = { ok: false, cost: c, need: n, why: '' };
+if (w < n) o.why = '근무 ' + w + '/' + n + '개월';
+else if (num(S.money) < c) o.why = won(c - num(S.money)) + ' 부족';
+else o.ok = true;
+return o;
+};
+V.promote = function (id) {
+var q = V.canPromote(id); if (!q.ok || S.ended) return false;
+var d = V.state(), r = d.staff[id], m = num(S.months);
+S.money = num(S.money) - q.cost;
+if (r.upAt !== m) { r.upAt = m; r.was = r.lv; }
+r.lv += 1;
+note(d, STAFF[id].name + ' Lv.' + r.lv + ' 승급'); saveNow(); sfx('level'); changed();
+tell(STAFF[id].name + ' Lv.' + r.lv + ' 승급! 새 급여는 다음 달 마감부터');
+return true;
+};
+function payday() {
+if (!W.S || !S.v943) return;
+var d = V.state(), m = num(S.months) - 1, L = d.lastMonth = { m: num(S.months), paid: [], unpaid: [] };
+IDS.forEach(function (id) {
+var r = d.staff[id], due = r ? V.due(id, m) : 0; if (!due) return;
+if (num(S.money) < due) {
+L.unpaid.push(id); delete d.staff[id];
+var t = STAFF[id].name + '에게 급여를 못 줘서 계약이 끝났다';
+note(d, t); if (Array.isArray(S.log)) S.log.push({ when: todayLabel(), text: t });
+return;
+}
+S.money = num(S.money) - due; r.months += 1;
+L.paid.push({ id: id, lv: r.upAt === m && r.was ? r.was : r.lv, won: due });
+if (r.upAt === m) { delete r.upAt; delete r.was; }
+});
+var h = V.bonus('trainer', 'month');
+if (h) S.fatigue = cl(num(S.fatigue) - h, 0, 100);
+if (L.unpaid.length) setTimeout(function () { tell(L.unpaid.map(function (i) { return STAFF[i].name; }).join(' · ') + ' · 급여를 못 줘서 계약이 끝났다'); }, 700);
+}
+var _month = V937.month;
+V937.month = function () { var r = _month.apply(this, arguments); safely('payday', payday); return r; };
+var reporting = false;
+function lastPaid() { var L = S.v943 && S.v943.lastMonth; return L && L.m === num(S.months) && Array.isArray(L.paid) ? L : null; }
+function wages() { var L = reporting && lastPaid(); return reporting ? (L ? L.paid.reduce(function (a, x) { return a + x.won; }, 0) : 0) : V.dueSum(); }
+var _ledger = W.v93Ledger;
+W.v93Ledger = function () {
+var L = _ledger.apply(this, arguments);
+safely('ledger', function () { var n = wages(); if (n) { L.expense += n; L.net = L.income - L.expense; } });
+return L;
+};
+if (W.V921 && V921.monthExpense) {
+var _mx = V921.monthExpense;
+V921.monthExpense = function () { var n = _mx.apply(this, arguments); return n + (safely('expense', wages) || 0); };
+}
+function row(a, b, k) { return '<div class="mreport-row" data-v943-pay="' + k + '"><span class="mrr-n">' + a + '</span><span class="mrr-v down">' + b + '</span></div>'; }
+var _report = W.showMonthReport;
+W.showMonthReport = function () {
+reporting = true;
+var r; try { r = _report.apply(this, arguments); } finally { reporting = false; }
+safely('report', function () {
+var c = $('.mreport-card', OV), L = c && lastPaid(); if (!L) return;
+c.insertAdjacentHTML('beforeend', L.paid.map(function (x) { return row('코칭 스태프 · ' + STAFF[x.id].name + ' Lv.' + x.lv, '−' + won(x.won), x.id); }).join('') +
+L.unpaid.map(function (id) { return row('코칭 스태프 · ' + STAFF[id].name, '급여 미납 · 계약 종료', id); }).join(''));
+});
+return r;
+};
+var _money = UI.v93Money;
+if (_money) UI.v93Money = function () {
+var r = _money.apply(this, arguments);
+safely('money', function () {
+var n = V.dueSum(), rows = $('.mreport-card', OV), at = rows && rows.children[rows.children.length - 2];
+if (n && at) at.insertAdjacentHTML('beforebegin', row('코칭 스태프 급여', '-' + won(n), 'sum'));
+});
+return r;
+};
+function before(tid) { var s = S.stats; return { tid: tid, pow: num(s.pow), sta: num(s.sta), spd: num(s.spd), inj: num(S.injury), info: S.injuryInfo, care: S.care }; }
+function growth(b, cap) {
+var out = {};
+[['spd', 'mitt', 'spd'], ['pow', 'trainer', 'grow'], ['sta', 'trainer', 'grow']].forEach(function (x) {
+var k = x[0], p = V.bonus(x[1], x[2]), now = num(S.stats[k]), d = now - b[k]; if (!p || d <= 0) return;
+S.stats[k] = Math.max(now, cl(now + d * p, 0, cap)); out[k] = S.stats[k] - now;
+});
+return out;
+}
+function rest(b, base) {
+var p = b.tid === 'rest' ? V.bonus('trainer', 'rest') : 0; if (!p || base <= 0) return 0;
+S.fatigue = cl(num(S.fatigue) - base * p, 0, 100);
+return base * p;
+}
+function averted(b) {
+var p = V.bonus('cutman', 'injury');
+if (!p || b.inj > 0 || !(num(S.injury) > 0) || W.rnd() >= p) return false;
+S.injury = b.inj; S.injuryInfo = b.info; S.care = b.care;
+return true;
+}
+V.saved = '접질릴 뻔했는데 오승민이 먼저 테이핑을 잡아 줬다. "됐어, 이 정도면 안 다친 거야."';
+var act = null;
+function settle(b, res) {
+var g = growth(b, 99), r1 = function (v) { return Math.round(v * 10) / 10; }, hit = false;
+Object.keys(g).forEach(function (k) { var d = num(S.stats[k]) - b[k]; if (d > 0.01) res.gains[k] = r1(d); hit = true; });
+var h = rest(b, -num(res.fatigue)); if (h) { res.fatigue = Math.round(num(res.fatigue) - h); hit = true; }
+res.v943 = { save: averted(b) };
+if (res.v943.save) { res.injury = null; res.lines = [V.saved].concat(res.lines || []); hit = true; }
+if (hit) saveNow();
+}
+var _do = W.doAction;
+W.doAction = function (tid) {
+var was = act; act = W.S && S.stats ? before(tid) : null;
+try { return _do.apply(this, arguments); } finally { act = was; }
+};
+UI.doAction = W.doAction;
+var _sar = W.showActionResult;
+W.showActionResult = function (res) {
+var b = act; act = null;
+if (b && res && res.tid === b.tid) safely('train', function () { settle(b, res); });
+return _sar.apply(this, arguments);
+};
+if (UI.showActionResult) UI.showActionResult = W.showActionResult;
+function restBase(tid) {
+return tid === 'rest' ? Math.max(0, -num(TRAININGS.rest.fat)) : 0;
+}
+var _silent = W.doActionSilent;
+W.doActionSilent = function (tid) {
+var b = W.S && S.stats ? before(tid) : null, r = _silent.apply(this, arguments);
+if (b) safely('silent', function () { growth(b, 99); rest(b, restBase(tid)); });
+return r;
+};
+var _apply = W.applyMonth;
+W.applyMonth = function (tid) {
+var b = W.S && S.stats ? before(tid) : null, r = _apply.apply(this, arguments);
+if (b && r) safely('month', function () {
+var g = growth(b, 100), h = HOUSES[S.house] || HOUSES[0];
+Object.keys(g).forEach(function (k) { r.gains[k] = num(r.gains[k]) + g[k]; });
+if (!b.inj) rest(b, restBase(tid) * (h.restMul || 1));
+var cause = S.injuryInfo && S.injuryInfo.cause;
+if (averted(b)) r.lines = (r.lines || []).map(function (l) { return l === cause ? V.saved : l; });
+});
+return r;
+};
+var MV = V933.mittView, _close = MV.close;
+MV.close = function (rh) {
+var m = V934.store().mitt, was = num(m[rh.k]), old = V934.last, r = _close.apply(this, arguments);
+safely('score', function () {
+var x = V934.last, p = V.bonus('mitt', 'score'); if (!x || x === old || !p) return;
+x.v943 = { base: x.score, add: V.mittScore(x.score) - x.score, pct: p };
+x.score += x.v943.add; x.best = x.score > was;
+if (x.best) m[rh.k] = x.score;
+});
+return r;
+};
+var spd0 = null, _gain = V933.rhGain, _fin = V933.finishRhythm;
+V933.rhGain = function () { if (spd0 === 'on') spd0 = num(S.stats.spd); return _gain.apply(this, arguments); };
+V933.finishRhythm = function () {
+var grew = V.bonus('mitt', 'spd') > 0; spd0 = grew ? 'on' : null;
+try { return _fin.apply(this, arguments); } finally { spd0 = null; if (grew) saveNow(); }
+};
+var _result = MV.result;
+MV.result = function (r) {
+var x = V934.last && V934.last.v943, add = '';
+safely('mitt', function () {
+if (!V.hired('mitt')) return;
+if (r.paid && typeof spd0 === 'number') {
+var d = num(S.stats.spd) - spd0, i = r.got.findIndex(function (t) { return t.indexOf(STAT_NAMES.spd + ' +') === 0; });
+if (d > 0 && i >= 0) { addStat('spd', d * V.bonus('mitt', 'spd')); r.got[i] = STAT_NAMES.spd + ' +' + Math.round((S.stats.spd - spd0) * 100) / 100; }
+}
+add = V.say('mitt', 'mitt', { i: r.acc >= 0.7 ? 0 : 1, fx: x ? '한태오 코치 · 점수 +' + Math.round(x.pct * 100) + '% (+' + x.add.toLocaleString('en-US') + ')' : '' });
+});
+var h = _result.apply(this, arguments);
+return add ? h.replace('<p class="gain">', function (m) { return add + m; }) : h;
+};
+var _end = W.endRound;
+W.endRound = function () {
+var r = _end.apply(this, arguments);
+safely('corner', function () {
+var m = W.M, n = V.bonus('cutman', 'hp');
+if (!n || !m || !m.betweenRounds || m.finished || m.tutorial || (m.v943 && m.v943.r === m.round)) return;
+var hp = num(m.myHp); m.myHp = cl(hp + n, 0, 100); m.v943 = { r: m.round, hp: m.myHp - hp };
+var a = document.getElementById('mact'); if (a && $('.v9-corner', a)) a.innerHTML = W.v9CornerPanel();     /* '내 HP'에 회복한 값이 보이게 */
+if (W.updateHudV5) updateHudV5();
+});
+return r;
+};
+var _corner = W.v9CornerPanel;
+W.v9CornerPanel = function () {
+var h = _corner.apply(this, arguments);
+return safely('corner say', function () {
+var m = W.M, id = m && !m.tutorial && ['cutman', 'mitt', 'trainer', 'manager'].filter(V.hired)[0]; if (!id) return h;
+var x = m.v943 && m.v943.r === m.round ? m.v943 : null, s = V.say(id, 'corner', { i: m.round - 1, still: m.v943said === m.round, fx: id === 'cutman' && x ? (x.hp > 0 ? 'HP +' + Math.round(x.hp * 10) / 10 + ' 회복' : 'HP 가득') : '' });
+if (id !== 'cutman' || x) m.v943said = m.round;
+return h.replace('<div class="v9-tactics">', function (t) { return s + t; });
+}) || h;
+};
+var purse = null;
+var _prize = W.prizeFor;
+W.prizeFor = function () {
+var p = _prize.apply(this, arguments), b = V.bonus('manager', 'purse');
+if (!b || !(p > 0) || (W.M && M.tutorial)) return p;
+var q = Math.round(p * (1 + b)); if (purse) purse.money += q - p;
+return q;
+};
+var _finish = W.finishMatch;
+W.finishMatch = function () {
+var m = W.M, s = W.S, ok = !!(m && s && !m.tutorial), n = ok ? (s.fights || []).length : 0, fans = ok ? num(s.fans) : 0, rk = W.V926 && V926.lastRanked, mine = ok ? (purse = { money: 0, fans: 0 }) : null, r;
+try { r = _finish.apply(this, arguments); } finally { purse = null; }
+if (ok && s === W.S && (s.fights || []).length > n) safely('settle', function () {
+if (V.hired('manager')) {
+var L = m.ranked && W.V926 && V926.lastRanked, x = L && L !== rk && L.gained ? Math.round(num(L.gained.money) * V.bonus('manager', 'purse')) : 0;
+if (x > 0) { S.money = num(S.money) + x; mine.money += x; if (S.v933) S.v933.purse = num(S.v933.purse) + x; }
+var d = num(S.fans) - fans, was = num(S.fans);
+if (d > 0) { S.fans = cl(was + Math.round(d * V.bonus('manager', 'fame')), 0, 99999); mine.fans = S.fans - was; }
+saveNow();
+}
+V.lastSettle = mine; settleSay(m, mine);
+});
+return r;
+};
+if (UI.finishMatch) UI.finishMatch = W.finishMatch;
+function settleSay(m, x) {
+var id = ['manager', 'cutman', 'mitt', 'trainer'].filter(V.hired)[0], at = $('.arena .verdict'); if (!id || !at) return;
+var f = id === 'manager' ? [x.money ? '+' + won(x.money) : '', x.fans ? '명성 +' + x.fans : ''].filter(Boolean).join(' · ') : '';
+at.insertAdjacentHTML('afterend', V.say(id, 'settle', { i: id === 'manager' && m.result === 'win' ? S.fights.length : 0, fx: f }));
+}
+var LINES = {
+mitt: {
+mitt: ['좋아, 그 리듬이야!', '손이 아직 살아 있어. 한 번 더 가자.'], train: ['발이 먼저 움직여야 주먹이 따라와.'],
+corner: ['숨 고르고, {n}라운드엔 원투부터 가자.'], settle: ['오늘 손은 내가 다 기억해 뒀어. 다음 미트에서 보자.'], other: ['오늘도 수고했어.']
+},
+trainer: {
+train: ['코어 잡히는 게 느껴져. 좋아!'], rest: ['쉬는 것도 훈련이야. 잘 쉬었어?'],
+corner: ['어깨 힘 빼! 숨 쉬면서 버텨.'], settle: ['오늘은 푹 쉬자. 회복까지가 시합이야.'], other: ['오늘도 수고했어.']
+},
+cutman: {
+corner: ['자, 코에 바람 넣을게. 숨 쉬어.', '부은 데는 내가 보겠다. 가서 싸워.'], save: ['삐끗할 뻔했어. 내가 잡았으니 걱정 마.'], hurt: ['움직이지 마. 어디가 아픈지부터 보자.'],
+settle: ['다친 데 없지? 이상하면 바로 말해.'], other: ['오늘도 수고했어.']
+},
+manager: {
+corner: ['관중이 다 널 보고 있어. 보여 줘.'], settle: ['대전료 계산서 확인했어. 이번 달은 괜찮았어.', '기자들 앞에서 한마디 남기고 가자.'], other: ['오늘도 수고했어.']
+}
+};
+V.LINES = LINES;
+V.say = function (id, cue, o) {
+if (!V.hired(id)) return '';
+o = o || {};
+var s = STAFF[id], a = LINES[id][o.key || cue] || LINES[id].other, t = a[Math.abs(num(o.i)) % a.length].replace('{n}', num(W.M && M.round) + 1);
+return '<div class="v943-say' + (o.still ? ' still' : '') + '" data-v943-staff="' + id + '" data-v943-cue="' + cue + '" role="status"><img src="' + DIR + s.img + '" alt="" draggable="false">' +
+'<div><b>' + s.name + '<i>' + s.role + '</i></b><p>' + t + '</p>' + (o.fx ? '<em>' + o.fx + '</em>' : '') + '</div></div>';
+};
+function trainSay(res) {
+var t = (W.TRAININGS || {})[res.tid]; if (!t || (res.tid !== 'rest' && !(t.eff && Object.keys(t.eff).length))) return '';
+var o = res.v943 || {}, tid = res.tid, g = res.gains || {};
+if (o.save) return V.say('cutman', 'train', { key: 'save', fx: '부상을 막았다' });
+if (res.injury) return V.say('cutman', 'train', { key: 'hurt' });
+var who = tid === 'road' || tid === 'mitt' ? 'mitt' : 'trainer', key = who === 'mitt' || tid === 'strength' ? 'train' : tid === 'rest' ? 'rest' : 'other';
+if (!V.hired(who)) { who = ['trainer', 'mitt', 'cutman', 'manager'].filter(V.hired)[0]; key = 'other'; }
+if (!who) return '';
+var p = function (v) { return Math.round(v * 100) + '%'; }, f = [];
+if (who === 'mitt' && g.spd) f.push('스피드 성장 +' + p(V.bonus('mitt', 'spd')));
+if (who === 'trainer' && tid === 'rest') f.push('휴식 회복 +' + p(V.bonus('trainer', 'rest')));
+if (who === 'trainer' && (g.pow || g.sta)) f.push([g.pow && '근력', g.sta && '스태미나'].filter(Boolean).join('·') + ' 성장 +' + p(V.bonus('trainer', 'grow')));
+return V.say(who, 'train', { key: key, fx: f.join(' · ') });
+}
+var _res = W.v7ResHTML;
+W.v7ResHTML = function (res) {
+var h = _res.apply(this, arguments), s = res && safely('res', function () { return trainSay(res); }), i = s ? h.lastIndexOf('<button class="v7-cta"') : -1;
+return i >= 0 ? h.slice(0, i) + s + h.slice(i) : h;
+};
+var warm = null;
+function preload() { if (!warm) warm = IDS.map(function (id) { var i = new Image(); i.src = DIR + STAFF[id].img; return i; }); }
+V.preload = preload;
+function fxText(id, f, l) {
+var v = BAL[id].fx[f[0]][l - 1];
+return f[2] === '' ? '+' + v : (f[2] === '-%' ? '−' : '+') + Math.round(v * 100) + '%';
+}
+V.fxText = function (id, l) { return STAFF[id].fx.map(function (f) { return f[1] + ' ' + fxText(id, f, l || 1); }); };
+var ask = null, dirty = false;
+function btn(k, id, t, cls, off) { return '<button type="button" class="v933-btn ' + (cls || '') + '" data-v943-' + k + '="' + id + '"' + (off ? ' disabled' : '') + '>' + t + '</button>'; }
+function foot(id, l) {
+if (!l) return '<div class="bt">' + btn('hire', id, '고용<small>계약금 없음</small>', 'hot') + '</div>';
+var q = V.canPromote(id);
+if (ask && ask.id === id) return '<p class="q">' + (ask.k === 'fire' ? '해고하면 다음엔 Lv.1부터예요' : won(q.cost) + '에 Lv.' + (l + 1) + ' 승급?') + '</p><div class="bt">' +
+(ask.k === 'fire' ? btn('ok', 'fire:' + id, '해고', 'hot') + btn('no', id, '취소') : btn('no', id, '취소') + btn('ok', 'promote:' + id, '승급', 'hot')) + '</div>';   /* 방금 누른 자리에는 늘 '취소'가 오게 해 연타로 넘어가지 않는다 */
+return '<div class="bt">' + btn('promote', id, (q.max ? '승급 완료' : '승급') + '<small>' + (q.max ? '최고 레벨' : q.ok ? won(q.cost) : q.why) + '</small>', 'hot', !q.ok) + btn('fire', id, '해고', 'sm') + '</div>';
+}
+function card(id) {
+var s = STAFF[id], l = V.lv(id), n = l || 1;
+return '<article class="v943-card' + (l ? ' on' : '') + '" data-v943-card="' + id + '" data-lv="' + l + '"><div class="ph"><img src="' + DIR + s.img + '" alt="' + s.name + ' ' + s.role + '" width="320" height="426" draggable="false">' +
+'<span class="lv">' + (l ? 'Lv.' + l : '미고용') + '</span><div class="nm"><b>' + s.name + '</b><small>' + s.role + '</small></div></div>' +
+'<div class="pay"><span>월급</span><b>' + won(BAL[id].pay[n - 1]) + '</b></div>' +
+'<ul class="fx">' + s.fx.map(function (f) { return '<li><span>' + f[1] + '</span><b>' + fxText(id, f, n) + '</b>' + (n < 3 ? '<i>→ ' + fxText(id, f, n + 1).slice(1) + '</i>' : '<i>최고</i>') + '</li>'; }).join('') + '</ul>' + foot(id, l) + '</article>';
+}
+V.html = function () {
+var t = V.team(), sum = t.reduce(function (a, id) { return a + V.salary(id); }, 0), due = V.dueSum();
+return '<header class="v943-hd"><div><small>COACHING STAFF</small><h3>코칭 스태프</h3></div><button type="button" class="v943-x" data-v943-close="1" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>' +
+'<div class="v943-sum"><div><small>보유 머니</small><b data-v943-money="1">' + (S.money < 0 ? '−' : '') + won(Math.abs(num(S.money))) + '</b></div><div><small>월 급여 합계</small><b data-v943-sum="' + sum + '">' + won(sum) + '</b></div>' +
+'<p>' + (!t.length ? '고용하면 매달 월 마감에 급여가 나가요' : '다음 월 마감에 <b data-v943-due="' + due + '">' + won(due) + '</b> 차감' + (due !== sum ? ' · 새 계약과 승급분은 그다음 달부터' : ' · 못 내면 계약 종료')) + '</p></div>' +
+'<div class="v943-grid">' + IDS.map(card).join('') + '</div>';
+};
+function box() { return $('.v943-sheet', OV); }
+function paint() { var b = box(); if (b) b.innerHTML = V.html(); }
+function changed() { ask = null; dirty = true; preload(); if (box()) paint(); else relobby(); }
+function relobby() {
+if (!dirty || !W.G2 || G2.view !== 'game' || (W.V96 && V96.live)) return;
+dirty = false;
+safely('refresh', function () { if (V7.stack.length) v7Refresh(); else if ($('.v7-lobby')) renderHome(); });
+}
+V.open = function () {
+if (!W.S || S.ended || (W.V96 && V96.live)) return false;
+preload(); ask = null;
+OV.innerHTML = '<div class="overlay dark5 v933-ov v943-ov"><div class="sheet v933-sheet v936-dk v943-sheet" role="dialog" aria-modal="true" aria-label="코칭 스태프">' + V.html() + '</div></div>';
+OV.scrollTop = 0; sfx('card');
+return true;
+};
+V.close = function () { if (!box()) return false; closeSheet(); ask = null; relobby(); return true; };
+document.addEventListener('click', function (e) {
+var t = e.target && e.target.closest && box() && e.target.closest('.v943-sheet button'); if (!t || t.disabled) return;
+var g = function (k) { return t.getAttribute('data-v943-' + k); }, id;
+if (g('close')) { sfx('tap'); V.close(); }
+else if ((id = g('hire'))) V.hire(id);
+else if ((id = g('promote')) || (id = g('fire'))) { ask = { id: id, k: g('fire') ? 'fire' : 'promote' }; sfx('tap'); paint(); }
+else if (g('no')) { ask = null; sfx('tap'); paint(); }
+else if ((id = g('ok'))) { id = id.split(':'); if (!V[id[0]](id[1])) { ask = null; paint(); } }
+});
+var ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.500" cy="8" r="3.200"/><path d="M2.500 19.500c.4-4 2.800-6 6-6s5.600 2 6 6"/><path d="M15 5.200a3 3 0 0 1 0 5.700M17 14c2.500.6 4 2.400 4.500 5.500"/></svg>';
+function lobbyBtn() {
+var f = $('.v7-lobby .v932-float'), n = V.team().length; if (n) preload();
+if (f && !$('[data-v943-open]', f)) f.insertAdjacentHTML('afterbegin', '<button type="button" class="v943-fb" data-v943-open="lobby" onclick="V943.open()" aria-label="코칭 스태프">' + ICON + '<span>스태프</span>' + (n ? '<i>' + n + '</i>' : '') + '</button>');
+}
+var _lobby = W.v7Lobby;
+W.v7Lobby = function () { var r = _lobby.apply(this, arguments); safely('lobby', lobbyBtn); return r; };
+if (UI.v7Lobby) UI.v7Lobby = W.v7Lobby;
+var _player = V7SCENES.player.render;
+V7SCENES.player.render = function () {
+var r = _player.apply(this, arguments);
+safely('player', function () {
+var a = $('.v933-quick', APP) || $('.v930-p-stage', APP), t = V.team(); if (!a || $('[data-v943-open]', APP)) return;
+a.insertAdjacentHTML('afterend', '<button type="button" class="v943-pl" data-v943-open="player" onclick="V943.open()"><i>' + ICON + '</i><b>코칭 스태프</b><span>' + (t.length ? t.map(function (id) { return STAFF[id].name + ' Lv.' + V.lv(id); }).join(' · ') : '전담 코치 4인을 고용할 수 있어요') + '</span><em>›</em></button>');
+});
+return r;
+};
+})();
+</script>
+<!-- V943E -->
+
 </body>
 </html>

@@ -1,0 +1,119 @@
+{
+  "version": "v9.43",
+  "schema": 1,
+  "generatedAt": "2026-12-26",
+  "basePath": "assets/v943/",
+  "note": "v9.43 코칭 스태프 4인 초상. 사용자 승인 시안(downloads/boxing-v943-staff/00-staff-4-sheet.png)을 864x1152에서 320x426(3:4) WebP q80 method 6으로 변환했다. 이 manifest가 기준이며 파일명·경로 변경 금지. 4장 외 새 이미지·오디오를 만들지 말 것. 합계 67,822 bytes.",
+  "designWidth": 390,
+  "designHeight": 844,
+  "totalBytes": 67822,
+  "assets": [
+    {
+      "id": "staff-mitt-v943",
+      "name": "한태오",
+      "role": "미트 코치",
+      "shortcut": "mitt",
+      "file": "staff-mitt.webp",
+      "size": [
+        320,
+        426
+      ],
+      "ratio": "3:4",
+      "bytes": 19774,
+      "format": "webp",
+      "quality": 80,
+      "alpha": false,
+      "sha256": "bc0ba41df3dac694ea395c7c20f1020ec5066b617a7df7e464065db1b4ea6bdc",
+      "effect": [
+        "미트치기 점수 보너스",
+        "스피드·콤보 훈련 효율 증가"
+      ],
+      "desc": "30대 초반 · 샤프한 복싱 미트 전문 코치. 체육관 안에서 미트를 들어 올린 모습.",
+      "cue": [
+        "미트치기 결과",
+        "스피드·콤보 훈련 완료"
+      ],
+      "source": "downloads/boxing-v943-staff/01-mitt-coach.png (864x1152, 320x426으로 축소)"
+    },
+    {
+      "id": "staff-trainer-v943",
+      "name": "서유진",
+      "role": "피지컬 트레이너",
+      "shortcut": "trainer",
+      "file": "staff-trainer.webp",
+      "size": [
+        320,
+        426
+      ],
+      "ratio": "3:4",
+      "bytes": 18314,
+      "format": "webp",
+      "quality": 80,
+      "alpha": false,
+      "sha256": "1d630707ebb6a43b6988c1e142a1f881ed615c1c40263eccf488cc09d674c123",
+      "effect": [
+        "근력·스태미나 훈련 효율 증가",
+        "휴식·월간 회복 증가"
+      ],
+      "desc": "20대 후반 · 탄탄하고 활기찬 S&C 트레이너. 웨이트장에서 손을 허리에 얹고 선 모습.",
+      "cue": [
+        "근력·스태미나 훈련 완료",
+        "휴식·월간 회복"
+      ],
+      "source": "downloads/boxing-v943-staff/02-physical-trainer.png (864x1152, 320x426으로 축소)"
+    },
+    {
+      "id": "staff-cutman-v943",
+      "name": "오승민",
+      "role": "컷맨 / 의무닥터",
+      "shortcut": "cutman",
+      "file": "staff-cutman.webp",
+      "size": [
+        320,
+        426
+      ],
+      "ratio": "3:4",
+      "bytes": 14290,
+      "format": "webp",
+      "quality": 80,
+      "alpha": false,
+      "sha256": "e0ca30c653e05b6679b91943c31b574c3fe96c9abc99e5a8e9262a756ac49bd3",
+      "effect": [
+        "시합 라운드 사이 HP 회복 증가",
+        "부상 위험 감소"
+      ],
+      "desc": "40대 후반 · 차분한 베테랑 링 닥터. 링 사이드에서 약가방과 수건을 멘 모습.",
+      "cue": [
+        "시합 라운드 휴식(코너)",
+        "부상 판정"
+      ],
+      "source": "downloads/boxing-v943-staff/03-cutman-doctor.png (864x1152, 320x426으로 축소)"
+    },
+    {
+      "id": "staff-manager-v943",
+      "name": "윤지아",
+      "role": "매니저 / 에이전트",
+      "shortcut": "manager",
+      "file": "staff-manager.webp",
+      "size": [
+        320,
+        426
+      ],
+      "ratio": "3:4",
+      "bytes": 15444,
+      "format": "webp",
+      "quality": 80,
+      "alpha": false,
+      "sha256": "d813bdd781b46034f0db6144e3999017b62ac8bceb80707cd0cdaaeea85804a0",
+      "effect": [
+        "대전료 보너스 증가",
+        "명성 획득 증가"
+      ],
+      "desc": "30대 초반 · 세련된 프로 복싱 매니저. 사무실 창가에서 태블릿을 든 모습.",
+      "cue": [
+        "시합 정산(대전료·명성)"
+      ],
+      "source": "downloads/boxing-v943-staff/04-manager.png (864x1152, 320x426으로 축소)"
+    }
+  ]
+}

@@ -10,6 +10,7 @@
 - **로컬 서버 실행**: `npm run serve` (`node tools/static-server.mjs . 8080` → `http://127.0.0.1:8080`)
 - `.claude/launch.json`에 미리보기 설정이 들어 있어 Claude Code 미리보기 패널에서 **바로 게임을 띄워 플레이·확인·수정**할 수 있습니다(모바일 세로 **390×844** 기준).
 - **최신 레이어(v9.33~v9.40)**: `tools/v93x.{css,js}`를 고친 뒤 `python3 tools/v93x-embed.py`로 `index.html`에 임베드합니다.
+  - v9.43 코칭 스태프 4인(`tools/v943.*`, 초상 `assets/v943/`)은 따로 `python3 tools/v943-embed.py`. 급여·승급금·효과 수치는 `V943.BAL` 한 곳, 저장은 `S.v943`에만. 실제 훈련은 `applyMonth`가 아니라 `doAction`/`doActionSilent`로 돈다(셋 다 감쌌다)
   - v9.42 상대 풋워크·넉백/코너·강공격 예고·퍼펙트 카운터(`tools/v942.*`)도 따로 `python3 tools/v942-embed.py`. 수치는 `V942.FOOT/RING/TELL/PARRY` 한 곳, 엔진(`v96js`)은 `V96.hk` 로만 부른다. 저장값 없음
   - v9.41 뽑기 포털·합성·폭발 연출·글러브 착용 색(`tools/v941.*`)은 따로 `python3 tools/v941-embed.py`로 임베드합니다. 확률은 `V941.CAPS` 한 곳, 저장은 `S.v941`에만
   - v9.40 시합 화면·선수 XP·1장 가이드(`tools/v940.*`, 선수 포즈 그림은 `tools/v940-art.py` → `assets/v940/fight/`). XP·보상 수치는 `V940.XP` 한 곳, 저장은 `S.v940`에만
