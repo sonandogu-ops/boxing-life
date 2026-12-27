@@ -91,8 +91,8 @@ export async function settleLobby(p) {
   await p.waitForSelector('.v938-tut', { state: 'attached', timeout: 5000 });
   await press(p, 'UI.v938TutSkip()');
   await p.waitForSelector('[data-v938-cut="interview"]', { timeout: 5000 });
-  await press(p, 'UI.v938Cut(2)');
-  await press(p, 'UI.v938CutEnd()');
+  /* v9.46b — 한 턴씩 탭으로 넘기므로 선택지는 'pick' 턴에서야 DOM 에 생긴다. 선택·종료는 직접 부른다 */
+  await p.evaluate(() => { UI.v938Cut(2); UI.v938CutEnd(); });
 }
 
 const SKIP = /v9Bgm|sound|help|v7Menu|openAPInfo|openMoney|go\('|v7Talk|v93Chapters|v7Mission|openMatchDetail|v7CoachClose|v7CoachGo|replay|Gallery|Cards|Hall|v938Tut/;

@@ -130,11 +130,13 @@ test('④ 컷신 여덟 장면: 선택 셋이 값을 바꾸고 보상은 한 번
     const r = await p.evaluate(() => {
       const base = JSON.stringify(S), out = {};
       for (const id in V938.CUTS) {
-        const c = V938.CUTS[id]; out[id] = { ch: c.ch, n: c.opts.length, l: c.lines().length, d: [] };
+        const c = V938.CUTS[id]; out[id] = { ch: c.ch, n: c.opts.length, a: c.act.length, pick: c.act.includes('pick'), re: c.opts.map(o => o.re.length), out: (c.out || []).length, d: [] };
         for (let i = 0; i < 3; i++) {
           S = JSON.parse(base); S.v938.cut = {}; S.trust = 20; S.motiv = 40; S.fatigue = 30; closeSheet();
           const snap = () => JSON.stringify([S.money, S.trust, S.motiv, S.fatigue, S.stats, S.fans, S.permission, S.lied]);
           const b = snap(); V938.openCut(id, 'lobby'); const ok = UI.v938Cut(i), a = snap(), again = UI.v938Cut(i), reopen = V938.openCut(id, 'lobby');
+          /* v9.46b — 반응 턴을 탭으로 넘겨 마지막 칩까지 */
+          let g = 0; while (!document.querySelector('[data-v938-chips]') && g++ < 40) UI.v938CutNext();
           const chips = document.querySelectorAll('[data-v938-chips] i').length;
           UI.v938CutEnd(); V938.openCut(id, 'replay'); const btn = document.querySelectorAll('[data-v938-opt]').length, txt = OV.innerText; UI.v938Cut(0); const same = snap() === a;
           UI.v938CutEnd(); closeSheet();
@@ -145,7 +147,8 @@ test('④ 컷신 여덟 장면: 선택 셋이 값을 바꾸고 보상은 한 번
     });
     assert.equal(Object.keys(r).length, 8); assert.deepEqual([...new Set(Object.values(r).map(x => x.ch))].sort(), [0, 1, 2, 3], 'CH.1~4 모두');
     for (const [id, c] of Object.entries(r)) {
-      assert.equal(c.n, 3); assert.ok(c.l >= 2 && c.l <= 3);
+      assert.equal(c.n, 3); assert.equal(c.pick, true, id + ' pick'); assert.ok(c.a - 1 >= 5, id + ' 인트로 턴');
+      assert.ok(c.re.every(x => x >= 3 && x <= 5), id + ' 반응 3~5턴 ' + c.re.join());
       for (const d of c.d) assert.ok(d.ok && d.changed && !d.again && !d.reopen && d.btn === 0 && d.same && d.shown && d.chips > 0, id + JSON.stringify(d));
     }
     assert.deepEqual(r.permit.d.map(d => !!d.perm), [true, true, false], '허락 컷: 몰래 준비하면 허락은 없다');

@@ -319,57 +319,154 @@
     grantCard('parent-yes');
   }
   /* w: 말하는 사람(c 관장 · m 엄마 · d 아빠 · r 서도현 · 나 · '' 지문). tag: fire 투지 · city 감각 */
+  /* w: 말하는 사람(c 관장 · m 엄마 · d 아빠 · r 서도현 · me 나 · '' 지문)
+     act: 한 턴씩 탭으로 넘기는 대사 · 'pick' 자리에서 선택지 3개
+     opts[i].re: 그 선택에만 맞는 반응 턴(3~5개) · out: 선택 뒤 공통 마무리 턴
+     tag: fire 투지 · city 감각 — v9.46b 에서도 그대로 (히든 특성 조건 유지) */
   var CUTS = V.CUTS = {
     interview: { ch: 0, title: '첫 면담', cast: 'c',
-      lines: function () { return [['c', '이름이 ' + S.name + '이라고. 손 좀 펴 봐라.'], ['c', '굳은살 하나 없네. ' + V.call() + ', 여긴 왜 왔냐.'], ['me', mine({ inf: '맞는 건 무섭다. 그래도 물러서는 게 더 싫다.', out: '맞지 않고도 이기는 사람을 봤다. 나도 그렇게 하고 싶다.', all: '뭘 잘하는지 아직 모르겠다. 여기서 찾아보고 싶다.' })]]; },
+      act: [
+        ['c', '왔나. 문 닫고 들어와.'],
+        ['c', function () { return '네가 ' + S.name + '?'; }],
+        ['me', '네.'],
+        ['c', '손 좀 펴 봐라.'],
+        ['', '손바닥을 내밀었다. 굳은살은 하나도 없었다.'],
+        ['c', function () { return '굳은살 하나 없네. ' + V.call() + ', 여긴 왜 왔나.'; }],
+        'pick'],
       opts: [
-        { t: '당당하게 말하기', s: '“강해지고 싶어서요.”', tag: 'fire', eff: function () { mot(5); addTrust(1); }, re: ['c', '목소리는 됐다. 내일 여섯 시, 늦으면 문 잠근다.'] },
-        { t: '한 달 계획 보여 주기', s: '“훈련이랑 공부, 시간표를 짜 왔어요.”', tag: 'city', eff: function () { addTrust(2); addStat('tec', .5); }, re: ['c', '계획은 좋다. 그대로 사흘만 해 봐라, 그다음에 얘기하자.'] },
-        { t: '말없이 글러브 보기', s: '벽에 걸린 낡은 글러브에 눈이 간다', eff: function () { mot(3); }, re: ['c', '그게 마음에 드냐. 주인 떠난 지 오래됐다, 껴 봐라.'] }] },
+        { t: '당당하게 말하기', s: '“강해지고 싶어서요.”', tag: 'fire', eff: function () { mot(5); addTrust(1); },
+          re: [['me', '강해지고 싶어서요.'], ['c', '목소리는 됐다.'], ['c', '내일 여섯 시다. 늦으면 문 잠근다.'], ['me', '…네. 여섯 시요.']] },
+        { t: '한 달 계획 보여 주기', s: '“훈련이랑 공부, 시간표를 짜 왔어요.”', tag: 'city', eff: function () { addTrust(2); addStat('tec', .5); },
+          re: [['me', '훈련이랑 공부, 시간표를 짜 왔어요.'], ['', '가방에서 공책을 꺼내 펼쳤다. 한 달이 빽빽하게 적혀 있었다.'], ['c', '계획은 좋다.'], ['c', '그대로 사흘만 해 봐라. 그다음에 얘기하자.'], ['me', '사흘이요? …네, 해 볼게요.']] },
+        { t: '말없이 글러브 보기', s: '벽에 걸린 낡은 글러브에 눈이 간다', eff: function () { mot(3); },
+          re: [['', '대답 대신 벽 쪽으로 눈이 갔다. 낡은 글러브 한 켤레가 걸려 있었다.'], ['c', '그게 마음에 드나.'], ['me', '…저거, 주인은 없어요?'], ['c', '없다. 주인 떠난 지 오래됐다.'], ['c', '껴 봐라.']] }],
+      out: [['me', function () { return mine({ inf: '맞는 건 무섭다. 그래도 물러서는 게 더 싫다.', out: '맞지 않고도 이기는 사람을 봤다. 나도 그렇게 하고 싶다.', all: '뭘 잘하는지 아직 모르겠다. 여기서 찾아보고 싶다.' }); }]] },
     glove: { ch: 0, title: '첫 글러브', cast: 'c',
-      lines: function () { return [['c', '한 달 버텼네. 이거 가져가라.'], ['', '테이프를 두 번 감은 빨간 글러브였다. 안쪽에 땀 냄새가 배어 있었다.'], ['c', '새것 아니다. 대신 이제 네 거다.']]; },
+      act: [
+        ['c', '가기 전에, 이거 가져가라.'],
+        ['', '테이프를 두 번 감은 빨간 글러브였다. 안쪽에 오래된 땀 냄새가 났다.'],
+        ['me', '…이거, 저 주시는 거예요?'],
+        ['c', '새것 아니다. 대신 이제 네 거다.'],
+        ['me', '고맙습니다. 아껴 쓸게요.'],
+        ['c', '고맙다는 말은 됐다. 아껴 써라.'],
+        ['c', '집에 가서 뭐부터 할 건데?'],
+        'pick'],
       opts: [
-        { t: '몰래 줄넘기하기', s: '식구들이 잠든 뒤 골목으로 나간다', tag: 'fire', eff: function () { addStat('sta', .8); fat(3); }, re: ['me', '골목 가로등 밑에서 이백 개. 숨이 차는데 웃음이 났다.'] },
-        { t: '거울 앞에서 박자 세기', s: '음악을 틀고 발부터 맞춘다', tag: 'city', eff: function () { addStat('spd', .8); }, re: ['me', '하나, 둘, 하나 둘. 박자를 놓치면 손도 늦었다.'] },
-        { t: '글러브 말려 두기', s: '신문지를 말아 넣고 창가에 둔다', eff: function () { addTrust(2); mot(2); }, re: ['c', '장비 챙길 줄 아네. 그런 놈이 오래 하더라.'] }] },
+        { t: '몰래 줄넘기하기', s: '“식구들 자면, 골목 나가서 줄넘기할 거예요.”', tag: 'fire', eff: function () { addStat('sta', .8); fat(3); },
+          re: [['me', '식구들 자면, 골목 나가서 줄넘기할 거예요.'], ['c', '걸리면 혼나는 거다. 안 걸리게 해라.'], ['', '그날 밤, 가로등 밑에서 줄넘기를 이백 개 했다. 숨이 차는데 웃음이 났다.']] },
+        { t: '거울 앞에서 박자 세기', s: '“집에서 음악 틀고, 거울 보면서 발부터 맞춰 볼 거예요.”', tag: 'city', eff: function () { addStat('spd', .8); },
+          re: [['me', '집에서 음악 틀고, 거울 보면서 발부터 맞춰 볼 거예요.'], ['c', '거울은 거짓말을 안 한다. 발이 늦으면 다 보인다.'], ['', '방 거울 앞에서 하나, 둘. 박자를 놓치면 손도 같이 늦었다.']] },
+        { t: '글러브 말려 두기', s: '“신문지 말아 넣고, 창가에 말려 둘 거예요.”', eff: function () { addTrust(2); mot(2); },
+          re: [['me', '신문지 말아 넣고, 창가에 말려 둘 거예요.'], ['c', '장비 챙길 줄 아네. 그런 놈이 오래 하더라.'], ['', '집에 와서 신문지를 돌돌 말았다. 땀 냄새가 조금 옅어졌다.']] }] },
     permit: { ch: 1, title: '식탁 위의 동의서', cast: 'md',
-      lines: function () { return [['m', V.call() + ', 얼굴이 그게 뭐니. 또 맞은 거야?'], ['d', '대회라니. 다치면 병원비는 누가 내고, 학교는 어쩌려고.'], ['me', mine({ inf: '돌려 말하는 건 내 방식이 아니다. 동의서를 식탁에 올렸다.', out: '서두르면 진다. 한 발 물러서서 말을 골랐다.', all: '어떻게 말해야 할지 몰라서, 연습한 말을 처음부터 다시 외웠다.' })]]; },
+      act: [
+        ['', '저녁 식탁. 가방 안의 접힌 종이가 자꾸 신경 쓰였다.'],
+        ['m', function () { return V.call() + ', 얼굴이 왜 그래? 또 맞고 온 거야?'; }],
+        ['me', '…스파링이야. 괜찮아.'],
+        ['d', '요즘 매일 체육관 가더니, 이제 대회까지 나간다고?'],
+        ['d', '다치면 병원비는 누가 내고, 학교는 어쩌려고.'],
+        ['', '대답 대신 가방에서 종이를 꺼내 식탁에 올렸다.'],
+        ['m', '이게 뭐니. …보호자 동의서?'],
+        ['me', function () { return mine({ inf: '돌려 말하는 건 내 방식이 아니다.', out: '서두르면 진다. 한 발 물러서서 말을 골랐다.', all: '어떻게 말해야 할지 몰라서, 연습한 말을 처음부터 다시 외웠다.' }); }],
+        ['', '두 사람이 내 대답을 기다렸다.'],
+        'pick'],
       opts: [
-        { t: '당당하게 말하기', s: '“나가고 싶어요. 도망치지 않을게요.”', tag: 'fire', eff: function () { permit(); mot(6); }, re: ['d', '…도장은 찍는다. 대신 다치면 그날로 끝이다.'] },
-        { t: '성적 약속하기', s: '“성적 안 떨어뜨릴게요. 적어 둘게요.”', tag: 'city', eff: function () { permit(); addTrust(3); S.money = num(S.money) + 10000; }, re: ['m', '약속한 거다. 마우스피스는 제대로 된 걸로 사.'] },
-        { t: '몰래 준비하기', s: '동의서를 다시 가방에 넣는다', tag: 'fire', eff: function () { S.lied = true; addStat('sta', 1); fat(4); }, re: ['me', '오늘은 말하지 못했다. 가방 속 종이가 자꾸 바스락거렸다.'] }] },
+        { t: '당당하게 말하기', s: '“나가고 싶어요. 도망치지 않을게요.”', tag: 'fire', eff: function () { permit(); mot(6); },
+          re: [['me', '나가고 싶어요. 도망치지 않을게요.'], ['d', '…도장은 찍는다.'], ['d', '대신 다치면 그날로 끝이다.'], ['', '아빠가 도장을 꺼내 동의서에 꾹 눌렀다.']] },
+        { t: '성적 약속하기', s: '“성적 안 떨어뜨릴게요. 적어 둘게요.”', tag: 'city', eff: function () { permit(); addTrust(3); S.money = num(S.money) + 10000; },
+          re: [['me', '성적 안 떨어뜨릴게요. 여기 적어 둘게요.'], ['m', '약속한 거다.'], ['m', '마우스피스는 제대로 된 걸로 사.'], ['', '엄마가 도장을 찍고, 지갑에서 만 원을 쥐여 주셨다.']] },
+        { t: '몰래 준비하기', s: '“아무것도 아니야. 그냥 학원 숙제야.”', tag: 'fire', eff: function () { S.lied = true; addStat('sta', 1); fat(4); },
+          re: [['', '동의서를 다시 가방에 넣었다.'], ['me', '…아무것도 아니야. 학원 숙제야.'], ['d', '밥이나 먹어라.'], ['', '오늘은 말하지 못했다. 가방 속 종이가 자꾸 바스락거렸다.']] }] },
     stamp: { ch: 1, title: '도장 찍힌 종이', cast: 'c',
-      lines: function () { return [['c', '받아 왔네. 어머님이 뭐라고 하시더냐.'], ['', '관장님은 동의서를 두 번 읽고 서랍에 넣었다.'.replace('관장님은', gymTitle() + '은')], ['c', '이거 종이 한 장 아니다. 믿고 맡기신 거다.']]; },
+      act: [
+        ['', '동의서를 내밀었다. 도장이 꾹 찍혀 있었다.'],
+        ['c', '받아 왔네.'],
+        ['c', '부모님이 뭐라고 하시더냐.'],
+        ['me', '…네. 허락해 주셨어요.'],
+        ['c', '그 한마디 받아 내는 게 제일 어렵지.'],
+        ['', function () { return gymTitle() + '은 동의서를 두 번 읽고 서랍에 넣었다.'; }],
+        ['c', '이거 종이 한 장 아니다. 믿고 맡기신 거다.'],
+        ['c', '그래서, 이제 뭐 하고 싶나.'],
+        'pick'],
       opts: [
-        { t: '바로 접수 부탁하기', s: '“제일 빠른 대회로요.”', tag: 'fire', eff: function () { mot(4); }, re: ['c', '급하긴. 접수는 해 둘 테니 체중부터 맞춰라.'] },
-        { t: '경기 영상 보여 달라기', s: '“나올 만한 선수들부터 보고 싶어요.”', tag: 'city', eff: function () { addStat('tec', .8); }, re: ['c', '눈으로 먼저 싸우겠다고. 나쁘지 않다, 앉아라.'] },
-        { t: '고개 숙여 인사하기', s: '“잘 부탁드립니다.”', eff: function () { addTrust(3); }, re: ['c', '됐다. 인사는 링 내려와서 해라.'] }] },
+        { t: '바로 접수 부탁하기', s: '“제일 빠른 대회로요.”', tag: 'fire', eff: function () { mot(4); },
+          re: [['me', '제일 빠른 대회로 넣어 주세요.'], ['c', '급하긴.'], ['c', '접수는 해 둘 테니, 체중부터 맞춰라.']] },
+        { t: '경기 영상 보여 달라기', s: '“나올 만한 선수들부터 보고 싶어요.”', tag: 'city', eff: function () { addStat('tec', .8); },
+          re: [['me', '나올 만한 선수들부터 보고 싶어요.'], ['c', '눈으로 먼저 싸우겠다고.'], ['c', '나쁘지 않다. 앉아라.'], ['', '노트북 화면에 경기 영상이 떴다. 화면 속 선수들이 다 빨라 보였다.']] },
+        { t: '고개 숙여 인사하기', s: '“잘 부탁드립니다.”', eff: function () { addTrust(3); },
+          re: [['', '고개를 숙였다.'], ['me', '잘 부탁드립니다.'], ['c', '됐다. 인사는 링 내려와서 해라.'], ['me', '…인사는 링에서 하는 거구나.']] }] },
     firstbout: { ch: 2, title: '첫 공식전', cast: 'c',
-      lines: function () { return [['c', '손 줘 봐라. 붕대는 내가 감는다.'], ['c', V.call() + ', 관중 소리는 듣지 마라. 내 목소리만 들어.'], ['me', mine({ inf: '종이 울리면 딱 한 발. 그 한 발만 먼저 가자.', out: '링은 넓다. 내가 움직일 자리는 충분하다.', all: '배운 걸 하나씩만 꺼내자. 잽, 가드, 발.' })]]; },
+      act: [
+        ['', '링 아래 대기석. 관중 소리가 멀게 들렸다.'],
+        ['c', '손 줘 봐라. 붕대는 내가 감는다.'],
+        ['', '손등을 감싸는 붕대가 꽤 단단했다.'],
+        ['c', function () { return V.call() + ', 관중 소리는 듣지 마라.'; }],
+        ['c', '내 목소리만 들어.'],
+        ['me', '…네.'],
+        ['c', '첫 종 울리면, 뭐부터 할 거냐?'],
+        'pick'],
       opts: [
-        { t: '먼저 들어가기', s: '첫 종에 앞으로 나간다', eff: function () { addStat('pow', .8); }, re: ['c', '좋다. 들어갔으면 빈손으로 나오지 마라.'] },
-        { t: '거리부터 재기', s: '잽을 뻗어 닿는 곳을 확인한다', eff: function () { addStat('spd', .8); }, re: ['c', '그래, 급한 쪽이 먼저 맞는다.'] },
-        { t: '숨 고르기', s: '눈을 감고 열까지 센다', eff: function () { fat(-6); }, re: ['c', '손이 안 떨리네. 가자.'] }] },
+        { t: '먼저 들어가기', s: '“바로 앞으로 나갈게요.”', eff: function () { addStat('pow', .8); },
+          re: [['me', '바로 앞으로 나갈게요.'], ['c', '좋다.'], ['c', '들어갔으면 빈손으로 나오지 마라.']] },
+        { t: '거리부터 재기', s: '“잽이 닿는 거리부터 볼게요.”', eff: function () { addStat('spd', .8); },
+          re: [['me', '잽이 닿는 거리부터 볼게요.'], ['c', '그래. 급한 쪽이 먼저 맞는다.'], ['', '링 위에서 잽을 한 번 뻗어 봤다. 생각보다 멀었다.']] },
+        { t: '숨 고르기', s: '“잠깐 숨 고르고 갈게요.”', eff: function () { fat(-6); },
+          re: [['', '눈을 감고 하나부터 열까지 셌다.'], ['c', '손이 안 떨리네.'], ['c', '가자.']] }],
+      out: [['me', function () { return mine({ inf: '종이 울리면 딱 한 발. 그 한 발만 먼저 가자.', out: '링은 넓다. 내가 움직일 자리는 충분하다.', all: '배운 걸 하나씩만 꺼내자. 잽, 가드, 발.' }); }]] },
     rival: { ch: 2, get title() { return rivalGymShort('seo') + '의 아이'; }, cast: 'r',
-      lines: function () { return [['', '대회장 복도. ' + rivalGymShort('seo') + ' 유니폼을 입은 아이가 내 이름표를 읽었다.'], ['r', S.name + '? 처음 듣는 이름인데.'], ['r', '난 서도현. 대진표 위쪽에서 기다릴게, 올라올 수 있으면.']]; },
+      act: [
+        ['', function () { return '대회장 복도. ' + rivalGymShort('seo') + ' 유니폼을 입은 아이가 내 이름표를 읽었다.'; }],
+        ['', '키는 나와 비슷한데, 눈빛이 달랐다.'],
+        ['r', function () { return S.name + '? 처음 듣는 이름인데.'; }],
+        ['me', '…너는?'],
+        ['r', function () { return '난 서도현. ' + rivalGymShort('seo') + '에서 뛴다.'; }],
+        ['r', '대진표 위쪽에서 기다릴게.'],
+        ['r', '올라올 수 있겠어?'],
+        'pick'],
       opts: [
-        { t: '링에서 보자고 하기', s: '눈을 피하지 않는다', eff: function () { mot(8); fat(3); if (TRAITS.hot && !hasTrait('hot')) S.traits.push('hot'); }, re: ['r', '좋아. 대신 지고 울지는 마.'] },
-        { t: '이름 적어 두기', s: '대진표에 조용히 동그라미를 친다', eff: function () { addStat('tec', 1.1); }, re: ['me', '서도현. 그 이름을 두 번 눌러 적었다.'] },
-        { t: '몇 시에 뛰는지 묻기', s: '“아침에 몇 시에 나와?”', eff: function () { addStat('spd', .9); addTrust(2); }, re: ['r', '…다섯 시. 별걸 다 묻네.'] }] },
+        { t: '링에서 보자고 하기', s: '눈을 피하지 않는다', eff: function () { mot(8); fat(3); if (TRAITS.hot && !hasTrait('hot')) S.traits.push('hot'); },
+          re: [['', '눈을 피하지 않았다.'], ['me', '링에서 보자.'], ['r', '좋아.'], ['r', '대신 지고 울지는 마.'], ['', '서도현이 어깨를 툭 부딪치고 지나갔다.']] },
+        { t: '이름 적어 두기', s: '대진표에 조용히 동그라미를 친다', eff: function () { addStat('tec', 1.1); },
+          re: [['', '대진표로 가서, 서도현 이름 옆에 조용히 동그라미를 쳤다.'], ['me', '…서도현.'], ['', '그 이름을 두 번 눌러 적었다.']] },
+        { t: '몇 시에 뛰는지 묻기', s: '“아침에 몇 시에 나와?”', eff: function () { addStat('spd', .9); addTrust(2); },
+          re: [['me', '아침에 몇 시에 나와?'], ['r', '…뭐?'], ['r', '다섯 시. 별걸 다 묻네.'], ['', '서도현이 어이없다는 표정으로 지나갔다.']] }] },
     city: { ch: 3, title: '첫 메달', cast: 'c',
-      lines: function () { return [['', '메달은 생각보다 가벼웠다. 목에 건 채로 한참 만져 봤다.'], ['c', '지역에선 네가 제일 셌다. 오늘만 그렇게 생각해라.'], ['c', '내일부턴 다시 제일 약한 놈이다. 전국은 넓다.']]; },
+      act: [
+        ['', '메달은 생각보다 가벼웠다. 목에 건 채로 한참 만져 봤다.'],
+        ['c', '지역에선 네가 제일 셌다.'],
+        ['c', '오늘만 그렇게 생각해라.'],
+        ['c', '내일부턴 다시 제일 약한 놈이다. 전국은 넓다.'],
+        ['', '메달이 갑자기 무거워졌다.'],
+        ['c', '그래서, 그거 어쩔 건데?'],
+        'pick'],
       opts: [
-        { t: '메달 걸어 드리기', s: '말없이 목에 걸어 드린다', eff: function () { addTrust(5); }, re: ['c', '…무겁네. 얼른 도로 가져가라.'] },
-        { t: '집에 먼저 전화하기', s: '신호가 한 번 울리기도 전에 받는다', eff: function () { mot(7); }, re: ['m', '이겼어? 다친 데는? …그래, 밥 해 놓을게.'] },
-        { t: '내일 훈련 묻기', s: '“내일도 여섯 시죠?”', eff: function () { addStat('sta', .9); }, re: ['c', '일곱 시. 한 시간은 봐준다.'] }] },
+        { t: '메달 걸어 드리기', s: '말없이 목에 걸어 드린다', eff: function () { addTrust(5); },
+          re: [['', function () { return '말없이 메달을 벗어 ' + coachNm() + ' 목에 걸어 드렸다.'; }], ['c', '…무겁네.'], ['c', '얼른 도로 가져가라.'], ['', function () { return gymTitle() + '은 웃지 않았지만, 목을 빼고 메달을 한참 내려다봤다.'; }]] },
+        { t: '집에 먼저 전화하기', s: '신호가 한 번 울리기도 전에 받는다', eff: function () { mot(7); },
+          re: [['', '휴대폰을 꺼내 집 전화를 걸었다. 신호가 한 번 울리기도 전에 받으셨다.'], ['me', '엄마, 나 이겼어.'], ['m', '이겼어? 다친 데는?'], ['m', '…그래, 밥 해 놓을게.'], ['', '전화를 끊고, 메달을 한 번 더 만져 봤다.']] },
+        { t: '내일 훈련 묻기', s: '“내일도 여섯 시죠?”', eff: function () { addStat('sta', .9); },
+          re: [['me', function () { return gymTitle() + ', 내일도 여섯 시죠?'; }], ['c', '일곱 시.'], ['c', '한 시간은 봐준다.'], ['', '오늘 이겼는데도 내일은 여섯 시가 아니었다. 왠지 더 기뻤다.']] }] },
     nation: { ch: 3, title: '전국 무대', cast: 'c',
-      lines: function () { return [['', '체육관 여덟 개를 붙여 놓은 듯한 경기장. 어디를 봐도 모르는 이름뿐이었다.'], ['c', '여기선 아무도 널 모른다. 그게 좋은 거다.'], ['me', mine({ inf: '모르면 알게 해 주면 된다. 앞으로 걸어가면서.', out: '아무도 내 발을 모른다. 첫 라운드는 내 것이다.', all: '여기까지 와 보니 알겠다. 내가 잘하는 건 계속 배우는 거다.' })]]; },
+      act: [
+        ['', '체육관 여덟 개를 붙여 놓은 듯한 경기장. 어디를 봐도 모르는 이름뿐이었다.'],
+        ['me', function () { return mine({ inf: '모르면 알게 해 주면 된다. 앞으로 걸어가면서.', out: '아무도 내 발을 모른다. 첫 라운드는 내 것이다.', all: '여기까지 와 보니 알겠다. 내가 잘하는 건 계속 배우는 거다.' }); }],
+        ['c', '여기선 아무도 널 모른다.'],
+        ['c', '그게 좋은 거다.'],
+        ['c', '경기 전까지 뭐 하고 있으려고?'],
+        'pick'],
       opts: [
-        { t: '이름 알리고 오기', s: '인터뷰 줄 맨 앞에 선다', eff: function () { S.fans = num(S.fans) + 6; mot(3); }, re: ['c', '말은 짧게 해라. 나머지는 링에서 하고.'] },
-        { t: '모자란 것 적기', s: '다른 선수들 경기를 보며 수첩을 채운다', eff: function () { addStat('tec', 1); }, re: ['c', '두 장이나 적었냐. 그중에 하나만 고쳐도 된다.'] },
-        { t: '일찍 자기', s: '숙소 불을 제일 먼저 끈다', eff: function () { fat(-8); mot(2); }, re: ['c', '긴장될 땐 자는 놈이 이긴다. 잘했다.'] }] }
+        { t: '이름 알리고 오기', s: '인터뷰 줄 맨 앞에 선다', eff: function () { S.fans = num(S.fans) + 6; mot(3); },
+          re: [['me', '인터뷰 줄에 서 볼게요. 이름 좀 알리고요.'], ['c', '말은 짧게 해라.'], ['c', '나머지는 링에서 하고.'], ['', '인터뷰 줄 맨 앞에 섰다. 마이크 앞에서 내 이름을 또박또박 말했다.']] },
+        { t: '모자란 것 적기', s: '다른 선수들 경기를 보며 수첩을 채운다', eff: function () { addStat('tec', 1); },
+          re: [['', '다른 선수들 경기를 보며 수첩을 채웠다.'], ['', '다섯 경기. 적은 것은 두 장이었다.'], ['c', '두 장이나 적었냐.'], ['c', '그중에 하나만 고쳐도 된다.']] },
+        { t: '일찍 자기', s: '“숙소 가서 일찍 잘게요.”', eff: function () { fat(-8); mot(2); },
+          re: [['me', '…숙소 가서 일찍 잘게요.'], ['c', '긴장될 땐 자는 놈이 이긴다.'], ['c', '잘했다.'], ['', '그날 밤, 숙소에서 내가 제일 먼저 불을 껐다.']] }] }
   };
   var ORDER = ['interview', 'glove', 'permit', 'stamp', 'firstbout', 'rival', 'city', 'nation'];
+  /* 호환용 — 선택 전 인트로 턴(문자열로 평가). 기존 테스트·바깥 도구가 읽는다 */
+  ORDER.forEach(function (id) {
+    CUTS[id].lines = function () { return CUTS[id].act.filter(function (x) { return x !== 'pick'; }).map(function (x) { return [x[0], ctText(x)]; }); };
+  });
   function seen(id) { return !!ck().cut[id]; }
 
   var SPINE = ['firstSpar', 'dinner', 'consent', 'exam', 'lateFee', 'seo-meet'];
@@ -419,32 +516,95 @@
       : '<img class="full" src="' + bg + '" alt="' + esc(coachNm()) + '">';
     return '<div class="' + cls + '"><div class="bg" style="background-image:url(' + bg + ')" aria-hidden="true"></div>' + scene + body + '</div>';
   }
-  function lineHTML(l) { return '<p class="' + (l[0] === 'me' ? 'me' : l[0] ? 'sp' : 'na') + '">' + (l[0] ? '<b>' + esc(who(l[0])) + '</b>' : '') + '<span>' + esc(l[1]) + '</span></p>'; }
-  function cutHTML(id, body) {
+  function ctText(l) { return typeof l[1] === 'function' ? l[1]() : l[1]; }
+  function lineHTML(l) { return '<p class="' + (l[0] === 'me' ? 'me' : l[0] ? 'sp' : 'na') + '">' + (l[0] ? '<b>' + esc(who(l[0])) + '</b>' : '') + '<span>' + esc(ctText(l)) + '</span></p>'; }
+  function turnList(a) { return (a || []).filter(function (x) { return x !== 'pick'; }); }
+  function cutHTML(id, body, tap) {
     var c = CUTS[id];
-    OV.innerHTML = '<div class="overlay dark5 v938-ov"><div class="sheet v938-cut" data-v938-cut="' + id + '" role="dialog" aria-label="' + c.title + '"><div class="hd"><small>CH.' + (c.ch + 1) + '</small><b>' + c.title + '</b></div>' + stageHTML(c) + body + '</div></div>';
+    OV.innerHTML = '<div class="overlay dark5 v938-ov"><div class="sheet v938-cut" data-v938-cut="' + id + '" role="dialog" aria-label="' + c.title + '"' + (tap ? ' onclick="UI.v938CutNext(event)"' : '') + '><div class="hd"><small>CH.' + (c.ch + 1) + '</small><b>' + c.title + '</b></div>' + stageHTML(c) + body + '</div></div>';
     OV.scrollTop = 0;
   }
+  function lsBox() { return $('.v938-cut .ls[data-v938-ls]', OV); }
+  function pushP(h) {
+    var ls = lsBox(); if (!ls) return;
+    ls.insertAdjacentHTML('beforeend', h);
+    var sh = $('.v938-cut', OV); if (sh) sh.scrollTop = sh.scrollHeight;
+  }
+  function hint(on) { var t = $('.v938-tap', OV); if (t) t.style.display = on ? '' : 'none'; }
+  function chipHTML(chips) {
+    return '<div class="chips" data-v938-chips="1">' + chips.map(function (t) { return '<i class="' + (/피로 \+|-/.test(t) && !/피로 -/.test(t) ? 'dn' : 'up') + '">' + esc(t.replace('관장님', gymTitle())) + '</i>'; }).join('') + '</div><button type="button" class="v933-btn hot big" onclick="UI.v938CutEnd()">계속</button>';
+  }
+  function optHTML(o, i) { return '<button type="button" data-v938-opt="' + i + '" onclick="UI.v938Cut(' + i + ')"><b>' + o.t + '</b><span>' + o.s + '</span></button>'; }
   V.openCut = function (id, from) {
     var c = CUTS[id];
     if (!c || !window.S || S.ended || (from !== 'replay' && seen(id))) { if (from === 'queue') window.nextQueue(); return false; }
     clearTut(); tipOff();
-    var got = ck().cut[id], replay = from === 'replay';
-    if (replay && !(got > 0)) return false;
-    live = { id: id, from: from };
-    var ls = '<div class="ls">' + c.lines().map(lineHTML).join('') + '</div>';
+    var got = num(ck().cut[id]), replay = from === 'replay';
+    if (replay && !got) return false;          /* 0=본 적 없음 · -1=자동 스킵된 장면(전체 다시 보기) · 1~3=고른 답 */
+    var body = '<div class="ls" data-v938-ls="1"></div><div class="v938-tap" data-v938-tap="1">탭하여 계속 <i>▸</i></div>';
     if (replay) {
-      var o = c.opts[got - 1];
-      cutHTML(id, ls + '<div class="ls re"><p class="ch"><b>내 대답</b><span>' + o.t + '</span></p>' + lineHTML(o.re) + '</div><button type="button" class="v933-btn hot big" onclick="UI.v938CutEnd()">챕터로 돌아가기</button>');
-    } else {
-      S.flags.v93Last = S.months; saveNow();
-      cutHTML(id, ls + '<div class="op">' + c.opts.map(function (x, i) { return '<button type="button" data-v938-opt="' + i + '" onclick="UI.v938Cut(' + i + ')"><b>' + x.t + '</b><span>' + x.s + '</span></button>'; }).join('') + '</div>');
+      var seq = turnList(c.act), cap = '';
+      if (got > 0 && c.opts[got - 1]) { var o = c.opts[got - 1]; cap = '<p class="ch"><b>내 대답</b><span>' + o.t + '</span></p>'; seq = seq.concat(o.re || []); }
+      if (c.out) seq = seq.concat(c.out);
+      live = { id: id, from: from, mode: 'rep', seq: seq, n: 0, done: false };
+      cutHTML(id, body + '<div class="v938-end" data-v938-end="1"></div>', true);
+      if (cap) pushP(cap);
+      if (seq.length) pushP(lineHTML(seq[0]));
+      sfx('card');
+      return true;
     }
+    S.flags.v93Last = S.months; saveNow();
+    live = { id: id, from: from, mode: 'play', phase: 'act', n: 0, optI: -1, chips: [] };
+    cutHTML(id, body, true);
+    pushP(lineHTML(c.act[0]));
     sfx('card');
     return true;
   };
+  /* 탭(화면·대화 영역) → 다음 턴 한 개. 'pick' 자리에서만 선택지 3개 · 선택지/버튼 클릭은 그대로 통과 */
+  UI.v938CutNext = function (e) {
+    if (e && e.target && e.target.closest && e.target.closest('button')) return false;
+    if (!live || !window.S) return false;
+    var c = CUTS[live.id];
+    if (live.mode === 'rep') {
+      if (live.done) return false;
+      live.n++;
+      if (live.n < live.seq.length) { pushP(lineHTML(live.seq[live.n])); sfx('tap'); return true; }
+      live.done = true; hint(false);
+      var en = $('.v938-end', OV); if (en && !en.innerHTML) en.innerHTML = '<button type="button" class="v933-btn hot big" onclick="UI.v938CutEnd()">챕터로 돌아가기</button>';
+      return true;
+    }
+    if (live.phase === 'act') {
+      live.n++;
+      var x = c.act[live.n];
+      if (x === 'pick') {
+        live.phase = 'pick'; hint(false);
+        pushP('<div class="op">' + c.opts.map(optHTML).join('') + '</div>');
+        sfx('tap'); return true;
+      }
+      if (!x) return false;
+      pushP(lineHTML(x)); sfx('tap'); return true;
+    }
+    if (live.phase === 're') {
+      live.n++;
+      var re = c.opts[live.optI].re || [];
+      if (live.n < re.length) { pushP(lineHTML(re[live.n])); sfx('tap'); return true; }
+      if (c.out && c.out.length) { live.phase = 'out'; live.n = 0; pushP(lineHTML(c.out[0])); sfx('tap'); return true; }
+      return finishCut();
+    }
+    if (live.phase === 'out') {
+      live.n++;
+      if (c.out && live.n < c.out.length) { pushP(lineHTML(c.out[live.n])); sfx('tap'); return true; }
+      return finishCut();
+    }
+    return false;
+  };
+  function finishCut() {
+    live.phase = 'chips'; hint(false);
+    pushP(chipHTML(live.chips));
+    return true;
+  }
   UI.v938Cut = function (i) {
-    if (!live || live.from === 'replay' || !window.S) return false;
+    if (!live || live.mode !== 'play' || live.from === 'replay' || !window.S) return false;
     var id = live.id, c = CUTS[id], o = c.opts[i], d = ck();
     if (!o || d.cut[id]) return false;
     var b = v93Snap();
@@ -457,8 +617,11 @@
     v93Diff(b).forEach(function (t) { t.split(' · ').forEach(function (x) { if (!/^피로/.test(x)) chips.push(x); }); });
     if (f) chips.push('피로 ' + (f > 0 ? '+' : '') + f);
     if (a.fans - b.fans) chips.push('팬 +' + (a.fans - b.fans));
-    cutHTML(id, '<div class="ls re"><p class="ch"><b>내 대답</b><span>' + o.t + '</span></p>' + lineHTML(o.re) + '</div><div class="chips" data-v938-chips="1">' +
-      chips.map(function (t) { return '<i class="' + (/피로 \+|-/.test(t) && !/피로 -/.test(t) ? 'dn' : 'up') + '">' + esc(t.replace('관장님', gymTitle())) + '</i>'; }).join('') + '</div><button type="button" class="v933-btn hot big" onclick="UI.v938CutEnd()">계속</button>');
+    live.chips = chips; live.optI = i; live.phase = 're'; live.n = 0;
+    hint(true);
+    var op = $('.v938-cut .op', OV); if (op) op.style.display = 'none';   /* 고른 뒤 선택지는 접는다 */
+    pushP('<p class="ch"><b>내 대답</b><span>' + o.t + '</span></p>');
+    if (o.re && o.re.length) pushP(lineHTML(o.re[0]));
     sfx('level');
     if (c.ch < 2 && o.tag === (side() === 'awl' ? 'fire' : 'city')) V.unlock('cut');
     return true;
@@ -492,7 +655,7 @@
       $$('.v93-chr .row', OV).forEach(function (row, n) {
         var ids = ORDER.filter(function (k) { return CUTS[k].ch === n; }); if (!ids.length || $('.v938-rp', row)) return;
         var left = ids.filter(function (k) { return !d.cut[k]; }).length;
-        row.insertAdjacentHTML('beforeend', '<div class="v938-rp">' + ids.filter(function (k) { return d.cut[k] > 0; }).map(function (k) {
+        row.insertAdjacentHTML('beforeend', '<div class="v938-rp">' + ids.filter(function (k) { return d.cut[k]; }).map(function (k) {
           return '<button type="button" data-v938-replay="' + k + '" onclick="V938.openCut(\'' + k + '\',\'replay\')">' + CUTS[k].title + '<em>다시 보기</em></button>';
         }).join('') + (left ? '<span>아직 못 본 장면 ' + left + '</span>' : '') + '</div>');
       });
