@@ -1,4 +1,5 @@
 /* v9.46a — 스토리 모드 분리(5장 · 33스테이지) + 스토리 검수 결함·현실화 정리
+   v9.47a — 데이터(CH · ST · EP_CH · REMAP)는 V947DATA(tools/v947.js)로 분리 · 번호 사다리(v 1→2) · 보스 유형 spar
    · 로비 우측 버튼 줄 / CH 띠 / 메뉴 → '스토리 모드'(전용 씬 v946story)
    · 달 흐름에서 스토리 자동 삽입 중단 (시즌 대회·계체·결산은 그대로)
    · 저장은 S.v946 = { v, mig, clear, paid, pick, lost, titles } 만 추가 (새 저장 키 0개)
@@ -102,64 +103,13 @@
     return o;
   }
 
-  /* ------------------------------------------------------------------ 1. 장 · 스테이지 · 에피소드 데이터 */
-  var CH = V.chapters = [
-    { n: 1, t: '체육관 입문', short: '입문', sub: '체육관 문을 밀고 들어가 글러브를 빌린 날', title: '체육관 문을 연 아이' },
-    { n: 2, t: '부모님의 허락', short: '허락', sub: '운동이 대회가 되려면 도장이 필요하다', title: '식탁 위의 도장' },
-    { n: 3, t: '신인전과 라이벌', short: '신인전', sub: '처음으로 공식 링에 오르는 계절', title: '신인전의 링' },
-    { n: 4, t: '지역에서 전국으로', short: '전국', sub: '이름이 도는 선수가 된다', title: '전국의 얼굴' },
-    { n: 5, t: '성인 · 링 밖의 삶', short: '성인', sub: '월급과 월세, 그리고 같은 링', title: '링 위의 계절' }
-  ];
-
-  var ST = V.stages = [
-    /* 1장 · 체육관 입문 */
-    { id: '1-1', ch: 1, kind: 'cut', src: 'interview', r: { money: 10000, fans: 3 } },
-    { id: '1-2', ch: 1, kind: 'cut', src: 'glove', r: { money: 10000, shards: 5 } },
-    { id: '1-3', ch: 1, kind: 'event', src: 'firstSpar', r: { money: 15000, fans: 5 } },
-    { id: '1-4', ch: 1, kind: 'event', src: 'c-mitt', r: { money: 10000, fans: 4 } },
-    /* 2장 · 부모님의 허락 */
-    { id: '2-1', ch: 2, kind: 'cut', src: 'permit', r: { money: 10000, shards: 3 } },
-    { id: '2-2', ch: 2, kind: 'event', src: 'consent', r: { money: 5000 } },
-    { id: '2-3', ch: 2, kind: 'cut', src: 'stamp', r: { money: 15000, fans: 4, shards: 5 } },
-    { id: '2-4', ch: 2, kind: 'event', src: 'exam', r: { money: 15000 } },
-    { id: '2-5', ch: 2, kind: 'event', src: 'growth', r: { money: 10000, fans: 3 } },
-    /* 3장 · 신인전과 라이벌 */
-    { id: '3-1', ch: 3, kind: 'cut', src: 'firstbout', need: '2-3', r: { money: 10000, fans: 5 } },
-    { id: '3-2', ch: 3, kind: 'boss', title: '시·도 학생 신인 복싱대회', boss: { type: 'comp', level: 1, round: 1 }, rec: 18, sub: '보스 시합 · 1판 · 지역 신인 벨트', extra: '우승 상금 ₩10,000 · 지역 신인 벨트 · 타이틀 +1 · 카드 ‘지역 대회 우승’', r: { money: 20000, sp: 1, fans: 10, shards: 5 } },
-    { id: '3-3', ch: 3, kind: 'event', src: 'v919-first', r: { money: 10000, fans: 3 } },
-    { id: '3-4', ch: 3, kind: 'cut', src: 'rival', r: { money: 10000, shards: 3 } },
-    { id: '3-5', ch: 3, kind: 'boss', title: '서도현 1차전', boss: { type: 'rival', rival: 'seo', n: 1 }, rec: 'x', sub: '보스 시합 · 라이벌 1차전', extra: '라이벌 상금(그 무대 상금 ×1.5) · 라이벌 전적 1승', r: { money: 15000, fans: 6 } },
-    { id: '3-6', ch: 3, kind: 'event', src: 'seo-after', r: { money: 10000, fans: 4 } },
-    /* 4장 · 지역에서 전국으로 */
-    { id: '4-1', ch: 4, kind: 'cut', src: 'city', need: '3-2', r: { money: 20000, shards: 5 } },
-    { id: '4-2', ch: 4, kind: 'cut', src: 'nation', r: { money: 20000, fans: 6 } },
-    { id: '4-3', ch: 4, kind: 'boss', title: '소년체전 지역 선발전 준결승', boss: { type: 'comp', level: 2, round: 1 }, rec: 32, sub: '보스 시합 · 1판(준결승)', extra: '준결승 승리 상금 ₩20,000', r: { money: 15000, fans: 8 } },
-    { id: '4-4', ch: 4, kind: 'boss', title: '소년체전 지역 선발전 결승', boss: { type: 'comp', level: 2, round: 2 }, rec: 32, sub: '보스 시합 · 결승', extra: '결승 승리 상금 ₩20,000 · 카드 ‘전국 제패’', r: { money: 25000, sp: 1, shards: 3 } },
-    { id: '4-5', ch: 4, kind: 'boss', title: '서도현 2차전', boss: { type: 'rival', rival: 'seo', n: 2 }, rec: 'x', sub: '보스 시합 · 라이벌 2차전', extra: '라이벌 상금 ×1.5 · 2승을 거두면 유태건이 나선다', r: { money: 20000, fans: 8 } },
-    { id: '4-6', ch: 4, kind: 'event', src: 'yu-meet', r: { money: 10000, shards: 3 } },
-    { id: '4-7', ch: 4, kind: 'boss', title: '유태건 1차전', boss: { type: 'rival', rival: 'yu', n: 3 }, rec: 'x', sub: '보스 시합 · 라이벌 1차전', extra: '라이벌 상금 ×1.5', r: { money: 30000, fans: 10 } },
-    { id: '4-8', ch: 4, kind: 'boss', title: '유태건 2차전', boss: { type: 'rival', rival: 'yu', n: 4 }, rec: 'x', sub: '보스 시합 · 라이벌 2차전', extra: '라이벌 상금 ×1.5', r: { money: 40000, fans: 12, shards: 5 } },
-    { id: '4-9', ch: 4, kind: 'boss', title: '전국체전 지역 선발전 준결승', boss: { type: 'comp', level: 3, round: 1 }, rec: 46, sub: '보스 시합 · 1판(준결승)', extra: '준결승 승리 상금 ₩40,000', r: { money: 20000, fans: 10 } },
-    { id: '4-10', ch: 4, kind: 'boss', title: '전국체전 지역 선발전 결승', boss: { type: 'comp', level: 3, round: 2 }, rec: 46, sub: '보스 시합 · 결승 · 프로 계약', extra: '결승 승리 상금 ₩40,000 · 프로 계약 · 카드 ‘전국 제패’', r: { money: 35000, sp: 1, shards: 5 } },
-    { id: '4-11', ch: 4, kind: 'event', src: 'pro-eve', r: { money: 20000, fans: 5 } },
-    { id: '4-12', ch: 4, kind: 'boss', title: '프로 데뷔전', boss: { type: 'comp', level: 4, round: 1 }, rec: 58, sub: '보스 시합 · 1판 · 프로 데뷔', extra: '데뷔전 승리 상금 ₩95,000 · 프로 데뷔', r: { money: 50000, sp: 2, fans: 15, shards: 5 } },
-    /* 5장 · 성인 · 링 밖의 삶 */
-    { id: '5-1', ch: 5, kind: 'event', src: 'title-eve', need: '4-12', adult: 1, r: { money: 30000, shards: 5 } },
-    { id: '5-2', ch: 5, kind: 'boss', title: '한국 챔피언십 타이틀전', boss: { type: 'comp', level: 5, round: 1 }, rec: 70, sub: '보스 시합 · 1판 · 한국 챔피언 벨트', extra: '타이틀전 승리 상금 ₩160,000 · 한국 챔피언 벨트 · 카드 ‘챔피언’', r: { money: 60000, sp: 1, fans: 25, shards: 5 } },
-    { id: '5-3', ch: 5, kind: 'boss', title: '동양 챔피언십 타이틀전', boss: { type: 'comp', level: 6, round: 1 }, rec: 80, sub: '보스 시합 · 1판 · 동양 챔피언 벨트', extra: '타이틀전 승리 상금 ₩260,000 · 동양 챔피언 벨트', r: { money: 100000, sp: 2, fans: 40, shards: 10 } },
-    { id: '5-4', ch: 5, kind: 'event', src: 'world-eve', r: { money: 50000, fans: 10 } },
-    { id: '5-5', ch: 5, kind: 'boss', title: '세계 챔피언십 타이틀전', boss: { type: 'comp', level: 7, round: 1 }, rec: 88, sub: '보스 시합 · 1판 · 세계 챔피언 벨트', extra: '타이틀전 승리 상금 ₩400,000 · 세계 챔피언 벨트', r: { money: 200000, sp: 2, fans: 60, shards: 10 } },
-    { id: '5-6', ch: 5, kind: 'end', title: '링 위의 계절', r: {} }
-  ];
-
-  /* 조건 달성 시 열리는 에피소드 48편 — 장별로 나눠 접어 둔다 */
-  var EP_CH = V.episodes = {
-    1: ['m-taunt', 'm-rain', 'm-meal', 'm-gamble', 'm-bridge', 'oldMan', 'v919-bora-1', 'v919-seoa-1', 'v919-follow-co', 'v919-follow-rv', 'v919-follow-mt', 'v919-follow-lv'],
-    2: ['dinner', 'teacher', 'lateFee', 'partTime', 'scholarship', 'call', 'hJudge', 'm-hustle', 'm-coach', 'm-suit', 'v97-allin', 'v97-night'],
-    3: ['v919-rv-1', 'v919-rv-2', 'v919-bora-2', 'v919-seoa-2', 'heal-roof', 'heal-cat', 'heal-dinner', 'slump-night'],
-    4: ['v919-rt-allin-1', 'v919-rt-allin-2', 'v919-rt-study-1', 'v919-rt-study-2', 'v919-rt-survive-1', 'v919-rt-survive-2', 'v919-rt-show-1', 'v919-rt-show-2', 'f-glove', 'v97-mic'],
-    5: ['v919-rt-quiet-1', 'v919-rt-quiet-2', 'fatherGlove', 'injury-rehab', 'v97-exam', 'v97-solo']
-  };
+  /* ------------------------------------------------------------------ 1. 장 · 스테이지 · 에피소드 데이터 (v9.47a — tools/v947.js 의 V947DATA) */
+  var DAT = W.V947DATA || {};
+  var CH = V.chapters = DAT.chapters || [];
+  var ST = V.stages = DAT.stages || [];
+  var EP_CH = V.episodes = DAT.episodes || {};
+  var REMAP = DAT.remap || {};          /* 버전 사다리 — REMAP[n] = n번 번호 → n+1번 번호 */
+  var DVER = num(DAT.v) || 1;           /* 지금 데이터의 번호 버전(S.v946.v) */
 
   function stageById(id) { for (var i = 0; i < ST.length; i++) if (ST[i].id === id) return ST[i]; return null; }
   function stageIndex(id) { for (var i = 0; i < ST.length; i++) if (ST[i].id === id) return i; return -1; }
@@ -206,6 +156,8 @@
         if (b.level === 7) return num(st.worldTitle) > 0;
       }
       if (b.type === 'rival') return num(st.rival && st.rival.wins) >= b.n;
+      if (b.type === 'spar') return num(st.sparCount) >= b.n;      /* v9.47a — 자유 육성 스파링 횟수 */
+      if (b.type === 'cond' && W.V947 && V947.cond && V947.cond[b.key]) return !!V947.cond[b.key](st);
       return false;
     }
     return false;
@@ -234,9 +186,23 @@
       }
       for (var j = 0; j < CH.length; j++) if (chDone(CH[j].n, st) && v.titles.indexOf(CH[j].title) < 0) v.titles.push(CH[j].title);
       v.mig = 1;
+      /* 옛 플래그 스캔은 이미 지금 번호(ST)로 적었다 — 사다리를 건너뛰고 바로 DVER */
+      if (v.v < DVER) v.v = DVER;
       if (st === W.S) saveNow();
     }
+    /* v9.47a 번호 사다리 — v9.46b(v=1) 세이브만 옛 번호를 새 번호로 한 칸씩 옮긴다(멱등) */
+    while (v.v < DVER) { remapStep(v, v.v); v.v++; }
     return v;
+  }
+  /* REMAP[from] 으로 clear · paid · pick · lost 를 통째로 옮긴다 — 옛 키는 지우고, 새 키에 그대로 복사(보상 재지급 0) */
+  function remapStep(v, from) {
+    var m = REMAP[from]; if (!m) return;
+    ['clear', 'paid', 'pick', 'lost'].forEach(function (k) {
+      var src = v[k] || {}, dst = {}, id;
+      for (id in src) if (Object.prototype.hasOwnProperty.call(src, id) && !m[id]) dst[id] = src[id];
+      for (id in src) if (Object.prototype.hasOwnProperty.call(src, id) && m[id]) dst[m[id]] = src[id];
+      v[k] = dst;
+    });
   }
   V.ensure = ensure;
   V.legacy = legacyDone;
@@ -265,19 +231,25 @@
     var c = st.v938 && st.v938.cut ? num(st.v938.cut.permit) : 0;
     return c === 3 || (!!st.lied && !st.permission);
   }
+  /* 앞 스테이지를 깼거나(done) 건너뛰면(skip) 다음 스테이지가 열린다 */
+  function resolved(stg, st) { return !!(stg && (stageDone(stg, st) || skipped(stg, st))); }
   function unlocked(stg, st) {
     st = st || sv(); if (!st || !stg) return false;
     if (stg.id === '1-1') return true;
+    /* v9.47a — 2-1 에서 '몰래 준비하기'를 고른 경우에만 '엄마의 걱정'(2-2)이 열린다 */
     if (stg.id === '2-2') return stageDone(stageById('2-1'), st) && permitChosenLied(st);
-    if (stg.id === '2-3') return stageDone(stageById('2-2'), st) || !!st.permission;
     if (stg.id === '5-6') return stageDone(stageById('5-5'), st) || num(st.age) >= 27;
-    if (stg.need) { if (!stageDone(stageById(stg.need), st)) return false; }
-    else { var p = prevStage(stg); if (p && !stageDone(p, st)) return false; }
+    if (stg.need) { if (!resolved(stageById(stg.need), st)) return false; }
+    else { var p = prevStage(stg); if (p && !resolved(p, st)) return false; }
     if (stg.id === '5-1' && num(st.age) < 19) return false;
     return true;
   }
+  /* v9.46a '몰래 준비하기 → 대회 신청서 건너뜀' 규칙을 새 번호로: 허락을 받은 인생은 2-2 엄마의 걱정 · 2-5 대회 신청서를 건너뛴다 */
   function skipped(stg, st) {
-    return stg.id === '2-2' && stageDone(stageById('2-1'), st) && !stageDone(stg, st) && !permitChosenLied(st);
+    st = st || sv(); if (!st || !stg || stageDone(stg, st)) return false;
+    if (stg.id === '2-2') return stageDone(stageById('2-1'), st) && !permitChosenLied(st);
+    if (stg.id === '2-5') return resolved(stageById('2-4'), st) && !permitChosenLied(st);
+    return false;
   }
   function stageState(stg, st) {
     st = st || sv();
@@ -600,7 +572,8 @@
   V.titleOf = titleOf;
   function lockHint(stg) {
     if (stg.id === '2-2') return '2-1에서 ‘몰래 준비하기’를 고른 경우에만 열려요';
-    if (stg.id === '2-3') return '부모님 동의서에 도장이 필요해요 · 2-2 대회 신청서에서 허락을 받아요';
+    if (stg.id === '2-6') return '부모님 동의서에 도장이 필요해요 · 2-5 대회 신청서에서 허락을 받아요';
+    if (stg.id === '2-5') return '2-4까지 깨면 열려요 · 2-1에서 허락을 받았으면 건너뛰어요';
     if (stg.id === '5-1') return '4-12 프로 데뷔전을 깨고, 성인(19세)이 되면 열려요';
     if (stg.id === '5-6') return '5-5 세계 챔피언십 타이틀전을 깨거나 스물일곱 살이 되면 열려요';
     if (stg.need) { var n = stageById(stg.need); var nm = n ? n.id + ' ' + titleOf(n) : '앞 스테이지'; return (typeof josa === 'function' ? josa(nm, '을', '를') : nm + '을') + ' 먼저 깨요'; }
@@ -633,6 +606,8 @@
   function bossNote(stg) {
     var b = stg.boss;
     if (b.type === 'rival') return '시즌 대회의 마지막 판에 이 라이벌이 나서요. 이기면 라이벌 전적이 올라가요.';
+    if (b.type === 'spar') return '자유 육성의 ‘스파링’ 훈련을 ' + b.n + '번 하면 완료돼요. 스파링을 마치고 스토리 모드를 열면 체크돼요.';
+    if (b.type === 'cond') return b.note || '조건을 채우면 완료돼요.';
     if (b.level === 1) return '자유 육성에서 3개월마다 열리는 시즌 대회(시·도 학생 신인전)에서 이 무대에 오르면 함께 깨져요.';
     if (b.level === 2) return b.round === 1 ? '유스 시즌 대회 ‘소년체전 지역 선발전’의 준결승에서 이겨요.' : '소년체전 지역 선발전 준결승을 이기면 결승이 열려요.';
     if (b.level === 3) return b.round === 1 ? '유스 시즌 대회 ‘전국체전 지역 선발전’의 준결승에서 이겨요.' : '전국체전 지역 선발전 준결승을 이기면 결승이 열려요.';
@@ -709,15 +684,16 @@
     var st = stageState(stg), b = stg.boss;
     var myR = Math.round(rating(effStats()) * 10) / 10;
     var o = odds(stg, myR);
-    var recTxt = b.type === 'comp' ? String(stg.rec) : '×1.06';
-    var act = st === 'done' ? '✓ 클리어' : st === 'lock' ? '잠김' : '자유 육성에서 도전';
+    var spar = b.type === 'spar';
+    var recTxt = b.type === 'comp' ? String(stg.rec) : spar || b.type === 'cond' ? '조건' : '×1.06';
+    var act = st === 'done' ? '✓ 클리어' : st === 'lock' ? '잠김' : spar ? '자유 육성에서 스파링' : '자유 육성에서 도전';
     return '<div class="v946-boss ' + st + '" data-v946-st="' + stg.id + '" data-v946-boss="' + stg.id + '">' + nodeHTML(st, 1) +
       '<div class="bx"><div class="bh"><div class="bt"><small>BOSS · ' + stg.id + '</small><b>' + ICO.star + '<span>' + esc(titleOf(stg)) + '</span></b></div><em class="rk">보스</em></div>' +
       '<div class="bsub">' + esc(stg.sub || '보스 시합') + '</div>' +
       '<div class="bodds">' +
       '<span><small>권장 OVR</small><b>' + esc(recTxt) + '</b></span>' +
       '<span><small>내 OVR</small><b>' + esc(String(myR)) + '</b></span>' +
-      '<span><small>예상 승률</small><b>' + o.pct + '%</b></span>' +
+      (spar ? '<span><small>완료 조건</small><b>스파링 ' + b.n + '회</b></span>' : '<span><small>예상 승률</small><b>' + o.pct + '%</b></span>') +
       '</div>' +
       '<div class="brow"><i>보상</i><span>' + esc(rText(stg)) + '</span></div>' +
       (stg.extra ? '<div class="brow"><i>함께</i><span>' + esc(stg.extra) + '</span></div>' : '') +
@@ -757,6 +733,7 @@
   function bossEta(stg, st) {
     if (st === 'open') return '지금 열림';
     if (stg.id === '5-1') return '성인이 되면 열림';
+    if (stg.boss && stg.boss.type === 'spar') return '앞 스테이지 완료 후';
     var u = stg.need ? stageById(stg.need) : prevStage(stg);
     return u ? u.ch + '장에서 열림' : lockHint(stg);
   }
@@ -841,7 +818,7 @@
     v7Open('v946story');
   };
 
-  if (W.V7SCENES) V7SCENES.v946story = { title: '스토리 모드', sub: 'STORY · 5장 · 33스테이지', html: function () { return html(); } };
+  if (W.V7SCENES) V7SCENES.v946story = { title: '스토리 모드', sub: 'STORY · ' + CH.length + '장 · ' + ST.length + '스테이지', html: function () { return html(); } };
 
   /* ------------------------------------------------------------------ 7. 달 흐름에서 스토리 자동 삽입 중단 */
   if (typeof W.v93MonthRollover === 'function' && !W.v93MonthRollover.__v946) {
@@ -924,7 +901,7 @@
           if (b && !$('[data-v946-menu]', b)) {
             var n = availCount();
             b.insertAdjacentHTML('afterbegin',
-              '<button data-v946-menu="1" onclick="v7MenuClose();V946.open()"><span class="v933-me"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.6c2.6-.8 5.3-.6 8 .9 2.7-1.5 5.4-1.7 8-.9v12.2c-2.6-.8-5.3-.6-8 .9-2.7-1.5-5.4-1.7-8-.9Z"></path><path d="M12 6.5v12.2"></path></svg></span>스토리 모드<span class="mr">' + (n ? '새 스테이지 ' + n : '5장 · 33스테이지') + '</span></button>');
+              '<button data-v946-menu="1" onclick="v7MenuClose();V946.open()"><span class="v933-me"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.6c2.6-.8 5.3-.6 8 .9 2.7-1.5 5.4-1.7 8-.9v12.2c-2.6-.8-5.3-.6-8 .9-2.7-1.5-5.4-1.7-8-.9Z"></path><path d="M12 6.5v12.2"></path></svg></span>스토리 모드<span class="mr">' + (n ? '새 스테이지 ' + n : CH.length + '장 · ' + ST.length + '스테이지') + '</span></button>');
           }
         }
       } catch (e) { warn('menu', e); }

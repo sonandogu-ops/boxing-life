@@ -7,6 +7,7 @@ import { openGame, createCharacter, press } from './flow.mjs';
 
 const HTML = readFileSync('index.html', 'utf8');
 const BLOCK = HTML.slice(HTML.indexOf('<!-- V946S -->'), HTML.indexOf('<!-- V946E -->') + 15);
+const B947 = HTML.slice(HTML.indexOf('<!-- V947S -->'), HTML.indexOf('<!-- V947E -->') + 15);
 
 async function boot(t, opt = {}) {
   const g = await openGame({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, ...opt });
@@ -42,7 +43,7 @@ async function doEvent(p, id, idx) {
     if (!ok) return { ok: false };
     const node = G2.storyNode;
     if (!node) return { ok: false, why: 'node' };
-    const out = { ok: true, n: node.id, cnt: node.choices.length, who: node.who, title: node.title, stext: String(node.text()), hints: node.choices.map(c => c.hint || '') };
+    const out = { ok: true, n: node.id, cnt: node.choices.length, who: node.who, title: node.title, stext: String(node.text()), hints: node.choices.map(c => c.hint || ''), labels: node.choices.map(c => c.label) };
     UI.chooseV5(run.idx);
     const sheet = document.querySelector('.overlay .sheet');
     out.sheet = sheet ? sheet.innerText : '';
@@ -82,26 +83,42 @@ const snap = p => p.evaluate(() => ({
 const stOf = (p, id) => p.evaluate(id => V946.state(V946.stages.find(s => s.id === id)), id);
 
 /* ---------------------------------------------------------------------- */
-test('v9.46a-1 블록: V945 바로 뒤 한 번 · embed 멱등 · 외부 주소/저장소/캔버스/data URI 없음 · 33스테이지·48에피소드', () => {
-  assert.match(HTML, /<!-- V945E -->\s*<!-- V946S -->/);
-  assert.match(HTML, /<!-- V946E -->\s*<\/body>/);
-  for (const m of ['V946S', 'V946E']) assert.equal(HTML.split(`<!-- ${m} -->`).length, 2, m);
+test('v9.46a-1 블록: V945 → V947 → V946 순서 한 번 · embed 멱등 · 외부 주소/저장소/캔버스/data URI 없음 · V947 분리(44스테이지·48에피소드)', () => {
+  assert.match(HTML, /<!-- V945E -->\s*<!-- V947S -->[\s\S]*<!-- V947E -->\s*<!-- V946S -->[\s\S]*<!-- V946E -->\s*<\/body>/);
+  for (const m of ['V947S', 'V947E', 'V946S', 'V946E']) assert.equal(HTML.split(`<!-- ${m} -->`).length, 2, m);
+  execFileSync('python3', ['tools/v947-embed.py', '--check']);
   execFileSync('python3', ['tools/v946-embed.py', '--check']);
   const n = Buffer.byteLength(BLOCK);
   assert.ok(n <= 70 * 1024, 'V946 블록 용량 ' + n);
-  assert.doesNotMatch(BLOCK, /https?:|localStorage|sessionStorage|fetch\(|<canvas|createElement\(.canvas|data:image/);
+  const n7 = Buffer.byteLength(B947);
+  assert.ok(n7 <= 96 * 1024, 'V947 블록 용량 ' + n7);
+  for (const b of [BLOCK, B947]) assert.doesNotMatch(b, /https?:|localStorage|sessionStorage|fetch\(|<canvas|createElement\(.canvas|data:image/);
   assert.match(BLOCK, /V7SCENES\.v946story\s*=/);
   assert.match(BLOCK, /W\.v93PickMonthStory = function \(\) \{ return null; \}/, '달 흐름에서 자동 스토리 삽입 중단');
-  /* 스테이지 표 그대로 — 33개 · 장별 5개 */
-  const ids = [...BLOCK.matchAll(/id: '(\d-\d+)'/g)].map(m => m[1]);
-  assert.equal(ids.length, 33, '스테이지 33');
-  assert.equal(new Set(ids).size, 33);
-  assert.deepEqual([1, 2, 3, 4, 5].map(c => ids.filter(x => x.startsWith(c + '-')).length), [4, 5, 6, 12, 6]);
+  /* v9.47a — 데이터(CH·ST·EP_CH·REMAP)는 V947DATA(V947 블록)로 분리: V946 블록에는 스테이지 리터럴이 없다 */
+  assert.equal([...BLOCK.matchAll(/id: '(\d-\d+)'/g)].length, 0, 'V946 블록에 스테이지 리터럴 없음');
+  assert.match(BLOCK, /W\.V947DATA/);
+  assert.match(B947, /W\.V947DATA\s*=/);
+  /* 스테이지 표 그대로 — 44개 · 장별 10·10·6·12·6 */
+  const ids = [...B947.matchAll(/id: '(\d-\d+)'/g)].map(m => m[1]);
+  assert.equal(ids.length, 44, '스테이지 44');
+  assert.equal(new Set(ids).size, 44);
+  assert.deepEqual([1, 2, 3, 4, 5].map(c => ids.filter(x => x.startsWith(c + '-')).length), [10, 10, 6, 12, 6]);
+  /* 관장님 시험 보스 spar ×1 · REMAP 1 → 2 · 데이터 버전 2 */
+  assert.match(B947, /boss: \{ type: 'spar', n: 1 \}/);
+  assert.match(B947, /'1-2': '1-4'/); assert.match(B947, /'2-5': '2-9'/);
+  assert.match(B947, /W\.V947DATA = \{ v: 2,/);
   /* 장 제목 5개 */
-  for (const t of ['체육관 문을 연 아이', '식탁 위의 도장', '신인전의 링', '전국의 얼굴', '링 위의 계절']) assert.ok(BLOCK.includes(t), t);
+  for (const t of ['체육관 문을 연 아이', '식탁 위의 도장', '신인전의 링', '전국의 얼굴', '링 위의 계절']) assert.ok(B947.includes(t), t);
+  /* 신규 사건 9편 + 컷 1편이 V947 블록에서 V5_STORIES · V938.CUTS 로 이어진다 */
+  for (const id of ['rope', 'bruise', 'round3', 'dues', 'mom-worry', 'dad-silence', 'triple-life', 'weigh-first', 'first-entry']) assert.ok(B947.includes("id: '" + id + "'"), id);
+  assert.match(B947, /CUTS\.shadow = SHADOW/);
+  /* 추가 이미지·소리 파일 0KB — 기존 에셋만 재사용 */
+  const files = execFileSync('git', ['diff', '--name-only', 'main...HEAD'], { encoding: 'utf8' }).split('\n').filter(Boolean);
+  assert.equal(files.some(f => /\.(png|jpe?g|webp|gif|svg|mp3|wav)$/i.test(f) && !/^tests\//.test(f)), false, '이미지·소리 파일 추가 없음');
 });
 
-test('v9.46a-2 로비 [스토리] 버튼 · 메뉴 진입 · 스토리 모드 5장 33스테이지·에피소드 48편 열람 · 하단 6탭/AP 5 유지', async t => {
+test('v9.46a-2 로비 [스토리] 버튼 · 메뉴 진입 · 스토리 모드 5장 44스테이지(10·10·6·12·6)·에피소드 48편 열람 · 하단 6탭/AP 5 유지', async t => {
   const g = await boot(t), p = g.page;
   /* 로비 우측 버튼 줄 [스토리] — 390×844 안에 보인다 */
   const lob = await p.evaluate(() => {
@@ -128,10 +145,10 @@ test('v9.46a-2 로비 [스토리] 버튼 · 메뉴 진입 · 스토리 모드 5�
     page: document.documentElement.scrollWidth - window.innerWidth,
     sx: (() => { const b = document.querySelector('.v7-scene-body'); return b ? b.scrollWidth - b.clientWidth : 0; })(),
   }));
-  assert.equal(sc.kind, 'v946story'); assert.match(sc.title, /스토리 모드/); assert.match(sc.title, /5장 · 33스테이지/);
+  assert.equal(sc.kind, 'v946story'); assert.match(sc.title, /스토리 모드/); assert.match(sc.title, /5장 · 44스테이지/);
   assert.equal(sc.tabs, 5); assert.equal(sc.page, 0); assert.equal(sc.sx, 0, '가로 넘침 없음');
 
-  /* 5장을 돌며 스테이지 33 · 보스 13 · 에피소드 48 */
+  /* 5장을 돌며 스테이지 44 · 보스 14 · 에피소드 48 */
   let st = 0, boss = 0, eps = 0; const per = [];
   for (let c = 0; c < 5; c++) {
     await p.click(`[data-v946-ch="${c}"]`); await p.waitForTimeout(120);
@@ -139,7 +156,7 @@ test('v9.46a-2 로비 [스토리] 버튼 · 메뉴 진입 · 스토리 모드 5�
     assert.equal(n.on, String(c));
     per.push(n.s); st += n.s; boss += n.b; eps += n.e;
   }
-  assert.deepEqual(per, [4, 5, 6, 12, 6]); assert.equal(st, 33); assert.equal(boss, 13); assert.equal(eps, 48);
+  assert.deepEqual(per, [10, 10, 6, 12, 6]); assert.equal(st, 44); assert.equal(boss, 14); assert.equal(eps, 48);
 
   /* 메뉴에도 있다 */
   await p.evaluate(() => UI.v7Menu()); await p.waitForTimeout(250);
@@ -150,39 +167,123 @@ test('v9.46a-2 로비 [스토리] 버튼 · 메뉴 진입 · 스토리 모드 5�
   clean(g);
 });
 
-test('v9.46a-3 스테이지 진행: 1-2→3-1 … 보상 1회씩 · 칭호 · consent 실패(신뢰<20)는 도장 없이 되돌림 · 컷 다시 보기 · 보스 플래그 동기화', async t => {
+test('v9.46a-3 스테이지 진행: CH.1 10칸(1-2→1-10 관장님 시험 spar×1) → CH.2 10칸(2-1 몰래 → 2-2 열림) · 보상 1회씩 · 칭호 · consent 실패(신뢰<20)는 도장 없이 되돌림 · 컷 다시 보기 · 보스 플래그 동기화', async t => {
   const g = await boot(t), p = g.page;
   await openStory(p);
-  /* 첫 면담은 로비 자동 컷으로 이미 끝났다 — 새 인생이 레거시(-1)로 1-2까지 깨지면 안 된다 */
+  /* 첫 면담은 로비 자동 컷으로 이미 끝났다 — 새 인생이 레거시(-1)로 다른 스테이지까지 깨지면 안 된다 */
   let s0 = await snap(p);
   assert.deepEqual(s0.clear, ['1-1']); assert.deepEqual(s0.paid, ['1-1']);
   assert.equal(await stOf(p, '1-2'), 'open'); assert.equal(await stOf(p, '1-3'), 'lock');
   assert.equal(await stOf(p, '2-2'), 'lock'); assert.equal(await stOf(p, '3-2'), 'lock');
 
-  /* 1-2 첫 글러브(+₩10,000 · 조각 +5) */
+  /* 1-2 줄넘기 100개(+₩5,000) — 기본 출생지(목포)는 항구 동네 문장 그대로 */
   let b = await snap(p);
-  assert.equal(await doCut(p, '1-2', 0), true);
+  let r = await doEvent(p, '1-2', 0);
+  assert.equal(r.ok, true); assert.equal(r.n, 'rope'); assert.match(r.stext, /줄넘기를 백 개/);
+  assert.match(r.stext, /바닷바람이 링까지 불어오는 항구 동네/);
+  assert.equal(r.cnt, 2, '선택 2개(100개 / 50개)');
   let a = await snap(p);
-  assert.equal(a.money - b.money, 10000); assert.equal(a.shards - b.shards, 5); assert.equal(a.fans, b.fans);
+  assert.equal(a.money - b.money, 5000); assert.equal(a.fans, b.fans);
   assert.ok(a.clear.includes('1-2') && a.paid.includes('1-2'));
   assert.equal(await stOf(p, '1-3'), 'open');
 
-  /* 1-3 첫 스파링(+₩15,000 · 팬 +5) — 종이 울리자마자 */
+  /* 1-3 거울 앞 섀도복싱 컷(2택, +₩5,000 · 조각 +3) */
   b = await snap(p);
-  let r = await doEvent(p, '1-3', 0);
+  assert.equal(await doCut(p, '1-3', 0), true);
+  a = await snap(p);
+  assert.equal(a.money - b.money, 5000); assert.equal(a.shards - b.shards, 3);
+  assert.equal(await stOf(p, '1-4'), 'open');
+
+  /* 1-4 첫 글러브(+₩10,000 · 조각 +5) */
+  b = await snap(p);
+  assert.equal(await doCut(p, '1-4', 0), true);
+  a = await snap(p);
+  assert.equal(a.money - b.money, 10000); assert.equal(a.shards - b.shards, 5);
+  assert.equal(await stOf(p, '1-5'), 'open');
+
+  /* 1-5 첫 멍과 파스(+₩5,000) */
+  b = await snap(p);
+  r = await doEvent(p, '1-5', 0);
+  assert.equal(r.ok, true); assert.equal(r.n, 'bruise');
+  a = await snap(p);
+  assert.equal(a.money - b.money, 5000);
+  assert.equal(await stOf(p, '1-6'), 'open');
+
+  /* 1-6 첫 스파링(+₩15,000 · 팬 +5) — 종이 울리자마자 */
+  b = await snap(p);
+  r = await doEvent(p, '1-6', 0);
   assert.equal(r.ok, true); assert.equal(r.n, 'firstSpar'); assert.match(r.stext, /종이 울리자마자/); assert.equal(r.stext.includes('공이 울리자마자'), false);
   a = await snap(p);
   assert.equal(a.money - b.money, 15000); assert.equal(a.fans - b.fans, 5);
   assert.match(r.note, /스토리 보상 · ₩15,000 · 팬 \+5/);
 
-  /* 1-4 첫 미트(+₩10,000 · 팬 +4) → 1장 끝, 칭호 */
+  /* 1-7 첫 미트(+₩10,000 · 팬 +4) */
   b = await snap(p);
-  r = await doEvent(p, '1-4', 0);
+  r = await doEvent(p, '1-7', 0);
   assert.equal(r.ok, true); assert.equal(r.n, 'c-mitt'); assert.match(r.who, /박 관장님/, '동적 호칭');
   a = await snap(p);
   assert.equal(a.money - b.money, 10000); assert.equal(a.fans - b.fans, 4);
+  assert.equal(await stOf(p, '1-8'), 'open');
+
+  /* 1-8 3분 라운드 버티기(+₩10,000 · 팬 +2) */
+  b = await snap(p);
+  r = await doEvent(p, '1-8', 0);
+  assert.equal(r.ok, true); assert.equal(r.n, 'round3'); assert.match(r.stext, /삼 분/);
+  a = await snap(p);
+  assert.equal(a.money - b.money, 10000); assert.equal(a.fans - b.fans, 2);
+  assert.equal(await stOf(p, '1-9'), 'open');
+
+  /* 1-9 첫 달 회비 봉투(+₩5,000 · 조각 +3) — 기본(평범·목포 6분위)은 용돈·알바·부모님 3택 */
+  b = await snap(p);
+  r = await doEvent(p, '1-9', 0);
+  assert.equal(r.ok, true); assert.equal(r.n, 'dues'); assert.match(r.stext, /회비/); assert.equal(r.cnt, 3);
+  assert.deepEqual(r.labels, ['용돈을 모아 낸다', '주말 전단지 알바를 해 본다', '부모님께 회비를 말씀드린다']);
+  a = await snap(p);
+  assert.equal(a.money - b.money, 5000); assert.equal(a.shards - b.shards, 3);
+  assert.equal(await stOf(p, '1-10'), 'open');
+
+  /* 1-10 관장님 시험 — spar ×1 보스: 직접 도전 버튼 없음 · 자유 육성 스파링 횟수로 완료 */
+  assert.equal(await p.evaluate(() => V946.tap('1-10')), false);
+  await p.evaluate(() => V946.tab(0)); await p.waitForTimeout(200);
+  const bc = await p.evaluate(() => { const b = document.querySelector('[data-v946-boss="1-10"]'); return b && b.innerText.replace(/\s+/g, ' '); });
+  assert.ok(bc, '보스 카드'); assert.match(bc, /BOSS · 1-10/); assert.match(bc, /박 관장님 시험 · 스파링 3라운드/);
+  assert.match(bc, /권장 OVR 조건/); assert.match(bc, /내 OVR \d/); assert.match(bc, /완료 조건 스파링 1회/); assert.match(bc, /자유 육성에서 스파링/);
+  assert.match(bc, /₩20,000 · SP \+1 · 팬 \+8/);
+  assert.equal(await stOf(p, '2-1'), 'lock', '1-10 전에는 2장이 잠긴다');
+
+  /* 스파링 1회(S.sparCount) → 스토리를 열면 1-10 이 1회만 정산되고 1장 완료(칭호) */
+  b = await snap(p);
+  await p.evaluate(() => { S.sparCount = 1; save(); v7CloseAllScenes(); renderHome(); }); await p.waitForTimeout(200);
+  await openStory(p); await p.waitForTimeout(250);
+  a = await snap(p);
+  assert.equal(a.money - b.money, 20000); assert.equal(a.fans - b.fans, 8); assert.equal(a.sp - b.sp, 1);
+  assert.ok(a.clear.includes('1-10') && a.paid.includes('1-10'));
   assert.deepEqual(a.titles, ['체육관 문을 연 아이'], '1장 칭호');
-  assert.match(r.note, /칭호 「체육관 문을 연 아이」/);
+  assert.equal(await stOf(p, '2-1'), 'open');
+  /* 다시 열어도, 다시 불러도 보상은 더 안 나온다 */
+  await p.evaluate(() => { v7CloseAllScenes(); renderHome(); }); await p.waitForTimeout(150);
+  await openStory(p); await p.waitForTimeout(200);
+  const a2 = await snap(p);
+  assert.equal(a2.money, a.money); assert.equal(a2.sp, a.sp);
+  assert.deepEqual(await p.evaluate(() => V946.sync(true)), [], '이미 정산한 스테이지는 다시 안 준다');
+  assert.equal(await p.evaluate(() => V946.grant(V946.stages.find(s => s.id === '1-10'))), null, 'grant 두 번은 null');
+
+  /* 컷 다시 보기 — 돈은 그대로, 끝나면 스토리 화면으로 돌아온다 */
+  b = await snap(p);
+  const rep = await p.evaluate(() => { V946.tap('1-1'); const t = !!document.querySelector('.v938-cut, .v933-btn'); UI.v938CutEnd(); return t; });
+  await p.waitForTimeout(220);
+  assert.equal(rep, true, '다시 보기 컷이 열린다');
+  assert.equal((await snap(p)).money, b.money, '다시 보기는 보상 없음');
+  assert.equal(await p.evaluate(() => ({ scene: !!document.querySelector('.v946') }).scene), true, '다시 보기 뒤 스토리로 복귀');
+
+  /* 완료된 사건을 누르면 '내 대답'만 보여 준다(효과 다시 없음) */
+  b = await snap(p);
+  await p.evaluate(() => V946.tap('1-2')); await p.waitForTimeout(120);
+  const rv = await p.evaluate(() => (document.querySelector('.overlay .sheet') || {}).innerText.replace(/\s+/g, ' '));
+  assert.match(rv, /내 대답/); assert.match(rv, /보상 ₩5,000 · 받음/); assert.match(rv, /100개를 채운다/);
+  await p.evaluate(() => UI.closeSheet()); await p.waitForTimeout(200);
+  assert.equal((await snap(p)).money, b.money);
+  assert.equal(await p.evaluate(() => !!document.querySelector('.v946')), true, '내 대답 닫고 스토리로');
 
   /* 2-1 식탁 위의 동의서 — '몰래 준비하기' (idx 2) */
   b = await snap(p);
@@ -190,45 +291,96 @@ test('v9.46a-3 스테이지 진행: 1-2→3-1 … 보상 1회씩 · 칭호 · co
   a = await snap(p);
   assert.equal(a.money - b.money, 10000); assert.equal(a.shards - b.shards, 3);
   assert.equal(a.perm, false, '몰래는 허락이 아니다');
-  assert.equal(await stOf(p, '2-2'), 'open');
-  assert.equal(await stOf(p, '2-3'), 'lock', '도장 전에는 2-3이 잠긴다');
-  /* 잠긴 스테이지는 열리지 않는다 */
+  assert.equal(await stOf(p, '2-2'), 'open', '몰래 준비했으면 엄마의 걱정이 열린다');
+  assert.equal(await stOf(p, '2-3'), 'lock', '2-2 전에는 2-3이 잠긴다');
   assert.equal(await p.evaluate(() => V946.tap('2-3')), false);
   assert.equal(await p.evaluate(() => !!document.querySelector('.v938-cut')), false);
 
-  /* 2-2 허락 실패 (신뢰 5 < 20) → 도장 없음 · 완료 아님 · 다시 도전 가능 */
-  await p.evaluate(() => { S.trust = 5; save(); });
+  /* 2-2 엄마의 걱정(+₩5,000 · 팬 +2) → 2-3 아빠의 침묵(+₩5,000) → 2-4 삼중생활(+₩5,000) */
   b = await snap(p);
   r = await doEvent(p, '2-2', 0);
+  assert.equal(r.ok, true); assert.equal(r.n, 'mom-worry'); assert.match(r.stext, /그냥 운동이면 안 되니/);
+  a = await snap(p);
+  assert.equal(a.money - b.money, 5000); assert.equal(a.fans - b.fans, 2);
+  assert.equal(await stOf(p, '2-3'), 'open');
+
+  b = await snap(p);
+  r = await doEvent(p, '2-3', 0);
+  assert.equal(r.ok, true); assert.equal(r.n, 'dad-silence'); assert.match(r.stext, /도장은 찍는다/);
+  a = await snap(p);
+  assert.equal(a.money - b.money, 5000);
+  assert.equal(await stOf(p, '2-4'), 'open');
+
+  b = await snap(p);
+  r = await doEvent(p, '2-4', 0);
+  assert.equal(r.ok, true); assert.equal(r.n, 'triple-life');
+  a = await snap(p);
+  assert.equal(a.money - b.money, 5000);
+  assert.equal(await stOf(p, '2-5'), 'open');
+
+  /* 2-5 대회 신청서(consent) — 신뢰 5 < 20: 도장 없음 · 완료 아님 · 다시 도전 가능 */
+  await p.evaluate(() => { S.trust = 5; save(); });
+  b = await snap(p);
+  r = await doEvent(p, '2-5', 0);
   assert.equal(r.ok, true); assert.equal(r.n, 'consent');
   a = await snap(p);
   assert.equal(a.perm, false, '신뢰 부족이면 허락 없음'); assert.equal(a.trust, b.trust - 2);
-  assert.equal(a.clear.includes('2-2'), false); assert.equal(a.paid.includes('2-2'), false);
+  assert.equal(a.clear.includes('2-5'), false); assert.equal(a.paid.includes('2-5'), false);
   assert.match(r.note, /아직 도장은 받지 못했다/);
   assert.equal(await p.evaluate(() => !!(window.cards && cards()['parent-yes'])), false, '낮은 신뢰에는 도장 카드도 없다');
   assert.equal(await p.evaluate(() => !S.ev.consent && !S.story.consent), true, '실패는 완료로 남지 않는다');
-  assert.equal(await stOf(p, '2-2'), 'open', '다시 할 수 있다');
-  assert.equal(await stOf(p, '2-3'), 'lock');
+  assert.equal(await stOf(p, '2-5'), 'open', '다시 할 수 있다');
+  assert.equal(await stOf(p, '2-6'), 'lock');
 
   /* 신뢰 25 → 허락 받는다 */
   await p.evaluate(() => { S.trust = 25; save(); });
   b = await snap(p);
-  r = await doEvent(p, '2-2', 0);
+  r = await doEvent(p, '2-5', 0);
   a = await snap(p);
   assert.equal(a.perm, true); assert.equal(a.money - b.money, 5000);
-  assert.equal(a.clear.includes('2-2'), true); assert.equal(a.paid.includes('2-2'), true);
+  assert.equal(a.clear.includes('2-5'), true); assert.equal(a.paid.includes('2-5'), true);
   assert.equal(await p.evaluate(() => !!(window.cards && cards()['parent-yes'])), true, '허락 때만 도장 카드');
-  assert.equal(await stOf(p, '2-3'), 'open');
+  assert.equal(await stOf(p, '2-6'), 'open');
 
-  /* 2-3 도장 찍힌 종이(+₩15,000 · 팬 +4 · 조각 +5) — 죽었던 컷이 스토리 순서로 열린다 */
+  /* 2-6 도장 찍힌 종이(+₩15,000 · 팬 +4 · 조각 +5) */
   b = await snap(p);
-  assert.equal(await doCut(p, '2-3', 0), true);
+  assert.equal(await doCut(p, '2-6', 0), true);
   a = await snap(p);
   assert.equal(a.money - b.money, 15000); assert.equal(a.fans - b.fans, 4); assert.equal(a.shards - b.shards, 5);
-  assert.equal(await stOf(p, '2-4'), 'open'); assert.equal(await stOf(p, '3-1'), 'open', '3-1은 2-3 클리어로 열린다');
+  assert.equal(await stOf(p, '2-7'), 'open');
 
-  /* 3-1 첫 공식전(+₩10,000 · 팬 +5) — f>0 이어도 스토리에서 연다 */
-  await p.evaluate(() => { S.fights.push({ level: 1, result: '패', comp: '연습 시합', when: 'x' }); save(); });
+  /* 2-7 첫 체중 체크(+₩5,000 · 조각 +3) — 게임의 실제 체중·체급을 읽는다 */
+  b = await snap(p);
+  r = await doEvent(p, '2-7', 0);
+  assert.equal(r.ok, true); assert.equal(r.n, 'weigh-first'); assert.match(r.stext, /체급표/);
+  a = await snap(p);
+  assert.equal(a.money - b.money, 5000); assert.equal(a.shards - b.shards, 3);
+  assert.equal(await stOf(p, '2-8'), 'open');
+
+  /* 2-8 시험과 대회(+₩15,000) → 2-9 성장기(+₩10,000 · 팬 +3) → 2-10 첫 시합 등록(+₩10,000 · 팬 +3) → 2장 칭호 */
+  b = await snap(p);
+  r = await doEvent(p, '2-8', 0);
+  assert.equal(r.n, 'exam');
+  a = await snap(p);
+  assert.equal(a.money - b.money, 15000);
+  assert.equal(await stOf(p, '2-9'), 'open');
+
+  b = await snap(p);
+  r = await doEvent(p, '2-9', 0);
+  assert.equal(r.n, 'growth');
+  a = await snap(p);
+  assert.equal(a.money - b.money, 10000); assert.equal(a.fans - b.fans, 3);
+  assert.equal(await stOf(p, '2-10'), 'open');
+
+  b = await snap(p);
+  r = await doEvent(p, '2-10', 0);
+  assert.equal(r.n, 'first-entry'); assert.match(r.stext, /대진표/);
+  a = await snap(p);
+  assert.equal(a.money - b.money, 10000); assert.equal(a.fans - b.fans, 3);
+  assert.deepEqual(a.titles, ['체육관 문을 연 아이', '식탁 위의 도장'], '2장도 끝나 칭호');
+  assert.equal(await stOf(p, '3-1'), 'open', '2장을 끝내면 3장이 열린다');
+
+  /* 3-1 첫 공식전(+₩10,000 · 팬 +5) — 3장은 기존 6칸 그대로 */
   b = await snap(p);
   assert.equal(await doCut(p, '3-1', 0), true);
   a = await snap(p);
@@ -238,8 +390,8 @@ test('v9.46a-3 스테이지 진행: 1-2→3-1 … 보상 1회씩 · 칭호 · co
   /* 보스 3-2은 직접 도전 버튼이 없다 — 자유 육성의 시즌 대회 플래그로 완료 */
   assert.equal(await p.evaluate(() => V946.tap('3-2')), false);
   await p.evaluate(() => V946.tab(2)); await p.waitForTimeout(200);
-  const bc = await p.evaluate(() => { const b = document.querySelector('[data-v946-boss="3-2"]'); return b && b.innerText.replace(/\s+/g, ' '); });
-  assert.ok(bc, '보스 카드'); assert.match(bc, /BOSS · 3-2/); assert.match(bc, /권장 OVR/); assert.match(bc, /내 OVR/); assert.match(bc, /예상 승률 \d+%/); assert.match(bc, /자유 육성에서 도전/);
+  const bc2 = await p.evaluate(() => { const b = document.querySelector('[data-v946-boss="3-2"]'); return b && b.innerText.replace(/\s+/g, ' '); });
+  assert.ok(bc2, '보스 카드'); assert.match(bc2, /BOSS · 3-2/); assert.match(bc2, /권장 OVR/); assert.match(bc2, /내 OVR/); assert.match(bc2, /예상 승률 \d+%/); assert.match(bc2, /자유 육성에서 도전/);
   assert.equal(await stOf(p, '3-3'), 'lock');
 
   /* 시즌 대회 우승 (cityChamp) → 스토리 모드를 열면 3-2가 1회만 정산된다 */
@@ -251,31 +403,6 @@ test('v9.46a-3 스테이지 진행: 1-2→3-1 … 보상 1회씩 · 칭호 · co
   assert.equal(a.money - b.money, 20000); assert.equal(a.fans - b.fans, 10); assert.equal(a.shards - b.shards, 5); assert.equal(a.sp - b.sp, 1);
   assert.ok(a.clear.includes('3-2') && a.paid.includes('3-2'));
   assert.equal(await stOf(p, '3-3'), 'open');
-  assert.equal(await stOf(p, '4-1'), 'open', '4-1은 3-2 클리어로 열린다');
-  /* 다시 열어도, 다시 불러도 보상은 더 안 나온다 */
-  await p.evaluate(() => { v7CloseAllScenes(); renderHome(); }); await p.waitForTimeout(150);
-  await openStory(p); await p.waitForTimeout(200);
-  const a2 = await snap(p);
-  assert.equal(a2.money, a.money); assert.equal(a2.sp, a.sp);
-  assert.deepEqual(await p.evaluate(() => V946.sync(true)), [], '이미 정산한 스테이지는 다시 안 준다');
-  assert.equal(await p.evaluate(() => V946.grant(V946.stages.find(s => s.id === '3-2'))), null, 'grant 두 번은 null');
-
-  /* 컷 다시 보기 — 돈은 그대로, 끝나면 스토리 화면으로 돌아온다 */
-  b = await snap(p);
-  const rep = await p.evaluate(() => { V946.tap('1-2'); const t = !!document.querySelector('.v938-cut, .v933-btn'); UI.v938CutEnd(); return t; });
-  await p.waitForTimeout(220);
-  assert.equal(rep, true, '다시 보기 컷이 열린다');
-  assert.equal((await snap(p)).money, b.money, '다시 보기는 보상 없음');
-  assert.equal(await p.evaluate(() => ({ top: V7.stack[V7.stack.length - 1].kind, scene: !!document.querySelector('.v946') }).scene), true, '다시 보기 뒤 스토리로 복귀');
-
-  /* 완료된 사건을 누르면 '내 대답'만 보여 준다(효과 다시 없음) */
-  b = await snap(p);
-  await p.evaluate(() => V946.tap('1-3')); await p.waitForTimeout(120);
-  const rv = await p.evaluate(() => (document.querySelector('.overlay .sheet') || {}).innerText.replace(/\s+/g, ' '));
-  assert.match(rv, /내 대답/); assert.match(rv, /보상 ₩15,000 · 팬 \+5 · 받음/); assert.match(rv, /한 판 더 할게요/);
-  await p.evaluate(() => UI.closeSheet()); await p.waitForTimeout(200);
-  assert.equal((await snap(p)).money, b.money);
-  assert.equal(await p.evaluate(() => !!document.querySelector('.v946')), true, '내 대답 닫고 스토리로');
   clean(g);
 });
 
@@ -319,7 +446,7 @@ test('v9.46a-4 보스 완료 판정: Lv2·Lv3 준결승/결승 · Lv4 · Lv5~7 �
 
 test('v9.46a-5 마이그레이션: 옛 플래그에서만 멱등 · 기존 클리어는 보상 없음 · 새 클리어만 1회 지급 · 새 인생 보호', async t => {
   const g = await boot(t), p = g.page;
-  /* 옛 세이브 흉내: v946 없이 진행 플래그만 */
+  /* 옛 세이브 흉내: v946 없이 진행 플래그만 (v9.47a — 새 번호 44칸 기준으로 스캔) */
   await p.evaluate(() => {
     delete S.v946;
     S.money = 500000; S.fans = 30; S.age = 13; S.months = 14; S.seasonNo = 4;
@@ -342,12 +469,14 @@ test('v9.46a-5 마이그레이션: 옛 플래그에서만 멱등 · 기존 클�
   await p.waitForTimeout(600);
   await p.evaluate(() => closeSheet());
   const s1 = await snap(p);
-  const want = ['1-1', '1-2', '1-3', '1-4', '2-1', '2-2', '2-3', '2-4', '3-1', '3-2', '3-3', '3-5', '3-6', '4-1', '4-2', '4-3', '4-4', '4-5', '4-9'].sort();
+  /* v9.46b 번호 → v9.47a 번호: 1-2→1-4 · 1-3→1-6 · 1-4→1-7 · 2-2→2-5 · 2-3→2-6 · 2-4→2-8 · 2-5→2-9 (CH.3~5 그대로) */
+  const want = ['1-1', '1-4', '1-6', '1-7', '2-1', '2-5', '2-6', '2-8', '3-1', '3-2', '3-3', '3-5', '3-6', '4-1', '4-2', '4-3', '4-4', '4-5', '4-9'].sort();
   assert.deepEqual(s1.clear, want, '옛 플래그에서 진행도');
   assert.deepEqual(s1.paid, want, '기존 클리어는 보상 지급 완료로 본다');
   assert.equal(s1.money, 500000, '마이그레이션은 돈을 주지 않는다');
-  assert.deepEqual(s1.titles, ['체육관 문을 연 아이'], '1장만 다 깼다');
+  assert.deepEqual(s1.titles, [], '새 CH.1(10칸)·CH.2(10칸)는 아직 완주 전 — 옛 플래그만으로 칭호를 주지 않는다');
   assert.equal(await p.evaluate(() => S.v946.mig), 1);
+  assert.equal(await p.evaluate(() => S.v946.v), 2, '번호 버전 1→2');
   assert.equal(await p.evaluate(() => Object.keys(S.v946).sort().join(',')), 'clear,lost,mig,paid,pick,titles,v', 'S.v946 필드는 7개만');
 
   /* 스토리를 열어도(동기화) 기존 클리어에 보상이 더 붙지 않는다 */
@@ -363,16 +492,17 @@ test('v9.46a-5 마이그레이션: 옛 플래그에서만 멱등 · 기존 클�
   assert.deepEqual(s2.clear, s1.clear); assert.equal(s2.money, 500000); assert.deepEqual(s2.titles, s1.titles);
   await p.evaluate(() => closeSheet());
 
-  /* 새 클리어(2-5)는 1회만 지급 */
+  /* 신규 스테이지(1-2)는 옛 플래그로 자동 완료되지 않는다 — 새 클리어는 1회만 지급 */
   await openStory(p); await p.waitForTimeout(200);
-  assert.equal(await stOf(p, '2-5'), 'open');
+  assert.equal(await stOf(p, '1-2'), 'open', '신규 스테이지는 열려 있다');
+  assert.equal(await stOf(p, '1-4'), 'done', '이미 깬 1-4(옛 1-2 글러브)는 완료 표시 그대로');
   const b = await snap(p);
-  const r = await doEvent(p, '2-5', 0);
-  assert.equal(r.ok, true); assert.equal(r.n, 'growth');
+  const r = await doEvent(p, '1-2', 0);
+  assert.equal(r.ok, true); assert.equal(r.n, 'rope');
   const a = await snap(p);
-  assert.equal(a.money - b.money, 10000); assert.equal(a.fans - b.fans, 3);
-  assert.equal(a.clear.includes('2-5'), true); assert.equal(a.paid.includes('2-5'), true);
-  assert.deepEqual(a.titles, ['체육관 문을 연 아이', '식탁 위의 도장'], '2장도 끝나 칭호');
+  assert.equal(a.money - b.money, 5000);
+  assert.equal(a.clear.includes('1-2'), true); assert.equal(a.paid.includes('1-2'), true);
+  assert.deepEqual(a.titles, [], '아직 CH.1 완주 아님');
   const again = await p.evaluate(() => V946.sync(true));
   assert.deepEqual(again, [], '동기화 중복 없음');
   assert.equal((await snap(p)).money, a.money);

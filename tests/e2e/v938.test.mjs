@@ -124,14 +124,14 @@ test('③ 3스텝 안내: 비춘 단추는 그대로 눌리고, 건너뛰면 다
   });
 });
 
-test('④ 컷신 여덟 장면: 선택 셋이 값을 바꾸고 보상은 한 번 · 다시 보기는 읽기만', async () => {
+test('④ 컷신 아홉 장면(v9.47a 거울 앞 섀도복싱 2택 추가): 선택이 값을 바꾸고 보상은 한 번 · 다시 보기는 읽기만', async () => {
   await withGame(async p => {
     await createCharacter(p);
     const r = await p.evaluate(() => {
       const base = JSON.stringify(S), out = {};
       for (const id in V938.CUTS) {
         const c = V938.CUTS[id]; out[id] = { ch: c.ch, n: c.opts.length, a: c.act.length, pick: c.act.includes('pick'), re: c.opts.map(o => o.re.length), out: (c.out || []).length, d: [] };
-        for (let i = 0; i < 3; i++) {
+        for (let i = 0; i < c.opts.length; i++) {
           S = JSON.parse(base); S.v938.cut = {}; S.trust = 20; S.motiv = 40; S.fatigue = 30; closeSheet();
           const snap = () => JSON.stringify([S.money, S.trust, S.motiv, S.fatigue, S.stats, S.fans, S.permission, S.lied]);
           const b = snap(); V938.openCut(id, 'lobby'); const ok = UI.v938Cut(i), a = snap(), again = UI.v938Cut(i), reopen = V938.openCut(id, 'lobby');
@@ -145,9 +145,11 @@ test('④ 컷신 여덟 장면: 선택 셋이 값을 바꾸고 보상은 한 번
       }
       S = JSON.parse(base); return out;
     });
-    assert.equal(Object.keys(r).length, 8); assert.deepEqual([...new Set(Object.values(r).map(x => x.ch))].sort(), [0, 1, 2, 3], 'CH.1~4 모두');
+    assert.equal(Object.keys(r).length, 9, '기존 8편 + v9.47a 1-3 거울 앞 섀도복싱');
+    assert.deepEqual([...new Set(Object.values(r).map(x => x.ch))].sort(), [0, 1, 2, 3], 'CH.1~4 모두');
+    assert.equal(r.shadow.n, 2, '섀도복싱은 2택'); assert.equal(r.shadow.ch, 0);
     for (const [id, c] of Object.entries(r)) {
-      assert.equal(c.n, 3); assert.equal(c.pick, true, id + ' pick'); assert.ok(c.a - 1 >= 5, id + ' 인트로 턴');
+      assert.equal(c.n, id === 'shadow' ? 2 : 3); assert.equal(c.pick, true, id + ' pick'); assert.ok(c.a - 1 >= 5, id + ' 인트로 턴');
       assert.ok(c.re.every(x => x >= 3 && x <= 5), id + ' 반응 3~5턴 ' + c.re.join());
       for (const d of c.d) assert.ok(d.ok && d.changed && !d.again && !d.reopen && d.btn === 0 && d.same && d.shown && d.chips > 0, id + JSON.stringify(d));
     }

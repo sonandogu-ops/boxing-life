@@ -1,0 +1,11 @@
+/* v9.47a — 컷신 제목 줄 sticky 고정(스크롤해도 맨 위에 남는다) · 스토리 보드 10스테이지 미니 진행칸 */
+
+/* 제목 줄(.hd)이 시트(.v938-cut)와 함께 스크롤되면 위로 밀려 사라졌다 → 시트 맨 위에 붙여 둔다 */
+.v938-ov .v938-cut .hd{position:sticky; top:0; z-index:5;
+  background:linear-gradient(180deg,#4a2d18 0%,#3c2412 72%,#342010 100%);
+  border-radius:18px 18px 0 0;
+  box-shadow:0 1px 0 rgba(201,150,74,.5), 0 8px 12px -8px rgba(0,0,0,.7)}
+
+/* 장 탭 미니 진행칸 — 10칸이 돼도 넘치지 않게 간격만 좁힌다 */
+.v946-chp .mp{gap:1px}
+.v946-chp .mp i{min-width:2px}
