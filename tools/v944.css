@@ -1,0 +1,13 @@
+/* v9.44 — 화면 마감 청소 (게임 내용·그림체·세이브는 그대로) */
+
+/* 1) 코칭 스태프 시트 머리글: 영문 COACHING STAFF → 한국어 '전문 코칭진' (글자 간격도 한글에 맞게) */
+.v943-hd small{letter-spacing:.06em}
+
+/* 2) 스태프 시트가 열려 있을 때 알림(고용·승급·해고)은 떠 있는 토스트 대신 요약 칸 아래 한 줄에 잠깐 적는다
+      → 카드의 능력치·버튼 글자를 가리지 않는다 */
+.v943-sum p[data-v944-flash]{color:#ffe2a8}
+.v943-sum p[data-v944-flash] b{display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:11px !important; color:#ffd98a}
+
+/* 3) 라운드 사이 코너·라운드 종료 패널이 열린 동안(tray=free)에는 이전 COMBO ×N 칩을 숨긴다
+      → v9.42·v9.43 에서 코너 패널의 라운드 안내·코치 한마디 위를 가리던 것 */
+.arena.v940[data-v940-tray="free"] .v932-dock .v931-combochip{display:none !important}

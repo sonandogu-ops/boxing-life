@@ -299,8 +299,18 @@
     var c = $('.v98-fx', st), x = c && c.getContext('2d'); if (!x || x.__v940) return;
     x.__v940 = 1;
     var skip = false, line = x.lineTo;
+    /* v9.44 — 파티클 하나마다 getTransform()(새 DOMMatrix) 와 clientWidth(레이아웃 읽기)를 다시 읽던 것을 캐시한다.
+       행렬은 이 ctx 의 행렬을 바꾸는 메서드가 불렸을 때만, 비율은 캔버스 폭·창 폭이 바뀔 때만 다시 읽는다. 결과 픽셀은 같다. */
+    var dirty = true, ma = 1, mb = 0, mc = 0, md = 1, me = 0, mf = 0, ratio = 1, rw = -1, rww = -1;
+    ['setTransform', 'resetTransform', 'translate', 'rotate', 'scale', 'transform', 'save', 'restore'].forEach(function (k) {
+      var o = x[k]; if (typeof o !== 'function') return;
+      x[k] = function () { dirty = true; return o.apply(this, arguments); };
+    });
     var onFace = function (px, py) {
-      var m = x.getTransform(), d = c.width / (c.clientWidth || c.width) || 1, X = (m.a * px + m.c * py + m.e) / d, Y = (m.b * px + m.d * py + m.f) / d;
+      if (dirty) { var m = x.getTransform(); ma = m.a; mb = m.b; mc = m.c; md = m.d; me = m.e; mf = m.f; dirty = false; }
+      var w = c.width, iw = W.innerWidth;
+      if (w !== rw || iw !== rww) { rw = w; rww = iw; ratio = w / (c.clientWidth || w) || 1; }
+      var X = (ma * px + mc * py + me) / ratio, Y = (mb * px + md * py + mf) / ratio;
       return faces.some(function (f) { var u = (X - f[0]) / f[2], v = (Y - f[1]) / f[3]; return u * u + v * v < 1; });
     };
     x.fillRect = function (a, b, w, h) {
