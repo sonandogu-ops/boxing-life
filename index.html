@@ -13247,7 +13247,7 @@ function v7Lobby() {
   html += '<div class="v7-gauges">' +
     v7Gauge('hp', 'heart', 'HP', hp, hp <= 30) +
     v7Gauge('mo', 'bolt', '동기', mo, mo <= 30) +
-    v7Gauge('cd', 'bell', '컨디', cd, cd <= 30) +
+    v7Gauge('cd', 'bell', '컨디션', cd, cd <= 30) +
     '</div>';
 
   /* 독 */
@@ -15109,7 +15109,7 @@ function v9PlayerBody() {
     '<div class="v9p-vitals">' +
     '<div class="v9p-vit' + (hp <= 30 ? ' low' : '') + '"><div class="k">HP<b>' + hp + '</b></div><div class="b"><i style="width:' + hp + '%"></i></div></div>' +
     '<div class="v9p-vit' + (mo <= 30 ? ' low' : '') + '"><div class="k">동기<b>' + mo + '</b></div><div class="b"><i style="width:' + mo + '%"></i></div></div>' +
-    '<div class="v9p-vit' + (cd <= 30 ? ' low' : '') + '"><div class="k">컨디<b>' + cd + '</b></div><div class="b"><i style="width:' + cd + '%"></i></div></div>' +
+    '<div class="v9p-vit' + (cd <= 30 ? ' low' : '') + '"><div class="k">컨디션<b>' + cd + '</b></div><div class="b"><i style="width:' + cd + '%"></i></div></div>' +
     '</div>' +
     '<div class="v9p-note">' + (inj
       ? '<b>부상</b> · ' + esc(deepestInj) + ' 재활이 먼저예요.'
