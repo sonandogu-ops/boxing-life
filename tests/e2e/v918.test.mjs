@@ -137,9 +137,11 @@ test('v9.18-3 "AP가 모자라요" 토스트: 연타해도 쌓이지 않고 표�
   await withGame(async (p, g) => {
     await createCharacter(p);
     await p.evaluate(() => {
-      S.stage = 'adult'; S.age = 19; S.months = 24; S.ap = 0; save(); renderHome();
+      S.stage = 'adult'; S.age = 19; S.months = 24; save(); renderHome();
     });
     await p.waitForTimeout(250);
+    /* v9.45 — AP 0으로 로비를 그리면 저절로 월말 마감되므로, 토스트 시험은 로비를 그린 뒤 AP를 0으로 둔다 */
+    await p.evaluate(() => { S.ap = 0; });
     // 첫 탭
     await p.evaluate(() => { const b = document.querySelector('.v93-acts button'); b && b.click(); });
     await p.waitForTimeout(180);

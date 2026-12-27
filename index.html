@@ -6729,14 +6729,14 @@ function renderSet() {
 
   html += '<div class="card"><div class="lbl">도움말</div><div class="note">' +
     '· 능력치: 파워·스피드·스태미나·기술·디펜스. F부터 S까지 등급이 있어요.<br>' +
-    '· 한 달은 AP 3칸. 행동 하나에 1 AP(스파링·알바는 2 AP), 세 칸을 다 쓰면 달이 끝나요.<br>' +
+    '· 한 달은 AP 5칸. 행동 하나에 1 AP(스파링·알바는 2 AP), 다섯 칸을 다 쓰면 달이 끝나요.<br>' +
     '· 컨디션이 바닥이면 성장이 줄고 다칠 확률이 커져요.<br>' +
     '· 시합은 조이스틱(PC는 A/D·S)으로 움직이고 버튼(PC는 J/K/L·SPACE)으로 직접 때려요. 라운드 사이 코너에서 작전을 바꿀 수 있어요.<br>' +
     '· 큰 악재는 1년에 몇 번까지만 와요.<br>· 홈 아래 <b>톡방</b>에서 관장님·동기·라이벌의 말에 답장할 수 있어요.<br>· <b>커리어</b> 탭의 [위치]는 동세대와 OVR·재력 비교, [연표]는 지나온 장과 선택의 기록이에요.<br>· <b>선수</b> 화면에서 집안 형편·부모님 허락과 지금의 인연(등급·버프)을 볼 수 있어요.</div></div>';
 
   html += '<div class="card"><div class="lbl">처음 배우기</div>' +
     '<div class="between" style="padding:4px 0 2px"><div class="grow"><b style="font-size:13.5px">초보자 가이드</b>' +
-    '<div class="xs muted">첫 화면에서 [훈련 · 일상] → [다음 진행] 순서를 짚어 줍니다</div></div>' +
+    '<div class="xs muted">첫 화면에서 [훈련 · 일상]과 이번 달 목표 카드를 짚어 줍니다</div></div>' +
     '<button class="pill ' + (guideState() === 'done' ? '' : 'green') + '" onclick="UI.replayGuide()">다시 보기</button></div>' +
     '<div class="note" style="margin-top:4px">가이드를 다시 보면 첫 화면에 말풍선이 한 번 더 나타나요.</div></div>';
 
@@ -8876,6 +8876,12 @@ function loadSave() {
       if (o.goal && o.goal.k && STAT_NAMES[o.goal.k]) {
         o.goal.text = josa(STAT_NAMES[o.goal.k], '을', '를') + ' 한 단계 더 끌어올리기';
       }
+      /* v9.45 — 옛 세이브(한 달 3칸): 이번 달에 이미 쓴 칸은 그대로 두고(3 - ap), 남은 칸만 2칸 늘린다 */
+      if (!(o.v945 && o.v945.ap5) && typeof o.ap === 'number') {
+        o.ap = clamp(o.ap + (AP_MAX - 3), 0, AP_MAX);
+        if (!o.v945 || typeof o.v945 !== 'object') o.v945 = {};
+        o.v945.ap5 = 1;
+      }
       return ensureState(o);
     }
   } catch (e) { }
@@ -10511,7 +10517,7 @@ function ensureState(st) {
   if (!st.styleId) st.styleId = '';
   if (typeof st.sparCount !== 'number') st.sparCount = 0;
   if (typeof st.lastActions === 'undefined' || !st.lastActions) st.lastActions = [];
-  if (typeof st.ap !== 'number') st.ap = clamp(3 - (st.plan || []).filter(function (x) { return !!x; }).length, 0, 3);
+  if (typeof st.ap !== 'number') st.ap = clamp(AP_MAX - (st.plan || []).filter(function (x) { return !!x; }).length, 0, AP_MAX);
   if (!st.contract2) st.contract2 = null;
   if (!st.promoter) st.promoter = null;
   if (typeof st.fans !== 'number') st.fans = Math.round(6 + (st.wins || 0) * 9 + (st.titles || 0) * 120);
@@ -10533,8 +10539,12 @@ TRAININGS.cut = { id: 'cut', name: '감량 러닝', cost: 0, fat: 15, w: -2.2, e
 TRAININGS.diet = { id: 'diet', name: '식단 조절', cost: 6000, fat: -4, w: -1.1, eff: { def: 0.3 }, mot: -1, ap: 1, desc: '닭가슴살과 물 · 체중 -1.1kg' };
 TRAININGS.sauna = { id: 'sauna', name: '사우나 감량', cost: 8000, fat: 8, w: -1.6, eff: {}, mot: -2, ap: 1, desc: '물을 빼는 마지막 수단 · 체중 -1.6kg' };
 var ACTION_AP = { spar: 2, parttime: 2 };
+/* v9.45 — 한 달 AP 3칸 → 5칸. 활동 수만 늘고 보상이 그대로면 한 달 성장이 1.67배가 되니
+   활동 1회의 능력치·수입·피로를 0.70배로 낮춰 체감을 기존 3.5칸 수준(5 × 0.70)에 맞춘다. */
+var AP_MAX = 5, AP_BAL = 0.70;
+function apMax() { return AP_MAX; }
 function apCost(tid) { return ACTION_AP[tid] || 1; }
-function apLeft() { return S ? clamp(typeof S.ap === 'number' ? S.ap : 3, 0, 3) : 3; }
+function apLeft() { return S ? clamp(typeof S.ap === 'number' ? S.ap : AP_MAX, 0, AP_MAX) : AP_MAX; }
 function actionOdds(tid) {
   var t = TRAININGS[tid];
   var base = { succ: 0.72, big: 0.09 };
@@ -10561,7 +10571,7 @@ function estimateGain(tid, k) {
   (S.lastActions || []).slice(-2).forEach(function (x) { if (x === tid) rep++; });
   if (rep >= 2) dim = 0.62; else if (rep === 1) dim = 0.85;
   var cap = clamp(1 - (S.stats[k] || 0) / 100, 0.05, 1);
-  return t.eff[k] * 0.6 * mul * dim * cap * (0.9 + (actionOdds(tid).big * 0.7));
+  return t.eff[k] * 0.6 * AP_BAL * mul * dim * cap * (0.9 + (actionOdds(tid).big * 0.7));
 }
 
 function doAction(tid) {
@@ -10584,7 +10594,7 @@ function doAction(tid) {
   res.game = (V93.game && V93.game.tid === tid) ? V93.game : null;
 
   /* 돈 */
-  var income = t.earn || 0, cost = t.cost || 0;
+  var income = Math.round((t.earn || 0) * AP_BAL), cost = t.cost || 0;
   S.money += income - cost;
   res.money = income - cost;
 
@@ -10596,7 +10606,7 @@ function doAction(tid) {
   var growF = S.age <= 15 ? 1.1 : (S.age <= 18 ? 1.03 : (S.age >= 26 ? 0.86 : 1));
   STAT_KEYS.forEach(function (k) {
     if (!t.eff || !t.eff[k]) return;
-    var base = t.eff[k] * 0.6 * mul * dim * growF * (0.88 + rnd() * 0.24);
+    var base = t.eff[k] * 0.6 * AP_BAL * mul * dim * growF * (0.88 + rnd() * 0.24);
     base *= clamp(1 - (S.stats[k] || 0) / 100, 0.05, 1);
     var before = S.stats[k];
     S.stats[k] = clamp(S.stats[k] + base, 1, 99);
@@ -10605,6 +10615,7 @@ function doAction(tid) {
 
   /* 피로 · 멘탈 · 체중 */
   var fat = t.fat || 0;
+  if (fat > 0) fat = Math.round(fat * AP_BAL);   /* v9.45 — 5칸에 맞춰 활동 1회 피로도 0.70배 */
   if (hasTrait('iron') && fat > 0) fat = Math.round(fat * 0.85);
   if (hasTrait('hard')) fat += 1;
   var hh = HOUSES[S.house] || HOUSES[0];
@@ -10643,7 +10654,7 @@ function doAction(tid) {
   }
 
   /* AP · 기록 */
-  S.ap = clamp(apLeft() - apCost(tid), 0, 3);
+  S.ap = clamp(apLeft() - apCost(tid), 0, AP_MAX);
   S.plan.push(tid);
   S.lastActions.push(tid); if (S.lastActions.length > 4) S.lastActions.shift();
   res.ap = S.ap;
@@ -10727,7 +10738,7 @@ function showActionResult(res) {
     '</div>' +
     '<div class="act-odds">성공 ' + Math.round(res.odds.succ * 100) + '% · 대성공 ' + Math.round(res.odds.big * 100) + '% <span>· 지금 컨디션 기준</span></div>' +
     (res.injury ? '<div class="act-injury">부상 · ' + esc(res.injury) + ' · ' + S.injury + '개월 재활</div>' : '') +
-    '<button class="cta" style="margin-top:10px" onclick="UI.afterAction()">다음 · AP ' + res.ap + ' / 3' + icon('arrow') + '</button>';
+    '<button class="cta" style="margin-top:10px" onclick="UI.afterAction()">다음 · AP ' + res.ap + ' / ' + AP_MAX + icon('arrow') + '</button>';
   showSheetDark(html);
   S.flags.lastAction = res.tid;
   save();
@@ -10779,7 +10790,7 @@ function endMonth() {
   S.months += 1;
   S.age = 13 + Math.floor(S.months / 12);
   S.plan = [];
-  S.ap = 3;
+  S.ap = AP_MAX;
   S.promoterPursePaid = false;
   var nowSeason = Math.floor(S.months / 3);
   S.log.push({ when: monthLabel(S.months - 1) + ' · ' + S.age + '세', text: (S.lastActions || []).slice(-3).map(function (x) { return (TRAININGS[x] || {}).name || x; }).join(' / ') });
@@ -10806,7 +10817,7 @@ function showMonthReport() {
     '<div class="mreport-row"><span class="mrr-n">체중</span><span class="mrr-v" style="color:' + wt.color + '">' + bodyWeight() + 'kg · ' + esc(wt.text) + '</span></div>' +
     '<div class="mreport-row"><span class="mrr-n">가진 돈</span><span class="mrr-v">' + won(S.money) + '</span></div>' +
     '</div>' +
-    '<div class="note" style="margin:8px 2px 10px">' + (S.injury > 0 ? '부상 ' + S.injury + '개월. 재활이 먼저예요.' : (wt.over ? '계체가 ' + weightGap() + 'kg 초과했어요. 감량 러닝이나 식단 조절로 맞춰 두세요.' : '다음 달 AP 3칸이 다시 찼어요.')) + '</div>' +
+    '<div class="note" style="margin:8px 2px 10px">' + (S.injury > 0 ? '부상 ' + S.injury + '개월. 재활이 먼저예요.' : (wt.over ? '계체가 ' + weightGap() + 'kg 초과했어요. 감량 러닝이나 식단 조절로 맞춰 두세요.' : '다음 달 AP ' + AP_MAX + '칸이 다시 찼어요.')) + '</div>' +
     '<button class="cta" onclick="UI.closeSheet(); renderHome();">다음 달로' + icon('arrow') + '</button>';
   showSheetDark(html);
   SFX.play('card');
@@ -10843,7 +10854,7 @@ function buildSeasonQueue() {
 }
 function showSeasonSettle(goalRes) {
   var html = '<div class="kicker-sm">SEASON ' + (S.seasonNo || 1) + ' · 시즌 결산</div><h3>' + seasonOf(S.months - 3) + ' 시즌이 끝났다</h3>' +
-    '<div class="note" style="margin:5px 0 10px">세 달, AP 아홉 칸을 다 썼어요. 이제 그 사이에 있었던 일들이 이어져요.</div>' +
+    '<div class="note" style="margin:5px 0 10px">석 달, AP 열다섯 칸을 다 썼어요. 이제 그 사이에 있었던 일들이 이어져요.</div>' +
     '<div class="mreport-card"><div class="mreport-row"><span class="mrr-n">관장님 과제</span><span class="mrr-v ' + (goalRes.ok ? 'up' : 'down') + '">' + (goalRes.ok ? '달성 +6신뢰' : '미달 -2신뢰') + '</span></div>' +
     '<div class="mreport-row"><span class="mrr-n">연간 기록</span><span class="mrr-v">' + (S.wins || 0) + '승 ' + (S.losses || 0) + '패 ' + (S.koWins || 0) + 'KO</span></div>' +
     '<div class="mreport-row"><span class="mrr-n">로드맵</span><span class="mrr-v">' + ROAD[roadStage()].name + '</span></div></div>' +
@@ -10863,7 +10874,7 @@ function pickTrainingSheet() {
     ['people', '힐링 · 사람', '멘탈과 인연을 챙긴다'],
     ['cut', '감량', '계체를 맞춘다']
   ];
-  var html = '<div class="kicker-sm">AP ' + apLeft() + ' / 3</div><h3>이번 행동을 고르세요</h3>' +
+  var html = '<div class="kicker-sm">AP ' + apLeft() + ' / ' + AP_MAX + '</div><h3>이번 행동을 고르세요</h3>' +
     '<div class="note" style="margin:5px 0 9px">행동마다 1 AP(스파링·알바는 2 AP). 결과는 확률로 갈리고, 대성공은 1.6배로 자라요.</div>';
   groups.forEach(function (gp) {
     var ids = Object.keys(TRAININGS).filter(function (k) {
@@ -10899,7 +10910,7 @@ function autoSeason() {
   var guard = 0;
   while (guard++ < 3 && Math.floor(S.months / 3) === start && !S.ended) {
     var g2 = 0;
-    while (S.ap > 0 && g2++ < 5) {
+    while (S.ap > 0 && g2++ < 8) {
       var id = recommendedTraining();
       if (apCost(id) > S.ap) id = 'rest';
       if (S.money < (TRAININGS[id].cost || 0)) id = 'rest';
@@ -10913,7 +10924,7 @@ function autoSeason() {
 }
 function quickMonth(mode) {
   var guard = 0;
-  while (apLeft() > 0 && guard++ < 6) {
+  while (apLeft() > 0 && guard++ < 8) {
     var id = recommendedTraining();
     if (apCost(id) > apLeft()) id = 'rest';
     if (S.money < (TRAININGS[id].cost || 0)) id = 'rest';
@@ -10926,7 +10937,7 @@ function doActionSilent(tid) {
   var odds = actionOdds(tid), roll = rnd();
   var grade = roll < odds.big ? 'big' : (roll < odds.big + odds.succ ? 'succ' : 'fail');
   var gm = grade === 'big' ? 1.6 : (grade === 'succ' ? 1 : 0.35);
-  S.money += (t.earn || 0) - (t.cost || 0);
+  S.money += Math.round((t.earn || 0) * AP_BAL) - (t.cost || 0);
   var mul = trainMulFor(S) * trainTraitMul() * (0.72 + condOf() / 100 * 0.42) * gm;
   var dim = 1, rep = 0;
   (S.lastActions || []).slice(-2).forEach(function (x) { if (x === tid) rep++; });
@@ -10934,11 +10945,12 @@ function doActionSilent(tid) {
   var growF = S.age <= 15 ? 1.1 : (S.age <= 18 ? 1.03 : 1);
   STAT_KEYS.forEach(function (k) {
     if (!t.eff || !t.eff[k]) return;
-    var base = t.eff[k] * 0.6 * mul * dim * growF * (0.88 + rnd() * 0.24);
+    var base = t.eff[k] * 0.6 * AP_BAL * mul * dim * growF * (0.88 + rnd() * 0.24);
     base *= clamp(1 - (S.stats[k] || 0) / 100, 0.05, 1);
     S.stats[k] = clamp(S.stats[k] + base, 1, 99);
   });
   var fat = t.fat || 0;
+  if (fat > 0) fat = Math.round(fat * AP_BAL);
   if (hasTrait('iron') && fat > 0) fat = Math.round(fat * 0.85);
   S.fatigue = clamp(S.fatigue + fat, 0, 100);
   S.motiv = clamp(motivOf() + (t.mot || 0), 0, 100);
@@ -10947,7 +10959,7 @@ function doActionSilent(tid) {
   S.trainCount[tid] = (S.trainCount[tid] || 0) + 1;
   if (tid === 'spar') S.sparCount = (S.sparCount || 0) + 1;
   if (tid === 'road') S.roadworkRun = (S.roadworkRun || 0) + 1;
-  S.ap = clamp(apLeft() - apCost(tid), 0, 3);
+  S.ap = clamp(apLeft() - apCost(tid), 0, AP_MAX);
   S.plan.push(tid);
   S.lastActions.push(tid); if (S.lastActions.length > 4) S.lastActions.shift();
   updateStyle(true);
@@ -11003,8 +11015,8 @@ function adultIncome() {
 
 /* ---------------- 공통 조각 ---------------- */
 function apDots(n) {
-  var s = '<span class="apdots" aria-label="AP ' + n + ' / 3">';
-  for (var i = 0; i < 3; i++) s += '<i class="' + (i < n ? 'on' : '') + '"></i>';
+  var s = '<span class="apdots" aria-label="AP ' + n + ' / ' + AP_MAX + '">';
+  for (var i = 0; i < AP_MAX; i++) s += '<i class="' + (i < n ? 'on' : '') + '"></i>';
   return s + '</span>';
 }
 function traitBadgesHTML(max) {
@@ -11102,7 +11114,7 @@ function guideStepNow() {
   return ap > 0 ? 1 : 2;
 }
 function guideHelpLine(step) {
-  if (step === 2) return 'AP를 다 썼어요! 이제 <b>[다음 진행]</b>을 누르면 다음 달 · 대회로 넘어가요.';
+  if (step === 2) return 'AP를 다 썼어요! 마지막 행동을 마치면 이번 달이 저절로 마무리되고 다음 달 · 대회로 넘어가요.';
   return '이번 달에 <b>' + apLeft() + '번</b> 더 움직일 수 있어요. 먼저 <b>[훈련 · 일상]</b>을 눌러 할 일을 골라 보세요.';
 }
 function paintGuide() {
@@ -11110,15 +11122,14 @@ function paintGuide() {
   if (!step) return;
   var host = document.getElementById('h6act');
   if (!host) return;
-  var target = document.getElementById(step === 2 ? 'btnNext' : 'btnTrain');
-  var other = document.getElementById(step === 2 ? 'btnTrain' : 'btnNext');
+  /* v9.45 — [다음 진행] 버튼이 없어졌으니 두 단계 모두 [훈련 · 일상]을 짚는다 */
+  var target = document.getElementById('btnTrain');
   if (!target) return;
   target.classList.add('gd-pulse');
-  if (other) other.classList.add('gd-dim');
   var wrap = document.createElement('div');
   wrap.className = 'gd-flow';
   wrap.id = 'gdLayer';
-  wrap.innerHTML = '<div class="gd-bubble" id="gdBubble" style="--gdx:' + (step === 2 ? '68%' : '24%') + '">' +
+  wrap.innerHTML = '<div class="gd-bubble" id="gdBubble" style="--gdx:24%">' +
     '<span class="gk">STEP ' + step + ' / 2 · 처음 한 번만 보여줘요</span>' + guideHelpLine(step) +
     '<button class="gx" data-nosfx="1" onclick="UI.dismissGuide()" aria-label="가이드 닫기">' + icon('close') + '</button></div>';
   if (host.parentNode) host.parentNode.insertBefore(wrap, host.nextSibling); else host.appendChild(wrap);
@@ -11153,13 +11164,13 @@ function openAPInfo() {
     var t = TRAININGS[id];
     return '<div class="prow"><span class="pi">✓</span><span class="pt"><b>' + esc(t ? t.name : id) + '</b><span>' + esc(t ? (t.desc || '') : '') + '</span></span></div>';
   }).join('');
-  var html = '<div class="kicker-sm">이번 달 · ' + monthLabel(S.months) + '</div><h3>남은 행동 ' + ap + ' / 3</h3>' +
-    '<div class="note" style="margin:5px 0 9px">행동 하나에 1 AP가 들어요. 스파링 · 알바는 2 AP. 세 칸을 다 쓰면 달이 끝나고, 석 달(9칸)마다 시즌 대회가 열려요.</div>' +
+  var html = '<div class="kicker-sm">이번 달 · ' + monthLabel(S.months) + '</div><h3>남은 행동 ' + ap + ' / ' + AP_MAX + '</h3>' +
+    '<div class="note" style="margin:5px 0 9px">행동 하나에 1 AP가 들어요. 스파링 · 알바는 2 AP. 다섯 칸을 다 쓰면 달이 끝나고, 석 달(15칸)마다 시즌 대회가 열려요.</div>' +
     '<div class="pcard" style="background:#0f1826"><div class="pcard-h"><b>이번 달에 한 것</b><span>PLAN</span></div>' +
     (plan || '<div class="note">아직 없어요. 첫 행동을 골라 보세요.</div>') + '</div>' +
     (ap > 0
       ? '<button class="cta" style="margin-top:8px" onclick="UI.pickTraining()">행동 고르기</button>'
-      : '<button class="cta" style="margin-top:8px" onclick="UI.advance()">다음 진행 · 이번 달 마무리</button>') +
+      : '<button class="cta" style="margin-top:8px" onclick="UI.advance()">이번 달 마무리</button>') +
     '<button class="cta ghost" style="margin-top:8px" onclick="UI.closeSheet()">닫기</button>';
   showSheetDark(html);
 }
@@ -11215,7 +11226,7 @@ function renderHome() {
     '<div class="h6-tools">' +
     '<button class="h6-tool" onclick="UI.openMoney()" aria-label="가진 돈">' + icon('coin') +
     '<b' + (S.money < 0 ? ' class="neg"' : '') + '>' + won(Math.abs(S.money)).replace('원', '') + '</b></button>' +
-    '<button class="h6-tool ap" onclick="UI.openAPInfo()" aria-label="남은 AP ' + ap + ' / 3">' + apDots(ap) + '<b>AP</b></button>' +
+    '<button class="h6-tool ap" onclick="UI.openAPInfo()" aria-label="남은 AP ' + ap + ' / ' + AP_MAX + '">' + apDots(ap) + '<b>AP</b></button>' +
     '<button class="h6-tool news" onclick="UI.openNews()" aria-label="소식">' + icon('bell') + '<b class="nt">NEWS</b>' + (badge ? '<span class="nbadge">' + badge + '</span>' : '') + '</button>' +
     '</div></div>';
 
@@ -11259,12 +11270,10 @@ function renderHome() {
     '<span class="nx-m"><b' + (wt.over ? ' class="warn"' : '') + '>' + dLabel(ms.d) + '</b><i>·</i>' + esc(weighTxt) + '</span>' +
     icon('chev') + '</button>';
 
-  /* 큰 버튼 두 개 — 스크롤 없이 한 화면 */
+  /* 큰 버튼 하나 — [다음 진행] 없이도 다섯 칸을 다 쓰면 달이 저절로 마무리된다 */
   html += '<div class="h6-actions" id="h6act">' +
     '<button id="btnTrain" class="h6-act train' + (ap > 0 ? ' hot' : ' dim') + '" onclick="' + (ap > 0 ? 'UI.guideTrain()' : 'UI.openAPInfo()') + '">' +
-    '<b>훈련 · 휴식</b><span>' + (ap > 0 ? 'AP ' + ap + ' 남음' : 'AP 0 · 이번 달은 다 씀') + '</span></button>' +
-    '<button id="btnNext" class="h6-act next' + (ap === 0 ? ' hot' : '') + '" onclick="UI.advance()">' +
-    '<b>다음 진행' + icon('arrow') + '</b><span>' + (ap > 0 ? '남은 AP는 추천으로' : '이번 달 마무리') + '</span></button>' +
+    '<b>훈련 · 휴식</b><span>' + (ap > 0 ? 'AP ' + ap + ' 남음' : 'AP 0 · 이번 달 마무리') + '</span></button>' +
     '</div>';
 
   /* 몸 상태 — 얇은 세 줄 */
@@ -11287,7 +11296,7 @@ function renderHome() {
 function skipSeason() {
   if (apLeft() > 0) {
     var guard = 0, rested = 0, hp0 = hpOf();
-    while (apLeft() > 0 && guard++ < 4) {
+    while (apLeft() > 0 && guard++ < 8) {
       var id = recommendedTraining();
       /* v9.13 P0-4 — HP 50 미만이면 남은 AP는 훈련 대신 휴식으로 넘긴다 */
       if (hpOf() < 50) { rested++; id = 'rest'; }
@@ -11309,7 +11318,7 @@ function skipSeason() {
 }
 function quickFillRemaining() {
   var guard = 0, hp0 = hpOf(), rested = 0;
-  while (apLeft() > 0 && guard++ < 4) {
+  while (apLeft() > 0 && guard++ < 8) {
     var id = recommendedTraining();
     if (hpOf() < 50) { rested++; id = 'rest'; }
     if (apCost(id) > apLeft()) id = 'rest';
@@ -11752,7 +11761,9 @@ function pickGym2(id) {
   storageSet(LIVES_KEY, String(lives));
   S = newState(G2.create.name, G2.create.ans, id);
   S.plan = [];
-  S.ap = 3;
+  S.ap = AP_MAX;
+  /* v9.45 — 새 인생은 5칸 규칙으로 시작(옛 세이브 3→5 마이그레이션 대상 아님) */
+  S.v945 = { ap5: 2 };
   S.run = lives;
   S.look = G2.create.look || defaultLook();
   S.body = { height: G2.create.body.height, weight: G2.create.body.weight, cls: wclassIndex(G2.create.body.weight) };
@@ -13047,8 +13058,8 @@ UI.weighDone = weighDone;
 UI.reopenWeigh = function () { closeSheet(); setTimeout(function () { openWeighIn(); }, 420); };
 UI.help = function () {
   var html = '<div class="kicker-sm">HOW TO PLAY</div><h3>이 게임 하는 법</h3>' +
-    '<div class="pcard" style="background:#111417;margin-top:8px"><div class="pcard-h"><b>한 달 = AP 3칸</b><span>1</span></div>' +
-    '<div class="note">행동 하나에 1 AP(스파링·알바는 2 AP). AP를 다 쓰면 달이 끝나고, 석 달(AP 9칸)마다 시즌 대회가 열려요. 훈련은 확률이라 실패할 수 있고, 대성공은 1.6배로 자라요.</div></div>' +
+    '<div class="pcard" style="background:#111417;margin-top:8px"><div class="pcard-h"><b>한 달 = AP 5칸</b><span>1</span></div>' +
+    '<div class="note">행동 하나에 1 AP(스파링·알바는 2 AP). 다섯 칸을 다 쓰면 달이 저절로 끝나고, 석 달(AP 15칸)마다 시즌 대회가 열려요. 훈련은 확률이라 실패할 수 있고, 대성공은 1.6배로 자라요.</div></div>' +
     '<div class="pcard" style="background:#111417"><div class="pcard-h"><b>체중과 계체</b><span>2</span></div>' +
     '<div class="note">체급 한도를 넘으면 대회 전 계체에서 떨어져요. 감량 러닝·식단·사우나로 맞추거나, 한 체급 위로 올려 출전하거나, 기권해야 해요.</div></div>' +
     '<div class="pcard" style="background:#111417"><div class="pcard-h"><b>스타일과 특성</b><span>3</span></div>' +
@@ -13150,7 +13161,7 @@ function v7Money(n) {
 }
 function v7ApDots() {
   var ap = apLeft(), s = '<span class="v7-apd">';
-  for (var i = 0; i < 3; i++) s += '<i class="' + (i < ap ? 'on' : '') + '"></i>';
+  for (var i = 0; i < AP_MAX; i++) s += '<i class="' + (i < ap ? 'on' : '') + '"></i>';
   return s + '</span>';
 }
 function v7Gauge(cls, ic, label, v, warn) {
@@ -13169,7 +13180,7 @@ function v7Lines() {
   else if (S.fatigue > 62) out.push('몸이 무거워 보여. 오늘은 쉬는 게 좋겠어.');
   if (S.motiv < 45) out.push('요즘 표정이 안 좋아. ' + gymTitle() + '과 얘기해 봐.');
   if ((S.wins || 0) === 0) out.push('아직 아무도 널 몰라. 그게 기회야.');
-  out.push('한 달에 세 번. 그게 다야. 대신 매달.');
+  out.push('한 달에 다섯 번. 그게 다야. 대신 매달.');
   out.push('글러브 냄새, 이제 익숙해졌지?');
   out.push('링 위에선 아무도 안 봐 줘. 그래서 더 좋아.');
   out.push('오늘도 체육관 문은 열려 있어.');
@@ -13272,13 +13283,10 @@ function v7Lobby() {
       (point === 'next' ? '<span class="v7-coach-ar" style="left:75%"></span>' : '')) +
     '</div>';
   html += '<div class="v7-btns" id="h6act">' +
-    '<button id="btnTrain" class="v7-b ' + (ap > 0 ? 'hot' : 'dim') + (point === 'train' ? ' point' : '') + '" onclick="' +
+    '<button id="btnTrain" class="v7-b solo' + (ap > 0 ? ' hot' : ' dim') + (point === 'train' ? ' point' : '') + '" onclick="' +
       (ap > 0 ? 'UI.pickTraining()' : 'UI.openAPInfo()') + '">' +
       '<span class="bi">🏋️</span><span class="bt"><b>훈련 · 일상</b><span>' +
-      (ap > 0 ? 'AP ' + ap + ' 남음' : 'AP 0 · 이번 달 완료') + '</span></span></button>' +
-    '<button id="btnNext" class="v7-b fight ' + (ap === 0 ? 'hot' : '') + (point === 'next' ? ' point' : '') + '" onclick="UI.advance()">' +
-      '<span class="bi">🥊</span><span class="bt"><b>다음 진행</b><span>' +
-      (ap > 0 ? '남은 AP는 추천으로' : '이번 달 마무리') + '</span></span></button>' +
+      (ap > 0 ? 'AP ' + ap + ' 남음' : 'AP 0 · 이번 달 마무리') + '</span></span></button>' +
     '</div>';
   html += '<div class="v7-smalls">' +
     '<button class="v7-s" onclick="UI.go(\'player\')">' + icon('player') + '선수</button>' +
@@ -13430,7 +13438,7 @@ function v7TrainBody() {
   var rec = recommendedTraining();
   var h = '<div class="v7-train-top"><div class="tt-l">' +
     '<b>이번 달 · ' + monthLabel(S.months) + '</b>' +
-    '<span>AP ' + apLeft() + ' / 3 · 행동 1칸(스파링·알바 2칸) · 석 달마다 시즌 대회</span></div>' +
+    '<span>AP ' + apLeft() + ' / ' + AP_MAX + ' · 행동 1칸(스파링·알바 2칸) · 석 달마다 시즌 대회</span></div>' +
     '<button class="tt-r" onclick="UI.openAPInfo()">기록</button></div>';
   groups.forEach(function (gp) {
     var ids = Object.keys(TRAININGS).filter(function (k) {
@@ -13622,7 +13630,7 @@ function v7ResHTML(res) {
     '<div class="v7-res-line">' + esc((res.lines && res.lines[0]) || '') + '</div>' +
     (res.injury ? '<div class="v7-injury">부상 · ' + esc(res.injury) + ' · ' + S.injury + '개월 재활</div>' : '') +
     '<div class="v7-gains">' + rows + '</div>' +
-    '<button class="v7-cta" onclick="UI.afterAction()">다음 · AP ' + res.ap + ' / 3' + icon('arrow') + '</button>';
+    '<button class="v7-cta" onclick="UI.afterAction()">다음 · AP ' + res.ap + ' / ' + AP_MAX + icon('arrow') + '</button>';
 }
 function v7PlayAction(res) {
   v7CloseAct();
@@ -13896,7 +13904,7 @@ function missionRewardLine(d) {
 }
 function coachSay(MO) {
   var nm = S ? josa(S.name || '도윤', '아', '야') : '도윤아';
-  if (apLeft() <= 0) return { text: '이번 달 훈련은 다 끝났어! 이제 [다음 진행]을 눌러 다음 달로 넘어가자.', point: 'next', go: 'next' };
+  if (apLeft() <= 0) return { text: '이번 달 훈련은 다 끝났어! 이제 다음 달로 넘어가자.', point: '', go: 'train' };
   if (!MO) return { text: '미션은 다 끝났어. 이제 링 위에서 네가 만드는 거야.', point: '', go: 'mission' };
   if (MO.claimable) return { text: nm + ', \'' + MO.def.title + '\' 미션 해냈어! 왼쪽 [' + gymTitle() + ' · 미션] 배지를 눌러 보상을 받자.', point: '', go: 'mission' };
   return { text: nm + ', 지금 \'' + MO.def.title + '\' 미션이 걸려 있어! 아래 [훈련 · 일상]을 눌러봐.', point: 'train', go: 'train' };
@@ -14460,7 +14468,7 @@ function v7TrainBody() {
     '<div class="v8-trh"><div class="k">TRAINING · ' + monthLabel(S.months) + '</div>' +
     '<div class="t">' + S.age + '세 · ' + esc(seasonOf(S.months)) + ' 시즌</div>' +
     '<div class="s">행동 1칸(스파링·알바 2칸) · 석 달마다 시즌 대회</div></div>' +
-    '<button class="ap" onclick="UI.openAPInfo()"><b>' + apLeft() + '</b><i>/ 3 AP</i></button></div>';
+    '<button class="ap" onclick="UI.openAPInfo()"><b>' + apLeft() + '</b><i>/ ' + AP_MAX + ' AP</i></button></div>';
 
   h += '<div class="v8-tabs">';
   V8_GROUPS.forEach(function (g) {
@@ -15971,7 +15979,7 @@ showMonthReport = function () {
       ? '부상 ' + S.injury + '개월. 재활이 먼저예요.'
       : (wt.over ? '계체가 ' + weightGap() + 'kg 초과했어요. 감량 러닝이나 식단 조절로 맞춰 두세요.'
         : (L.net < 0 ? '이번 달은 ' + won(-L.net) + ' 적자예요. 알바나 다음 대회 상금으로 메워야 해요.'
-          : '다음 달 AP 3칸이 다시 찼어요.'))) + '</div>' +
+          : '다음 달 AP ' + AP_MAX + '칸이 다시 찼어요.'))) + '</div>' +
     (G2.queue.length ? '<div class="note" style="margin:0 2px 8px;color:#ffd873">이번 달, 체육관에 작은 일이 하나 있었다.</div>' : '') +
     '<button class="cta" onclick="UI.v93AfterMonth()">' + (G2.queue.length ? '이야기 계속' : '다음 달로') + icon('arrow') + '</button>';
   showSheetDark(html);
@@ -16463,7 +16471,7 @@ UI.v93Fight = function () {
   if (S.injury > 0) { toast('부상 ' + S.injury + '개월 · 재활이 먼저예요'); return; }
   if (S.monthly.fought === S.months) { toast('이번 달은 이미 링에 올랐어요'); return; }
   S.monthly.fought = S.months;
-  S.ap = clamp(apLeft() - 1, 0, 3);
+  S.ap = clamp(apLeft() - 1, 0, AP_MAX);
   save();
   G2.comp = { level: S.pro ? 4 : 3, stage: 1, maxStage: 1 };
   beginBout(null);
@@ -16474,7 +16482,7 @@ UI.v93Work = function () {
   if (apLeft() < 2) { toast('알바는 2 AP가 필요해요 · ' + apLeft() + '칸 남음'); return; }
   if (S.monthly.worked === S.months) { toast('이번 달 알바는 이미 뛰었어요'); return; }
   S.monthly.worked = S.months;
-  S.ap = clamp(apLeft() - 2, 0, 3);
+  S.ap = clamp(apLeft() - 2, 0, AP_MAX);
   S.money += 34000;
   S.fatigue = clamp((S.fatigue || 0) + 14, 0, 100);
   S.motiv = clamp(motivOf() - 3, 0, 100);
@@ -16492,7 +16500,7 @@ UI.v93Date = function () {
   if (apLeft() < 1) { toast('AP가 모자라요'); return; }
   if (S.money < 30000) { toast('데이트할 돈이 모자라요 · ' + won(30000)); return; }
   S.monthly.dated = S.months;
-  S.ap = clamp(apLeft() - 1, 0, 3);
+  S.ap = clamp(apLeft() - 1, 0, AP_MAX);
   save();
   date();
 };
@@ -21608,7 +21616,7 @@ img.v99-ph.v99-wait{filter:blur(3px) saturate(.9)}
     }
     var prog = MO ? ' (' + MO.cur + '/' + MO.target + ')' : '';
     if (ap <= 0) {
-      return { text: mon + ' 훈련은 다 끝났어! ' + (MO && MO.claimable ? '‘' + MO.def.title + '’ 보상부터 받고, ' : '') + '[다음 진행]으로 넘어가자. ' + season, point: 'next', go: (MO && MO.claimable) ? 'mission' : 'next' };
+      return { text: mon + ' 훈련은 다 끝났어! ' + (MO && MO.claimable ? '‘' + MO.def.title + '’ 보상부터 받고, ' : '') + '다음 달로 넘어가자. ' + season, point: '', go: (MO && MO.claimable) ? 'mission' : 'train' };
     }
     if (!MO) return { text: nm + ', 미션은 다 끝났어. ' + season + ' AP ' + ap + '칸 남았다.', point: 'train', go: 'train' };
     if (MO.claimable) return { text: nm + ', ‘' + MO.def.title + '’ 해냈어! [' + gymTitle() + ' · 미션] 배지에서 보상 받자. 이번 달 AP ' + ap + '칸 남았어.', point: '', go: 'mission' };
@@ -23241,7 +23249,7 @@ img.v99-ph.v99-wait{filter:blur(3px) saturate(.9)}
     S.money = (S.money || 0) + j.pay;
     S.fatigue = clamp((S.fatigue || 0) + (j.fat || 0), 0, 100);
     S.motiv = clamp(motivOf() + (j.mot || 0), 0, 100);
-    S.ap = clamp(apLeft() - cost, 0, 3);
+    S.ap = clamp(apLeft() - cost, 0, AP_MAX);
     if (!S.trainCount) S.trainCount = {};
     S.trainCount.parttime = (S.trainCount.parttime || 0) + 1;
     if (!S.v910) S.v910 = {};
@@ -23267,10 +23275,10 @@ img.v99-ph.v99-wait{filter:blur(3px) saturate(.9)}
       '<div class="mreport-row"><span class="mrr-n">피로</span><span class="mrr-v down">+' + (j.fat || 0) + '</span></div>' +
       '<div class="mreport-row"><span class="mrr-n">동기</span><span class="mrr-v ' + ((j.mot || 0) >= 0 ? 'up' : 'down') + '">' + ((j.mot || 0) > 0 ? '+' : '') + (j.mot || 0) + '</span></div>' +
       '<div class="mreport-row"><span class="mrr-n">가진 돈</span><span class="mrr-v">' + wonTxt(S.money) + '</span></div>' +
-      '<div class="mreport-row"><span class="mrr-n">AP</span><span class="mrr-v">' + S.ap + ' / 3</span></div>' +
+      '<div class="mreport-row"><span class="mrr-n">AP</span><span class="mrr-v">' + apLeft() + ' / ' + AP_MAX + '</span></div>' +
       '</div>' +
       (first && S.flags && S.flags.v910Self ? '<div class="note" style="margin:8px 2px 0;color:#ffe0a4">용돈 없이 시작한 첫 달. 이 돈으로 회비를 냈다.</div>' : '') +
-      '<button class="cta" style="margin-top:10px" onclick="UI.afterAction()">다음 · AP ' + S.ap + ' / 3' + icon('arrow') + '</button>';
+      '<button class="cta" style="margin-top:10px" onclick="UI.afterAction()">다음 · AP ' + S.ap + ' / ' + AP_MAX + icon('arrow') + '</button>';
     showSheetDark(html);
   };
   UI.v910Job = function (id) { D.doJob(id); };
@@ -23324,7 +23332,7 @@ img.v99-ph.v99-wait{filter:blur(3px) saturate(.9)}
       '<div class="v8-trh"><div class="k">PART TIME · ' + escH(D.countryName()) + '</div>' +
       '<div class="t">' + S.age + '세 · ' + (D.isSelf() ? '용돈 0원 자립' : '용돈 + 알바') + '</div>' +
       '<div class="s">' + escH(r.n) + ' · ' + open + '/' + js.length + '개 열림 · 1칸(짧은 일) / 2칸(한 나절)</div></div>' +
-      '<button class="ap" onclick="UI.openAPInfo()"><b>' + apLeft() + '</b><i>/ 3 AP</i></button></div>';
+      '<button class="ap" onclick="UI.openAPInfo()"><b>' + apLeft() + '</b><i>/ ' + AP_MAX + ' AP</i></button></div>';
     h += '<div class="v8-tabs">';
     V8_GROUPS.forEach(function (g) {
       h += '<button class="v8-tab ' + (g.id === 'job' ? 'on' : '') + '" onclick="UI.v8TrainTab(\'' + g.id + '\')">' +
@@ -24442,10 +24450,10 @@ body.v7[data-gym="steel"]{background-image:url(assets/gym-steel.jpg)}
       if (!job) for (var j = 0; j < js.length; j++) if (D.jobOpen(js[j])) { job = js[j]; break; }
       if (!job) return _v93Work.apply(this, arguments);
       openJobGame(job, function (res) {
-        var pay = Math.max(8000, Math.round(34000 * res.mul / 100) * 100);
-        var fat = 14 + res.fat;
+        var pay = Math.max(8000, Math.round(34000 * AP_BAL * res.mul / 100) * 100);
+        var fat = Math.round(14 * AP_BAL) + res.fat;
         S.monthly.worked = S.months;
-        S.ap = clamp(apLeft() - 2, 0, 3);
+        S.ap = clamp(apLeft() - 2, 0, AP_MAX);
         S.money += pay;
         S.fatigue = clamp((S.fatigue || 0) + fat, 0, 100);
         S.motiv = clamp(motivOf() - 3 + res.mot, 0, 100);
@@ -28812,7 +28820,7 @@ body.v7[data-gym="steel"]{background-image:url(assets/gym-steel.jpg)}
       S.money = num(S.money) + pay;
       S.fatigue = clamp(num(S.fatigue) + fat, 0, 100);
       S.motiv = clamp(motivOf() - 3, 0, 100);
-      S.ap = clamp(apLeft() - 2, 0, 3);
+      S.ap = clamp(apLeft() - 2, 0, AP_MAX);
       if (!S.monthly || typeof S.monthly !== 'object') S.monthly = { fought: -1, worked: -1, dated: -1 };
       S.monthly.worked = S.months;
       if (!S.trainCount) S.trainCount = {};
@@ -31443,7 +31451,7 @@ body.v7[data-gym="steel"]{background-image:url(assets/gym-steel.jpg)}
     M.ranked = { belt: b.id, kind: kind, rankBefore: rank, label: label };
     G2.comp = { level: b.level, stage: M.stage, maxStage: 1 };
     G2.view = 'match';
-    S.ap = cl((typeof window.apLeft === 'function' ? apLeft() : num(S.ap)) - 1, 0, 3);
+    S.ap = cl((typeof window.apLeft === 'function' ? apLeft() : num(S.ap)) - 1, 0, AP_MAX);
     d.last[b.id] = num(S.months);
     saveNow();
     sfx('door');
@@ -32864,7 +32872,7 @@ body.v7[data-gym="steel"]{background-image:url(assets/gym-steel.jpg)}
         (dis ? ' disabled' : ' onclick="' + onclick + '"') + '><span class="em">' + em + '</span><b>' + name + '</b><small>' + sub + '</small></button>';
     }
     function dis(k) { try { var t = TRAININGS[k]; return apLeft() < apCost(k) || (t && t.cost && S.money < t.cost) || (S.injury > 0 && !isHealing(k)); } catch (e) { return false; } }
-    var h = '<div class="v930-today" data-v930-today="1"><div class="v930-today-h"><b>오늘의 거점</b><span class="ap">AP <b>' + ap + '</b>/3</span></div><div class="v930-tiles">';
+    var h = '<div class="v930-today" data-v930-today="1"><div class="v930-today-h"><b>오늘의 거점</b><span class="ap">AP <b>' + ap + '</b>/' + AP_MAX + '</span></div><div class="v930-tiles">';
     h += tile('train', '🏋️', '훈련', '몸을 만든다', 'UI.pickTraining()', '');
     h += tile('spar', '🥊', '스파링', '실전 감각', 'UI.v7Run(\'spar\')', rec === 'spar' ? ' rec' : '', dis('spar'));
     h += tile('rest', '😴', '휴식', '피로 −34', 'UI.v7Run(\'rest\')', rec === 'rest' ? ' rec' : '', dis('rest'));
@@ -33461,25 +33469,21 @@ body.v7{overflow:hidden}
   box-shadow:0 8px 14px -10px rgba(220,110,70,.85); animation:v931gbtn 1.4s ease-in-out infinite}
 @keyframes v931gbtn{50%{filter:brightness(1.08)}}
 
-/* 무대 · 말풍선: 캐릭터 머리·얼굴을 가리지 않도록 무대 왼쪽 위 빈 하늘 영역에 띄운다.
-   무대는 HUD·거처 바·관장님·미션 칩 아래에서 시작하고, 말풍선은 캐릭터 박스 왼쪽 바깥에 머문다 */
-.v7-lobby[data-v930="1"] .v7-stage{flex:1 1 auto; min-height:0; padding-top:56px; overflow:visible; z-index:4}
+/* 무대 · 말풍선: 무대 위쪽에 말풍선 자리를 따로 둬 HUD 아래에 깔리지 않는다 */
+.v7-lobby[data-v930="1"] .v7-stage{flex:1 1 auto; min-height:0; padding-top:50px; overflow:visible; z-index:4}
 .v7-lobby[data-v930="1"] .v7-hero{height:100%; max-height:100%; margin-bottom:0; z-index:3}
 .v7-lobby[data-v930="1"] .v7-glow{left:50%; bottom:8px; width:min(88%,300px); height:74%;
   background:radial-gradient(46% 48% at 50% 64%, rgba(255,232,180,.62), rgba(255,196,120,.2) 54%, transparent 76%)}
 .v7-lobby[data-v930="1"] .v7-floor{bottom:6px; width:min(62%,200px); height:18px;
   background:radial-gradient(50% 50% at 50% 50%, rgba(70,40,15,.5), rgba(70,40,15,.14) 62%, transparent 78%)}
 .v7-lobby[data-v930="1"] .v7-bubble{
-  position:absolute; left:8px; right:auto; top:18px; bottom:auto; z-index:12;
-  width:max-content; max-width:100px; padding:7px 10px 8px; border-radius:14px 14px 14px 4px;
-  transform:translateY(6px) scale(.95); background:linear-gradient(180deg,#fffaf0,#f3e5cb);
-  border:1px solid rgba(178,138,68,.6); box-shadow:0 12px 24px -14px rgba(60,36,16,.75);
-  font-size:12px; line-height:1.45; word-break:keep-all; overflow-wrap:anywhere}
-.v7-lobby[data-v930="1"] .v7-bubble.on{opacity:1; transform:none}
+  position:absolute; left:50%; top:2px; bottom:auto; z-index:12;
+  width:max-content; max-width:calc(100% - 26px); padding:7px 12px 8px; border-radius:14px 14px 14px 5px;
+  transform:translate(-50%,6px) scale(.95); background:linear-gradient(180deg,#fffaf0,#f3e5cb);
+  border:1px solid rgba(178,138,68,.6); box-shadow:0 12px 24px -14px rgba(60,36,16,.75); font-size:12px}
+.v7-lobby[data-v930="1"] .v7-bubble.on{opacity:1; transform:translate(-50%,0) scale(1)}
 .v7-lobby[data-v930="1"] .v7-bubble b{color:#a67c32}
-.v7-lobby[data-v930="1"] .v7-bubble:after{display:block; left:auto; right:-5px; top:50%; bottom:auto;
-  width:10px; height:10px; margin:-5px 0 0; transform:rotate(45deg); background:#f3e5cb;
-  border-left:0; border-bottom:0; border-top:1px solid rgba(178,138,68,.6); border-right:1px solid rgba(178,138,68,.6)}
+.v7-lobby[data-v930="1"] .v7-bubble:after{display:block; left:50%; bottom:-6px; top:auto}
 
 /* 게이지 · 하단 독(세로) */
 .v7-lobby[data-v930="1"] .v7-gauges{flex:none; margin:2px 10px 4px; gap:4px}
@@ -36153,7 +36157,7 @@ body, .v7-lobby, .v7-scene, .sheet, .overlay, .arena, button, input, select, tex
         var mm = /^AP\s*(\d)\s*남음/.exec(trSub.textContent || '');
         if (mm) {
           var k = +mm[1], pips = '';
-          for (var i = 0; i < 3; i++) pips += '<i class="pip' + (i < k ? ' on' : '') + '"></i>';
+          for (var i = 0; i < AP_MAX; i++) pips += '<i class="pip' + (i < k ? ' on' : '') + '"></i>';
           trSub.innerHTML = 'AP ' + pips + ' 남음';
           trSub.setAttribute('data-v932l-pips', '1');
         }
@@ -40058,9 +40062,9 @@ body:has(.v938-birth), body:has(.v938-page){background:#1a0e07 !important}
      3. 첫 달 안내 — 세 군데를 차례로 비춘다. 화면 단추는 하나도 막지 않는다
      ====================================================================== */
   var STEPS = [
-    { hit: '#btnTrain', t: ['한 달에 세 번 움직일 수 있어요.', '[훈련 · 일상]에서 할 일을 골라 보세요.'] },
+    { hit: '#btnTrain', t: ['한 달에 다섯 번 움직일 수 있어요.', '[훈련 · 일상]에서 할 일을 골라 보세요.'] },
     { hit: '.v931-resbar', t: ['지금 사는 집이에요.', '집을 옮기면 회복과 훈련 효율이 달라져요.'] },
-    { hit: '#btnNext', also: '#v932task', t: ['위 카드에 이번 목표가 적혀 있어요.', '세 칸을 다 쓰면 [다음 진행]으로 한 달을 넘겨요.'] }
+    { hit: '#v932task', also: '#btnTrain', t: ['위 카드에 이번 목표가 적혀 있어요.', '다섯 칸을 다 쓰면 한 달이 저절로 마무리돼요.'] }
   ];
   function tutOn() { var d = window.S && !S.ended && S.v938; return !!(d && d.onboarded && !d.tutDone); }
   function lobbyClear() { return !!$('.v7-lobby') && !V7.stack.some(function (x) { return x.el.isConnected; }) && !OV.innerHTML; }
@@ -40312,7 +40316,7 @@ body:has(.v938-birth), body:has(.v938-page){background:#1a0e07 !important}
      5. 용어 풀이 — 작은 물음표만 가로챈다. 원래 단추는 그대로 눌린다
      ====================================================================== */
   var TIPS = V.TIPS = {
-    ap: 'AP — 한 달에 3칸, 행동 하나에 1칸',
+    ap: 'AP — 한 달에 5칸, 행동 하나에 1칸',
     ovr: 'OVR — 다섯 능력치를 합쳐 본 지금 실력',
     weigh: '계체 OK — 체중이 체급 안에 들어 있다',
     permit: '보호자 동의 — 도장이 있어야 대회에 나간다',
@@ -42916,6 +42920,113 @@ W.v9CornerPanel = corner944;
 })();
 </script>
 <!-- V944E -->
+
+<!-- V945S -->
+<style id="v945css">
+/* 원본: tools/v945.css */
+.v7-lobby[data-v932l="1"] .v7-btns{display:flex; height:64px}
+.v7-lobby[data-v932l="1"] #btnTrain.solo{flex:1 1 100%; width:100%}
+.v7-lobby[data-v932l="1"] .v7-k.ap{padding:0 4px; gap:2px}
+.v7-lobby[data-v932l="1"] .v7-apd{gap:1.2px}
+.v7-lobby[data-v932l="1"] .v7-apd i{width:5.5px; height:5.5px}
+.v7-lobby[data-v932l="1"] #btnTrain .bt span{gap:2.5px}
+</style>
+<script id="v945js">
+/* v9.45 원본: tools/v945.js — 고친 뒤 python3 tools/v945-embed.py */
+(function () {
+'use strict';
+var W = window;
+if (W.__v945) return;
+W.__v945 = true;
+var V = W.V945 = W.V945 || { ver: '9.45.0' };
+function apNow() { try { return apLeft(); } catch (e) { return 0; } }
+function ovHas() { try { return !!(W.OV && OV.innerHTML); } catch (e) { return false; } }
+try {
+if (W.V910 && V910.routes) {
+Object.keys(V910.routes).forEach(function (k) {
+(V910.routes[k].jobs || []).forEach(function (j) {
+if (j.__v945) return;
+j.__v945 = 1;
+j.pay = Math.round(j.pay * AP_BAL / 100) * 100;
+if (j.fat) j.fat = Math.max(1, Math.round(j.fat * AP_BAL));
+});
+});
+}
+} catch (e) { }
+var busy = false;
+function canEnd() {
+if (busy || !W.S || S.ended) return false;
+if (apNow() > 0) return false;
+if (W.G2 && G2.view !== 'game') return false;
+if (ovHas()) return false;
+if (document.querySelector('.v7-act')) return false;
+if (W.V96 && V96.live) return false;
+if (document.querySelector('.arena')) return false;
+try { if (W.V933 && V933.games) { var g = V933.games(); if (g.rh || g.tr) return false; } } catch (e) { }
+if (W.G2 && G2.queue && G2.queue.length) return false;
+var top = (W.V7 && V7.stack && V7.stack.length) ? V7.stack[V7.stack.length - 1].kind : '';
+if (top && top !== 'train' && top !== 'map') return false;
+if (!top && !document.querySelector('.v7-lobby')) return false;
+return true;
+}
+function endMonthIfDone() {
+if (!canEnd()) return false;
+busy = true;
+try {
+try { closeSheet(); } catch (e) { }
+try { v7CloseAct(); } catch (e) { }
+try { v7CloseAllScenes(); } catch (e) { }
+try { renderHome(); } catch (e) { }
+if (typeof advanceMonth === 'function') advanceMonth(); else endMonth();
+} finally { busy = false; }
+return true;
+}
+V.canEnd = canEnd;
+V.endMonthIfDone = endMonthIfDone;
+function later(ms) { setTimeout(function () { try { endMonthIfDone(); } catch (e) { } }, ms == null ? 60 : ms); }
+V.later = later;
+var _after = W.afterAction;
+if (typeof _after === 'function' && !_after.__v945) {
+var after945 = function () {
+try { closeSheet(); } catch (e) { }
+return _after.apply(this, arguments);
+};
+after945.__v945 = true;
+W.afterAction = after945;
+if (W.UI && UI.afterAction) UI.afterAction = after945;
+}
+try {
+if (W.V933 && typeof V933.closeResult === 'function' && !V933.closeResult.__v945) {
+var _close = V933.closeResult;
+var close945 = function () { var r = _close.apply(this, arguments); later(30); return r; };
+close945.__v945 = true;
+V933.closeResult = close945;
+}
+} catch (e) { }
+var _rh = W.renderHome;
+if (typeof _rh === 'function' && !_rh.__v945) {
+var rh945 = function () {
+try {
+if (apNow() <= 0 && ovHas() && document.querySelector('.overlay .v914mg')) closeSheet();
+} catch (e) { }
+var r = _rh.apply(this, arguments);
+if (apNow() <= 0) later(60);
+return r;
+};
+rh945.__v945 = true;
+W.renderHome = rh945;
+if (W.UI) UI.renderHome = rh945;
+}
+var _rbt = W.renderByTab;
+if (typeof _rbt === 'function' && !_rbt.__v945) {
+var rbt945 = function () { var r = _rbt.apply(this, arguments); if (apNow() <= 0) later(60); return r; };
+rbt945.__v945 = true;
+W.renderByTab = rbt945;
+if (W.UI) UI.renderByTab = rbt945;
+}
+})();
+</script>
+<!-- V945E -->
 
 </body>
 </html>

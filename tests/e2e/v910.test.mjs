@@ -140,10 +140,10 @@ test('한국: 알바 탭에서 13세부터 일할 수 있고, 첫 알바로 돈�
       sheet: (document.querySelector('.overlay .sheet') || {}).innerText || '',
       tl: (S.v97.tl || []).filter(e => e.k === 'job').map(e => e.t)
     }));
-    assert.equal(after.money, before.money + 22000, '일당 +22,000원');
+    assert.equal(after.money, before.money + 15400, '일당 +15,400원 (v9.45: 22,000 × 0.70)');
     assert.equal(after.ap, before.ap - 1, '1 AP 사용');
     assert.equal(after.jobs, 1);
-    assert.match(after.sheet, /\+22,000원/);
+    assert.match(after.sheet, /\+15,400원/);
     assert.ok(after.tl.some(t => t.indexOf('첫 알바') === 0), '연표에 첫 알바: ' + after.tl.join(','));
     // AP가 2칸 미만이면 2 AP짜리 일은 막힌다 (1 AP짜리는 된다)
     const blocked = await p.evaluate(() => { S.ap = 1; save(); const m = S.money; UI.v910Job('kr_conv'); return { money: S.money, same: S.money === m, ap: S.ap }; });

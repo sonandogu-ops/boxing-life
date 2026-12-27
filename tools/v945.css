@@ -1,0 +1,7 @@
+/* v9.45 — 로비 단일 버튼 · 한 달 AP 5칸 점 */
+.v7-lobby[data-v932l="1"] .v7-btns{display:flex; height:64px}
+.v7-lobby[data-v932l="1"] #btnTrain.solo{flex:1 1 100%; width:100%}
+.v7-lobby[data-v932l="1"] .v7-k.ap{padding:0 4px; gap:2px}
+.v7-lobby[data-v932l="1"] .v7-apd{gap:1.2px}
+.v7-lobby[data-v932l="1"] .v7-apd i{width:5.5px; height:5.5px}
+.v7-lobby[data-v932l="1"] #btnTrain .bt span{gap:2.5px}
