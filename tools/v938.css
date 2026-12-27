@@ -89,10 +89,16 @@ body:has(.v938-birth), body:has(.v938-page){background:#1a0e07 !important}
 .v938-ov .v938-cut{width:100%; max-width:430px; max-height:calc(100dvh - 24px); overflow-y:auto; margin:0; padding:0 0 14px !important; border-radius:18px !important; border:1px solid #c9964a !important; background:repeating-linear-gradient(90deg,rgba(255,210,150,.04) 0 1px,transparent 1px 10px), linear-gradient(180deg,#4a2d18,#24140a) !important; color:#fff4e0}
 .v938-cut:before, .v938-cut:after{display:none !important}
 .v938-cut .hd{display:flex; align-items:baseline; gap:9px; padding:13px 16px 11px} .v938-cut .hd small{font-family:var(--num); font-size:13px; color:#ffc862} .v938-cut .hd b{font-family:var(--display); font-weight:400; font-size:20px}
-.v938-cut .st{position:relative; height:206px; overflow:hidden; background:#140c07 50% 60% / cover no-repeat; border-block:1px solid #a97c49; display:flex; align-items:flex-end; justify-content:center}
-.v938-cut .st .full{width:100%; height:100%; object-fit:cover; object-position:50% 22%}
-.v938-cut .st.two{align-items:center; gap:12px} .v938-cut .st.two img{width:41%; max-height:172px; object-fit:cover; border-radius:14px; border:2px solid #c9964a; box-shadow:0 8px 16px -6px #000}
-.v938-cut .st.one img{height:198px; width:auto; object-fit:contain; filter:drop-shadow(0 6px 12px rgba(0,0,0,.6))}
+/* 컷신 그림 틀: 원본 비율을 지키고(contain) 남는 자리는 같은 그림의 어두운 블러로 메운다 — 인물·장면이 위아래로 잘리지 않는다 */
+.v938-cut .st{position:relative; height:clamp(220px, 34dvh, 300px); overflow:hidden; background:#140c07; border-block:1px solid #a97c49; display:flex; align-items:center; justify-content:center}
+.v938-cut .st .bg, .v938-cut .st .sc{position:absolute; pointer-events:none}
+.v938-cut .st .bg{inset:-28px; background:50% 35% / cover no-repeat; filter:blur(18px) brightness(.5) saturate(1.05)}
+.v938-cut .st .bg:after{content:""; position:absolute; inset:0; background:linear-gradient(180deg,rgba(20,12,7,.3),rgba(20,12,7,.04) 32%,rgba(20,12,7,.08) 62%,rgba(20,12,7,.55))}
+.v938-cut .st .sc{inset:0; background:50% 50% / contain no-repeat}
+.v938-cut .st.one .sc{-webkit-mask-image:linear-gradient(180deg,transparent,#000 16%,#000 84%,transparent); mask-image:linear-gradient(180deg,transparent,#000 16%,#000 84%,transparent)}
+.v938-cut .st .full{position:relative; z-index:1; width:100%; height:100%; object-fit:contain; object-position:50% 50%; filter:drop-shadow(0 8px 16px rgba(0,0,0,.55))}
+.v938-cut .st.two{gap:12px} .v938-cut .st.two img{position:relative; z-index:1; height:172px; width:auto; max-width:48%; object-fit:contain; border-radius:14px; border:2px solid #c9964a; box-shadow:0 8px 16px -6px #000}
+.v938-cut .st.one img{position:relative; z-index:1; height:calc(100% - 20px); width:auto; object-fit:contain; filter:drop-shadow(0 6px 12px rgba(0,0,0,.6))}
 .v938-cut .ls{display:grid; gap:9px; padding:13px 16px 0}
 .v938-cut .ls p{margin:0; font-size:15px; line-height:1.55; word-break:keep-all; animation:v938in .35s both} .v938-cut .ls p:nth-child(2){animation-delay:.16s} .v938-cut .ls p:nth-child(3){animation-delay:.32s}
 @keyframes v938in{from{opacity:0; transform:translateY(6px)}}

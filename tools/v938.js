@@ -409,10 +409,15 @@
 
   var live = null;
   function who(w) { return w === 'c' ? coachNm() : w === 'm' ? '엄마' : w === 'd' ? '아빠' : w === 'r' ? '서도현' : w === 'me' ? S.name : ''; }
-  function stageHTML(c) {
-    if (c.cast === 'md') return '<div class="st two" style="background-image:url(' + dining() + ')"><img src="' + parent('mom') + '" alt="엄마"><img src="' + parent('dad') + '" alt="아빠"></div>';
-    if (c.cast === 'r') return '<div class="st one" style="background-image:url(assets/stage.jpg)"><img src="assets/rival-a.png" alt="서도현"></div>';
-    return '<div class="st"><img class="full" src="' + gymCoachImg(S.gym) + '" alt="' + esc(coachNm()) + '"></div>';
+  function stageHTML(c) {              /* 그림 틀: 같은 그림의 블러 배경(.bg) 위에 원본 비율 그대로(contain) — 위아래 잘림 없음 */
+    var bg = c.cast === 'md' ? dining() : c.cast === 'r' ? 'assets/stage.jpg' : gymCoachImg(S.gym);
+    var cls = 'st' + (c.cast === 'md' ? ' two' : c.cast === 'r' ? ' one' : '');
+    var scene = c.cast === 'md' || c.cast === 'r' ? '<div class="sc" style="background-image:url(' + bg + ')" aria-hidden="true"></div>' : '';
+    var body = c.cast === 'md'
+      ? '<img src="' + parent('mom') + '" alt="엄마"><img src="' + parent('dad') + '" alt="아빠">'
+      : c.cast === 'r' ? '<img src="assets/rival-a.png" alt="서도현">'
+      : '<img class="full" src="' + bg + '" alt="' + esc(coachNm()) + '">';
+    return '<div class="' + cls + '"><div class="bg" style="background-image:url(' + bg + ')" aria-hidden="true"></div>' + scene + body + '</div>';
   }
   function lineHTML(l) { return '<p class="' + (l[0] === 'me' ? 'me' : l[0] ? 'sp' : 'na') + '">' + (l[0] ? '<b>' + esc(who(l[0])) + '</b>' : '') + '<span>' + esc(l[1]) + '</span></p>'; }
   function cutHTML(id, body) {
