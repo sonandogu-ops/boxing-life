@@ -4533,15 +4533,15 @@ var GYMS = {
 /* v9.13 — 체육관별 배경. 로비·오프닝·훈련 장면이 '고른 체육관' 것을 쓴다.
    out = 바깥(로비·오프닝), in = 안(훈련·이야기 연출). 없는 체육관은 대성 그림으로 떨어진다. */
 var GYM_ART = {
-  daeseong: { out: 'assets/bg-gym.jpg', in: 'assets/gym-interior.jpg', coach: 'assets/coach-npc.jpg' },
-  rise: { out: 'assets/gym-rise.jpg', in: 'assets/gym-rise-in.jpg', coach: 'assets/coach-rise.jpg' },
-  school: { out: 'assets/gym-school.jpg', in: 'assets/gym-school.jpg', coach: 'assets/coach-school.jpg' },
-  steel: { out: 'assets/gym-steel.jpg', in: 'assets/gym-steel-in.jpg', coach: 'assets/coach-steel.jpg' }
+  daeseong: { out: 'assets/bg-gym.jpg', in: 'assets/gym-interior.jpg', coach: 'assets/coach-npc.webp' },
+  rise: { out: 'assets/gym-rise.jpg', in: 'assets/gym-rise-in.jpg', coach: 'assets/coach-rise.webp' },
+  school: { out: 'assets/gym-school.jpg', in: 'assets/gym-school.jpg', coach: 'assets/coach-school.webp' },
+  steel: { out: 'assets/gym-steel.jpg', in: 'assets/gym-steel-in.jpg', coach: 'assets/coach-steel.webp' }
 };
 function gymArt(id) { return GYM_ART[id] || GYM_ART.daeseong; }
 function gymBG(id) { return gymArt(id).out; }
 function gymScene(id) { return gymArt(id).in; }
-function gymCoachImg(id) { return gymArt(id).coach || 'assets/coach-npc.jpg'; }
+function gymCoachImg(id) { return gymArt(id).coach || 'assets/coach-npc.webp'; }
 /* 지금 체육관의 호칭(관장님·코치님·감독님) */
 function gymTitle(id) {
   var g = GYMS[id || (typeof S !== 'undefined' && S ? S.gym : '')] || GYMS.daeseong;
@@ -39807,8 +39807,19 @@ body:has(.v938-birth), body:has(.v938-page){background:#1a0e07 !important}
 .v938-cut .ls{display:grid; gap:9px; padding:13px 16px 0}
 .v938-cut .ls p{margin:0; font-size:15px; line-height:1.55; word-break:keep-all; animation:v938in .35s both} .v938-cut .ls p:nth-child(2){animation-delay:.16s} .v938-cut .ls p:nth-child(3){animation-delay:.32s}
 @keyframes v938in{from{opacity:0; transform:translateY(6px)}}
-.v938-cut .ls b{display:block; font-size:12px; font-weight:700; color:#ffc862} .v938-cut .ls .na{color:#d8c6ab}
+.v938-cut .ls > p > b{display:block; font-size:12px; font-weight:700; color:#ffc862} .v938-cut .ls .na{color:#d8c6ab}
 .v938-cut .ls .me span{font-family:var(--voice); color:#ffe9c8} .v938-cut .ls .ch span{color:#fff}
+.v938-cut{cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent}
+/* v9.46b — 한 턴씩 탭으로 넘기는 대화 · '탭하여 계속' 안내 · 다시 보기 끝 버튼 */
+.v938-tap{display:flex; align-items:center; justify-content:center; gap:4px; padding:10px 0 2px; font-family:var(--num); font-weight:700; font-size:11px; letter-spacing:.06em; color:#ffc862; animation:v938blink 1.3s ease-in-out infinite}
+.v938-tap i{font-style:normal; display:inline-block; animation:v938nudge .9s ease-in-out infinite}
+@keyframes v938blink{50%{opacity:.4}}
+@keyframes v938nudge{50%{transform:translateX(3px)}}
+.v938-cut .ls .op{padding:2px 0 0}
+.v938-cut .ls .chips{padding:4px 0 0}
+.v938-cut .ls .v938-end, .v938-cut .v938-end{padding:0}
+.v938-cut .v938-end .v933-btn{width:calc(100% - 28px); margin:15px 14px 0}
+.v938-cut .ls .v933-btn{width:100%; margin:6px 0 0}
 .v938-cut .op{display:grid; gap:7px; padding:14px 14px 0}
 .v938-cut .op button{min-height:54px; padding:8px 14px; text-align:left; border-radius:12px; border:1px solid #c9964a; background:linear-gradient(170deg,#fff8ea,#f5e6c9); color:#3f3125}
 .v938-cut .op button:active{transform:scale(.985)} .v938-cut .op b{display:block; font-weight:700; font-size:15px} .v938-cut .op span{font-size:12.5px; color:#6b4a2a}
@@ -39835,7 +39846,7 @@ body:has(.v938-birth), body:has(.v938-page){background:#1a0e07 !important}
 .v933-ps.v938-gold .em{color:#3d2004; background:linear-gradient(180deg,#ffe9ae,#e0a030) !important; border-radius:50%} .v933-ps.v938-gold b{color:#ffe7a8 !important} .v933-ps.v938-gold small{color:#fff0d8 !important}
 .v933-ps.v938-unk b{letter-spacing:.1em}
 
-@media (prefers-reduced-motion:reduce){ .v938-tut .hole, .v938-cut .ls p, .v938-hid .fl, .v938-hid .cd{animation:none} .v938-hid .fl{opacity:0} }
+@media (prefers-reduced-motion:reduce){ .v938-tut .hole, .v938-cut .ls p, .v938-hid .fl, .v938-hid .cd, .v938-tap, .v938-tap i{animation:none} .v938-hid .fl{opacity:0} }
 .v938-page .prog i.on{background:#ffc862 !important}
 .v7-me, .v7-k.ap{position:relative; overflow:visible}
 .v7-me > .v938-q{position:absolute; right:0; top:4px; margin:0} .v7-k.ap > .v938-q{position:absolute; right:-3px; top:-6px; margin:0; box-shadow:0 0 0 1.5px #fff0d8 !important}
@@ -40162,57 +40173,154 @@ body:has(.v938-birth), body:has(.v938-page){background:#1a0e07 !important}
     grantCard('parent-yes');
   }
   /* w: 말하는 사람(c 관장 · m 엄마 · d 아빠 · r 서도현 · 나 · '' 지문). tag: fire 투지 · city 감각 */
+  /* w: 말하는 사람(c 관장 · m 엄마 · d 아빠 · r 서도현 · me 나 · '' 지문)
+     act: 한 턴씩 탭으로 넘기는 대사 · 'pick' 자리에서 선택지 3개
+     opts[i].re: 그 선택에만 맞는 반응 턴(3~5개) · out: 선택 뒤 공통 마무리 턴
+     tag: fire 투지 · city 감각 — v9.46b 에서도 그대로 (히든 특성 조건 유지) */
   var CUTS = V.CUTS = {
     interview: { ch: 0, title: '첫 면담', cast: 'c',
-      lines: function () { return [['c', '이름이 ' + S.name + '이라고. 손 좀 펴 봐라.'], ['c', '굳은살 하나 없네. ' + V.call() + ', 여긴 왜 왔냐.'], ['me', mine({ inf: '맞는 건 무섭다. 그래도 물러서는 게 더 싫다.', out: '맞지 않고도 이기는 사람을 봤다. 나도 그렇게 하고 싶다.', all: '뭘 잘하는지 아직 모르겠다. 여기서 찾아보고 싶다.' })]]; },
+      act: [
+        ['c', '왔나. 문 닫고 들어와.'],
+        ['c', function () { return '네가 ' + S.name + '?'; }],
+        ['me', '네.'],
+        ['c', '손 좀 펴 봐라.'],
+        ['', '손바닥을 내밀었다. 굳은살은 하나도 없었다.'],
+        ['c', function () { return '굳은살 하나 없네. ' + V.call() + ', 여긴 왜 왔나.'; }],
+        'pick'],
       opts: [
-        { t: '당당하게 말하기', s: '“강해지고 싶어서요.”', tag: 'fire', eff: function () { mot(5); addTrust(1); }, re: ['c', '목소리는 됐다. 내일 여섯 시, 늦으면 문 잠근다.'] },
-        { t: '한 달 계획 보여 주기', s: '“훈련이랑 공부, 시간표를 짜 왔어요.”', tag: 'city', eff: function () { addTrust(2); addStat('tec', .5); }, re: ['c', '계획은 좋다. 그대로 사흘만 해 봐라, 그다음에 얘기하자.'] },
-        { t: '말없이 글러브 보기', s: '벽에 걸린 낡은 글러브에 눈이 간다', eff: function () { mot(3); }, re: ['c', '그게 마음에 드냐. 주인 떠난 지 오래됐다, 껴 봐라.'] }] },
+        { t: '당당하게 말하기', s: '“강해지고 싶어서요.”', tag: 'fire', eff: function () { mot(5); addTrust(1); },
+          re: [['me', '강해지고 싶어서요.'], ['c', '목소리는 됐다.'], ['c', '내일 여섯 시다. 늦으면 문 잠근다.'], ['me', '…네. 여섯 시요.']] },
+        { t: '한 달 계획 보여 주기', s: '“훈련이랑 공부, 시간표를 짜 왔어요.”', tag: 'city', eff: function () { addTrust(2); addStat('tec', .5); },
+          re: [['me', '훈련이랑 공부, 시간표를 짜 왔어요.'], ['', '가방에서 공책을 꺼내 펼쳤다. 한 달이 빽빽하게 적혀 있었다.'], ['c', '계획은 좋다.'], ['c', '그대로 사흘만 해 봐라. 그다음에 얘기하자.'], ['me', '사흘이요? …네, 해 볼게요.']] },
+        { t: '말없이 글러브 보기', s: '벽에 걸린 낡은 글러브에 눈이 간다', eff: function () { mot(3); },
+          re: [['', '대답 대신 벽 쪽으로 눈이 갔다. 낡은 글러브 한 켤레가 걸려 있었다.'], ['c', '그게 마음에 드나.'], ['me', '…저거, 주인은 없어요?'], ['c', '없다. 주인 떠난 지 오래됐다.'], ['c', '껴 봐라.']] }],
+      out: [['me', function () { return mine({ inf: '맞는 건 무섭다. 그래도 물러서는 게 더 싫다.', out: '맞지 않고도 이기는 사람을 봤다. 나도 그렇게 하고 싶다.', all: '뭘 잘하는지 아직 모르겠다. 여기서 찾아보고 싶다.' }); }]] },
     glove: { ch: 0, title: '첫 글러브', cast: 'c',
-      lines: function () { return [['c', '한 달 버텼네. 이거 가져가라.'], ['', '테이프를 두 번 감은 빨간 글러브였다. 안쪽에 땀 냄새가 배어 있었다.'], ['c', '새것 아니다. 대신 이제 네 거다.']]; },
+      act: [
+        ['c', '가기 전에, 이거 가져가라.'],
+        ['', '테이프를 두 번 감은 빨간 글러브였다. 안쪽에 오래된 땀 냄새가 났다.'],
+        ['me', '…이거, 저 주시는 거예요?'],
+        ['c', '새것 아니다. 대신 이제 네 거다.'],
+        ['me', '고맙습니다. 아껴 쓸게요.'],
+        ['c', '고맙다는 말은 됐다. 아껴 써라.'],
+        ['c', '집에 가서 뭐부터 할 건데?'],
+        'pick'],
       opts: [
-        { t: '몰래 줄넘기하기', s: '식구들이 잠든 뒤 골목으로 나간다', tag: 'fire', eff: function () { addStat('sta', .8); fat(3); }, re: ['me', '골목 가로등 밑에서 이백 개. 숨이 차는데 웃음이 났다.'] },
-        { t: '거울 앞에서 박자 세기', s: '음악을 틀고 발부터 맞춘다', tag: 'city', eff: function () { addStat('spd', .8); }, re: ['me', '하나, 둘, 하나 둘. 박자를 놓치면 손도 늦었다.'] },
-        { t: '글러브 말려 두기', s: '신문지를 말아 넣고 창가에 둔다', eff: function () { addTrust(2); mot(2); }, re: ['c', '장비 챙길 줄 아네. 그런 놈이 오래 하더라.'] }] },
+        { t: '몰래 줄넘기하기', s: '“식구들 자면, 골목 나가서 줄넘기할 거예요.”', tag: 'fire', eff: function () { addStat('sta', .8); fat(3); },
+          re: [['me', '식구들 자면, 골목 나가서 줄넘기할 거예요.'], ['c', '걸리면 혼나는 거다. 안 걸리게 해라.'], ['', '그날 밤, 가로등 밑에서 줄넘기를 이백 개 했다. 숨이 차는데 웃음이 났다.']] },
+        { t: '거울 앞에서 박자 세기', s: '“집에서 음악 틀고, 거울 보면서 발부터 맞춰 볼 거예요.”', tag: 'city', eff: function () { addStat('spd', .8); },
+          re: [['me', '집에서 음악 틀고, 거울 보면서 발부터 맞춰 볼 거예요.'], ['c', '거울은 거짓말을 안 한다. 발이 늦으면 다 보인다.'], ['', '방 거울 앞에서 하나, 둘. 박자를 놓치면 손도 같이 늦었다.']] },
+        { t: '글러브 말려 두기', s: '“신문지 말아 넣고, 창가에 말려 둘 거예요.”', eff: function () { addTrust(2); mot(2); },
+          re: [['me', '신문지 말아 넣고, 창가에 말려 둘 거예요.'], ['c', '장비 챙길 줄 아네. 그런 놈이 오래 하더라.'], ['', '집에 와서 신문지를 돌돌 말았다. 땀 냄새가 조금 옅어졌다.']] }] },
     permit: { ch: 1, title: '식탁 위의 동의서', cast: 'md',
-      lines: function () { return [['m', V.call() + ', 얼굴이 그게 뭐니. 또 맞은 거야?'], ['d', '대회라니. 다치면 병원비는 누가 내고, 학교는 어쩌려고.'], ['me', mine({ inf: '돌려 말하는 건 내 방식이 아니다. 동의서를 식탁에 올렸다.', out: '서두르면 진다. 한 발 물러서서 말을 골랐다.', all: '어떻게 말해야 할지 몰라서, 연습한 말을 처음부터 다시 외웠다.' })]]; },
+      act: [
+        ['', '저녁 식탁. 가방 안의 접힌 종이가 자꾸 신경 쓰였다.'],
+        ['m', function () { return V.call() + ', 얼굴이 왜 그래? 또 맞고 온 거야?'; }],
+        ['me', '…스파링이야. 괜찮아.'],
+        ['d', '요즘 매일 체육관 가더니, 이제 대회까지 나간다고?'],
+        ['d', '다치면 병원비는 누가 내고, 학교는 어쩌려고.'],
+        ['', '대답 대신 가방에서 종이를 꺼내 식탁에 올렸다.'],
+        ['m', '이게 뭐니. …보호자 동의서?'],
+        ['me', function () { return mine({ inf: '돌려 말하는 건 내 방식이 아니다.', out: '서두르면 진다. 한 발 물러서서 말을 골랐다.', all: '어떻게 말해야 할지 몰라서, 연습한 말을 처음부터 다시 외웠다.' }); }],
+        ['', '두 사람이 내 대답을 기다렸다.'],
+        'pick'],
       opts: [
-        { t: '당당하게 말하기', s: '“나가고 싶어요. 도망치지 않을게요.”', tag: 'fire', eff: function () { permit(); mot(6); }, re: ['d', '…도장은 찍는다. 대신 다치면 그날로 끝이다.'] },
-        { t: '성적 약속하기', s: '“성적 안 떨어뜨릴게요. 적어 둘게요.”', tag: 'city', eff: function () { permit(); addTrust(3); S.money = num(S.money) + 10000; }, re: ['m', '약속한 거다. 마우스피스는 제대로 된 걸로 사.'] },
-        { t: '몰래 준비하기', s: '동의서를 다시 가방에 넣는다', tag: 'fire', eff: function () { S.lied = true; addStat('sta', 1); fat(4); }, re: ['me', '오늘은 말하지 못했다. 가방 속 종이가 자꾸 바스락거렸다.'] }] },
+        { t: '당당하게 말하기', s: '“나가고 싶어요. 도망치지 않을게요.”', tag: 'fire', eff: function () { permit(); mot(6); },
+          re: [['me', '나가고 싶어요. 도망치지 않을게요.'], ['d', '…도장은 찍는다.'], ['d', '대신 다치면 그날로 끝이다.'], ['', '아빠가 도장을 꺼내 동의서에 꾹 눌렀다.']] },
+        { t: '성적 약속하기', s: '“성적 안 떨어뜨릴게요. 적어 둘게요.”', tag: 'city', eff: function () { permit(); addTrust(3); S.money = num(S.money) + 10000; },
+          re: [['me', '성적 안 떨어뜨릴게요. 여기 적어 둘게요.'], ['m', '약속한 거다.'], ['m', '마우스피스는 제대로 된 걸로 사.'], ['', '엄마가 도장을 찍고, 지갑에서 만 원을 쥐여 주셨다.']] },
+        { t: '몰래 준비하기', s: '“아무것도 아니야. 그냥 학원 숙제야.”', tag: 'fire', eff: function () { S.lied = true; addStat('sta', 1); fat(4); },
+          re: [['', '동의서를 다시 가방에 넣었다.'], ['me', '…아무것도 아니야. 학원 숙제야.'], ['d', '밥이나 먹어라.'], ['', '오늘은 말하지 못했다. 가방 속 종이가 자꾸 바스락거렸다.']] }] },
     stamp: { ch: 1, title: '도장 찍힌 종이', cast: 'c',
-      lines: function () { return [['c', '받아 왔네. 어머님이 뭐라고 하시더냐.'], ['', '관장님은 동의서를 두 번 읽고 서랍에 넣었다.'.replace('관장님은', gymTitle() + '은')], ['c', '이거 종이 한 장 아니다. 믿고 맡기신 거다.']]; },
+      act: [
+        ['', '동의서를 내밀었다. 도장이 꾹 찍혀 있었다.'],
+        ['c', '받아 왔네.'],
+        ['c', '부모님이 뭐라고 하시더냐.'],
+        ['me', '…네. 허락해 주셨어요.'],
+        ['c', '그 한마디 받아 내는 게 제일 어렵지.'],
+        ['', function () { return gymTitle() + '은 동의서를 두 번 읽고 서랍에 넣었다.'; }],
+        ['c', '이거 종이 한 장 아니다. 믿고 맡기신 거다.'],
+        ['c', '그래서, 이제 뭐 하고 싶나.'],
+        'pick'],
       opts: [
-        { t: '바로 접수 부탁하기', s: '“제일 빠른 대회로요.”', tag: 'fire', eff: function () { mot(4); }, re: ['c', '급하긴. 접수는 해 둘 테니 체중부터 맞춰라.'] },
-        { t: '경기 영상 보여 달라기', s: '“나올 만한 선수들부터 보고 싶어요.”', tag: 'city', eff: function () { addStat('tec', .8); }, re: ['c', '눈으로 먼저 싸우겠다고. 나쁘지 않다, 앉아라.'] },
-        { t: '고개 숙여 인사하기', s: '“잘 부탁드립니다.”', eff: function () { addTrust(3); }, re: ['c', '됐다. 인사는 링 내려와서 해라.'] }] },
+        { t: '바로 접수 부탁하기', s: '“제일 빠른 대회로요.”', tag: 'fire', eff: function () { mot(4); },
+          re: [['me', '제일 빠른 대회로 넣어 주세요.'], ['c', '급하긴.'], ['c', '접수는 해 둘 테니, 체중부터 맞춰라.']] },
+        { t: '경기 영상 보여 달라기', s: '“나올 만한 선수들부터 보고 싶어요.”', tag: 'city', eff: function () { addStat('tec', .8); },
+          re: [['me', '나올 만한 선수들부터 보고 싶어요.'], ['c', '눈으로 먼저 싸우겠다고.'], ['c', '나쁘지 않다. 앉아라.'], ['', '노트북 화면에 경기 영상이 떴다. 화면 속 선수들이 다 빨라 보였다.']] },
+        { t: '고개 숙여 인사하기', s: '“잘 부탁드립니다.”', eff: function () { addTrust(3); },
+          re: [['', '고개를 숙였다.'], ['me', '잘 부탁드립니다.'], ['c', '됐다. 인사는 링 내려와서 해라.'], ['me', '…인사는 링에서 하는 거구나.']] }] },
     firstbout: { ch: 2, title: '첫 공식전', cast: 'c',
-      lines: function () { return [['c', '손 줘 봐라. 붕대는 내가 감는다.'], ['c', V.call() + ', 관중 소리는 듣지 마라. 내 목소리만 들어.'], ['me', mine({ inf: '종이 울리면 딱 한 발. 그 한 발만 먼저 가자.', out: '링은 넓다. 내가 움직일 자리는 충분하다.', all: '배운 걸 하나씩만 꺼내자. 잽, 가드, 발.' })]]; },
+      act: [
+        ['', '링 아래 대기석. 관중 소리가 멀게 들렸다.'],
+        ['c', '손 줘 봐라. 붕대는 내가 감는다.'],
+        ['', '손등을 감싸는 붕대가 꽤 단단했다.'],
+        ['c', function () { return V.call() + ', 관중 소리는 듣지 마라.'; }],
+        ['c', '내 목소리만 들어.'],
+        ['me', '…네.'],
+        ['c', '첫 종 울리면, 뭐부터 할 거냐?'],
+        'pick'],
       opts: [
-        { t: '먼저 들어가기', s: '첫 종에 앞으로 나간다', eff: function () { addStat('pow', .8); }, re: ['c', '좋다. 들어갔으면 빈손으로 나오지 마라.'] },
-        { t: '거리부터 재기', s: '잽을 뻗어 닿는 곳을 확인한다', eff: function () { addStat('spd', .8); }, re: ['c', '그래, 급한 쪽이 먼저 맞는다.'] },
-        { t: '숨 고르기', s: '눈을 감고 열까지 센다', eff: function () { fat(-6); }, re: ['c', '손이 안 떨리네. 가자.'] }] },
+        { t: '먼저 들어가기', s: '“바로 앞으로 나갈게요.”', eff: function () { addStat('pow', .8); },
+          re: [['me', '바로 앞으로 나갈게요.'], ['c', '좋다.'], ['c', '들어갔으면 빈손으로 나오지 마라.']] },
+        { t: '거리부터 재기', s: '“잽이 닿는 거리부터 볼게요.”', eff: function () { addStat('spd', .8); },
+          re: [['me', '잽이 닿는 거리부터 볼게요.'], ['c', '그래. 급한 쪽이 먼저 맞는다.'], ['', '링 위에서 잽을 한 번 뻗어 봤다. 생각보다 멀었다.']] },
+        { t: '숨 고르기', s: '“잠깐 숨 고르고 갈게요.”', eff: function () { fat(-6); },
+          re: [['', '눈을 감고 하나부터 열까지 셌다.'], ['c', '손이 안 떨리네.'], ['c', '가자.']] }],
+      out: [['me', function () { return mine({ inf: '종이 울리면 딱 한 발. 그 한 발만 먼저 가자.', out: '링은 넓다. 내가 움직일 자리는 충분하다.', all: '배운 걸 하나씩만 꺼내자. 잽, 가드, 발.' }); }]] },
     rival: { ch: 2, get title() { return rivalGymShort('seo') + '의 아이'; }, cast: 'r',
-      lines: function () { return [['', '대회장 복도. ' + rivalGymShort('seo') + ' 유니폼을 입은 아이가 내 이름표를 읽었다.'], ['r', S.name + '? 처음 듣는 이름인데.'], ['r', '난 서도현. 대진표 위쪽에서 기다릴게, 올라올 수 있으면.']]; },
+      act: [
+        ['', function () { return '대회장 복도. ' + rivalGymShort('seo') + ' 유니폼을 입은 아이가 내 이름표를 읽었다.'; }],
+        ['', '키는 나와 비슷한데, 눈빛이 달랐다.'],
+        ['r', function () { return S.name + '? 처음 듣는 이름인데.'; }],
+        ['me', '…너는?'],
+        ['r', function () { return '난 서도현. ' + rivalGymShort('seo') + '에서 뛴다.'; }],
+        ['r', '대진표 위쪽에서 기다릴게.'],
+        ['r', '올라올 수 있겠어?'],
+        'pick'],
       opts: [
-        { t: '링에서 보자고 하기', s: '눈을 피하지 않는다', eff: function () { mot(8); fat(3); if (TRAITS.hot && !hasTrait('hot')) S.traits.push('hot'); }, re: ['r', '좋아. 대신 지고 울지는 마.'] },
-        { t: '이름 적어 두기', s: '대진표에 조용히 동그라미를 친다', eff: function () { addStat('tec', 1.1); }, re: ['me', '서도현. 그 이름을 두 번 눌러 적었다.'] },
-        { t: '몇 시에 뛰는지 묻기', s: '“아침에 몇 시에 나와?”', eff: function () { addStat('spd', .9); addTrust(2); }, re: ['r', '…다섯 시. 별걸 다 묻네.'] }] },
+        { t: '링에서 보자고 하기', s: '눈을 피하지 않는다', eff: function () { mot(8); fat(3); if (TRAITS.hot && !hasTrait('hot')) S.traits.push('hot'); },
+          re: [['', '눈을 피하지 않았다.'], ['me', '링에서 보자.'], ['r', '좋아.'], ['r', '대신 지고 울지는 마.'], ['', '서도현이 어깨를 툭 부딪치고 지나갔다.']] },
+        { t: '이름 적어 두기', s: '대진표에 조용히 동그라미를 친다', eff: function () { addStat('tec', 1.1); },
+          re: [['', '대진표로 가서, 서도현 이름 옆에 조용히 동그라미를 쳤다.'], ['me', '…서도현.'], ['', '그 이름을 두 번 눌러 적었다.']] },
+        { t: '몇 시에 뛰는지 묻기', s: '“아침에 몇 시에 나와?”', eff: function () { addStat('spd', .9); addTrust(2); },
+          re: [['me', '아침에 몇 시에 나와?'], ['r', '…뭐?'], ['r', '다섯 시. 별걸 다 묻네.'], ['', '서도현이 어이없다는 표정으로 지나갔다.']] }] },
     city: { ch: 3, title: '첫 메달', cast: 'c',
-      lines: function () { return [['', '메달은 생각보다 가벼웠다. 목에 건 채로 한참 만져 봤다.'], ['c', '지역에선 네가 제일 셌다. 오늘만 그렇게 생각해라.'], ['c', '내일부턴 다시 제일 약한 놈이다. 전국은 넓다.']]; },
+      act: [
+        ['', '메달은 생각보다 가벼웠다. 목에 건 채로 한참 만져 봤다.'],
+        ['c', '지역에선 네가 제일 셌다.'],
+        ['c', '오늘만 그렇게 생각해라.'],
+        ['c', '내일부턴 다시 제일 약한 놈이다. 전국은 넓다.'],
+        ['', '메달이 갑자기 무거워졌다.'],
+        ['c', '그래서, 그거 어쩔 건데?'],
+        'pick'],
       opts: [
-        { t: '메달 걸어 드리기', s: '말없이 목에 걸어 드린다', eff: function () { addTrust(5); }, re: ['c', '…무겁네. 얼른 도로 가져가라.'] },
-        { t: '집에 먼저 전화하기', s: '신호가 한 번 울리기도 전에 받는다', eff: function () { mot(7); }, re: ['m', '이겼어? 다친 데는? …그래, 밥 해 놓을게.'] },
-        { t: '내일 훈련 묻기', s: '“내일도 여섯 시죠?”', eff: function () { addStat('sta', .9); }, re: ['c', '일곱 시. 한 시간은 봐준다.'] }] },
+        { t: '메달 걸어 드리기', s: '말없이 목에 걸어 드린다', eff: function () { addTrust(5); },
+          re: [['', function () { return '말없이 메달을 벗어 ' + coachNm() + ' 목에 걸어 드렸다.'; }], ['c', '…무겁네.'], ['c', '얼른 도로 가져가라.'], ['', function () { return gymTitle() + '은 웃지 않았지만, 목을 빼고 메달을 한참 내려다봤다.'; }]] },
+        { t: '집에 먼저 전화하기', s: '신호가 한 번 울리기도 전에 받는다', eff: function () { mot(7); },
+          re: [['', '휴대폰을 꺼내 집 전화를 걸었다. 신호가 한 번 울리기도 전에 받으셨다.'], ['me', '엄마, 나 이겼어.'], ['m', '이겼어? 다친 데는?'], ['m', '…그래, 밥 해 놓을게.'], ['', '전화를 끊고, 메달을 한 번 더 만져 봤다.']] },
+        { t: '내일 훈련 묻기', s: '“내일도 여섯 시죠?”', eff: function () { addStat('sta', .9); },
+          re: [['me', function () { return gymTitle() + ', 내일도 여섯 시죠?'; }], ['c', '일곱 시.'], ['c', '한 시간은 봐준다.'], ['', '오늘 이겼는데도 내일은 여섯 시가 아니었다. 왠지 더 기뻤다.']] }] },
     nation: { ch: 3, title: '전국 무대', cast: 'c',
-      lines: function () { return [['', '체육관 여덟 개를 붙여 놓은 듯한 경기장. 어디를 봐도 모르는 이름뿐이었다.'], ['c', '여기선 아무도 널 모른다. 그게 좋은 거다.'], ['me', mine({ inf: '모르면 알게 해 주면 된다. 앞으로 걸어가면서.', out: '아무도 내 발을 모른다. 첫 라운드는 내 것이다.', all: '여기까지 와 보니 알겠다. 내가 잘하는 건 계속 배우는 거다.' })]]; },
+      act: [
+        ['', '체육관 여덟 개를 붙여 놓은 듯한 경기장. 어디를 봐도 모르는 이름뿐이었다.'],
+        ['me', function () { return mine({ inf: '모르면 알게 해 주면 된다. 앞으로 걸어가면서.', out: '아무도 내 발을 모른다. 첫 라운드는 내 것이다.', all: '여기까지 와 보니 알겠다. 내가 잘하는 건 계속 배우는 거다.' }); }],
+        ['c', '여기선 아무도 널 모른다.'],
+        ['c', '그게 좋은 거다.'],
+        ['c', '경기 전까지 뭐 하고 있으려고?'],
+        'pick'],
       opts: [
-        { t: '이름 알리고 오기', s: '인터뷰 줄 맨 앞에 선다', eff: function () { S.fans = num(S.fans) + 6; mot(3); }, re: ['c', '말은 짧게 해라. 나머지는 링에서 하고.'] },
-        { t: '모자란 것 적기', s: '다른 선수들 경기를 보며 수첩을 채운다', eff: function () { addStat('tec', 1); }, re: ['c', '두 장이나 적었냐. 그중에 하나만 고쳐도 된다.'] },
-        { t: '일찍 자기', s: '숙소 불을 제일 먼저 끈다', eff: function () { fat(-8); mot(2); }, re: ['c', '긴장될 땐 자는 놈이 이긴다. 잘했다.'] }] }
+        { t: '이름 알리고 오기', s: '인터뷰 줄 맨 앞에 선다', eff: function () { S.fans = num(S.fans) + 6; mot(3); },
+          re: [['me', '인터뷰 줄에 서 볼게요. 이름 좀 알리고요.'], ['c', '말은 짧게 해라.'], ['c', '나머지는 링에서 하고.'], ['', '인터뷰 줄 맨 앞에 섰다. 마이크 앞에서 내 이름을 또박또박 말했다.']] },
+        { t: '모자란 것 적기', s: '다른 선수들 경기를 보며 수첩을 채운다', eff: function () { addStat('tec', 1); },
+          re: [['', '다른 선수들 경기를 보며 수첩을 채웠다.'], ['', '다섯 경기. 적은 것은 두 장이었다.'], ['c', '두 장이나 적었냐.'], ['c', '그중에 하나만 고쳐도 된다.']] },
+        { t: '일찍 자기', s: '“숙소 가서 일찍 잘게요.”', eff: function () { fat(-8); mot(2); },
+          re: [['me', '…숙소 가서 일찍 잘게요.'], ['c', '긴장될 땐 자는 놈이 이긴다.'], ['c', '잘했다.'], ['', '그날 밤, 숙소에서 내가 제일 먼저 불을 껐다.']] }] }
   };
   var ORDER = ['interview', 'glove', 'permit', 'stamp', 'firstbout', 'rival', 'city', 'nation'];
+  /* 호환용 — 선택 전 인트로 턴(문자열로 평가). 기존 테스트·바깥 도구가 읽는다 */
+  ORDER.forEach(function (id) {
+    CUTS[id].lines = function () { return CUTS[id].act.filter(function (x) { return x !== 'pick'; }).map(function (x) { return [x[0], ctText(x)]; }); };
+  });
   function seen(id) { return !!ck().cut[id]; }
 
   var SPINE = ['firstSpar', 'dinner', 'consent', 'exam', 'lateFee', 'seo-meet'];
@@ -40262,32 +40370,95 @@ body:has(.v938-birth), body:has(.v938-page){background:#1a0e07 !important}
       : '<img class="full" src="' + bg + '" alt="' + esc(coachNm()) + '">';
     return '<div class="' + cls + '"><div class="bg" style="background-image:url(' + bg + ')" aria-hidden="true"></div>' + scene + body + '</div>';
   }
-  function lineHTML(l) { return '<p class="' + (l[0] === 'me' ? 'me' : l[0] ? 'sp' : 'na') + '">' + (l[0] ? '<b>' + esc(who(l[0])) + '</b>' : '') + '<span>' + esc(l[1]) + '</span></p>'; }
-  function cutHTML(id, body) {
+  function ctText(l) { return typeof l[1] === 'function' ? l[1]() : l[1]; }
+  function lineHTML(l) { return '<p class="' + (l[0] === 'me' ? 'me' : l[0] ? 'sp' : 'na') + '">' + (l[0] ? '<b>' + esc(who(l[0])) + '</b>' : '') + '<span>' + esc(ctText(l)) + '</span></p>'; }
+  function turnList(a) { return (a || []).filter(function (x) { return x !== 'pick'; }); }
+  function cutHTML(id, body, tap) {
     var c = CUTS[id];
-    OV.innerHTML = '<div class="overlay dark5 v938-ov"><div class="sheet v938-cut" data-v938-cut="' + id + '" role="dialog" aria-label="' + c.title + '"><div class="hd"><small>CH.' + (c.ch + 1) + '</small><b>' + c.title + '</b></div>' + stageHTML(c) + body + '</div></div>';
+    OV.innerHTML = '<div class="overlay dark5 v938-ov"><div class="sheet v938-cut" data-v938-cut="' + id + '" role="dialog" aria-label="' + c.title + '"' + (tap ? ' onclick="UI.v938CutNext(event)"' : '') + '><div class="hd"><small>CH.' + (c.ch + 1) + '</small><b>' + c.title + '</b></div>' + stageHTML(c) + body + '</div></div>';
     OV.scrollTop = 0;
   }
+  function lsBox() { return $('.v938-cut .ls[data-v938-ls]', OV); }
+  function pushP(h) {
+    var ls = lsBox(); if (!ls) return;
+    ls.insertAdjacentHTML('beforeend', h);
+    var sh = $('.v938-cut', OV); if (sh) sh.scrollTop = sh.scrollHeight;
+  }
+  function hint(on) { var t = $('.v938-tap', OV); if (t) t.style.display = on ? '' : 'none'; }
+  function chipHTML(chips) {
+    return '<div class="chips" data-v938-chips="1">' + chips.map(function (t) { return '<i class="' + (/피로 \+|-/.test(t) && !/피로 -/.test(t) ? 'dn' : 'up') + '">' + esc(t.replace('관장님', gymTitle())) + '</i>'; }).join('') + '</div><button type="button" class="v933-btn hot big" onclick="UI.v938CutEnd()">계속</button>';
+  }
+  function optHTML(o, i) { return '<button type="button" data-v938-opt="' + i + '" onclick="UI.v938Cut(' + i + ')"><b>' + o.t + '</b><span>' + o.s + '</span></button>'; }
   V.openCut = function (id, from) {
     var c = CUTS[id];
     if (!c || !window.S || S.ended || (from !== 'replay' && seen(id))) { if (from === 'queue') window.nextQueue(); return false; }
     clearTut(); tipOff();
-    var got = ck().cut[id], replay = from === 'replay';
-    if (replay && !(got > 0)) return false;
-    live = { id: id, from: from };
-    var ls = '<div class="ls">' + c.lines().map(lineHTML).join('') + '</div>';
+    var got = num(ck().cut[id]), replay = from === 'replay';
+    if (replay && !got) return false;          /* 0=본 적 없음 · -1=자동 스킵된 장면(전체 다시 보기) · 1~3=고른 답 */
+    var body = '<div class="ls" data-v938-ls="1"></div><div class="v938-tap" data-v938-tap="1">탭하여 계속 <i>▸</i></div>';
     if (replay) {
-      var o = c.opts[got - 1];
-      cutHTML(id, ls + '<div class="ls re"><p class="ch"><b>내 대답</b><span>' + o.t + '</span></p>' + lineHTML(o.re) + '</div><button type="button" class="v933-btn hot big" onclick="UI.v938CutEnd()">챕터로 돌아가기</button>');
-    } else {
-      S.flags.v93Last = S.months; saveNow();
-      cutHTML(id, ls + '<div class="op">' + c.opts.map(function (x, i) { return '<button type="button" data-v938-opt="' + i + '" onclick="UI.v938Cut(' + i + ')"><b>' + x.t + '</b><span>' + x.s + '</span></button>'; }).join('') + '</div>');
+      var seq = turnList(c.act), cap = '';
+      if (got > 0 && c.opts[got - 1]) { var o = c.opts[got - 1]; cap = '<p class="ch"><b>내 대답</b><span>' + o.t + '</span></p>'; seq = seq.concat(o.re || []); }
+      if (c.out) seq = seq.concat(c.out);
+      live = { id: id, from: from, mode: 'rep', seq: seq, n: 0, done: false };
+      cutHTML(id, body + '<div class="v938-end" data-v938-end="1"></div>', true);
+      if (cap) pushP(cap);
+      if (seq.length) pushP(lineHTML(seq[0]));
+      sfx('card');
+      return true;
     }
+    S.flags.v93Last = S.months; saveNow();
+    live = { id: id, from: from, mode: 'play', phase: 'act', n: 0, optI: -1, chips: [] };
+    cutHTML(id, body, true);
+    pushP(lineHTML(c.act[0]));
     sfx('card');
     return true;
   };
+  /* 탭(화면·대화 영역) → 다음 턴 한 개. 'pick' 자리에서만 선택지 3개 · 선택지/버튼 클릭은 그대로 통과 */
+  UI.v938CutNext = function (e) {
+    if (e && e.target && e.target.closest && e.target.closest('button')) return false;
+    if (!live || !window.S) return false;
+    var c = CUTS[live.id];
+    if (live.mode === 'rep') {
+      if (live.done) return false;
+      live.n++;
+      if (live.n < live.seq.length) { pushP(lineHTML(live.seq[live.n])); sfx('tap'); return true; }
+      live.done = true; hint(false);
+      var en = $('.v938-end', OV); if (en && !en.innerHTML) en.innerHTML = '<button type="button" class="v933-btn hot big" onclick="UI.v938CutEnd()">챕터로 돌아가기</button>';
+      return true;
+    }
+    if (live.phase === 'act') {
+      live.n++;
+      var x = c.act[live.n];
+      if (x === 'pick') {
+        live.phase = 'pick'; hint(false);
+        pushP('<div class="op">' + c.opts.map(optHTML).join('') + '</div>');
+        sfx('tap'); return true;
+      }
+      if (!x) return false;
+      pushP(lineHTML(x)); sfx('tap'); return true;
+    }
+    if (live.phase === 're') {
+      live.n++;
+      var re = c.opts[live.optI].re || [];
+      if (live.n < re.length) { pushP(lineHTML(re[live.n])); sfx('tap'); return true; }
+      if (c.out && c.out.length) { live.phase = 'out'; live.n = 0; pushP(lineHTML(c.out[0])); sfx('tap'); return true; }
+      return finishCut();
+    }
+    if (live.phase === 'out') {
+      live.n++;
+      if (c.out && live.n < c.out.length) { pushP(lineHTML(c.out[live.n])); sfx('tap'); return true; }
+      return finishCut();
+    }
+    return false;
+  };
+  function finishCut() {
+    live.phase = 'chips'; hint(false);
+    pushP(chipHTML(live.chips));
+    return true;
+  }
   UI.v938Cut = function (i) {
-    if (!live || live.from === 'replay' || !window.S) return false;
+    if (!live || live.mode !== 'play' || live.from === 'replay' || !window.S) return false;
     var id = live.id, c = CUTS[id], o = c.opts[i], d = ck();
     if (!o || d.cut[id]) return false;
     var b = v93Snap();
@@ -40300,8 +40471,11 @@ body:has(.v938-birth), body:has(.v938-page){background:#1a0e07 !important}
     v93Diff(b).forEach(function (t) { t.split(' · ').forEach(function (x) { if (!/^피로/.test(x)) chips.push(x); }); });
     if (f) chips.push('피로 ' + (f > 0 ? '+' : '') + f);
     if (a.fans - b.fans) chips.push('팬 +' + (a.fans - b.fans));
-    cutHTML(id, '<div class="ls re"><p class="ch"><b>내 대답</b><span>' + o.t + '</span></p>' + lineHTML(o.re) + '</div><div class="chips" data-v938-chips="1">' +
-      chips.map(function (t) { return '<i class="' + (/피로 \+|-/.test(t) && !/피로 -/.test(t) ? 'dn' : 'up') + '">' + esc(t.replace('관장님', gymTitle())) + '</i>'; }).join('') + '</div><button type="button" class="v933-btn hot big" onclick="UI.v938CutEnd()">계속</button>');
+    live.chips = chips; live.optI = i; live.phase = 're'; live.n = 0;
+    hint(true);
+    var op = $('.v938-cut .op', OV); if (op) op.style.display = 'none';   /* 고른 뒤 선택지는 접는다 */
+    pushP('<p class="ch"><b>내 대답</b><span>' + o.t + '</span></p>');
+    if (o.re && o.re.length) pushP(lineHTML(o.re[0]));
     sfx('level');
     if (c.ch < 2 && o.tag === (side() === 'awl' ? 'fire' : 'city')) V.unlock('cut');
     return true;
@@ -40335,7 +40509,7 @@ body:has(.v938-birth), body:has(.v938-page){background:#1a0e07 !important}
       $$('.v93-chr .row', OV).forEach(function (row, n) {
         var ids = ORDER.filter(function (k) { return CUTS[k].ch === n; }); if (!ids.length || $('.v938-rp', row)) return;
         var left = ids.filter(function (k) { return !d.cut[k]; }).length;
-        row.insertAdjacentHTML('beforeend', '<div class="v938-rp">' + ids.filter(function (k) { return d.cut[k] > 0; }).map(function (k) {
+        row.insertAdjacentHTML('beforeend', '<div class="v938-rp">' + ids.filter(function (k) { return d.cut[k]; }).map(function (k) {
           return '<button type="button" data-v938-replay="' + k + '" onclick="V938.openCut(\'' + k + '\',\'replay\')">' + CUTS[k].title + '<em>다시 보기</em></button>';
         }).join('') + (left ? '<span>아직 못 본 장면 ' + left + '</span>' : '') + '</div>');
       });
@@ -43062,107 +43236,182 @@ if (W.UI) UI.renderByTab = rbt945;
 <!-- V946S -->
 <style id="v946css">
 /* 원본: tools/v946.css */
-.v946{display:flex; flex-direction:column; gap:10px; padding-bottom:8px}
-.v946-top{display:flex; align-items:flex-end; justify-content:space-between; gap:8px; padding:2px 2px 0}
-.v946-top .tk small{display:block; font-size:8.5px; letter-spacing:.2em; font-weight:900; color:#bda472}
-.v946-top .tk b{display:block; font-family:var(--voice); font-size:20px; font-weight:400; color:#fff; line-height:1.15}
-.v946-top .tp{text-align:right; font-size:9px; color:#9fb0c4; font-weight:800}
-.v946-top .tp b{display:block; font-family:var(--num); font-size:17px; color:#ffd98a; line-height:1.05}
-.v946-top .tp b em{font-style:normal; font-size:10.5px; color:#9fb0c4}
-.v946-prog{height:5px; border-radius:4px; background:rgba(255,255,255,.09); overflow:hidden}
-.v946-prog i{display:block; height:100%; border-radius:4px; background:linear-gradient(90deg,#ffd98a,#e8a04a)}
-.v946-chaps{display:flex; gap:6px; overflow-x:auto; padding:1px 1px 3px; scrollbar-width:none}
-.v946-chaps::-webkit-scrollbar{display:none}
-.v946-chp{flex:1 0 auto; min-width:60px; display:flex; flex-direction:column; align-items:center; gap:1px; padding:7px 8px 6px; border-radius:12px;
-border:1px solid rgba(232,196,119,.18); background:rgba(255,255,255,.04); color:#cbd6e4}
-.v946-chp small{font-size:8px; letter-spacing:.08em; font-weight:900; color:#bda472}
-.v946-chp b{font-size:11.5px; font-weight:900; letter-spacing:-.02em; color:#eef3f8}
-.v946-chp i{font-style:normal; font-size:8.5px; color:#8fa1b5}
-.v946-chp.on{background:linear-gradient(180deg,rgba(232,196,119,.24),rgba(232,196,119,.08)); border-color:rgba(232,196,119,.62); box-shadow:0 6px 14px -10px #000}
-.v946-chp.on b{color:#fff}
-.v946-chp.done i{color:#a8e06a}
-.v946-chp.open i{color:#ffd98a}
-.v946-chp.lock{opacity:.62}
-.v946-chead{padding:11px 12px 10px; border-radius:14px; border:1px solid rgba(232,196,119,.2);
-background:linear-gradient(168deg, rgba(22,33,52,.95), rgba(10,16,26,.97))}
-.v946-chead .cem small{display:block; font-size:8px; letter-spacing:.18em; font-weight:900; color:#e8c477}
-.v946-chead .cem b{display:block; font-family:var(--voice); font-size:19px; font-weight:400; color:#fff; line-height:1.2; margin-top:1px}
-.v946-chead p{margin:4px 0 8px; font-size:11px; color:#a9b8ca; line-height:1.5}
-.v946-chead .cprog{display:flex; align-items:center; gap:7px; font-size:9px; color:#9fb0c4; font-weight:800}
-.v946-chead .cprog .bar{flex:1; height:5px; border-radius:4px; background:rgba(255,255,255,.1); overflow:hidden}
-.v946-chead .cprog .bar em{display:block; height:100%; background:linear-gradient(90deg,#ffd98a,#e8a04a)}
-.v946-chead .cprog b{font-family:var(--num); font-size:11px; color:#ffd98a}
-.v946-list{display:flex; flex-direction:column; gap:7px}
-.v946-st{display:flex; align-items:center; gap:9px; padding:9px 10px; border-radius:14px;
-border:1px solid rgba(232,196,119,.16); background:linear-gradient(168deg, rgba(20,31,48,.92), rgba(9,14,22,.95))}
-.v946-st .no{flex:none; width:24px; height:24px; border-radius:50%; display:grid; place-items:center; font-size:11px; font-weight:900;
-background:rgba(255,255,255,.08); color:#9fb0c4}
-.v946-st .tx{flex:1; min-width:0}
-.v946-st .tx small{display:block; font-size:8px; letter-spacing:.1em; font-weight:900; color:#bda472}
-.v946-st .tx b{display:block; font-size:12.5px; font-weight:900; letter-spacing:-.02em; color:#eef3f8; line-height:1.3; margin-top:1px;
-white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-.v946-st .tx span{display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
-font-size:9.5px; color:#93a3b6; line-height:1.35; margin-top:2px}
-.v946-st .go{flex:none; min-width:58px; height:32px; padding:0 10px; border-radius:10px; font-size:10.5px; font-weight:900;
-border:1px solid rgba(232,196,119,.45); background:linear-gradient(180deg,#ffd98a,#e8a04a); color:#2a1c08}
-.v946-st .go.off{background:rgba(255,255,255,.05); color:#77879a; border-color:rgba(255,255,255,.1)}
-.v946-st.open{border-color:rgba(255,217,138,.5); box-shadow:0 10px 22px -16px #000}
-.v946-st.open .no{background:linear-gradient(180deg,#ffd98a,#e8a04a); color:#2a1c08}
-.v946-st.done{opacity:.88}
-.v946-st.done .no{background:rgba(168,224,106,.22); color:#bfe88f}
-.v946-st.done .go{background:rgba(255,255,255,.07); color:#d9e3ee; border-color:rgba(255,255,255,.16)}
-.v946-st.lock{opacity:.6}
-.v946-st.skip{opacity:.5}
-.v946-boss{border-radius:16px; padding:11px 12px 10px; border:1px solid rgba(255,217,138,.42);
-background:linear-gradient(160deg, rgba(58,42,22,.92), rgba(14,18,28,.97) 62%);
-box-shadow:0 14px 30px -22px #000, inset 0 1px 0 rgba(255,255,255,.06)}
-.v946-boss .bh{display:flex; align-items:center; gap:9px}
-.v946-boss .bh .no{flex:none; width:26px; height:26px; border-radius:50%; display:grid; place-items:center; font-size:12px; font-weight:900;
-background:linear-gradient(180deg,#ffd98a,#e8a04a); color:#2a1c08}
+
+.v7-scene[data-v930="v946story"]{background:#170d05; color:#fff6e2}
+.v7-scene[data-v930="v946story"]:before{content:''; position:absolute; inset:0; pointer-events:none;
+background:
+radial-gradient(120% 52% at 50% -2%, rgba(255,176,86,.20) 0%, rgba(255,176,86,0) 62%),
+radial-gradient(95% 55% at 50% 104%, rgba(0,0,0,.42) 0%, rgba(0,0,0,0) 70%),
+repeating-linear-gradient(90deg, rgba(255,224,176,.032) 0 1px, rgba(0,0,0,0) 1px 6px),
+repeating-linear-gradient(90deg, rgba(0,0,0,0) 0 62px, rgba(0,0,0,.26) 62px 64px, rgba(255,224,176,.055) 64px 65px),
+linear-gradient(180deg,#2c1a0c 0%,#21130a 46%,#180e06 100%)}
+.v7-scene[data-v930="v946story"] .v7-scene-head{background:linear-gradient(180deg,#3d2613,#2a180b); border-bottom:1px solid #a97c49}
+.v7-scene[data-v930="v946story"] .v7-scene-t b{font-family:var(--voice); font-size:20px; font-weight:400; color:#fff6e4; text-shadow:0 1px 0 rgba(34,16,4,.8)}
+.v7-scene[data-v930="v946story"] .v7-scene-t span{color:#d9a85c; font-weight:700; letter-spacing:.05em; font-size:9px}
+.v7-scene[data-v930="v946story"] .v7-back{height:34px; padding:0 12px 0 7px; border-radius:11px; border:1.5px solid #6b4522; background:linear-gradient(180deg,#fffaf0,#f0dcba); color:#3a2a1c; font-family:var(--voice); font-weight:400; font-size:12.5px; box-shadow:0 3px 6px -3px rgba(0,0,0,.6), inset 0 1px 0 #fff}
+.v7-scene[data-v930="v946story"] .v7-back svg{stroke:#3a2a1c}
+.v7-scene[data-v930="v946story"] .v7-scene-body{padding:9px 12px calc(26px + env(safe-area-inset-bottom))}
+.v946{display:flex; flex-direction:column; gap:9px; padding-bottom:8px}
+.v946 *{box-sizing:border-box}
+.v946-top{display:flex; align-items:flex-end; justify-content:space-between; gap:8px; padding:1px 2px 0}
+.v946-top .tk small{display:block; font-family:var(--num); font-weight:700; font-size:8px; letter-spacing:.24em; color:#d9a85c}
+.v946-top .tk b{display:block; font-family:var(--voice); font-size:22px; font-weight:400; color:#fff6e4; line-height:1.1; margin-top:1px; text-shadow:0 2px 0 rgba(34,16,4,.85), 0 0 14px rgba(255,180,80,.16)}
+.v946-top .tp{text-align:right; line-height:1.02; padding-bottom:1px}
+.v946-top .tp span{display:block; font-family:var(--num); font-weight:700; font-size:8px; letter-spacing:.06em; color:#c9a271}
+.v946-top .tp b{font-family:var(--num); font-size:19px; color:#ffd98a; text-shadow:0 1px 0 rgba(34,16,4,.8)}
+.v946-top .tp b em{font-style:normal; font-size:10.5px; color:#c9a271}
+.v946-prog{height:7px; border-radius:5px; overflow:hidden; background:rgba(10,5,2,.7); border:1px solid rgba(242,200,121,.34); box-shadow:inset 0 2px 3px rgba(0,0,0,.6)}
+.v946-prog i{display:block; height:100%; border-radius:4px; background:linear-gradient(90deg,#e9a440 0%,#ffdf9c 60%,#f2b957 100%); box-shadow:0 0 8px rgba(255,200,110,.55)}
+.v946-chaps{display:flex; gap:5px}
+.v946-chp{flex:1 1 0; min-width:0; height:52px; padding:3px 2px 0; border-radius:11px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; position:relative;
+background:linear-gradient(180deg,#3f2914,#2b1a0c); border:1.5px solid #7a5427; color:#edd6ae;
+box-shadow:inset 0 1px 0 rgba(255,220,170,.16), 0 4px 8px -4px rgba(0,0,0,.55)}
+.v946-chp small{font-family:var(--num); font-weight:700; font-size:7.5px; letter-spacing:.03em; color:#c99a55; line-height:1.1}
+.v946-chp b{font-family:var(--voice); font-weight:400; font-size:14px; line-height:1.05; color:#edd6ae; white-space:nowrap}
+.v946-chp .st{height:11px; width:100%; display:flex; align-items:center; justify-content:center; margin-top:1px}
+.v946-chp .st > svg{width:10px; height:10px; color:#8a6a48}
+.v946-chp .st .dot{width:8px; height:8px; border-radius:50%; border:1.6px solid #d9a84e}
+.v946-chp .mp{display:flex; flex-direction:row; gap:1.5px; width:82%; padding:0 1px}
+.v946-chp .mp i{flex:1; height:3.5px; border-radius:2px; background:rgba(255,236,200,.2)}
+.v946-chp .mp i.f{background:linear-gradient(90deg,#ffe3a1,#f2ae45); box-shadow:0 0 4px rgba(255,196,92,.7)}
+.v946-chp.lock{background:linear-gradient(180deg,#2e1d0f,#21130a); border-color:#52381d}
+.v946-chp.lock b{color:#9d7f5c} .v946-chp.lock small{color:#8f6f4c}
+.v946-chp.done{border-color:#a8cf6d} .v946-chp.done .st > svg{color:#bfe88f}
+.v946-chp.on{background:linear-gradient(180deg,#6e4823 0%,#44290f 100%); border-color:#f2c879;
+box-shadow:0 0 0 1px rgba(52,30,10,.95), 0 0 14px rgba(242,200,121,.4), inset 0 1px 0 rgba(255,228,176,.4), 0 5px 10px -4px rgba(0,0,0,.65)}
+.v946-chp.on small{color:#ffd98a} .v946-chp.on b{color:#fff6e2; text-shadow:0 1px 0 rgba(40,20,6,.7)}
+.v946-ban{position:relative; height:144px; border-radius:16px; overflow:hidden; color:#fff5e2; border:1.5px solid #ddab52; box-shadow:0 0 0 1px #2e1a0b, 0 12px 20px -10px rgba(0,0,0,.8), inset 0 0 0 1px rgba(255,232,186,.28)}
+.v946-ban .bg{position:absolute; inset:0; background:50% 62%/cover no-repeat; filter:saturate(1.06) contrast(1.03) brightness(.96)}
+.v946-ban .ov{position:absolute; inset:0; background:
+linear-gradient(180deg, rgba(26,13,5,.04) 0%, rgba(26,13,5,.10) 32%, rgba(23,11,4,.66) 64%, rgba(18,9,3,.94) 100%),
+linear-gradient(90deg, rgba(22,11,4,.70) 0%, rgba(22,11,4,.20) 50%, rgba(22,11,4,.02) 84%),
+radial-gradient(90% 80% at 88% 8%, rgba(255,186,88,.28) 0%, rgba(255,186,88,0) 62%)}
+.v946-ban .in{position:relative; z-index:1; height:100%; padding:9px 10px 10px 12px; display:flex; flex-direction:column}
+.v946-ban .brow{display:flex; align-items:flex-start; justify-content:space-between; gap:6px}
+.v946-ban .chp{flex:none; display:inline-flex; align-items:center; gap:5px; height:20px; padding:0 9px 0 7px; border-radius:999px; background:rgba(26,14,6,.62); border:1px solid rgba(242,200,121,.8); color:#ffd98a; font-family:var(--num); font-weight:700; font-size:8.5px; letter-spacing:.1em; white-space:nowrap}
+.v946-ban .chp svg{width:10px; height:10px}
+.v946-ban .tb{display:inline-flex; align-items:center; gap:3px; min-width:0; max-width:70%; height:22px; padding:0 9px 0 3px; border-radius:999px; color:#ffe7b8; border:1px solid rgba(242,200,121,.6); background:rgba(26,14,6,.58); font-family:var(--voice); font-size:10px; white-space:nowrap; overflow:hidden; box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.v946-ban .tb.on{background:linear-gradient(180deg,#ffe9b4 0%,#f0b95c 100%); color:#3a2106; border-color:#fff3d4; box-shadow:0 2px 6px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.55)}
+.v946-ban .tb .md{flex:none; width:16px; height:16px; border-radius:50%; background:#5a3410; display:grid; place-items:center; color:#ffe2a0}
+.v946-ban .tb .md svg{width:10px; height:10px}
+.v946-ban .tb .k{flex:none; font-family:var(--num); font-weight:700; font-size:7.5px; letter-spacing:.04em; color:#7a4a12; margin-right:1px}
+.v946-ban .tb:not(.on) .k{color:#e7c48c}
+.v946-ban .bmid{margin-top:auto}
+.v946-ban h2{font-family:var(--voice); font-weight:400; font-size:26px; line-height:1.02; margin:0; color:#fff8ea; text-shadow:0 2px 0 rgba(26,12,4,.85), 0 4px 12px rgba(0,0,0,.65); letter-spacing:-.01em}
+.v946-ban .sub{margin:3px 0 0; font-size:10.5px; line-height:1.25; color:#f1dbb6; text-shadow:0 1px 2px rgba(0,0,0,.7); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.v946-ban .bp{display:flex; align-items:center; gap:7px; margin-top:8px}
+.v946-ban .bp .lb{font-family:var(--num); font-weight:700; font-size:8.5px; color:#e6c896; white-space:nowrap}
+.v946-ban .bp .bar{flex:1; height:8px; border-radius:5px; background:rgba(8,4,1,.66); border:1px solid rgba(255,224,170,.26); box-shadow:inset 0 2px 3px rgba(0,0,0,.6); overflow:hidden}
+.v946-ban .bp .bar i{display:block; height:100%; border-radius:4px; background:linear-gradient(90deg,#ecab44 0%,#ffdf9c 55%,#f4b852 100%); box-shadow:0 0 8px rgba(255,200,110,.6)}
+.v946-ban .bp b{font-family:var(--num); font-size:12px; color:#ffd98a; white-space:nowrap; text-shadow:0 1px 2px rgba(0,0,0,.8)}
+.v946-ban .bp b em{font-style:normal; font-size:9.5px; color:#d8b88a}
+.v946-tl{position:relative; padding-top:2px}
+.v946-tl::before{content:''; position:absolute; left:12.5px; top:14px; bottom:8px; width:3px; border-radius:2px; background:repeating-linear-gradient(180deg, rgba(242,200,121,.38) 0 4px, rgba(242,200,121,0) 4px 8px)}
+.v946-st, .v946-boss{position:relative; margin-left:34px; border-radius:13px}
+.v946-st + .v946-st, .v946-st + .v946-boss, .v946-boss + .v946-st, .v946-boss + .v946-boss{margin-top:8px}
+.v946-nd{position:absolute; left:-33px; top:50%; width:26px; height:26px; margin-top:-13px; border-radius:50%; display:grid; place-items:center; z-index:2}
+.v946-nd svg{width:13px; height:13px}
+.v946-nd.done{background:radial-gradient(circle at 36% 30%,#7fae4e 0%,#4a7a2e 55%,#2c501c 100%); border:2px solid #f0be69; color:#f7ffe9; box-shadow:0 0 0 2px rgba(26,14,6,.92), 0 3px 6px rgba(0,0,0,.55)}
+.v946-nd.now{left:-35px; width:30px; height:30px; margin-top:-15px; background:linear-gradient(180deg,#fff0be 0%,#f6c565 45%,#dd8e28 100%); border:2px solid #fff6dc; color:#44280a; box-shadow:0 0 0 3px rgba(242,200,121,.3), 0 0 18px rgba(255,186,70,.9), 0 4px 10px rgba(0,0,0,.55)}
+.v946-nd.lock{background:linear-gradient(180deg,#3b2714,#24150a); border:1.5px solid #7a5427; color:#a9865c}
+.v946-nd.skip{background:linear-gradient(180deg,#3b2714,#24150a); border:1.5px solid #7a5427; color:#c9a878; font-weight:900; font-size:13px}
+.v946-nd.boss{background:radial-gradient(circle at 36% 30%,#d3573a 0%,#8a2b18 60%,#5a1a0d 100%); border:2px solid #f0be69; color:#ffe6b8; box-shadow:0 0 0 2px rgba(26,14,6,.92), 0 3px 6px rgba(0,0,0,.55)}
+.v946-nd.boss.done{background:radial-gradient(circle at 36% 30%,#7fae4e 0%,#4a7a2e 55%,#2c501c 100%)}
+.v946-st{min-height:66px; display:flex; align-items:center; gap:8px; padding:7px 8px 7px 9px; color:#3a2a1c; border:1.5px solid #6b4522; background:linear-gradient(180deg,#fff8e9 0%,#f5e4c4 100%); box-shadow:inset 0 0 0 1px rgba(255,255,255,.6), inset 0 -2px 0 rgba(150,110,60,.16), 0 5px 10px -5px rgba(0,0,0,.65)}
+.v946-pfs{flex:none; display:flex; align-items:center}
+.v946-pf{width:46px; height:46px; border-radius:11px; overflow:hidden; background:#f1dfbd; position:relative; border:1.5px solid #cf9a48; box-shadow:0 0 0 1.5px #fff5df, 0 0 0 3px #7a4f26, 0 2px 4px rgba(0,0,0,.3)}
+.v946-pf img{width:100%; height:100%; object-fit:cover; display:block}
+.v946-pf.c img{object-position:50% 30%} .v946-pf.g img{object-position:50% 52%}
+.v946-seal{width:46px; height:46px; border-radius:11px; display:grid; place-items:center; background:linear-gradient(180deg,#f08a5c 0%,#cf5a2c 100%); color:#fff5e4; border:1.5px solid #ffd7ad; box-shadow:0 0 0 1.5px #fff5df, 0 0 0 3px #7a4f26, 0 2px 4px rgba(0,0,0,.3), inset 0 2px 0 rgba(255,255,255,.25)}
+.v946-seal svg{width:22px; height:22px}
+.v946-dual{width:56px; height:46px; position:relative; display:block}
+.v946-dual .pf{position:absolute; top:0; width:38px; height:38px; border-radius:50%; overflow:hidden; background:#f1dfbd; border:1.5px solid #cf9a48; box-shadow:0 0 0 1.5px #fff5df, 0 0 0 3px #7a4f26, 0 2px 4px rgba(0,0,0,.3)}
+.v946-dual .pf.a{left:0; z-index:1} .v946-dual .pf.b{left:19px; top:8px; z-index:2}
+.v946-dual .pf img{width:100%; height:100%; object-fit:cover; object-position:50% 9%}
+.v946-dual .pf.b img{object-position:50% 28%}
+.v946-tx{flex:1; min-width:0}
+.v946-meta{display:flex; align-items:center; gap:4px; line-height:1}
+.v946-meta .no{font-family:var(--num); font-weight:700; font-size:10px; color:#8a5a22}
+.v946-bd{display:inline-flex; align-items:center; gap:2px; height:15px; padding:0 5px 0 4px; border-radius:999px; font-family:var(--num); font-weight:700; font-size:8px; letter-spacing:.02em; white-space:nowrap}
+.v946-bd svg{width:8.5px; height:8.5px}
+.v946-bd.cut{background:#fbe6b8; color:#8a4d12; border:1px solid #d9a44e}
+.v946-bd.evt{background:#fbdbcb; color:#a33c18; border:1px solid #e08a5f}
+.v946-bd.now{background:linear-gradient(180deg,#ffe6a6,#f0b24a); color:#4a2b06; border:1px solid #fff0c8; box-shadow:0 1px 3px rgba(200,130,30,.45)}
+.v946-tx .nm{display:block; font-family:var(--voice); font-weight:400; font-size:15.5px; line-height:1.15; color:#38281a; margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.v946-rw{display:flex; flex-wrap:wrap; gap:4px; margin-top:4px}
+.v946-chip{display:inline-flex; align-items:center; gap:3px; height:17px; padding:0 6px 0 4px; border-radius:6px; background:#ecd8b0; border:1px solid #d6b884; font-family:var(--num); font-weight:700; font-size:9px; color:#5a3e1e; white-space:nowrap}
+.v946-chip svg{width:11px; height:11px; flex:none}
+.v946-sub{display:block; margin-top:3px; font-size:9px; line-height:1.3; color:#8a6a48; word-break:keep-all}
+.v946-btn{flex:none; display:inline-flex; align-items:center; justify-content:center; gap:3px; height:30px; padding:0 10px; border-radius:9px; font-family:var(--voice); font-weight:400; font-size:10.5px; white-space:nowrap}
+.v946-btn svg{width:9px; height:9px}
+.v946-btn.wood{background:linear-gradient(180deg,#835a31 0%,#4e3218 100%); color:#ffeccb; border:1px solid #2f1c0c; box-shadow:inset 0 1px 0 rgba(255,222,176,.3), 0 2px 4px rgba(0,0,0,.32)}
+.v946-btn.coral{background:linear-gradient(180deg,#f8a072 0%,#e0703f 100%); color:#fff8ec; border:1px solid #8f3a16; box-shadow:inset 0 1px 0 rgba(255,238,214,.45), 0 2px 5px rgba(0,0,0,.3)}
+.v946-btn.brass{height:34px; padding:0 11px 0 9px; font-size:13px; border-radius:10px; background:linear-gradient(180deg,#fff0bd 0%,#f7c869 46%,#e1982f 100%); color:#3a2106; border:1.5px solid #fff4d6; box-shadow:0 0 0 1.5px #9a6420, 0 0 15px rgba(255,192,84,.62), inset 0 1px 0 rgba(255,255,255,.65), 0 3px 6px rgba(0,0,0,.4)}
+.v946-btn.brass svg{width:10px; height:10px}
+.v946-btn.off{background:rgba(90,60,30,.18); color:#9b7b58; border:1px solid #c9b08c}
+.v946-st.open{background:linear-gradient(180deg,#fffaf0 0%,#f9e8cb 100%); border-color:#e3a744; box-shadow:0 0 0 1.5px #ffe4a4, 0 0 0 3.5px rgba(242,200,121,.28), 0 0 20px rgba(255,186,80,.5), 0 8px 14px -6px rgba(0,0,0,.7), inset 0 0 0 1px rgba(255,255,255,.65)}
+.v946-st.open::before{content:''; position:absolute; left:0; top:12px; bottom:12px; width:3px; border-radius:0 3px 3px 0; background:linear-gradient(180deg,#ffe3a1,#e9a33b)}
+.v946-st.lock{opacity:.72; background:linear-gradient(180deg,#ecdfc8,#dcc9a8)}
+.v946-st.lock .v946-pf img{filter:grayscale(.6) brightness(.85)}
+.v946-st.lock .v946-seal{filter:grayscale(.45) brightness(.9)}
+.v946-st.skip{opacity:.55; background:linear-gradient(180deg,#ecdfc8,#dcc9a8)}
+.v946-boss{padding:10px 10px 9px 11px; color:#fff3da; border:1.5px solid rgba(242,200,121,.55); background:linear-gradient(160deg,#4a2d16 0%,#2a170b 56%,#1d1008 100%); box-shadow:0 0 0 1px #2e1a0b, 0 10px 18px -10px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,222,176,.16)}
+.v946-boss.done{opacity:.86} .v946-boss.lock{opacity:.8}
+.v946-boss .bh{display:flex; align-items:center; gap:8px}
 .v946-boss .bh .bt{flex:1; min-width:0}
-.v946-boss .bh .bt small{display:block; font-size:8px; letter-spacing:.16em; font-weight:900; color:#ffd98a}
-.v946-boss .bh .bt b{display:block; font-family:var(--voice); font-size:16.5px; font-weight:400; color:#fff; line-height:1.2; letter-spacing:-.01em}
-.v946-boss .bh .rk{flex:none; font-style:normal; font-size:8.5px; font-weight:900; letter-spacing:.08em; color:#2a1c08;
-background:linear-gradient(180deg,#ffe6ab,#f0b45a); padding:3px 8px; border-radius:999px}
-.v946-boss .bsub{font-size:10px; color:#e3cfa6; font-weight:800; margin:6px 0 8px; letter-spacing:.02em}
-.v946-boss .bodds{display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:8px}
-.v946-boss .bodds span{display:flex; flex-direction:column; gap:2px; padding:6px 8px; border-radius:10px;
-background:rgba(0,0,0,.28); border:1px solid rgba(232,196,119,.2)}
-.v946-boss .bodds small{font-size:8px; color:#bda472; font-weight:800; letter-spacing:.04em}
-.v946-boss .bodds b{font-family:var(--num); font-size:15px; color:#fff; line-height:1.05}
-.v946-boss .brow{display:flex; gap:8px; align-items:flex-start; padding:4px 0; border-top:1px dashed rgba(232,196,119,.16); font-size:10.5px; line-height:1.45}
-.v946-boss .brow i{flex:none; width:30px; font-style:normal; font-weight:900; color:#e8c477; font-size:9.5px; padding-top:1px}
-.v946-boss .brow span{flex:1; color:#dbe5ef; font-weight:700}
-.v946-boss .bnote{margin-top:6px; font-size:9.5px; color:#a9b8ca; line-height:1.5}
-.v946-boss .bfoot{margin-top:8px; display:flex; justify-content:flex-end}
-.v946-boss .bgo{display:inline-flex; align-items:center; height:30px; padding:0 12px; border-radius:10px; font-size:10.5px; font-weight:900;
-border:1px solid rgba(232,196,119,.5); background:linear-gradient(180deg,#ffd98a,#e8a04a); color:#2a1c08}
-.v946-boss .bgo.done{background:rgba(168,224,106,.2); color:#c9ee9a; border-color:rgba(168,224,106,.4)}
-.v946-boss .bgo.lock{background:rgba(255,255,255,.06); color:#8b9bb0; border-color:rgba(255,255,255,.12)}
-.v946-boss.done{opacity:.88}
-.v946-boss.lock{opacity:.68}
-.v946-eps{border-radius:14px; border:1px solid rgba(232,196,119,.16); background:linear-gradient(168deg, rgba(20,31,48,.86), rgba(9,14,22,.92)); overflow:hidden}
-.v946-eps summary{display:flex; align-items:center; gap:8px; padding:10px 12px; cursor:pointer; list-style:none}
+.v946-boss .bh .bt small{display:block; font-family:var(--num); font-weight:700; font-size:8px; letter-spacing:.14em; color:#f0b96a}
+.v946-boss .bh .bt b{display:flex; align-items:center; gap:4px; font-family:var(--voice); font-weight:400; font-size:16px; line-height:1.2; color:#ffe8c2}
+.v946-boss .bh .bt b svg{width:12px; height:12px; color:#f2c879; flex:none}
+.v946-boss .bh .bt b span{min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.v946-boss .bh .rk{flex:none; font-style:normal; font-family:var(--num); font-weight:700; font-size:8px; letter-spacing:.06em; color:#2a1c08; background:linear-gradient(180deg,#ffe6ab,#f0b45a); padding:3px 7px; border-radius:999px}
+.v946-boss .bsub{font-size:10px; color:#e3cfa6; font-weight:700; margin:5px 0 7px}
+.v946-boss .bodds{display:grid; grid-template-columns:repeat(3,1fr); gap:5px; margin-bottom:7px}
+.v946-boss .bodds span{display:flex; flex-direction:column; gap:2px; padding:5px 7px; border-radius:9px; background:rgba(10,5,2,.42); border:1px solid rgba(232,196,119,.22)}
+.v946-boss .bodds small{font-size:8px; color:#c9a271; font-weight:700}
+.v946-boss .bodds b{font-family:var(--num); font-size:14.5px; color:#ffd98a; line-height:1.05}
+.v946-boss .brow{display:flex; gap:8px; align-items:flex-start; padding:4px 0; border-top:1px dashed rgba(232,196,119,.2); font-size:10.5px; line-height:1.45}
+.v946-boss .brow i{flex:none; width:30px; font-style:normal; font-weight:700; color:#f0b96a; font-size:9.5px; padding-top:1px}
+.v946-boss .brow span{flex:1; color:#f3e3c4}
+.v946-boss .bnote{margin-top:5px; font-size:9.5px; color:#d0b48c; line-height:1.45}
+.v946-boss .bfoot{margin-top:7px; display:flex; justify-content:flex-end}
+.v946-boss .bgo{display:inline-flex; align-items:center; height:28px; padding:0 11px; border-radius:9px; font-family:var(--voice); font-size:10px; background:linear-gradient(180deg,#ffe6ab,#f0b45a); color:#3a2106; border:1px solid #fff0c8}
+.v946-boss .bgo.done{background:rgba(127,174,78,.25); color:#c9ee9a; border-color:rgba(168,224,106,.45)}
+.v946-boss .bgo.lock{background:rgba(10,5,2,.4); color:#c9a878; border-color:rgba(242,200,121,.3)}
+.v946-eps{border-radius:13px; border:1.5px solid #9a6c3d; background:linear-gradient(180deg,#4d3118 0%,#2e1b0c 100%); box-shadow:inset 0 1px 0 rgba(255,222,176,.24), 0 5px 10px -5px rgba(0,0,0,.65); overflow:hidden}
+.v946-eps summary{display:flex; align-items:center; gap:8px; min-height:44px; padding:0 8px 0 9px; cursor:pointer; list-style:none}
 .v946-eps summary::-webkit-details-marker{display:none}
-.v946-eps summary b{font-size:12px; font-weight:900; color:#eef3f8}
-.v946-eps summary span{flex:1; font-size:9px; color:#93a3b6}
-.v946-eps summary i{font-style:normal; font-size:9px; font-weight:800; color:#ffd98a}
-.v946-epl{padding:0 8px 8px; display:flex; flex-direction:column; gap:5px}
-.v946-ep{display:flex; align-items:center; gap:8px; padding:7px 8px; border-radius:11px; background:rgba(255,255,255,.035)}
-.v946-ep .dot{flex:none; width:20px; height:20px; border-radius:50%; display:grid; place-items:center; font-size:9px; background:rgba(255,255,255,.07); color:#93a3b6}
+.v946-eps summary .ic{flex:none; width:28px; height:28px; border-radius:8px; display:grid; place-items:center; color:#3a2106; background:linear-gradient(180deg,#f9d88f 0%,#d2943a 100%); border:1px solid #fff0c8; box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.v946-eps summary .ic svg{width:16px; height:16px}
+.v946-eps summary .tx{flex:1; min-width:0}
+.v946-eps summary .tx b{display:block; font-family:var(--voice); font-weight:400; font-size:13.5px; line-height:1.1; color:#fff3da}
+.v946-eps summary .tx span{display:block; font-size:9px; line-height:1.2; color:#d0ad7a; margin-top:1px}
+.v946-eps summary .rt{flex:none; display:flex; align-items:center; gap:4px; font-family:var(--num); font-weight:700; font-size:9.5px; color:#ffd98a; white-space:nowrap}
+.v946-eps summary .rt em{font-style:normal; font-size:8.5px; color:#cfa56c; font-weight:700}
+.v946-eps summary .chev{flex:none; width:22px; height:22px; border-radius:50%; display:grid; place-items:center; color:#ffd98a; background:rgba(0,0,0,.35); border:1px solid rgba(242,200,121,.55); transition:transform .18s}
+.v946-eps summary .chev svg{width:11px; height:11px}
+.v946-eps[open] summary .chev{transform:rotate(180deg)}
+.v946-epl{padding:0 7px 8px; display:flex; flex-direction:column; gap:5px}
+.v946-ep{display:flex; align-items:center; gap:8px; padding:7px 8px; border-radius:10px; background:rgba(255,236,200,.06); border:1px solid rgba(242,200,121,.14)}
+.v946-ep .dot{flex:none; width:20px; height:20px; border-radius:50%; display:grid; place-items:center; font-size:9px; background:rgba(0,0,0,.3); color:#c9a271}
 .v946-ep .tx{flex:1; min-width:0}
-.v946-ep .tx b{display:block; font-size:11px; font-weight:800; color:#dfe8f2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-.v946-ep .tx span{display:block; font-size:9px; color:#8fa1b5; line-height:1.35; margin-top:1px}
-.v946-ep .go{flex:none; height:26px; padding:0 9px; border-radius:8px; font-size:9.5px; font-weight:900; border:1px solid rgba(232,196,119,.45); background:rgba(232,196,119,.16); color:#ffd98a}
-.v946-ep.lock{opacity:.55}
-.v946-ep.open{background:rgba(232,196,119,.08)}
-.v946-ep.open .dot{background:linear-gradient(180deg,#ffd98a,#e8a04a); color:#2a1c08}
-.v946-ep.seen .dot{background:rgba(168,224,106,.2); color:#bfe88f}
+.v946-ep .tx b{display:block; font-family:var(--voice); font-weight:400; font-size:11.5px; color:#fff1d6; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.v946-ep .tx span{display:block; font-size:9px; color:#cfa56c; line-height:1.3; margin-top:1px}
+.v946-ep .go{flex:none; height:26px; padding:0 9px; border-radius:8px; font-family:var(--voice); font-size:9.5px; border:1px solid #fff0c8; background:linear-gradient(180deg,#ffe6ab,#f0b45a); color:#3a2106}
+.v946-ep.lock{opacity:.58} .v946-ep.open{background:rgba(242,200,121,.12); border-color:rgba(242,200,121,.4)}
+.v946-ep.open .dot{background:linear-gradient(180deg,#ffd98a,#e8a04a); color:#3a2106}
+.v946-ep.seen .dot{background:rgba(127,174,78,.35); color:#c9ee9a}
+.v946-next{display:flex; align-items:center; gap:8px; min-height:44px; padding:5px 9px; border-radius:13px; background:linear-gradient(180deg, rgba(70,26,14,.86) 0%, rgba(36,15,8,.92) 100%); border:1.5px dashed rgba(242,200,121,.48); box-shadow:inset 0 1px 0 rgba(255,200,150,.12)}
+.v946-next .ic{flex:none; width:28px; height:28px; border-radius:8px; display:grid; place-items:center; color:#ffe3a1; background:linear-gradient(180deg,#c6442a 0%,#7d2414 100%); border:1px solid #f2b46a}
+.v946-next .ic svg{width:16px; height:16px}
+.v946-next .tx{flex:1; min-width:0}
+.v946-next .tx small{display:block; font-family:var(--num); font-weight:700; font-size:7.5px; letter-spacing:.1em; color:#f0b96a; line-height:1.2}
+.v946-next .tx b{display:block; font-family:var(--voice); font-weight:400; font-size:12.5px; line-height:1.15; color:#ffe8c2; margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.v946-next .lk{flex:none; display:inline-flex; align-items:center; gap:3px; height:20px; padding:0 7px; border-radius:999px; background:rgba(0,0,0,.42); border:1px solid rgba(242,200,121,.35); color:#e6c896; font-family:var(--num); font-weight:700; font-size:8px; white-space:nowrap}
+.v946-next .lk svg{width:9px; height:9px}
 .v946-titles{display:flex; flex-wrap:wrap; gap:5px; align-items:center; padding:2px 2px 0}
-.v946-titles small{flex:none; font-size:8.5px; font-weight:900; color:#bda472; letter-spacing:.08em}
-.v946-titles b{font-size:9.5px; font-weight:900; color:#2a1c08; background:linear-gradient(180deg,#ffe6ab,#f0b45a); padding:3px 8px; border-radius:999px}
-.v946-foot{padding:4px 2px 0; font-size:9.5px; color:#93a3b6}
-.v946-foot b{color:#ffd98a; font-weight:800}
+.v946-titles small{flex:none; font-family:var(--num); font-weight:700; font-size:8px; color:#c9a271; letter-spacing:.06em}
+.v946-titles b{font-family:var(--voice); font-weight:400; font-size:9.5px; color:#3a2106; background:linear-gradient(180deg,#ffe6ab,#f0b45a); padding:3px 8px; border-radius:999px; border:1px solid #fff0c8}
+.v946-empty{padding:30px 10px; text-align:center; color:#d0b48c; font-size:12px}
 .v946-note{display:flex; gap:8px; align-items:flex-start; margin:8px 0 2px; padding:8px 10px; border-radius:11px;
 background:rgba(232,196,119,.1); border:1px solid rgba(232,196,119,.3)}
 .v946-note b{flex:none; font-size:9px; letter-spacing:.1em; font-weight:900; color:#ffd98a}
@@ -43171,7 +43420,6 @@ background:rgba(232,196,119,.1); border:1px solid rgba(232,196,119,.3)}
 .v946-rv .row{display:flex; gap:10px; align-items:flex-start; padding:8px 10px; border-radius:11px; background:rgba(255,255,255,.045); border:1px solid rgba(232,196,119,.14)}
 .v946-rv .row span{flex:none; width:46px; font-size:9px; font-weight:900; color:#bda472; padding-top:2px}
 .v946-rv .row b{flex:1; font-size:11.5px; font-weight:700; color:#e6edf3; line-height:1.55}
-.v946-empty{padding:30px 10px; text-align:center; color:#9fb0c4; font-size:12px}
 .v7-lobby[data-v932l="1"] .v946-fb{
 position:relative; width:50px; height:50px; border-radius:50%; display:flex; flex-direction:column;
 align-items:center; justify-content:center; gap:1px; padding:0;
@@ -43771,18 +44019,67 @@ if (b.level === 3) return b.round === 1 ? '유스 시즌 대회 ‘전국체전 
 if (b.level === 4) return '프로 계약 뒤 시즌 대회 프로 데뷔전(또는 성인 시합)에서 이 무대가 열려요.';
 return '프로 데뷔 후 랭킹전 타이틀전(1 AP · 월 1회)이나 시즌 대회에서 이 무대가 열려요.';
 }
-function ico(st) { return st === 'done' ? '✓' : st === 'open' ? '▶' : st === 'skip' ? '–' : '🔒'; }
+var CBG = ['assets/gym-interior.jpg', 'assets/p2/bg-dining.webp', 'assets/stage.jpg', 'assets/v940/arena-bg-v940.webp', 'assets/arena-world.webp'];
+var ICO = {
+chk: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 8.6l3.1 3 6.5-7"/></svg>',
+lock: '<svg viewBox="0 0 16 16" fill="currentColor"><rect x="3.2" y="7" width="9.6" height="7.2" rx="1.8"/><path d="M5.4 7V5.2a2.6 2.6 0 0 1 5.2 0V7" fill="none" stroke="currentColor" stroke-width="1.9"/></svg>',
+play: '<svg viewBox="0 0 16 16"><path d="M4.6 2.9l8.8 5.1-8.8 5.1z" fill="currentColor"/></svg>',
+cut: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="2.4" y="3.4" width="11.2" height="9.2" rx="1.8"/><path d="M6.8 5.8l3.7 2.2-3.7 2.2z" fill="currentColor" stroke="none"/></svg>',
+evt: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M8 2.2l6.2 10.6H1.8z"/><path d="M8 6.4v3" stroke-linecap="round"/><circle cx="8" cy="11.2" r="0.8" fill="currentColor" stroke="none"/></svg>',
+coin: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.8" fill="#f0bf55" stroke="#8a5718" stroke-width="1.2"/><circle cx="8" cy="8" r="4.4" fill="none" stroke="#fff0c2" stroke-width="1.1" opacity=".85"/><path d="M4.9 4.6a4.6 4.6 0 0 1 2.4-1" fill="none" stroke="#fff8e0" stroke-width="1.1" stroke-linecap="round" opacity=".9"/></svg>',
+fan: '<svg viewBox="0 0 16 16"><path d="M2.6 6.3h2.2L11.4 3v10L4.8 9.7H2.6z" fill="#f5a57f" stroke="#c2552c" stroke-width="1.2" stroke-linejoin="round"/><path d="M5.2 9.9l.8 3.3h1.6l-.8-3.2" fill="#f5a57f" stroke="#c2552c" stroke-width="1.2" stroke-linejoin="round"/><path d="M12.8 6.2c.7.5 1.1 1.1 1.1 1.8s-.4 1.3-1.1 1.8" fill="none" stroke="#c2552c" stroke-width="1.2" stroke-linecap="round"/></svg>',
+shard: '<svg viewBox="0 0 16 16"><path d="M8 1.7l3.5 4.5L8 14.3 4.5 6.2z" fill="#b692e2" stroke="#5e3f96" stroke-width="1.2" stroke-linejoin="round"/><path d="M4.7 6.2h6.6M8 1.9v12.2" stroke="#ecdcff" stroke-width=".9" fill="none"/></svg>',
+book: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M8 3.6C6.6 2.5 4.4 2.3 2.6 2.8v9.6c1.8-.5 4-.3 5.4.8 1.4-1.1 3.6-1.3 5.4-.8V2.8C11.6 2.3 9.4 2.5 8 3.6z"/><path d="M8 3.6v9.6"/></svg>',
+cup: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2.6h6v3a3 3 0 0 1-6 0z"/><path d="M5 3.8H3.2a2.1 2.1 0 0 0 2.1 2.6M11 3.8h1.8a2.1 2.1 0 0 1-2.1 2.6"/><path d="M8 8.7v2.5M5.7 13.4h4.6"/></svg>',
+shield: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="M8 1.8l5.2 1.9v4.1c0 3-2 5.3-5.2 6.4-3.2-1.1-5.2-3.4-5.2-6.4V3.7z"/><path d="M8 5.1v3.4"/><circle cx="8" cy="10.8" r="0.7" fill="currentColor" stroke="none"/></svg>',
+star: '<svg viewBox="0 0 16 16"><path d="M8 1.6l1.95 4.1 4.45.55-3.3 3.05.88 4.4L8 11.52 4.02 13.7l.88-4.4L1.6 6.25l4.45-.55z" fill="currentColor"/></svg>',
+menu: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 4.5h10M3 8h10M3 11.5h6"/></svg>',
+chev: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg>'
+};
+function coachSrc() { try { return gymCoachImg(S.gym); } catch (e) { return 'assets/coach-npc.webp'; } }
+function parSrc(role) {
+var r = 'east';
+try { r = (W.P2 && P2.region && P2.region()) || 'east'; } catch (e) { }
+return 'assets/p2/npc-' + role + (r === 'east' ? '' : r === 'west' ? '-west' : '-warm') + '.webp';
+}
+function pfsHTML(stg) {
+if (stg.kind !== 'cut') return '<span class="v946-pfs"><span class="v946-seal">' + (stg.kind === 'end' ? ICO.star : ICO.evt) + '</span></span>';
+if (stg.src === 'permit') return '<span class="v946-pfs"><span class="v946-dual"><span class="pf a"><img src="' + parSrc('mom') + '" alt=""></span><span class="pf b"><img src="' + parSrc('dad') + '" alt=""></span></span></span>';
+var src = stg.src === 'rival' ? 'assets/rival-a.png' : stg.src === 'glove' ? 'assets/intro-gloves.jpg' : coachSrc();
+return '<span class="v946-pfs"><span class="v946-pf' + (stg.src === 'glove' ? ' g' : (stg.src === 'rival' || stg.src === 'permit' ? '' : ' c')) + '"><img src="' + src + '" alt=""></span></span>';
+}
+function chipsHTML(r) {
+var o = '';
+if (r.money) o += '<span class="v946-chip">' + ICO.coin + wonE(r.money) + '</span>';
+if (r.fans) o += '<span class="v946-chip">' + ICO.fan + '팬 +' + r.fans + '</span>';
+if (r.shards) o += '<span class="v946-chip">' + ICO.shard + '조각 +' + r.shards + '</span>';
+return o;
+}
+function nodeHTML(st, boss) {
+if (st === 'done') return '<span class="v946-nd' + (boss ? ' boss' : '') + ' done">' + ICO.chk + '</span>';
+if (st === 'open') return '<span class="v946-nd now">' + ICO.play + '</span>';
+if (st === 'skip') return '<span class="v946-nd skip">–</span>';
+return '<span class="v946-nd' + (boss ? ' boss' : '') + ' lock">' + (boss ? ICO.star : ICO.lock) + '</span>';
+}
 function stageRow(stg) {
-var st = stageState(stg);
-var title = titleOf(stg);
-var kindLab = stg.kind === 'cut' ? '컷' : '사건';
-var act = st === 'done' ? (stg.kind === 'cut' ? '다시 보기' : '내 대답') : st === 'open' ? '시작' : st === 'skip' ? '지나감' : '잠김';
-var dis = st === 'lock' || st === 'skip';
-var sub = st === 'done' ? rText(stg) : st === 'skip' ? '이번 생은 허락을 받아 지나갔어요' : st === 'lock' ? lockHint(stg) : rText(stg);
-return '<div class="v946-st ' + st + '" data-v946-st="' + stg.id + '" data-v946-kind="' + stg.kind + '">' +
-'<span class="no">' + ico(st) + '</span>' +
-'<div class="tx"><small>' + stg.id + ' · ' + kindLab + '</small><b>' + esc(title) + '</b><span>' + esc(sub) + '</span></div>' +
-'<button type="button" class="go' + (dis ? ' off' : '') + '" data-v946-go="' + stg.id + '"' + (dis ? ' disabled' : ' onclick="V946.tap(\'' + stg.id + '\')"') + '>' + act + '</button>' +
+var st = stageState(stg), isCut = stg.kind === 'cut', isEnd = stg.kind === 'end';
+var title = titleOf(stg), r = stg.r || {};
+var badge = isEnd ? '<span class="v946-bd now">' + ICO.star + '엔딩</span>' : isCut ? '<span class="v946-bd cut">' + ICO.cut + '컷</span>' : '<span class="v946-bd evt">' + ICO.evt + '사건</span>';
+var now = st === 'open' ? '<span class="v946-bd now">' + ICO.play + '지금</span>' : '';
+var act, cls, oc = '';
+if (st === 'done') { act = isEnd ? '✓ 봄' : isCut ? '다시 보기' : '내 대답'; cls = isCut || isEnd ? 'wood' : 'coral'; oc = ' onclick="V946.tap(\'' + stg.id + '\')"'; }
+else if (st === 'open') { act = isEnd ? '보기' : '시작'; cls = 'brass'; oc = ' onclick="V946.tap(\'' + stg.id + '\')"'; }
+else if (st === 'skip') { act = '지나감'; cls = 'off'; }
+else { act = '잠김'; cls = 'off'; }
+var sub = '';
+if (st === 'lock') sub = '<span class="v946-sub">' + esc(lockHint(stg)) + '</span>';
+else if (st === 'skip') sub = '<span class="v946-sub">이번 생은 허락을 받아 지나갔어요</span>';
+else if (isEnd) sub = '<span class="v946-sub">' + esc(st === 'done' ? '칭호 「' + CH[4].title + '」' : '5-5를 깨면 열려요 · 칭호 「' + CH[4].title + '」') + '</span>';
+var rw = isEnd ? '' : '<div class="v946-rw">' + chipsHTML(r) + '</div>';
+return '<div class="v946-st ' + st + '" data-v946-st="' + stg.id + '" data-v946-kind="' + stg.kind + '">' + nodeHTML(st) + pfsHTML(stg) +
+'<div class="v946-tx"><div class="v946-meta"><span class="no">' + stg.id + '</span>' + badge + now + '</div>' +
+'<b class="nm">' + esc(title) + '</b>' + rw + sub + '</div>' +
+'<button type="button" class="v946-btn ' + cls + '" data-v946-go="' + stg.id + '"' + oc + (cls === 'off' ? ' disabled' : '') + '>' + (cls === 'brass' && !isEnd ? ICO.play : '') + act + '</button>' +
 '</div>';
 }
 function bossCard(stg) {
@@ -43791,9 +44088,8 @@ var myR = Math.round(rating(effStats()) * 10) / 10;
 var o = odds(stg, myR);
 var recTxt = b.type === 'comp' ? String(stg.rec) : '×1.06';
 var act = st === 'done' ? '✓ 클리어' : st === 'lock' ? '잠김' : '자유 육성에서 도전';
-return '<div class="v946-boss ' + st + '" data-v946-st="' + stg.id + '" data-v946-boss="' + stg.id + '">' +
-'<div class="bh"><span class="no">' + ico(st) + '</span>' +
-'<div class="bt"><small>BOSS · ' + stg.id + '</small><b>★ ' + esc(titleOf(stg)) + '</b></div><em class="rk">보스</em></div>' +
+return '<div class="v946-boss ' + st + '" data-v946-st="' + stg.id + '" data-v946-boss="' + stg.id + '">' + nodeHTML(st, 1) +
+'<div class="bx"><div class="bh"><div class="bt"><small>BOSS · ' + stg.id + '</small><b>' + ICO.star + '<span>' + esc(titleOf(stg)) + '</span></b></div><em class="rk">보스</em></div>' +
 '<div class="bsub">' + esc(stg.sub || '보스 시합') + '</div>' +
 '<div class="bodds">' +
 '<span><small>권장 OVR</small><b>' + esc(recTxt) + '</b></span>' +
@@ -43803,7 +44099,7 @@ return '<div class="v946-boss ' + st + '" data-v946-st="' + stg.id + '" data-v94
 '<div class="brow"><i>보상</i><span>' + esc(rText(stg)) + '</span></div>' +
 (stg.extra ? '<div class="brow"><i>함께</i><span>' + esc(stg.extra) + '</span></div>' : '') +
 '<div class="bnote">' + esc(st === 'lock' ? lockHint(stg) : bossNote(stg)) + '</div>' +
-'<div class="bfoot"><span class="bgo ' + st + '">' + act + '</span></div>' +
+'<div class="bfoot"><span class="bgo ' + st + '">' + act + '</span></div></div>' +
 '</div>';
 }
 function epsHTML(chN) {
@@ -43823,14 +44119,21 @@ rows += '<div class="v946-ep ' + cls + '" data-v946-ep="' + id + '">' +
 '</div>';
 }
 return '<details class="v946-eps" data-v946-eps="1"' + (V.epOpen ? ' open' : '') + ' ontoggle="V946.epToggle(this.open)">' +
-'<summary><b>에피소드</b><span>조건을 채우면 열리는 이야기</span><i>열림 ' + avail + ' · 봄 ' + seenN + ' / ' + ids.length + '</i></summary>' +
+'<summary><span class="ic">' + ICO.book + '</span><div class="tx"><b>에피소드</b><span>조건을 채우면 열리는 이야기</span></div>' +
+'<span class="rt"><em>열림</em> ' + avail + ' · <em>봄</em> ' + seenN + ' / ' + ids.length + '</span>' +
+'<span class="chev">' + ICO.chev + '</span></summary>' +
 '<div class="v946-epl">' + rows + '</div></details>';
 }
 V.epToggle = function (open) { V.epOpen = !!open; };
-function curStageLine() {
-var st = ST[0];
-for (var i = 0; i < ST.length; i++) if (stageState(ST[i]) !== 'done' && stageState(ST[i]) !== 'skip') { st = ST[i]; break; }
-return st.id + ' ' + titleOf(st);
+function nextBoss() {
+for (var i = 0; i < ST.length; i++) if (ST[i].kind === 'boss' && !stageDone(ST[i])) return ST[i];
+return null;
+}
+function bossEta(stg, st) {
+if (st === 'open') return '지금 열림';
+if (stg.id === '5-1') return '성인이 되면 열림';
+var u = stg.need ? stageById(stg.need) : prevStage(stg);
+return u ? u.ch + '장에서 열림' : lockHint(stg);
 }
 function html() {
 if (!sv() || S.ended) return '<div class="v946"><div class="v946-empty">스토리는 인생이 시작된 뒤에 열려요.</div></div>';
@@ -43843,28 +44146,34 @@ var dc = doneCount(), pctAll = Math.round(dc / ST.length * 100);
 var chSt = [], chDoneN = 0;
 for (var i = 0; i < ST.length; i++) {
 if (ST[i].ch !== c.n) continue;
-var k = stageState(ST[i]);
-chSt.push(ST[i]);
+var k = stageState(ST[i]); chSt.push(ST[i]);
 if (k === 'done' || k === 'skip') chDoneN++;
 }
 var chPct = chSt.length ? Math.round(chDoneN / chSt.length * 100) : 0;
 var tabs = '';
 for (var t = 0; t < CH.length; t++) {
-var n = CH[t].n, dn = chDone(n), opened = unlocked((function () { for (var q = 0; q < ST.length; q++) if (ST[q].ch === n) return ST[q]; return null; })());
+var n = CH[t].n, first = null, list = [];
+for (var q = 0; q < ST.length; q++) if (ST[q].ch === n) { if (!first) first = ST[q]; list.push(ST[q]); }
+var dn = chDone(n), opened = first ? unlocked(first) : false, stI;
+if (t === cur) stI = '<span class="mp">' + list.map(function (s) { var x = stageState(s); return '<i' + (x === 'done' || x === 'skip' ? ' class="f"' : '') + '></i>'; }).join('') + '</span>';
+else if (dn) stI = ICO.chk;
+else if (opened) stI = '<span class="dot"></span>';
+else stI = ICO.lock;
 tabs += '<button type="button" role="tab" aria-selected="' + (t === cur) + '" class="v946-chp' + (t === cur ? ' on' : '') + (dn ? ' done' : opened ? ' open' : ' lock') + '" data-v946-ch="' + t + '" onclick="V946.tab(' + t + ')">' +
-'<small>' + n + '장</small><b>' + esc(CH[t].short) + '</b><i>' + (dn ? '✓' : opened ? '●' : '🔒') + '</i></button>';
+'<small>' + n + '장</small><b>' + esc(CH[t].short) + '</b><span class="st">' + stI + '</span></button>';
 }
 var list = '';
 for (var j = 0; j < chSt.length; j++) {
 var stg = chSt[j];
-if (stg.kind === 'boss') list += bossCard(stg);
-else if (stg.kind === 'end') {
-var es = stageState(stg);
-list += '<div class="v946-st end ' + es + '" data-v946-st="' + stg.id + '" data-v946-kind="end">' +
-'<span class="no">' + ico(es) + '</span>' +
-'<div class="tx"><small>' + stg.id + ' · 엔딩</small><b>' + esc(titleOf(stg)) + '</b><span>' + esc(es === 'done' ? '칭호 「' + CH[4].title + '」' : es === 'lock' ? lockHint(stg) : '5-5를 깨면 열려요 · 칭호 「' + CH[4].title + '」') + '</span></div>' +
-'<button type="button" class="go' + (es === 'lock' ? ' off' : '') + '" data-v946-go="' + stg.id + '"' + (es === 'lock' ? ' disabled' : ' onclick="V946.tap(\'' + stg.id + '\')"') + '>' + (es === 'done' ? '✓ 봄' : '보기') + '</button></div>';
-} else list += stageRow(stg);
+list += stg.kind === 'boss' ? bossCard(stg) : stageRow(stg);
+}
+var earned = v.titles.indexOf(c.title) >= 0;
+var nb = nextBoss(), bnext = '';
+if (nb) {
+var bs = stageState(nb);
+bnext = '<div class="v946-next" data-v946-next="' + nb.id + '"><span class="ic">' + ICO.shield + '</span>' +
+'<div class="tx"><small>다음 보스전 · ' + nb.id + '</small><b>' + esc(titleOf(nb)) + '</b></div>' +
+'<span class="lk">' + (bs === 'open' ? '' : ICO.lock) + esc(bossEta(nb, bs)) + '</span></div>';
 }
 var titles = v.titles.length ? '<div class="v946-titles"><small>스토리 칭호</small>' + v.titles.map(function (x) { return '<b>' + esc(x) + '</b>'; }).join('') + '</div>' : '';
 return '<div class="v946" data-v946="1">' +
@@ -43872,15 +44181,14 @@ return '<div class="v946" data-v946="1">' +
 '<div class="tp"><span>전체 진행</span><b>' + dc + ' <em>/ ' + ST.length + '</em></b></div></div>' +
 '<div class="v946-prog"><i style="width:' + pctAll + '%"></i></div>' +
 '<div class="v946-chaps" role="tablist" aria-label="장">' + tabs + '</div>' +
-'<section class="v946-chead">' +
-'<div class="cem"><small>CHAPTER ' + c.n + '</small><b>' + esc(c.t) + '</b></div>' +
-'<p>“' + esc(c.sub) + '”</p>' +
-'<div class="cprog"><span>이 장 진행</span><i class="bar"><em style="width:' + chPct + '%"></em></i><b>' + chDoneN + ' / ' + chSt.length + '</b></div>' +
-'</section>' +
-'<div class="v946-list" data-v946-list="' + cur + '">' + list + '</div>' +
-epsHTML(c.n) +
-titles +
-'<div class="v946-foot">다음 스테이지 · <b>' + esc(curStageLine()) + '</b></div>' +
+'<section class="v946-ban" data-v946-ban="' + c.n + '">' +
+'<div class="bg" style="background-image:url(' + CBG[cur] + ')"></div><div class="ov"></div>' +
+'<div class="in"><div class="brow"><span class="chp">' + ICO.menu + 'CHAPTER ' + c.n + '</span>' +
+'<span class="tb' + (earned ? ' on' : '') + '"><span class="md">' + ICO.cup + '</span><span class="k">칭호</span>' + esc(c.title) + '</span></div>' +
+'<div class="bmid"><h2>' + esc(c.t) + '</h2><p class="sub">“' + esc(c.sub) + '”</p>' +
+'<div class="bp"><span class="lb">이 장 진행</span><span class="bar"><i style="width:' + chPct + '%"></i></span><b>' + chDoneN + ' <em>/ ' + chSt.length + '</em></b></div></div></div></section>' +
+'<div class="v946-tl" data-v946-list="' + cur + '">' + list + '</div>' +
+epsHTML(c.n) + bnext + titles +
 '</div>';
 }
 V.html = html;

@@ -97,13 +97,13 @@ test('P0-2 고른 체육관의 배경·호칭을 쓴다 (라이즈 ≠ 대성)',
   assert.equal(r.rise.body, 'rise');
   assert.equal(r.rise.name, '최 코치님');
   assert.match(r.rise.title, /라이즈 복싱 클럽/);
-  assert.match(r.rise.face, /coach-rise\.jpg/, '코치 초상도 라이즈 것: ' + r.rise.face);
-  assert.match(r.rise.badgeFace, /coach-rise\.jpg/);
+  assert.match(r.rise.face, /coach-rise\.webp/, '코치 초상도 라이즈 것: ' + r.rise.face);
+  assert.match(r.rise.badgeFace, /coach-rise\.webp/);
   assert.match(r.note, /코치님의 미션 노트/);
   assert.match(r.scene, /gym-rise-in\.jpg/, '훈련 장면도 라이즈 안쪽 그림');
   assert.match(r.ds.bg, /bg-gym\.jpg/);
   assert.equal(r.ds.name, '박 관장님');
-  assert.match(r.ds.face, /coach-npc\.jpg/);
+  assert.match(r.ds.face, /coach-npc\.webp/);
   assert.match(r.note2, /관장님의 미션 노트/);
 });
 

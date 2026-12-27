@@ -639,19 +639,69 @@
     if (b.level === 4) return '프로 계약 뒤 시즌 대회 프로 데뷔전(또는 성인 시합)에서 이 무대가 열려요.';
     return '프로 데뷔 후 랭킹전 타이틀전(1 AP · 월 1회)이나 시즌 대회에서 이 무대가 열려요.';
   }
-  function ico(st) { return st === 'done' ? '✓' : st === 'open' ? '▶' : st === 'skip' ? '–' : '🔒'; }
+  /* ---- v9.46b 스토리 보드: 다크 우드×브라스 · 배지 탭 · 장 배너 · 노드 타임라인 · 다음 보스전 ---- */
+  var CBG = ['assets/gym-interior.jpg', 'assets/p2/bg-dining.webp', 'assets/stage.jpg', 'assets/v940/arena-bg-v940.webp', 'assets/arena-world.webp'];
+  var ICO = {
+    chk: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 8.6l3.1 3 6.5-7"/></svg>',
+    lock: '<svg viewBox="0 0 16 16" fill="currentColor"><rect x="3.2" y="7" width="9.6" height="7.2" rx="1.8"/><path d="M5.4 7V5.2a2.6 2.6 0 0 1 5.2 0V7" fill="none" stroke="currentColor" stroke-width="1.9"/></svg>',
+    play: '<svg viewBox="0 0 16 16"><path d="M4.6 2.9l8.8 5.1-8.8 5.1z" fill="currentColor"/></svg>',
+    cut: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="2.4" y="3.4" width="11.2" height="9.2" rx="1.8"/><path d="M6.8 5.8l3.7 2.2-3.7 2.2z" fill="currentColor" stroke="none"/></svg>',
+    evt: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M8 2.2l6.2 10.6H1.8z"/><path d="M8 6.4v3" stroke-linecap="round"/><circle cx="8" cy="11.2" r="0.8" fill="currentColor" stroke="none"/></svg>',
+    coin: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.8" fill="#f0bf55" stroke="#8a5718" stroke-width="1.2"/><circle cx="8" cy="8" r="4.4" fill="none" stroke="#fff0c2" stroke-width="1.1" opacity=".85"/><path d="M4.9 4.6a4.6 4.6 0 0 1 2.4-1" fill="none" stroke="#fff8e0" stroke-width="1.1" stroke-linecap="round" opacity=".9"/></svg>',
+    fan: '<svg viewBox="0 0 16 16"><path d="M2.6 6.3h2.2L11.4 3v10L4.8 9.7H2.6z" fill="#f5a57f" stroke="#c2552c" stroke-width="1.2" stroke-linejoin="round"/><path d="M5.2 9.9l.8 3.3h1.6l-.8-3.2" fill="#f5a57f" stroke="#c2552c" stroke-width="1.2" stroke-linejoin="round"/><path d="M12.8 6.2c.7.5 1.1 1.1 1.1 1.8s-.4 1.3-1.1 1.8" fill="none" stroke="#c2552c" stroke-width="1.2" stroke-linecap="round"/></svg>',
+    shard: '<svg viewBox="0 0 16 16"><path d="M8 1.7l3.5 4.5L8 14.3 4.5 6.2z" fill="#b692e2" stroke="#5e3f96" stroke-width="1.2" stroke-linejoin="round"/><path d="M4.7 6.2h6.6M8 1.9v12.2" stroke="#ecdcff" stroke-width=".9" fill="none"/></svg>',
+    book: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M8 3.6C6.6 2.5 4.4 2.3 2.6 2.8v9.6c1.8-.5 4-.3 5.4.8 1.4-1.1 3.6-1.3 5.4-.8V2.8C11.6 2.3 9.4 2.5 8 3.6z"/><path d="M8 3.6v9.6"/></svg>',
+    cup: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2.6h6v3a3 3 0 0 1-6 0z"/><path d="M5 3.8H3.2a2.1 2.1 0 0 0 2.1 2.6M11 3.8h1.8a2.1 2.1 0 0 1-2.1 2.6"/><path d="M8 8.7v2.5M5.7 13.4h4.6"/></svg>',
+    shield: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="M8 1.8l5.2 1.9v4.1c0 3-2 5.3-5.2 6.4-3.2-1.1-5.2-3.4-5.2-6.4V3.7z"/><path d="M8 5.1v3.4"/><circle cx="8" cy="10.8" r="0.7" fill="currentColor" stroke="none"/></svg>',
+    star: '<svg viewBox="0 0 16 16"><path d="M8 1.6l1.95 4.1 4.45.55-3.3 3.05.88 4.4L8 11.52 4.02 13.7l.88-4.4L1.6 6.25l4.45-.55z" fill="currentColor"/></svg>',
+    menu: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 4.5h10M3 8h10M3 11.5h6"/></svg>',
+    chev: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg>'
+  };
+  function coachSrc() { try { return gymCoachImg(S.gym); } catch (e) { return 'assets/coach-npc.webp'; } }
+  function parSrc(role) {
+    var r = 'east';
+    try { r = (W.P2 && P2.region && P2.region()) || 'east'; } catch (e) { }
+    return 'assets/p2/npc-' + role + (r === 'east' ? '' : r === 'west' ? '-west' : '-warm') + '.webp';
+  }
+  function pfsHTML(stg) {
+    if (stg.kind !== 'cut') return '<span class="v946-pfs"><span class="v946-seal">' + (stg.kind === 'end' ? ICO.star : ICO.evt) + '</span></span>';
+    if (stg.src === 'permit') return '<span class="v946-pfs"><span class="v946-dual"><span class="pf a"><img src="' + parSrc('mom') + '" alt=""></span><span class="pf b"><img src="' + parSrc('dad') + '" alt=""></span></span></span>';
+    var src = stg.src === 'rival' ? 'assets/rival-a.png' : stg.src === 'glove' ? 'assets/intro-gloves.jpg' : coachSrc();
+    return '<span class="v946-pfs"><span class="v946-pf' + (stg.src === 'glove' ? ' g' : (stg.src === 'rival' || stg.src === 'permit' ? '' : ' c')) + '"><img src="' + src + '" alt=""></span></span>';
+  }
+  function chipsHTML(r) {
+    var o = '';
+    if (r.money) o += '<span class="v946-chip">' + ICO.coin + wonE(r.money) + '</span>';
+    if (r.fans) o += '<span class="v946-chip">' + ICO.fan + '팬 +' + r.fans + '</span>';
+    if (r.shards) o += '<span class="v946-chip">' + ICO.shard + '조각 +' + r.shards + '</span>';
+    return o;
+  }
+  function nodeHTML(st, boss) {
+    if (st === 'done') return '<span class="v946-nd' + (boss ? ' boss' : '') + ' done">' + ICO.chk + '</span>';
+    if (st === 'open') return '<span class="v946-nd now">' + ICO.play + '</span>';
+    if (st === 'skip') return '<span class="v946-nd skip">–</span>';
+    return '<span class="v946-nd' + (boss ? ' boss' : '') + ' lock">' + (boss ? ICO.star : ICO.lock) + '</span>';
+  }
 
   function stageRow(stg) {
-    var st = stageState(stg);
-    var title = titleOf(stg);
-    var kindLab = stg.kind === 'cut' ? '컷' : '사건';
-    var act = st === 'done' ? (stg.kind === 'cut' ? '다시 보기' : '내 대답') : st === 'open' ? '시작' : st === 'skip' ? '지나감' : '잠김';
-    var dis = st === 'lock' || st === 'skip';
-    var sub = st === 'done' ? rText(stg) : st === 'skip' ? '이번 생은 허락을 받아 지나갔어요' : st === 'lock' ? lockHint(stg) : rText(stg);
-    return '<div class="v946-st ' + st + '" data-v946-st="' + stg.id + '" data-v946-kind="' + stg.kind + '">' +
-      '<span class="no">' + ico(st) + '</span>' +
-      '<div class="tx"><small>' + stg.id + ' · ' + kindLab + '</small><b>' + esc(title) + '</b><span>' + esc(sub) + '</span></div>' +
-      '<button type="button" class="go' + (dis ? ' off' : '') + '" data-v946-go="' + stg.id + '"' + (dis ? ' disabled' : ' onclick="V946.tap(\'' + stg.id + '\')"') + '>' + act + '</button>' +
+    var st = stageState(stg), isCut = stg.kind === 'cut', isEnd = stg.kind === 'end';
+    var title = titleOf(stg), r = stg.r || {};
+    var badge = isEnd ? '<span class="v946-bd now">' + ICO.star + '엔딩</span>' : isCut ? '<span class="v946-bd cut">' + ICO.cut + '컷</span>' : '<span class="v946-bd evt">' + ICO.evt + '사건</span>';
+    var now = st === 'open' ? '<span class="v946-bd now">' + ICO.play + '지금</span>' : '';
+    var act, cls, oc = '';
+    if (st === 'done') { act = isEnd ? '✓ 봄' : isCut ? '다시 보기' : '내 대답'; cls = isCut || isEnd ? 'wood' : 'coral'; oc = ' onclick="V946.tap(\'' + stg.id + '\')"'; }
+    else if (st === 'open') { act = isEnd ? '보기' : '시작'; cls = 'brass'; oc = ' onclick="V946.tap(\'' + stg.id + '\')"'; }
+    else if (st === 'skip') { act = '지나감'; cls = 'off'; }
+    else { act = '잠김'; cls = 'off'; }
+    var sub = '';
+    if (st === 'lock') sub = '<span class="v946-sub">' + esc(lockHint(stg)) + '</span>';
+    else if (st === 'skip') sub = '<span class="v946-sub">이번 생은 허락을 받아 지나갔어요</span>';
+    else if (isEnd) sub = '<span class="v946-sub">' + esc(st === 'done' ? '칭호 「' + CH[4].title + '」' : '5-5를 깨면 열려요 · 칭호 「' + CH[4].title + '」') + '</span>';
+    var rw = isEnd ? '' : '<div class="v946-rw">' + chipsHTML(r) + '</div>';
+    return '<div class="v946-st ' + st + '" data-v946-st="' + stg.id + '" data-v946-kind="' + stg.kind + '">' + nodeHTML(st) + pfsHTML(stg) +
+      '<div class="v946-tx"><div class="v946-meta"><span class="no">' + stg.id + '</span>' + badge + now + '</div>' +
+      '<b class="nm">' + esc(title) + '</b>' + rw + sub + '</div>' +
+      '<button type="button" class="v946-btn ' + cls + '" data-v946-go="' + stg.id + '"' + oc + (cls === 'off' ? ' disabled' : '') + '>' + (cls === 'brass' && !isEnd ? ICO.play : '') + act + '</button>' +
       '</div>';
   }
 
@@ -661,9 +711,8 @@
     var o = odds(stg, myR);
     var recTxt = b.type === 'comp' ? String(stg.rec) : '×1.06';
     var act = st === 'done' ? '✓ 클리어' : st === 'lock' ? '잠김' : '자유 육성에서 도전';
-    return '<div class="v946-boss ' + st + '" data-v946-st="' + stg.id + '" data-v946-boss="' + stg.id + '">' +
-      '<div class="bh"><span class="no">' + ico(st) + '</span>' +
-      '<div class="bt"><small>BOSS · ' + stg.id + '</small><b>★ ' + esc(titleOf(stg)) + '</b></div><em class="rk">보스</em></div>' +
+    return '<div class="v946-boss ' + st + '" data-v946-st="' + stg.id + '" data-v946-boss="' + stg.id + '">' + nodeHTML(st, 1) +
+      '<div class="bx"><div class="bh"><div class="bt"><small>BOSS · ' + stg.id + '</small><b>' + ICO.star + '<span>' + esc(titleOf(stg)) + '</span></b></div><em class="rk">보스</em></div>' +
       '<div class="bsub">' + esc(stg.sub || '보스 시합') + '</div>' +
       '<div class="bodds">' +
       '<span><small>권장 OVR</small><b>' + esc(recTxt) + '</b></span>' +
@@ -673,7 +722,7 @@
       '<div class="brow"><i>보상</i><span>' + esc(rText(stg)) + '</span></div>' +
       (stg.extra ? '<div class="brow"><i>함께</i><span>' + esc(stg.extra) + '</span></div>' : '') +
       '<div class="bnote">' + esc(st === 'lock' ? lockHint(stg) : bossNote(stg)) + '</div>' +
-      '<div class="bfoot"><span class="bgo ' + st + '">' + act + '</span></div>' +
+      '<div class="bfoot"><span class="bgo ' + st + '">' + act + '</span></div></div>' +
       '</div>';
   }
 
@@ -694,15 +743,22 @@
         '</div>';
     }
     return '<details class="v946-eps" data-v946-eps="1"' + (V.epOpen ? ' open' : '') + ' ontoggle="V946.epToggle(this.open)">' +
-      '<summary><b>에피소드</b><span>조건을 채우면 열리는 이야기</span><i>열림 ' + avail + ' · 봄 ' + seenN + ' / ' + ids.length + '</i></summary>' +
+      '<summary><span class="ic">' + ICO.book + '</span><div class="tx"><b>에피소드</b><span>조건을 채우면 열리는 이야기</span></div>' +
+      '<span class="rt"><em>열림</em> ' + avail + ' · <em>봄</em> ' + seenN + ' / ' + ids.length + '</span>' +
+      '<span class="chev">' + ICO.chev + '</span></summary>' +
       '<div class="v946-epl">' + rows + '</div></details>';
   }
   V.epToggle = function (open) { V.epOpen = !!open; };
 
-  function curStageLine() {
-    var st = ST[0];
-    for (var i = 0; i < ST.length; i++) if (stageState(ST[i]) !== 'done' && stageState(ST[i]) !== 'skip') { st = ST[i]; break; }
-    return st.id + ' ' + titleOf(st);
+  function nextBoss() {
+    for (var i = 0; i < ST.length; i++) if (ST[i].kind === 'boss' && !stageDone(ST[i])) return ST[i];
+    return null;
+  }
+  function bossEta(stg, st) {
+    if (st === 'open') return '지금 열림';
+    if (stg.id === '5-1') return '성인이 되면 열림';
+    var u = stg.need ? stageById(stg.need) : prevStage(stg);
+    return u ? u.ch + '장에서 열림' : lockHint(stg);
   }
 
   function html() {
@@ -716,32 +772,38 @@
     var chSt = [], chDoneN = 0;
     for (var i = 0; i < ST.length; i++) {
       if (ST[i].ch !== c.n) continue;
-      var k = stageState(ST[i]);
-      chSt.push(ST[i]);
+      var k = stageState(ST[i]); chSt.push(ST[i]);
       if (k === 'done' || k === 'skip') chDoneN++;
     }
     var chPct = chSt.length ? Math.round(chDoneN / chSt.length * 100) : 0;
 
     var tabs = '';
     for (var t = 0; t < CH.length; t++) {
-      var n = CH[t].n, dn = chDone(n), opened = unlocked((function () { for (var q = 0; q < ST.length; q++) if (ST[q].ch === n) return ST[q]; return null; })());
+      var n = CH[t].n, first = null, list = [];
+      for (var q = 0; q < ST.length; q++) if (ST[q].ch === n) { if (!first) first = ST[q]; list.push(ST[q]); }
+      var dn = chDone(n), opened = first ? unlocked(first) : false, stI;
+      if (t === cur) stI = '<span class="mp">' + list.map(function (s) { var x = stageState(s); return '<i' + (x === 'done' || x === 'skip' ? ' class="f"' : '') + '></i>'; }).join('') + '</span>';
+      else if (dn) stI = ICO.chk;
+      else if (opened) stI = '<span class="dot"></span>';
+      else stI = ICO.lock;
       tabs += '<button type="button" role="tab" aria-selected="' + (t === cur) + '" class="v946-chp' + (t === cur ? ' on' : '') + (dn ? ' done' : opened ? ' open' : ' lock') + '" data-v946-ch="' + t + '" onclick="V946.tab(' + t + ')">' +
-        '<small>' + n + '장</small><b>' + esc(CH[t].short) + '</b><i>' + (dn ? '✓' : opened ? '●' : '🔒') + '</i></button>';
+        '<small>' + n + '장</small><b>' + esc(CH[t].short) + '</b><span class="st">' + stI + '</span></button>';
     }
 
     var list = '';
     for (var j = 0; j < chSt.length; j++) {
       var stg = chSt[j];
-      if (stg.kind === 'boss') list += bossCard(stg);
-      else if (stg.kind === 'end') {
-        var es = stageState(stg);
-        list += '<div class="v946-st end ' + es + '" data-v946-st="' + stg.id + '" data-v946-kind="end">' +
-          '<span class="no">' + ico(es) + '</span>' +
-          '<div class="tx"><small>' + stg.id + ' · 엔딩</small><b>' + esc(titleOf(stg)) + '</b><span>' + esc(es === 'done' ? '칭호 「' + CH[4].title + '」' : es === 'lock' ? lockHint(stg) : '5-5를 깨면 열려요 · 칭호 「' + CH[4].title + '」') + '</span></div>' +
-          '<button type="button" class="go' + (es === 'lock' ? ' off' : '') + '" data-v946-go="' + stg.id + '"' + (es === 'lock' ? ' disabled' : ' onclick="V946.tap(\'' + stg.id + '\')"') + '>' + (es === 'done' ? '✓ 봄' : '보기') + '</button></div>';
-      } else list += stageRow(stg);
+      list += stg.kind === 'boss' ? bossCard(stg) : stageRow(stg);
     }
 
+    var earned = v.titles.indexOf(c.title) >= 0;
+    var nb = nextBoss(), bnext = '';
+    if (nb) {
+      var bs = stageState(nb);
+      bnext = '<div class="v946-next" data-v946-next="' + nb.id + '"><span class="ic">' + ICO.shield + '</span>' +
+        '<div class="tx"><small>다음 보스전 · ' + nb.id + '</small><b>' + esc(titleOf(nb)) + '</b></div>' +
+        '<span class="lk">' + (bs === 'open' ? '' : ICO.lock) + esc(bossEta(nb, bs)) + '</span></div>';
+    }
     var titles = v.titles.length ? '<div class="v946-titles"><small>스토리 칭호</small>' + v.titles.map(function (x) { return '<b>' + esc(x) + '</b>'; }).join('') + '</div>' : '';
 
     return '<div class="v946" data-v946="1">' +
@@ -749,15 +811,14 @@
       '<div class="tp"><span>전체 진행</span><b>' + dc + ' <em>/ ' + ST.length + '</em></b></div></div>' +
       '<div class="v946-prog"><i style="width:' + pctAll + '%"></i></div>' +
       '<div class="v946-chaps" role="tablist" aria-label="장">' + tabs + '</div>' +
-      '<section class="v946-chead">' +
-      '<div class="cem"><small>CHAPTER ' + c.n + '</small><b>' + esc(c.t) + '</b></div>' +
-      '<p>“' + esc(c.sub) + '”</p>' +
-      '<div class="cprog"><span>이 장 진행</span><i class="bar"><em style="width:' + chPct + '%"></em></i><b>' + chDoneN + ' / ' + chSt.length + '</b></div>' +
-      '</section>' +
-      '<div class="v946-list" data-v946-list="' + cur + '">' + list + '</div>' +
-      epsHTML(c.n) +
-      titles +
-      '<div class="v946-foot">다음 스테이지 · <b>' + esc(curStageLine()) + '</b></div>' +
+      '<section class="v946-ban" data-v946-ban="' + c.n + '">' +
+      '<div class="bg" style="background-image:url(' + CBG[cur] + ')"></div><div class="ov"></div>' +
+      '<div class="in"><div class="brow"><span class="chp">' + ICO.menu + 'CHAPTER ' + c.n + '</span>' +
+      '<span class="tb' + (earned ? ' on' : '') + '"><span class="md">' + ICO.cup + '</span><span class="k">칭호</span>' + esc(c.title) + '</span></div>' +
+      '<div class="bmid"><h2>' + esc(c.t) + '</h2><p class="sub">“' + esc(c.sub) + '”</p>' +
+      '<div class="bp"><span class="lb">이 장 진행</span><span class="bar"><i style="width:' + chPct + '%"></i></span><b>' + chDoneN + ' <em>/ ' + chSt.length + '</em></b></div></div></div></section>' +
+      '<div class="v946-tl" data-v946-list="' + cur + '">' + list + '</div>' +
+      epsHTML(c.n) + bnext + titles +
       '</div>';
   }
   V.html = html;

@@ -132,7 +132,7 @@ boxing-life/
     ├── title.jpg, stage.jpg, sky.jpg, bg-gym.jpg, bg-river.jpg, gym-interior.jpg
     ├── intro-*.jpg            # 인트로(괴롭힘·글러브·체육관)
     ├── art-*.jpg              # 코너·집·리포트·튜토리얼 아트
-    ├── char-bust.jpg, char-sd.png, coach-npc.jpg
+    ├── char-bust.jpg, char-sd.png, coach-npc.webp
     ├── hero-*.png             # 주인공 포즈(잽·훅·가드·SD) + hero-rival.png(현재 미사용)
     ├── opp-a.png, rival-a.png, rival-b.png
     ├── room-t0.jpg … room-t5.jpg   # 사는 집 단계별 방
