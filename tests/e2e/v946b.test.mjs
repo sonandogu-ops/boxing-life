@@ -133,7 +133,7 @@ test('v9.46b-3 스토리 보드 리디자인: 우드×브라스 · 배지 탭·�
   assert.match(a.ban.bg, /gym-interior\.jpg/, 'CH.1 기존 배경'); assert.equal(a.ban.ch, 'CHAPTER 1'); assert.equal(a.ban.title, '체육관 입문');
   assert.match(a.ban.sub, /체육관 문을 밀고 들어가 글러브를 빌린 날/); assert.match(a.ban.tb, /칭호.*체육관 문을 연 아이/); assert.equal(a.ban.tbOn, false);
   assert.match(a.ban.bp, /이 장 진행.*1 \/ 4/);
-  assert.equal(a.s11.node, true); assert.match(a.s11.pf, /coach-npc\.jpg/); assert.equal(a.s11.badge, '컷');
+  assert.equal(a.s11.node, true); assert.match(a.s11.pf, /coach-npc\.webp/); assert.equal(a.s11.badge, '컷');
   assert.deepEqual(a.s11.chips, ['₩10,000', '팬 +3']); assert.equal(a.s11.btn, '다시 보기'); assert.match(a.s11.btnCls, /wood/);
   assert.match(a.s12.pf, /intro-gloves\.jpg/); assert.deepEqual(a.s12.chips, ['₩10,000', '조각 +5']);
   assert.match(a.s12.btn, /시작/); assert.match(a.s12.btnCls, /brass/); assert.equal(a.s12.now, true); assert.match(a.s12.nowBd, /지금/);

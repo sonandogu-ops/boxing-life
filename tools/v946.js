@@ -657,7 +657,7 @@
     menu: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 4.5h10M3 8h10M3 11.5h6"/></svg>',
     chev: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg>'
   };
-  function coachSrc() { try { return gymCoachImg(S.gym); } catch (e) { return 'assets/coach-npc.jpg'; } }
+  function coachSrc() { try { return gymCoachImg(S.gym); } catch (e) { return 'assets/coach-npc.webp'; } }
   function parSrc(role) {
     var r = 'east';
     try { r = (W.P2 && P2.region && P2.region()) || 'east'; } catch (e) { }

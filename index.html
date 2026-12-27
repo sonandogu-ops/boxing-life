@@ -4533,15 +4533,15 @@ var GYMS = {
 /* v9.13 — 체육관별 배경. 로비·오프닝·훈련 장면이 '고른 체육관' 것을 쓴다.
    out = 바깥(로비·오프닝), in = 안(훈련·이야기 연출). 없는 체육관은 대성 그림으로 떨어진다. */
 var GYM_ART = {
-  daeseong: { out: 'assets/bg-gym.jpg', in: 'assets/gym-interior.jpg', coach: 'assets/coach-npc.jpg' },
-  rise: { out: 'assets/gym-rise.jpg', in: 'assets/gym-rise-in.jpg', coach: 'assets/coach-rise.jpg' },
-  school: { out: 'assets/gym-school.jpg', in: 'assets/gym-school.jpg', coach: 'assets/coach-school.jpg' },
-  steel: { out: 'assets/gym-steel.jpg', in: 'assets/gym-steel-in.jpg', coach: 'assets/coach-steel.jpg' }
+  daeseong: { out: 'assets/bg-gym.jpg', in: 'assets/gym-interior.jpg', coach: 'assets/coach-npc.webp' },
+  rise: { out: 'assets/gym-rise.jpg', in: 'assets/gym-rise-in.jpg', coach: 'assets/coach-rise.webp' },
+  school: { out: 'assets/gym-school.jpg', in: 'assets/gym-school.jpg', coach: 'assets/coach-school.webp' },
+  steel: { out: 'assets/gym-steel.jpg', in: 'assets/gym-steel-in.jpg', coach: 'assets/coach-steel.webp' }
 };
 function gymArt(id) { return GYM_ART[id] || GYM_ART.daeseong; }
 function gymBG(id) { return gymArt(id).out; }
 function gymScene(id) { return gymArt(id).in; }
-function gymCoachImg(id) { return gymArt(id).coach || 'assets/coach-npc.jpg'; }
+function gymCoachImg(id) { return gymArt(id).coach || 'assets/coach-npc.webp'; }
 /* 지금 체육관의 호칭(관장님·코치님·감독님) */
 function gymTitle(id) {
   var g = GYMS[id || (typeof S !== 'undefined' && S ? S.gym : '')] || GYMS.daeseong;
@@ -44036,7 +44036,7 @@ star: '<svg viewBox="0 0 16 16"><path d="M8 1.6l1.95 4.1 4.45.55-3.3 3.05.88 4.4
 menu: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 4.5h10M3 8h10M3 11.5h6"/></svg>',
 chev: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg>'
 };
-function coachSrc() { try { return gymCoachImg(S.gym); } catch (e) { return 'assets/coach-npc.jpg'; } }
+function coachSrc() { try { return gymCoachImg(S.gym); } catch (e) { return 'assets/coach-npc.webp'; } }
 function parSrc(role) {
 var r = 'east';
 try { r = (W.P2 && P2.region && P2.region()) || 'east'; } catch (e) { }
