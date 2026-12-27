@@ -27,6 +27,7 @@ async function openStory(p) {
 /* ---------------------------------------------------------------------- */
 test('v9.46b-1 블록·임베드: v938/v946 embed --check 통과 · 새 대본 8편 149턴 · 기존 t/tag/eff 보존 · 추가 이미지 0', () => {
   execFileSync('python3', ['tools/v938-embed.py', '--check']);
+  execFileSync('python3', ['tools/v947-embed.py', '--check']);
   execFileSync('python3', ['tools/v946-embed.py', '--check']);
   assert.ok(Buffer.byteLength(BLOCK) <= 70 * 1024, 'V946 블록 용량 ' + Buffer.byteLength(BLOCK));
   assert.doesNotMatch(BLOCK, /https?:|localStorage|sessionStorage|fetch\(|<canvas|createElement\(.canvas|data:image/);
@@ -114,8 +115,10 @@ test('v9.46b-3 스토리 보드 리디자인: 우드×브라스 · 배지 탭·�
       tabs: qa('.v946-chp').map(b => ({ on: b.classList.contains('on'), cls: b.className.replace('v946-chp', '').trim(), t: b.innerText.replace(/\s+/g, ' '), mini: b.querySelectorAll('.mp i').length, f: b.querySelectorAll('.mp i.f').length })),
       ban: { bg: q('.v946-ban .bg').style.backgroundImage, ch: q('.v946-ban .chp').innerText.trim(), title: q('.v946-ban h2').innerText, sub: q('.v946-ban .sub').innerText, tb: q('.v946-ban .tb').innerText.replace(/\s+/g, ' '), tbOn: q('.v946-ban .tb').classList.contains('on'), bp: q('.v946-ban .bp').innerText.replace(/\s+/g, ' ') },
       s11: { node: !!row('1-1').querySelector('.v946-nd.done'), pf: row('1-1').querySelector('.v946-pf img').getAttribute('src'), badge: row('1-1').querySelector('.v946-bd.cut').innerText.trim(), chips: [...row('1-1').querySelectorAll('.v946-chip')].map(e => e.innerText.trim()), btn: row('1-1').querySelector('.v946-btn').innerText.trim(), btnCls: row('1-1').querySelector('.v946-btn').className },
-      s12: { pf: row('1-2').querySelector('.v946-pf img').getAttribute('src'), chips: [...row('1-2').querySelectorAll('.v946-chip')].map(e => e.innerText.trim()), btn: row('1-2').querySelector('.v946-btn').innerText.trim(), btnCls: row('1-2').querySelector('.v946-btn').className, now: !!row('1-2').querySelector('.v946-nd.now'), nowBd: (row('1-2').querySelector('.v946-bd.now') || {}).innerText, glow: cs('.v946-st[data-v946-st="1-2"]').boxShadow.includes('rgba'), cls: row('1-2').className },
-      s13: { badge: row('1-3').querySelector('.v946-bd.evt').innerText.trim(), seal: !!row('1-3').querySelector('.v946-seal'), lock: row('1-3').querySelector('.v946-btn').disabled, btn: row('1-3').querySelector('.v946-btn').innerText.trim(), sub: row('1-3').querySelector('.v946-sub').innerText.trim() },
+      /* 1-2 는 v9.47a 신규 사건(줄넘기 100개) — 같은 체육관 코치 컷(1-4 첫 글러브)은 건너뛰고 잠김 */
+      s12: { badge: row('1-2').querySelector('.v946-bd.evt').innerText.trim(), seal: !!row('1-2').querySelector('.v946-seal'), chips: [...row('1-2').querySelectorAll('.v946-chip')].map(e => e.innerText.trim()), btn: row('1-2').querySelector('.v946-btn').innerText.trim(), btnCls: row('1-2').querySelector('.v946-btn').className, now: !!row('1-2').querySelector('.v946-nd.now'), nowBd: (row('1-2').querySelector('.v946-bd.now') || {}).innerText, glow: cs('.v946-st[data-v946-st="1-2"]').boxShadow.includes('rgba'), cls: row('1-2').className },
+      s13: { lock: row('1-3').querySelector('.v946-btn').disabled, btn: row('1-3').querySelector('.v946-btn').innerText.trim(), sub: row('1-3').querySelector('.v946-sub').innerText.trim() },
+      s14: { pf: row('1-4').querySelector('.v946-pf img').getAttribute('src'), badge: row('1-4').querySelector('.v946-bd.cut').innerText.trim(), chips: [...row('1-4').querySelectorAll('.v946-chip')].map(e => e.innerText.trim()), lock: row('1-4').querySelector('.v946-btn').disabled },
       tl: !!q('.v946-tl') && q('.v946-tl').children.length,
       eps: { sum: q('.v946-eps summary').innerText.replace(/\s+/g, ' '), n: qa('.v946-ep').length, wd: cs('.v946-eps').backgroundImage.includes('gradient') },
       next: q('.v946-next') ? q('.v946-next').innerText.replace(/\s+/g, ' ') : '',
@@ -125,23 +128,24 @@ test('v9.46b-3 스토리 보드 리디자인: 우드×브라스 · 배지 탭·�
   });
   assert.match(a.theme, /rgb\(23, 13, 5\)|rgb\(44, 26, 12\)|gradient/, '우드 배경');
   assert.equal(a.head, true, '우드 헤더');
-  assert.match(a.top, /STORY MODE.*링 위의 계절.*전체 진행.*1 \/ 33/);
-  assert.equal(a.progW, Math.round(1 / 33 * 100) + '%');
+  assert.match(a.top, /STORY MODE.*링 위의 계절.*전체 진행.*1 \/ 44/);
+  assert.equal(a.progW, Math.round(1 / 44 * 100) + '%');
   assert.equal(a.tabs.length, 5);
-  assert.equal(a.tabs[0].on, true); assert.equal(a.tabs[0].mini, 4); assert.equal(a.tabs[0].f, 1, '현재 장 미니 진행칸(1/4)');
+  assert.equal(a.tabs[0].on, true); assert.equal(a.tabs[0].mini, 10); assert.equal(a.tabs[0].f, 1, '현재 장 미니 진행칸(1/10)');
   assert.match(a.tabs[1].cls, /lock/); assert.match(a.tabs[2].cls, /lock/);
   assert.match(a.ban.bg, /gym-interior\.jpg/, 'CH.1 기존 배경'); assert.equal(a.ban.ch, 'CHAPTER 1'); assert.equal(a.ban.title, '체육관 입문');
   assert.match(a.ban.sub, /체육관 문을 밀고 들어가 글러브를 빌린 날/); assert.match(a.ban.tb, /칭호.*체육관 문을 연 아이/); assert.equal(a.ban.tbOn, false);
-  assert.match(a.ban.bp, /이 장 진행.*1 \/ 4/);
+  assert.match(a.ban.bp, /이 장 진행.*1 \/ 10/);
   assert.equal(a.s11.node, true); assert.match(a.s11.pf, /coach-npc\.webp/); assert.equal(a.s11.badge, '컷');
   assert.deepEqual(a.s11.chips, ['₩10,000', '팬 +3']); assert.equal(a.s11.btn, '다시 보기'); assert.match(a.s11.btnCls, /wood/);
-  assert.match(a.s12.pf, /intro-gloves\.jpg/); assert.deepEqual(a.s12.chips, ['₩10,000', '조각 +5']);
+  assert.equal(a.s12.badge, '사건'); assert.equal(a.s12.seal, true); assert.deepEqual(a.s12.chips, ['₩5,000']);
   assert.match(a.s12.btn, /시작/); assert.match(a.s12.btnCls, /brass/); assert.equal(a.s12.now, true); assert.match(a.s12.nowBd, /지금/);
   assert.equal(a.s12.glow, true); assert.match(a.s12.cls, /\bopen\b/);
-  assert.equal(a.s13.badge, '사건'); assert.equal(a.s13.seal, true); assert.equal(a.s13.lock, true); assert.equal(a.s13.btn, '잠김'); assert.match(a.s13.sub, /먼저 깨요/);
-  assert.equal(a.tl, 4);
+  assert.equal(a.s13.lock, true); assert.equal(a.s13.btn, '잠김'); assert.match(a.s13.sub, /먼저 깨요/);
+  assert.match(a.s14.pf, /intro-gloves\.jpg/); assert.equal(a.s14.badge, '컷'); assert.deepEqual(a.s14.chips, ['₩10,000', '조각 +5']); assert.equal(a.s14.lock, true);
+  assert.equal(a.tl, 10);
   assert.match(a.eps.sum, /에피소드.*조건을 채우면 열리는 이야기.*열림.*봄.*12/); assert.equal(a.eps.n, 12); assert.equal(a.eps.wd, true);
-  assert.match(a.next, /다음 보스전 · 3-2.*시·도 학생 신인 복싱대회.*3장에서 열림/);
+  assert.match(a.next, /다음 보스전 · 1-10.*박 관장님 시험 · 스파링 3라운드.*앞 스테이지 완료 후/);
   assert.equal(a.titles, 0); assert.equal(a.ovx, 0); assert.equal(a.sx, 0, '가로 넘침 없음');
 
   /* 5장 배너 배경 모두 기존 파일 → 실제로 로드된다(다음 보스전 카드 포함) */
@@ -154,15 +158,15 @@ test('v9.46b-3 스토리 보드 리디자인: 우드×브라스 · 배지 탭·�
       boss: document.querySelectorAll('.v946-boss').length, n: document.querySelectorAll('.v946-st,.v946-boss').length,
     })));
   }
-  assert.match(bans[0].bg, /bg-dining\.webp/); assert.equal(bans[0].h, '부모님의 허락');
+  assert.match(bans[0].bg, /bg-dining\.webp/); assert.equal(bans[0].h, '허락과 각오'); assert.equal(bans[0].n, 10);
   assert.match(bans[1].bg, /stage\.jpg/); assert.equal(bans[1].h, '신인전과 라이벌'); assert.equal(bans[1].boss, 2);
   assert.match(bans[2].bg, /arena-bg-v940\.webp/); assert.equal(bans[2].h, '지역에서 전국으로'); assert.equal(bans[2].n, 12);
   assert.match(bans[3].bg, /arena-world\.webp/); assert.equal(bans[3].h, '성인 · 링 밖의 삶');
   for (const [i, b] of bans.entries()) { assert.equal(b.on, String(i + 1)); assert.equal(b.ovx, 0, 'CH.' + (i + 2) + ' 가로 넘침'); }
 
-  /* 1장을 다 깨면: 탭 done · 칭호 뱃지 금색 · 2장 열림 · 다음 보스전 그대로 3-2 */
+  /* 1장을 다 깨면(10칸): 탭 done · 칭호 뱃지 금색 · 2장 열림 · 다음 보스전 그대로 1-10 */
   await p.evaluate(() => {
-    const v = S.v946; ['1-2', '1-3', '1-4'].forEach(id => { v.clear[id] = 1; v.paid[id] = 1; });
+    const v = S.v946; V946.stages.filter(s => s.ch === 1).forEach(s => { v.clear[s.id] = 1; v.paid[s.id] = 1; });
     if (v.titles.indexOf('체육관 문을 연 아이') < 0) v.titles.push('체육관 문을 연 아이');
     save(); V946.tab(0); v7Refresh();
   });
@@ -170,10 +174,10 @@ test('v9.46b-3 스토리 보드 리디자인: 우드×브라스 · 배지 탭·�
   const b = await p.evaluate(() => ({
     tabs: [...document.querySelectorAll('.v946-chp')].map(x => x.className.replace('v946-chp', '').trim()),
     tbOn: document.querySelector('.v946-ban .tb').classList.contains('on'), f: document.querySelectorAll('.v946-chp .mp i.f').length,
-    doneBtn: document.querySelector('.v946-st[data-v946-st="1-4"] .v946-btn').innerText.trim(), titles: document.querySelector('.v946-titles').innerText.replace(/\s+/g, ' '),
+    doneBtn: document.querySelector('.v946-st[data-v946-st="1-9"] .v946-btn').innerText.trim(), titles: document.querySelector('.v946-titles').innerText.replace(/\s+/g, ' '),
     locked: document.querySelectorAll('.v946-st.lock').length,
   }));
-  assert.match(b.tabs[0], /on.*done/); assert.match(b.tabs[1], /open/); assert.equal(b.tbOn, true); assert.equal(b.f, 4);
+  assert.match(b.tabs[0], /on.*done/); assert.match(b.tabs[1], /open/); assert.equal(b.tbOn, true); assert.equal(b.f, 10);
   assert.equal(b.doneBtn, '내 대답'); assert.match(b.titles, /체육관 문을 연 아이/); assert.equal(b.locked, 0);
   clean(g);
 });
@@ -268,8 +272,8 @@ test('v9.46b-5 다시 보기: 고른 답(1~3)은 캡션+반응까지 · 자동 �
   await p.click('.v938-end button'); await p.waitForTimeout(250);
   assert.equal(await p.evaluate(() => !!document.querySelector('.v946[data-v946="1"]')), true, '끝나면 스토리 보드로 복귀');
 
-  /* 1: 내 대답 캡션 + 고른 답 반응까지 → 마무리 */
-  await p.evaluate(() => V946.tap('1-2'));
+  /* 1: 내 대답 캡션 + 고른 답 반응까지 → 마무리 (v9.47a — 첫 글러브는 1-4) */
+  await p.evaluate(() => V946.tap('1-4'));
   await p.waitForSelector('.v938-cut[data-v938-cut="glove"]');
   const c0 = await p.evaluate(() => document.querySelector('.v938-cut .ls').innerText.replace(/\s+/g, ' '));
   assert.match(c0, /내 대답.*몰래 줄넘기하기/, '고른 답 캡션을 처음부터');

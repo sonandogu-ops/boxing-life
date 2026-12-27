@@ -106,7 +106,9 @@ const PRI = [
   /^UI\.afterAction\(\)$/, /v93MiniQuit/, /V926\.skipTrainGame\(\)/, /V914\.skipRun\(\)/, /V914\.skipJob\(\)/, /UI\.v7Run\(/, /UI\.v8TrainTab\('rest'\)/, /pickTraining\(\)/
 ];
 
-/** v9.46a — 달 흐름의 스토리 자동 삽입이 꺼졌으니, 허락(S.permission)은 스토리 모드 1장·2-1(허락 선택)로 받는다 */
+/** v9.46a — 달 흐름의 스토리 자동 삽입이 꺼졌으니, 허락(S.permission)은 스토리 모드에서 받는다.
+ *  v9.47a — CH.1 이 10스테이지(1-2 ~ 1-10 관장님 시험 spar×1)로 늘어 1-1 다음부터 차례로 깨고,
+ *  2-1 식탁 위의 동의서에서 '당당하게 말하기'(0)로 도장을 받는다. */
 export async function storyPermit(p) {
   await p.evaluate(() => {
     if (!window.S || S.permission || !window.V946) return;
@@ -115,18 +117,22 @@ export async function storyPermit(p) {
     const cut = (id, i) => { if (V.tap(id)) { UI.v938Cut(i); UI.v938CutEnd(); } };
     const ev = (id, i) => { if (V.tap(id)) { UI.chooseV5(i); UI.closeSheet(); } };
     try { closeSheet(); v7CloseAllScenes(); } catch (e) { }
-    if (st('1-2') === 'open') cut('1-2', 0);
-    if (st('1-3') === 'open') ev('1-3', 0);
-    if (st('1-4') === 'open') ev('1-4', 0);
-    if (st('2-1') === 'open') cut('2-1', 0);   /* 당당하게 말하기 → 허락 */
-    if (!S.permission && st('2-2') === 'open') ev('2-2', 1);   /* 직접 말씀드린다 → 허락 */
+    V.ensure(S);
+    /* 1-10 관장님 시험은 자유 육성 스파링 1회(S.sparCount)로 완료된다 → 스파링을 한 번 한 것으로 둔다 */
+    if (st('1-10') !== 'done' && !(S.sparCount > 0)) { S.sparCount = 1; V.sync(false); save(); }
+    for (let n = 0; n < 24 && !S.permission; n++) {
+      const stg = V.stages.find(x => (x.kind === 'cut' || x.kind === 'event') && V.state(x) === 'open');
+      if (!stg) break;
+      if (stg.kind === 'cut') cut(stg.id, 0); else ev(stg.id, 0);
+      try { closeSheet(); } catch (e) { }
+    }
     try { closeSheet(); v7CloseAllScenes(); renderHome(); } catch (e) { }
   });
   await p.waitForTimeout(250);
 }
 
 /** 로비에서 한 달씩 진행해 첫 대회 시합(실시간)이 열릴 때까지 */
-export async function goToLiveMatch(p, { maxSteps = 320 } = {}) {
+export async function goToLiveMatch(p, { maxSteps = 480 } = {}) {   /* v9.47a — CH.1·2 확장으로 달 수·보상·사건이 늘어 넉넉히 */
   let last = null;
   for (let i = 0; i < maxSteps; i++) {
     const st = await p.evaluate(() => ({ live: !!(window.V96 && V96.live), view: G2.view, ov: !!(window.OV && OV.innerHTML), ovt: (window.OV && OV.innerHTML ? (OV.innerText || '').replace(/\s+/g, ' ').slice(0, 70) : ''), ap: (window.S ? apLeft() : -1), months: (window.S ? S.months : -1), inj: (window.S ? S.injury : 0), perm: (window.S ? !!S.permission : false), stack: (window.V7 && V7.stack || []).map(x => x.kind) }));
@@ -144,10 +150,19 @@ export async function goToLiveMatch(p, { maxSteps = 320 } = {}) {
     if (act) { await p.waitForTimeout(act === 'cta' ? 260 : 120); continue; }
     const v = (await visible(p)).filter(o => !SKIP.test(o));
     let oc = null;
-    /* v9.45 — 훈련 화면이면 추천 행동(HP 낮으면 휴식)을 먼저 누른다. 부상으로 시합이 막히지 않게. */
+    /* v9.45 — 훈련 화면이면 추천 행동(HP 낮으면 휴식)을 먼저 누른다. 부상으로 시합이 막히지 않게.
+       v9.47a — 추천이 다른 탭(감량 등)에 있으면 그 탭부터 연다(체중이 넘쳐 계체에서 막히지 않게). */
     if (st.stack.includes('train') && !st.ov) {
-      const rec = await p.evaluate(() => { try { let id = recommendedTraining(); if (apCost(id) > apLeft()) id = 'rest'; return id; } catch (e) { return ''; } });
-      oc = v.find(o => o === `UI.v7Run('${rec}')`) || null;
+      const rr = await p.evaluate(() => {
+        try {
+          let id = (S.injury > 0) ? 'rest' : recommendedTraining();
+          if (apCost(id) > apLeft()) id = 'rest';
+          const gp = (typeof v8GroupOf === 'function') ? (v8GroupOf(id) || '') : '';
+          return { id, gp, tab: (window.V8 && V8.trainTab) || '' };
+        } catch (e) { return { id: '', gp: '', tab: '' }; }
+      });
+      oc = v.find(o => o === `UI.v7Run('${rr.id}')`) || null;
+      if (!oc && rr.gp && rr.gp !== rr.tab) oc = v.find(o => o === `UI.v8TrainTab('${rr.gp}')`) || null;   /* 같은 탭이면 더 누르지 않는다(무한 방지) */
     }
     if (!oc) for (const re of PRI) { oc = v.find(o => re.test(o)); if (oc) break; }
     if (!oc && st.view === 'match') { await p.waitForTimeout(300); continue; }

@@ -24,13 +24,15 @@ def slim(t):
     return re.sub(r'(?m)^[ \t]+|[ \t]+$', '', t).replace('\n\n', '\n')
 
 
-A, B, AFTER = '<!-- V946S -->', '<!-- V946E -->', '<!-- V945E -->'
+A, B = '<!-- V946S -->', '<!-- V946E -->'
 block = (A + '\n<style id="v946css">\n' + '/* 원본: tools/v946.css */\n' + slim(read(base, 'v946.css')) + '</style>\n'
          '<script id="v946js">\n' + '/* v9.46a 원본: tools/v946.js — 고친 뒤 python3 tools/v946-embed.py */\n' + slim(read(base, 'v946.js')) + '</script>\n' + B)
 bad = re.search(r'https?:|localStorage|sessionStorage|fetch\(|<canvas|createElement\(.canvas|data:image', block)
 assert not bad, bad and bad.group(0)
 p = os.path.join(root, 'index.html')
 s = read(p)
+# v9.47a — V947 블록이 생기면 V946 은 V947 바로 뒤에 선다(없으면 예전처럼 V945 바로 뒤)
+AFTER = '<!-- V947E -->' if '<!-- V947E -->' in s else '<!-- V945E -->'
 if A in s:
     assert s.count(A) == 1 and s.count(B) == 1
     i, j = s.index(A), s.index(B) + len(B)
@@ -40,7 +42,7 @@ else:
     k = s.index(AFTER) + len(AFTER)
     head, tail = s[:k] + '\n\n', s[k:]
 out = head + block + tail
-assert head.rstrip().endswith(AFTER), 'V946 은 V945 바로 뒤'
+assert head.rstrip().endswith(AFTER), 'V946 은 V945(또는 V947) 바로 뒤'
 for t in ('script', 'style'):
     n = [len(re.findall(r'<%s[\s>]' % t, x)) - len(re.findall(r'</%s>' % t, x)) for x in (head + tail, out)]
     assert n[0] == n[1], '태그 짝: ' + t
