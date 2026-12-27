@@ -227,7 +227,8 @@ test('v9.18-4 시험 이벤트는 대회가 잡힌 시즌에만 나오고, 지�
     assert.equal(r.adult.exam, false);
     assert.equal(r.winterQueue.skip, false, '지난 시즌 건너뛰기 표시는 새 시즌 큐에서 지워진다');
     assert.ok(!r.winterQueue.q.some(x => x === 'story:exam'), '겨울 큐에 시험 이야기가 없다: ' + r.winterQueue.q.join(','));
-    assert.ok(r.springQueue.q.includes('story:exam'), '봄 시즌 큐에 시험 이야기: ' + r.springQueue.q.join(','));
+    assert.ok(!r.springQueue.q.includes('story:exam'), 'v9.46a — 달 흐름의 스토리 자동 삽입 중단: 봄 시즌 큐에 시험 이야기를 넣지 않는다: ' + r.springQueue.q.join(','));
+    assert.equal(await p.evaluate(() => V946.stages.some(s => s.id === '2-4' && s.src === 'exam')), true, '시험 이야기는 스토리 모드 2-4 에피소드로 옮겨졌다');
     assert.ok(r.springQueue.q.includes('comp'), '봄 시즌 큐에 대회: ' + r.springQueue.q.join(','));
 
     // 선택에 따른 대회 건너뛰기 — 이번 시즌 것만 유효
