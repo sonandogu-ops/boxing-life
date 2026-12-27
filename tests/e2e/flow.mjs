@@ -106,12 +106,33 @@ const PRI = [
   /^UI\.afterAction\(\)$/, /v93MiniQuit/, /V926\.skipTrainGame\(\)/, /V914\.skipRun\(\)/, /V914\.skipJob\(\)/, /UI\.v7Run\(/, /UI\.v8TrainTab\('rest'\)/, /pickTraining\(\)/
 ];
 
+/** v9.46a — 달 흐름의 스토리 자동 삽입이 꺼졌으니, 허락(S.permission)은 스토리 모드 1장·2-1(허락 선택)로 받는다 */
+export async function storyPermit(p) {
+  await p.evaluate(() => {
+    if (!window.S || S.permission || !window.V946) return;
+    const V = V946;
+    const st = id => V.state(V.stages.find(s => s.id === id));
+    const cut = (id, i) => { if (V.tap(id)) { UI.v938Cut(i); UI.v938CutEnd(); } };
+    const ev = (id, i) => { if (V.tap(id)) { UI.chooseV5(i); UI.closeSheet(); } };
+    try { closeSheet(); v7CloseAllScenes(); } catch (e) { }
+    if (st('1-2') === 'open') cut('1-2', 0);
+    if (st('1-3') === 'open') ev('1-3', 0);
+    if (st('1-4') === 'open') ev('1-4', 0);
+    if (st('2-1') === 'open') cut('2-1', 0);   /* 당당하게 말하기 → 허락 */
+    if (!S.permission && st('2-2') === 'open') ev('2-2', 1);   /* 직접 말씀드린다 → 허락 */
+    try { closeSheet(); v7CloseAllScenes(); renderHome(); } catch (e) { }
+  });
+  await p.waitForTimeout(250);
+}
+
 /** 로비에서 한 달씩 진행해 첫 대회 시합(실시간)이 열릴 때까지 */
 export async function goToLiveMatch(p, { maxSteps = 320 } = {}) {
   let last = null;
   for (let i = 0; i < maxSteps; i++) {
     const st = await p.evaluate(() => ({ live: !!(window.V96 && V96.live), view: G2.view, ov: !!(window.OV && OV.innerHTML), ovt: (window.OV && OV.innerHTML ? (OV.innerText || '').replace(/\s+/g, ' ').slice(0, 70) : ''), ap: (window.S ? apLeft() : -1), months: (window.S ? S.months : -1), inj: (window.S ? S.injury : 0), perm: (window.S ? !!S.permission : false), stack: (window.V7 && V7.stack || []).map(x => x.kind) }));
     if (st.live) return i;
+    /* v9.46a — 허락은 스토리 모드에서 (예전에는 달 마감 때 컷이 자동으로 떴다) */
+    if (!st.perm && st.months >= 5) { await storyPermit(p); continue; }
     /* 활동 결과 연출(.v7-act)이 떠 있으면 먼저 결과 카드를 띄워 '다음 · AP' 버튼을 누른다 */
     const act = await p.evaluate(() => {
       const lay = document.querySelector('.v7-act'); if (!lay) return '';

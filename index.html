@@ -5157,7 +5157,7 @@ var EVENTS = [
     id: 'firstSpar', title: '첫 스파링',
     cond: function () { return S.seasonNo >= 1 && !S.ev.firstSpar; },
     text: function () {
-      return '관장님이 헤드기어를 던졌다. 생각보다 무거웠다.\n\n상대는 한 학년 위 형이었다. 나보다 손이 한 뼘은 길었다.\n공이 울리자마자 잽이 날아왔다. 보이지도 않았다.\n\n두 번째 라운드, 코끝이 뜨거워졌다. 입술 위로 미지근한 게 흘렀다. 피였다.\n\n"스톱. 고개 들어."\n\n한 판 더 할래, 오늘은 여기까지 할래.';
+      return '관장님이 헤드기어를 던졌다. 생각보다 무거웠다.\n\n상대는 한 학년 위 형이었다. 나보다 손이 한 뼘은 길었다.\n종이 울리자마자 잽이 날아왔다. 보이지도 않았다.\n\n두 번째 라운드, 코끝이 뜨거워졌다. 입술 위로 미지근한 게 흘렀다. 피였다.\n\n"스톱. 고개 들어."\n\n한 판 더 할래, 오늘은 여기까지 할래.';
     },
     choices: [
       { label: '한 판 더 할게요', note: '맞아도 눈을 감지 않는 버릇', eff: function () {
@@ -5198,7 +5198,7 @@ var EVENTS = [
     },
     choices: [
       { label: '관장님께 같이 말씀드려 달라고 부탁한다', note: '신뢰가 필요해요', eff: function () {
-          if (S.trust < 20) return { text: '관장님은 한참 나를 보더니 말했다.\n"그건 네가 말할 일이다."\n\n결국 내가 다시 서류를 들고 식탁에 앉았다. 도장은 다음 시즌에 받았다.', setPermission: true, trust: -2 };
+          if (S.trust < 20) return { text: '관장님은 한참 나를 보더니 말했다.\n"그건 네가 말할 일이다."\n\n결국 내가 다시 서류를 들고 식탁에 앉았지만, 도장은 받지 못했다. 관장님을 먼저 믿게 만들고 다시 오자.', trust: -2 };
           addTrust(4);
           return { text: '관장님이 우리 집에 전화를 했다. 통화는 생각보다 짧았다.\n\n다음 날 아침, 식탁 위에 도장 찍힌 동의서가 놓여 있었다.\n"죽지만 마라."', setPermission: true };
         } },
@@ -5295,9 +5295,9 @@ var EVENTS = [
       return '교무실에서 윤 선생님이 봉투 하나를 내밀었다.\n\n"출석부가 깨끗하더라. 시험도 놓치지 않았고."\n\n"학교에서 주는 거야. 운동하는 학생이 공부도 지키면, 학교가 먼저 손을 내미는 거지."';
     },
     choices: [
-      { label: '감사합니다', note: '장학금 300,000원', eff: function () {
+      { label: '감사합니다', note: '장학금 40,000원', eff: function () {
           S.money += 40000; addTrust(3);
-          return { text: '봉투 안에는 30만 원이 들어 있었다.\n\n그날 체육관에 가서 관장님께 말했더니, 미트를 들다 말고 한참 웃었다.\n"그래. 그 학교 다니길 잘했네."', card: 'h-scholarship' };
+          return { text: '봉투 안에는 4만 원이 들어 있었다.\n\n그날 체육관에 가서 관장님께 말했더니, 미트를 들다 말고 한참 웃었다.\n"그래. 그 학교 다니길 잘했네."', card: 'h-scholarship' };
         } }
     ]
   },
@@ -5309,13 +5309,13 @@ var EVENTS = [
     },
     choices: [
       { label: '관장님께 사정을 말씀드린다', note: '신뢰가 필요해요', eff: function () {
-          if (S.trust < 35) return { text: '관장님께 말씀드릴 용기가 나지 않았다.\n\n한 시즌 복싱을 쉬었다. 그동안 몸이 근질거렸다.', schoolReset: true };
+          if (S.trust < 35) return { text: '관장님께 말씀드릴 용기가 나지 않았다.\n\n며칠 체육관에 가지 않고 집에만 있었다. 몸은 푹 쉬었지만, 마음은 더 무거웠다. 결국 다시 계단을 올라갔다.', schoolReset: true, skipSeason: true };
           addTrust(3);
           return { text: '다음 날 저녁, 관장님이 우리 집 현관에 서 있었다. 정장이 어색했다.\n\n"학교 빠지면 제가 체육관 문 앞에서 돌려보내겠습니다."\n\n아빠가 처음으로 관장님께 차를 내왔다.', schoolReset: true };
         } },
       { label: '한 시즌 복싱을 쉰다', note: '집을 먼저 달랜다', eff: function () {
           S.flags.tookBreak = true;
-          return { text: '관장님께 짧게 문자를 보냈다. "당분간 못 가요."\n\n답장은 한 글자였다. "그래."\n\n한 시즌을 쉬는 동안 줄넘기 소리가 꿈에서도 들렸다.', schoolReset: true, skipSeason: true };
+          return { text: '관장님께 짧게 문자를 보냈다. "당분간 못 가요."\n\n답장은 한 글자였다. "그래."\n\n이번 시즌 대회 접수는 넘겼다. 체육관을 비운 동안 몸은 쉬었지만, 줄넘기 소리가 꿈에서도 들렸다.', schoolReset: true, skipSeason: true, skipComp: true };
         } },
       { label: '알겠다고 하고, 몰래 계속 다닌다', note: '들키면 더 커진다', eff: function () {
           S.lied = true; S.school = 2;
@@ -5364,9 +5364,9 @@ var EVENTS = [
       return '그날도 새벽 다섯 시, 강변 다리 밑.\n\n노인이 내 손목을 잡고 아주 천천히 돌렸다.\n\n"이제 네 주먹은 남보다 하나 더 있지."\n\n"그 하나는, 이길 때 쓰는 게 아니다. 지킬 때 쓰는 거다."';
     },
     choices: [
-      { label: '그 말을 적어 둔다', note: '히든 카드', eff: function () {
+      { label: '그 말을 적어 둔다', note: '기술 +3', eff: function () {
           addStat('tec', 3);
-          return { text: '수첩 첫 장에 그 문장을 적었다.\n\n몇 년 뒤, 나는 이 문장을 생각하며 링에 올랐다.', card: 'h-oldman' };
+          return { text: '수첩 첫 장에 그 문장을 적었다.\n\n몇 년 뒤, 나는 이 문장을 생각하며 링에 올랐다.' };
         } }
     ]
   }
@@ -5379,7 +5379,7 @@ var EVENTS = [
     choices: [
       { label: '아버지께 물어본다', note: '히든 카드', eff: function () {
           addStat('pow', 2); addTrust(2);
-          return { text: '아버지는 한참 글러브를 보다가 말했다.\n\n"고등학교 때까지 했어. 그만두라고 해서 그만뒀지."\n\n"네가 계속하는 건, 내가 못 한 거라서 좋아."\n\n그날 밤, 우리는 처음으로 경기 이야기를 오래 했다.', card: 'h-father-glove' };
+          return { text: '아버지는 한참 글러브를 보다가 말했다.\n\n"고등학교 때까지 했어. 그만두라고 해서 그만뒀지."\n\n"네가 계속하는 게 좋아. 내가 못 한 거니까."\n\n그날 밤, 우리는 처음으로 경기 이야기를 오래 했다.', card: 'h-father-glove' };
         } },
       { label: '조용히 제자리에 둔다', note: '아무 말 없이', eff: function () {
           return { text: '글러브를 다시 가방에 넣고, 가방을 원래 자리에 두었다.\n\n아버지는 아무것도 묻지 않았다. 대신 저녁에 내 그릇에 고기를 한 점 더 올려 주었다.' };
@@ -5422,15 +5422,15 @@ var MICRO_EVENTS = [
     id: 'm-hustle', title: '편의점 야간 알바 제안', cool: 6,
     cond: function () { return S.age >= 15; },
     text: function () {
-      return '단골 편의점 사장님이 계산을 하다 말고 물었다.\n\n"주말 밤에 사람 구하는데, 너 해 볼래? 한 달이면 $" (사장님이 손가락으로 80만을 그렸다)\n\n가방 끈이 저절로 조여졌다. 글러브는 낡아 가는데, 회비는 밀린 지 오래였다.';
+      return '단골 편의점 사장님이 계산을 하다 말고 물었다.\n\n"주말 밤에 사람 구하는데, 너 해 볼래? 한 달이면 2만 5천 원은 된다."\n\n가방 끈이 저절로 조여졌다. 글러브는 낡아 가는데, 회비는 밀린 지 오래였다.';
     },
     choices: [
-      { label: '주말마다 나간다', note: '돈은 생기고 잠은 사라진다', hint: '돈 +80,000 · 피로 +22',
+      { label: '주말마다 나간다', note: '돈은 생기고 잠은 사라진다', hint: '돈 +25,000 · 피로 +22',
         eff: function () {
           S.money += 25000; S.fatigue = clamp(S.fatigue + 22, 0, 100);
           return { text: '새벽 두 시, 바코드 기계 소리가 유난히 크게 들렸다.\n\n월요일 아침 훈련에서 줄넘기가 몇 번이고 발에 걸렸다. 관장님은 아무 말도 하지 않았다.\n\n봉투에 든 돈은 두껍지 않았다.', card: 'night-job' };
         } },
-      { label: '토요일만 두 번', note: '절반만', hint: '돈 +35,000 · 피로 +10',
+      { label: '토요일만 두 번', note: '절반만', hint: '돈 +15,000 · 피로 +10',
         eff: function () {
           S.money += 15000; S.fatigue = clamp(S.fatigue + 10, 0, 100);
           return { text: '적은 돈이었지만, 일요일 밤에는 잠을 잘 수 있었다.\n\n사장님은 다음에도 해 달라고 했고, 나는 고개를 끄덕였다.' };
@@ -5523,15 +5523,15 @@ var MICRO_EVENTS = [
       return '체육관 앞에서 낯선 남자가 명함을 건넸다.\n\n"우리 쪽에서 후원해 줄 수 있어. 계약금도 있고, 트레이너도 붙여 주지."\n\n명함에는 회사 이름만 있고 주소가 없었다. 뒤에서 관장님이 우리를 보고 서 있었다.';
     },
     choices: [
-      { label: '계약금부터 받는다', note: '돈은 지금 필요하다', hint: '돈 +200,000 · 신뢰 -6',
+      { label: '계약금부터 받는다', note: '돈은 지금 필요하다', hint: '돈 +30,000 · 신뢰 -6',
         eff: function () {
           S.money += 30000; addTrust(-6);
-          return { text: '봉투는 생각보다 두꺼웠다.\n\n사흘 뒤, 그 남자는 사라졌고 명함의 번호는 없는 번호가 되어 있었다.\n\n관장님은 그 이야기를 다시 꺼내지 않았다. 그게 더 아팠다.' };
+          return { text: '봉투에는 3만 원이 들어 있었다.\n\n사흘 뒤, 그 남자는 사라졌고 명함의 번호는 없는 번호가 되어 있었다.\n\n관장님은 그 이야기를 다시 꺼내지 않았다. 그게 더 아팠다.' };
         } },
-      { label: '관장님께 먼저 보여 드린다', note: '어른에게 물어본다', hint: '신뢰 +5 · 돈 +30,000',
+      { label: '관장님께 먼저 보여 드린다', note: '어른에게 물어본다', hint: '신뢰 +5 · 돈 +10,000',
         eff: function () {
           addTrust(5); S.money += 10000;
-          return { text: '관장님은 명함을 뒤집어 보고, 접어서 쓰레기통에 넣었다.\n\n"이런 건 한 번 물면 끝까지 물어. 대신, 네 몫은 내가 챙겨 줄게."\n\n봉투에는 3만 원이 들어 있었다.' };
+          return { text: '관장님은 명함을 뒤집어 보고, 접어서 쓰레기통에 넣었다.\n\n"이런 건 한 번 물면 끝까지 물어. 대신, 네 몫은 내가 챙겨 줄게."\n\n봉투에는 1만 원이 들어 있었다.' };
         } },
       { label: '정중히 거절한다', note: '내 길은 내가', hint: '신뢰 +2 · 기술 +1',
         eff: function () {
@@ -8549,13 +8549,28 @@ function rivalDue() {
 function makeRivalOpp(r) {
   var mine = rating(effStats());
   var center = Math.max(mine * 1.06, 20);
-  var o = { name: r.name, city: (r.gym || '').replace(' 복싱 클럽', '').replace(' 복싱 체육관', ''), level: levelForSeason(), rival: r.id };
+  var o = { name: r.name, city: rivalGymShort(r.id), level: levelForSeason(), rival: r.id };
   var shape = { pow: 1.02, tec: 1.12, spd: 1.04, sta: 1.0, def: 1.1 };
   STAT_KEYS.forEach(function (k) { o[k] = clamp(center * shape[k] * (0.94 + rnd() * 0.14), 8, 98); });
   o.rec = { w: r.rec[0], l: r.rec[1] };
   return o;
 }
 function rivalTaunt(r) { return pick(r.taunts || ['…']); }
+/* v9.46a — 내 체육관으로 라이즈/강철을 골라도 라이벌 소속과 이름이 겹치지 않게 바꿔 부른다 */
+var RIVAL_GYM = { seo: '라이즈 복싱 클럽', yu: '강철 복싱 체육관' };
+var RIVAL_GYM_ALT = { seo: '한빛 복싱 클럽', yu: '백호 복싱 체육관' };
+function rivalGymName(id) {
+  var nm = RIVAL_GYM[id] || '';
+  try { if (typeof S !== 'undefined' && S && GYMS[S.gym] && GYMS[S.gym].name === nm) nm = RIVAL_GYM_ALT[id] || nm; } catch (e) { }
+  return nm;
+}
+function rivalGymShort(id) { return rivalGymName(id).replace(/ 복싱 (클럽|체육관)$/, ''); }
+function lastRivalFight(id) {
+  var fs = (typeof S !== 'undefined' && S && S.fights) || [];
+  for (var i = fs.length - 1; i >= 0; i--) if (fs[i] && fs[i].rival === id) return fs[i];
+  return null;
+}
+function rivalWonLast(id) { var f = lastRivalFight(id); return f ? f.result === '승' : null; }
 
 function renderFaceoff(r, done) {
   var host = document.createElement('div');
@@ -8564,7 +8579,7 @@ function renderFaceoff(r, done) {
   host.innerHTML = '<div class="faceoff-in">' +
     '<div class="between"><div class="cine-kick">RIVAL</div><span class="pill dark">' + esc(r.tag) + '</span></div>' +
     '<div class="faceoff-rig">' + artOf({ src: r.img, alt: r.name }) + '</div>' +
-    '<div class="nameplate"><div class="rk">' + esc(r.gym) + '</div><div class="nm">' + esc(r.name) + '</div>' +
+    '<div class="nameplate"><div class="rk">' + esc(rivalGymName(r.id)) + '</div><div class="nm">' + esc(r.name) + '</div>' +
     '<div class="mt">' + r.rec[0] + '승 ' + r.rec[1] + '패 · ' + esc(r.tag) + '</div></div>' +
     '<div class="bub right" style="margin-top:14px"><span class="who">' + esc(r.name) + '</span><div>"' + esc(rivalTaunt(r)) + '"</div></div>' +
     '<button class="big-btn" onclick="UI.faceoffGo()">링에 올라간다 ' + icon('arrow') + '</button>' +
@@ -9492,7 +9507,7 @@ function playerTrait() {
   if (rv && rv.meets > 0) {
     var rr = rivalCurrent();
     html += '<div class="prow"><span class="pi" style="background:rgba(255,120,90,.12);color:#ff9b7d">VS</span>' +
-      '<span class="pt"><b>' + esc(rr.name) + '</b><span>' + esc(rr.gym) + ' · ' + esc(rr.tag) + '</span></span>' +
+      '<span class="pt"><b>' + esc(rr.name) + '</b><span>' + esc(rivalGymName(rr.id)) + ' · ' + esc(rr.tag) + '</span></span>' +
       '<span class="pv">' + rv.wins + '승 ' + rv.losses + '패</span></div>' +
       '<div class="note" style="margin-top:6px">"' + esc(rivalTaunt(rr)) + '"</div>';
   } else {
@@ -12659,7 +12674,7 @@ var V5_STORIES = [
     choices: [
       { label: '그냥 앉아 있는다', note: '아무것도 하지 않는 시간', eff: function () { S.motiv = clamp(motivOf() + 8, 0, 100); S.fatigue = clamp(S.fatigue - 6, 0, 100); return { text: '십 분을 그냥 앉아 있었다. 아무 생각도 나지 않았다. 그게 좋았다.\n\n내려갈 때, 몸이 조금 가벼웠다.', trait: 'calm' }; } },
       { label: '휴대폰으로 사진을 찍는다', note: '오늘을 남긴다', eff: function () { S.fans = (S.fans || 0) + 3; return { text: '노을과 링이 같이 담겼다. 올리지는 않았다. 그냥 저장했다.\n\n나중에 보면, 이때가 제일 좋았을지도 모른다.', trait: 'showman' }; } },
-      { label: '관장님을 부른다', note: '같이 본다', eff: function () { S.trust = clamp(S.trust + 5, 0, 100); S.motiv = clamp(motivOf() + 5, 0, 100); return { text: '"이 자리 좋아하지." 관장님이 계단에 걸터앉았다. 한참 말이 없었다.\n\n"선수는 혼자 크는 게 아니야. 이 노을도 같이 봐야 하는 거야."' }; } },
+      { label: '관장님을 부른다', note: '같이 본다', eff: function () { S.trust = clamp(S.trust + 5, 0, 100); S.motiv = clamp(motivOf() + 5, 0, 100); return { text: '"이 자리 좋아하지." 관장님이 계단에 걸터앉았다. 한참 말이 없었다.\n\n"선수는 혼자 크는 게 아니야. 이 노을도 같이 봐야지."' }; } },
       { label: '먼저 내려간다', note: '훈련으로 돌아간다', eff: function () { addStat('tec', 0.8); S.fatigue = clamp(S.fatigue + 3, 0, 100); return { text: '먼저 내려갔다. 링 위에 혼자 서서 그림자를 밟았다. 몸이 먼저 움직였다.' }; } }
     ]
   },
@@ -12680,7 +12695,7 @@ var V5_STORIES = [
     id: 'heal-dinner', who: '관장님', title: '관장님과의 식사', img: 'assets/intro-gloves.jpg', prio: 5,
     cond: function () { return (S.trust || 0) >= 18 && !S.story['heal-dinner']; },
     text: function () {
-      return '관장님이 국밥집으로 데려갔다. "오늘 내가 산다."\n\n탁자 위에 김이 올라온다. 관장님은 수저를 들고 한참 말이 없다가, 자기 옛날 이야기를 꺼냈다.\n\n"나도 한때는 전국에서 손꼽힌다고 했어."';
+      return '관장님이 국밥집으로 데려갔다. "오늘 내가 산다."\n\n탁자 위에 김이 올라온다. 관장님은 수저를 들고 한참 말이 없다가, 자기 옛날 이야기를 꺼냈다.\n\n"나도 한때는 전국에서 손꼽혔어."';
     },
     choices: [
       { label: '끝까지 듣는다', note: '관장님의 과거', eff: function () { S.trust = clamp(S.trust + 8, 0, 100); S.motiv = clamp(motivOf() + 8, 0, 100); return { text: '"벨트를 걸고 마지막 라운드에 무릎을 꿇었어. 그 뒤로 링에 안 올라갔지."\n\n국밥이 식었다. "너는 그렇게 끝나지 마라."' }; } },
@@ -12706,8 +12721,8 @@ var V5_STORIES = [
     id: 'seo-after', who: '서도현', title: '경기 뒤 라커룸', img: 'assets/rival-a.png', prio: 8,
     cond: function () { var rv = rivalState(); return rv && rv.meets > 0 && !S.story['seo-after']; },
     text: function () {
-      var lf = S.lastFight || {};
-      if (lf.result === '승') return '라커룸 문이 열렸다. 서도현이 수건을 목에 걸고 서 있었다.\n\n"오늘은 네가 빨랐어."\n\n그가 먼저 손을 내밀었다. 글러브를 벗은 손은 생각보다 작았다.';
+      var w = rivalWonLast('seo'); if (w == null) w = (S.lastFight || {}).result === '승';
+      if (w) return '라커룸 문이 열렸다. 서도현이 수건을 목에 걸고 서 있었다.\n\n"오늘은 네가 빨랐어."\n\n그가 먼저 손을 내밀었다. 글러브를 벗은 손은 생각보다 작았다.';
       return '라커룸. 얼음주머니를 뺨에 대고 앉아 있는데 서도현이 들어왔다.\n\n"이 정도면 잘 싸운 거야. 근데 나는 아직 안 썼어."\n\n그가 물병을 탁자에 놓고 나갔다.';
     },
     choices: [
@@ -12770,16 +12785,16 @@ var V5_STORIES = [
     ]
   },
   {
-    id: 'f-glove', who: '아버지', title: '창고의 글러브', img: 'assets/intro-gloves.jpg', prio: 5,
+    id: 'f-glove', who: '동네 스포츠 가게', title: '중고 글러브 한 켤레', img: 'assets/intro-gloves.jpg', prio: 5,
     cond: function () { return S.seasonNo >= 3 && !S.story['f-glove']; },
     text: function () {
-      return '창고 정리를 하다가 낡은 글러브 한 켤레를 찾았다. 가죽이 갈라지고, 손목 부분이 헤졌다.\n\n아버지가 뒤에 서 있었다. "그거, 내 거야."\n\n한참 아무 말도 하지 않았다.';
+      return '장비를 맞추러 간 동네 스포츠 가게. 진열대 한쪽에 누가 쓰던 글러브가 놓여 있었다.\n\n"그거, 장난감 아니야. 주인이 바꾼 건데 상태는 멀쩡해."\n\n새 글러브 가격표를 한참 들여다보다가, 눈을 돌렸다.';
     },
     choices: [
-      { label: '왜 숨겨 뒀냐고 묻는다', note: '아버지의 과거', eff: function () { S.motiv = clamp(motivOf() + 10, 0, 100); S.trust = clamp(S.trust + 3, 0, 100); grantCard('h-father-glove'); return { text: '"하고 싶었는데, 못 했어." 아버지가 글러브를 받아 들었다.\n\n"네가 하면 돼."\n\n그 말이 생각보다 오래 남았다.', card: 'h-father-glove' }; } },
-      { label: '같이 링에 서자고 한다', note: '아버지와', eff: function () { addStat('pow', 0.8); S.motiv = clamp(motivOf() + 8, 0, 100); return { text: '아버지가 웃으면서 미트를 들었다. 생각보다 손이 빨랐다.\n\n"아직 안 죽었네." 둘 다 웃었다.' }; } },
-      { label: '조용히 돌려 놓는다', note: '그대로 둔다', eff: function () { S.motiv = clamp(motivOf() + 4, 0, 100); return { text: '글러브를 상자에 다시 넣고 뚜껑을 덮었다. 아버지는 아무 말 없이 나갔다. 문 닫히는 소리가 작았다.' }; } },
-      { label: '내 글러브와 나란히 둔다', note: '이어짐', eff: function () { S.trust = clamp(S.trust + 2, 0, 100); S.fans = (S.fans || 0) + 3; grantCard('h-father-glove'); return { text: '내 글러브 옆에 나란히 걸어 두었다. 크기가 많이 달랐다.\n\n아버지가 그걸 한참 봤다.', card: 'h-father-glove' }; } }
+      { label: '중고 글러브를 산다', note: '아껴서 장만한다', eff: function () { addStat('tec', 0.8); S.motiv = clamp(motivOf() + 6, 0, 100); return { text: '"이걸로 할게요."\n\n집에 와서 안쪽을 닦았다. 누군가의 손 모양이 조금 남아 있었다.\n\n그날 저녁, 줄넘기를 삼백 개 했다. 내 글러브가 생겼다는 게 그렇게 좋았다.' }; } },
+      { label: '점주에게 상태를 물어본다', note: '꼼꼼하게', eff: function () { addStat('def', 0.6); addStat('tec', 0.4); return { text: '"안쪽 가죽은 어때요?"\n\n점주가 손목 부분을 뒤집어 보여 줬다. 꿰맨 자국이 한 군데 있었지만, 쓸 만했다.\n\n공짜로 배운 한 가지가 있었다. 물건도, 사람도, 안쪽을 봐야 한다.' }; } },
+      { label: '새 글러브 값을 모아 본다', note: '다음 달을 기약한다', eff: function () { S.motiv = clamp(motivOf() + 8, 0, 100); addTrust(1); return { text: '가격표를 휴대폰에 찍어 두었다.\n\n당장은 벅차도, 다음 달 알바를 더 뛰면 닿을 숫자였다.\n\n체육관에 가서 이 이야기를 했더니, 관장님이 자기 옛 글러브를 빌려주겠다고 했다.' }; } },
+      { label: '그냥 나온다', note: '아직은 아니다', eff: function () { addStat('sta', 0.6); return { text: '가게 문을 나왔다. 아직은 체육관 글러브로 버틸 수 있었다.\n\n다음 날 아침, 빌린 글러브를 더 깨끗이 닦아 걸어 두었다.' }; } }
     ]
   },
   {
@@ -12812,23 +12827,24 @@ var V5_STORIES = [
     id: 'world-eve', who: '세계전', title: '세계를 앞두고', img: 'assets/intro-gloves.jpg', prio: 7,
     cond: function () { return S.orientTitle > 0 && !S.worldTitle && !S.story['world-eve']; },
     text: function () {
-      return '호텔 방. 창밖에 낯선 도시의 불빛이 있다.\n\n내일 세계 타이틀전. 관장님은 전화도 하지 않았다. 대신 문자 한 줄.\n\n"네가 열세 살 때 계단에서 본 그 얼굴, 아직 있지?"';
+      return '호텔 방. 창밖에 낯선 도시의 불빛이 있다.\n\n내일 세계 타이틀전. 관장님은 전화도 하지 않았다. 대신 문자 한 줄.\n\n"체육관 계단을 처음 내려오던 날의 그 얼굴, 아직 있지?"';
     },
     choices: [
       { label: '있다고 답한다', note: '처음 그대로', eff: function () { S.motiv = clamp(motivOf() + 14, 0, 100); return { text: '"있어요."\n\n답장이 바로 왔다. "그럼 됐다."\n\n그 네 글자로 충분했다.' }; } },
       { label: '창밖을 오래 본다', note: '조용한 밤', eff: function () { S.fatigue = clamp(S.fatigue - 10, 0, 100); return { text: '한 시간을 서 있었다. 도시는 조용하지 않았지만, 머릿속은 조용했다.\n\n잠이 잘 왔다.', trait: 'calm' }; } },
       { label: '마지막 미트를 한 번 더', note: '몸을 깨운다', eff: function () { addStat('tec', 1.2); S.fatigue = clamp(S.fatigue + 5, 0, 100); return { text: '호텔 지하 체육관에서 그림자 복싱을 했다. 손이 공기를 가르는 소리만 들렸다.\n\n몸이 기억하고 있었다.' }; } },
-      { label: '가족에게 전화한다', note: '링 밖의 사람', eff: function () { S.motiv = clamp(motivOf() + 10, 0, 100); S.fans = (S.fans || 0) + 6; return { text: '엄마가 받았다. "밥은 먹었니."\n\n세계 타이틀전을 앞둔 아들에게 첫마디가 그것이었다. 웃음이 났다.' }; } }
+      { label: '가족에게 전화한다', note: '링 밖의 사람', eff: function () { S.motiv = clamp(motivOf() + 10, 0, 100); S.fans = (S.fans || 0) + 6; return { text: '엄마가 받았다. "밥은 먹었니."\n\n세계 타이틀전을 앞둔 아이에게 첫마디가 그것이었다. 웃음이 났다.' }; } }
     ]
   },
   {
     id: 'injury-rehab', who: '재활', title: '병원 복도', img: 'assets/bg-gym.jpg', prio: 8,
     cond: function () { return S.injury > 0 && !S.story['injury-rehab']; },
     text: function () {
-      return '병원 복도. 형광등이 하얗다. 옆방에서 누가 기침을 한다.\n\n"두 달은 쉬어야 합니다."\n\n선수에게 두 달은 길다. 창밖으로 체육관 지붕이 보인다.';
+      var mo = Math.max(1, Math.round(S.injury || 1));
+      return '병원 복도. 형광등이 하얗다. 옆방에서 누가 기침을 한다.\n\n"최소 ' + mo + '개월은 쉬어야 합니다."\n\n선수에게 ' + mo + '개월은 길다. 창밖으로 체육관 지붕이 보인다.';
     },
     choices: [
-      { label: '재활을 차근차근', note: '몸을 믿고 기다린다', eff: function () { S.fatigue = clamp(S.fatigue - 12, 0, 100); S.motiv = clamp(motivOf() + 5, 0, 100); if (hasTrait('glass')) { S.traits = S.traits.filter(function (x) { return x !== 'glass'; }); } return { text: '매일 같은 운동을 반복했다. 지루했지만, 몸이 조금씩 대답했다.\n\n두 달 뒤, 계단을 오를 때 무릎이 아프지 않았다.' + (hasTrait('iron') ? '' : '\n\n이제 몸이 약한 쪽이 아니라, 버티는 쪽이 되었다.'), trait: 'iron' }; } },
+      { label: '재활을 차근차근', note: '몸을 믿고 기다린다', eff: function () { S.fatigue = clamp(S.fatigue - 12, 0, 100); S.motiv = clamp(motivOf() + 5, 0, 100); if (hasTrait('glass')) { S.traits = S.traits.filter(function (x) { return x !== 'glass'; }); } return { text: '매일 같은 운동을 반복했다. 지루했지만, 몸이 조금씩 대답했다.\n\n재활 기간이 끝나고 계단을 오를 때, 무릎이 아프지 않았다.' + (hasTrait('iron') ? '' : '\n\n이제 몸이 약한 쪽이 아니라, 버티는 쪽이 되었다.'), trait: 'iron' }; } },
       { label: '복싱 영상을 계속 본다', note: '머리로 싸운다', eff: function () { addStat('tec', 1.5); return { text: '링에 오르지 못하는 동안 영상만 봤다. 상대의 어깨, 발, 시선.\n\n눈이 조금 달라진 것 같았다.' }; } },
       { label: '관장님께 미안하다고 한다', note: '마음의 짐', eff: function () { S.trust = clamp(S.trust + 6, 0, 100); S.motiv = clamp(motivOf() + 8, 0, 100); return { text: '"미안해요."\n\n관장님이 고개를 저었다. "다치는 건 네 잘못이 아니야. 관리하는 게 내 일이지."' }; } },
       { label: '쉬는 동안 다른 것을 해 본다', note: '링 밖의 하루', eff: function () { S.motiv = clamp(motivOf() + 10, 0, 100); S.fatigue = clamp(S.fatigue - 8, 0, 100); return { text: '오랜만에 낮에 집에 있었다. 책을 읽고, 밥을 해 먹고, 일찍 잤다.\n\n이런 하루도 필요했다.' }; } }
@@ -12843,7 +12859,7 @@ var V5_STORIES = [
     choices: [
       { label: '힘들다고 말한다', note: '솔직하게', eff: function () { S.motiv = clamp(motivOf() + 14, 0, 100); S.trust = clamp(S.trust + 5, 0, 100); return { text: '"요즘… 재미가 없어요."\n\n관장님이 옆에 앉았다. "그래. 그런 때가 있어. 그때는 한 가지만 기억해. 왜 시작했는지."' }; } },
       { label: '혼자 더 앉아 있는다', note: '스스로 정리', eff: function () { S.motiv = clamp(motivOf() + 7, 0, 100); S.fatigue = clamp(S.fatigue + 4, 0, 100); return { text: '한 시간을 앉아 있었다. 아무 결론도 나지 않았다.\n\n그래도 집에 갈 때는 조금 가벼웠다.' }; } },
-      { label: '장갑을 다시 낀다', note: '몸으로 푼다', eff: function () { addStat('pow', 1.0); S.fatigue = clamp(S.fatigue + 8, 0, 100); S.motiv = clamp(motivOf() + 5, 0, 100); return { text: '샌드백을 쳤다. 소리가 체육관에 크게 울렸다.\n\n열 번, 스무 번. 숨이 차오르자 생각이 멈췄다.' }; } },
+      { label: '글러브를 다시 낀다', note: '몸으로 푼다', eff: function () { addStat('pow', 1.0); S.fatigue = clamp(S.fatigue + 8, 0, 100); S.motiv = clamp(motivOf() + 5, 0, 100); return { text: '샌드백을 쳤다. 소리가 체육관에 크게 울렸다.\n\n열 번, 스무 번. 숨이 차오르자 생각이 멈췄다.' }; } },
       { label: '불을 끄고 나온다', note: '오늘은 쉰다', eff: function () { S.motiv = clamp(motivOf() + 4, 0, 100); S.fatigue = clamp(S.fatigue - 8, 0, 100); return { text: '스위치를 내렸다. 어둠 속에서 링이 사라졌다.\n\n내일 다시 켜면 된다.' }; } }
     ]
   }
@@ -12873,7 +12889,8 @@ function showStoryV5(node) {
     '<div class="xs muted" style="margin:8px 0 6px;letter-spacing:.08em">어떻게 할까</div>';
   node.choices.forEach(function (c, i) {
     html += '<button class="choice" style="padding:13px 14px;border-radius:15px" onclick="UI.chooseV5(' + i + ')">' + esc(c.label) +
-      (c.note ? '<small>' + esc(c.note) + '</small>' : '') + '</button>';
+      (c.note ? '<small>' + esc(c.note) + '</small>' : '') +
+      (c.hint ? '<span class="ch-hint">' + esc(c.hint) + '</span>' : '') + '</button>';
   });
   showSheetDark(html);
   G2.storyNode = node;
@@ -15867,9 +15884,9 @@ var V93_GATE = {
   'heal-roof': { months: 5, train: 10, why: '체육관 옥상에 빨래가 걸리는 계절' },
   'heal-cat': { months: 7, train: 12, why: '새벽 러닝 코스에 고양이가 살기 시작했다' },
   'heal-dinner': { trust: 24, months: 9, why: '관장님과 말을 섞은 날이 늘었다' },
-  'seo-meet': { months: 8, fights: 1, why: '대회 접수처에 라이즈 유니폼이 보인다' },
+  'seo-meet': { months: 8, fights: 1, why: '대회 접수처에 라이벌 유니폼이 보인다' },
   'seo-after': { why: '라이벌과 한 번 붙었다' },
-  'yu-meet': { months: 14, wins: 2, why: '강철 체육관 이름이 대진표에 올랐다' },
+  'yu-meet': { months: 14, wins: 2, why: '라이벌의 체육관 이름이 대진표에 올랐다' },
   'm-water': { months: 11, trust: 14, why: '라운드마다 물병이 손에 쥐어져 있다' },
   'm-note': { months: 13, trust: 16, why: '수건 사이에 뭔가 접혀 있다' },
   'love-confess': { months: 18, trust: 20, why: '마음을 말할 만큼 시간이 지났다' },
@@ -16254,7 +16271,7 @@ chooseV5 = function (i) {
   if (out.skipSeason) S.fatigue = clamp(S.fatigue - 40, 0, 100);
   if (out.skipComp) S.flags.skipThisComp = true;
   if (out.card) grantCard(out.card);
-  if (node.id === 'consent') grantCard('parent-yes');
+  if (node.id === 'consent' && out.setPermission) grantCard('parent-yes');
   var gained = [];
   if (out.trait) {
     var tr = TRAITS[out.trait];
@@ -20425,7 +20442,7 @@ UI.help = function () {
       RIVALS.forEach(function (r, i) {
         var meet = rv ? (i < rv.i ? 3 : (i === rv.i ? rv.meets : 0)) : 0;
         rows.push({
-          name: r.name, tag: r.tag, sub: r.gym,
+          name: r.name, tag: r.tag, sub: rivalGymName(r.id),
           ovr: clampN(Math.round(28 + (r.rec ? r.rec[0] : 8) * 1.15 + Math.min(t, 120) * 0.18), 20, 97),
           w: clampN(Math.round((r.rec ? r.rec[0] : 6) + t / 12), 0, 99),
           l: clampN(Math.round((r.rec ? r.rec[1] : 1) + t / 40), 0, 40),
@@ -20936,9 +20953,9 @@ UI.help = function () {
       },
       choices: [
         { tag: 'study', label: '시험을 먼저 잡고 대회는 다음에', note: '출석과 성적', hint: '기술 +1.5 · 신뢰 -1 · 학업↑',
-          eff: function () { addStat('tec', 1.5); addTrust(-1); return { text: '시험지를 다 채우고 나왔다. 대신 대회 접수는 취소했다.\n\n관장님은 "다음에 부르지" 하고 짧게 말했다. 그 짧음이 오래 남았다.', card: 'h-scholarship' }; } },
+          eff: function () { addStat('tec', 1.5); addTrust(-1); return { text: '시험지를 다 채우고 나왔다. 대신 대회 접수는 취소했다.\n\n관장님은 "다음에 부르지" 하고 짧게 말했다. 그 짧음이 오래 남았다.', card: 'h-scholarship', skipComp: true }; } },
         { tag: ['ring', 'study'], label: '둘 다 한다', note: '잠을 줄인다', hint: '피로 +18 · 파워 +1.2 · 기술 +1.2',
-          eff: function () { S.fatigue = clampN((S.fatigue || 0) + 18, 0, 100); addStat('pow', 1.2); addStat('tec', 1.2); return { text: '새벽에 문제집, 낮에 체육관. 사흘 동안 네 시간씩 잤다.\n\n시험도 대회도 끝났다. 성적은 조금 떨어졌고, 경기는 이겼다. 몸이 그걸 기억하고 있었다.' }; } },
+          eff: function () { S.fatigue = clampN((S.fatigue || 0) + 18, 0, 100); addStat('pow', 1.2); addStat('tec', 1.2); var fs = S.fights || [], lf = fs.length ? fs[fs.length - 1] : null; var res = lf ? (lf.result === '승' ? '경기는 이겼다.' : '경기는 졌다.') : '경기 결과는 결과표가 말해 줄 거다.'; return { text: '새벽에 문제집, 낮에 체육관. 사흘 동안 네 시간씩 잤다.\n\n시험도 대회도 끝났다. 성적은 조금 떨어졌고, ' + res + ' 몸이 그걸 기억하고 있었다.' }; } },
         { tag: 'ring', label: '대회에 모든 걸 건다', note: '한 번뿐인 기회', hint: '파워 +2 · 신뢰 +3 · 학업↓',
           eff: function () { addStat('pow', 2.0); addTrust(3); return { text: '시험은 백지에 이름만 쓰고 나왔다.\n\n대회장에서 관장님이 처음으로 "잘 붙었다"고 했다. 학교에서는 아무도 그 말을 해 주지 않았다.' }; } }
       ]
@@ -20947,7 +20964,7 @@ UI.help = function () {
       id: 'v97-allin', title: '관장님이 물었다',
       cond: function () { return (S.months || 0) >= 10 && !S.ev['v97-allin'] && (S.trainCount && (S.trainCount.mitt || 0) + (S.trainCount.spar || 0) >= 8); },
       text: function () {
-        return '훈련이 끝나고, 관장님이 수건을 던져 줬다.\n\n"너, 학교는 어떻게 할 거야."\n\n물어보는 투가 아니었다. 대답을 기다리는 투였다.';
+        return '훈련이 끝나고, 관장님이 수건을 던져 줬다.\n\n"너, 학교는 어떻게 할 거야."\n\n묻는 말투가 아니었다. 대답을 기다리는 말투였다.';
       },
       choices: [
         { tag: 'ring', label: '링에 걸겠다', note: '한 길로', hint: '파워 +1.8 · 신뢰 +4 · 학업↓',
@@ -20962,7 +20979,7 @@ UI.help = function () {
       id: 'v97-night', title: '사장님의 제안',
       cond: function () { return (S.months || 0) >= 10 && !S.ev['v97-night'] && (S.job || (S.trainCount && (S.trainCount.parttime || 0) >= 2)); },
       text: function () {
-        return '계산대를 정리하는데 사장님이 봉투를 밀었다.\n\n"너, 여기 정식으로 나와. 주 다섯 번이면 회비고 뭐고 다 해결되지."\n\n봉투 두께가 손에 남았다. 체육관 회비도, 새 글러브도, 그 안에 들어 있었다.';
+        return '계산대를 정리하는데 사장님이 봉투를 밀었다.\n\n"학생, 여기 정식으로 나올래? 주 다섯 번이면 회비고 뭐고 다 해결되지."\n\n봉투 두께가 손에 남았다. 체육관 회비도, 새 글러브도, 그 안에 들어 있었다.';
       },
       choices: [
         { tag: 'money', label: '주 다섯 번, 받는다', note: '돈이 먼저', hint: '돈 +180,000 · 피로 +22 · 생활↑',
@@ -20992,11 +21009,11 @@ UI.help = function () {
       id: 'v97-solo', title: '혼자인 저녁',
       cond: function () { return (S.months || 0) >= 16 && !S.ev['v97-solo'] && !S.love; },
       text: function () {
-        return '체육관 불을 끄고 나왔다. 밖에는 비가 내리고, 우산은 하나뿐이었다.\n\n휴대폰을 열었다. 연락할 사람을 몇 초쯤 내려가다가, 다시 껐다.\n\n이상하게 후련했다.';
+        return '체육관 불을 끄고 나왔다. 밖에는 비가 내리고, 우산은 하나뿐이었다.\n\n휴대폰을 열었다. 연락할 사람을 몇 초쯤 내리다가, 다시 껐다.\n\n이상하게 후련했다.';
       },
       choices: [
         { tag: 'truth', label: '이대로도 괜찮다', note: '혼자를 고른다', hint: '동기 +6 · 만남 제안 멈춤',
-          eff: function () { S.motiv = clampN((S.motiv || 65) + 6, 0, 100); V().solo = true; return { text: '우산을 접고 걸었다. 젖어도 상관없었다.\n\n그날부터 나는 시간을 전부 내 몫으로 썼다. 링 위의 3분이, 그 시간을 다 갚아 주었다.' }; } },
+          eff: function () { S.motiv = clampN((S.motiv || 65) + 6, 0, 100); V().solo = true; return { text: '우산을 펴고 걸었다. 빗소리가 꽤 좋았다.\n\n그날부터 나는 시간을 전부 내 몫으로 썼다. 링 위의 3분이, 그 시간을 다 갚아 주었다.' }; } },
         { tag: 'show', label: '누군가를 떠올린다', note: '마음을 열어 둔다', hint: '동기 +3 · 인연 가능성↑',
           eff: function () { S.motiv = clampN((S.motiv || 65) + 3, 0, 100); V().lastOffer = (S.months || 0) - 2; return { text: '얼굴 하나가 떠올랐다. 이름은 부르지 않았다.\n\n우산을 조금 넓게 폈다. 빗소리가 덜 들렸다.' }; } }
       ]
@@ -27152,11 +27169,11 @@ body.v7[data-gym="steel"]{background-image:url(assets/gym-steel.jpg)}
         eff: function () { addTrust(3); S.motiv = clamp(num(S.motiv) + 2, 0, 100); } },
       { id: 'brave', label: '괜찮다고 한다 · 버틸 수 있다', hint: '신뢰 +1 · 링 · 다음 달 스파링 장면',
         axis: 'ring', say: '괜찮습니다. 내일 아침 나갈게요.',
-        back: '"그래. 그 얼굴이면 아직은 버티겠구나."\n\n답장은 짧았는데, 읽음 표시가 한참 안 떴다.',
+        back: '"그래. 그 말이면 아직은 버티겠어."\n\n답장은 짧았는데, 읽음 표시가 한참 안 떴다.',
         later: '관장님이 대진표 대신 스파링 상대 이름을 보냈다. "네가 괜찮다며."',
         eff: function () { addTrust(1); S.fatigue = clamp(num(S.fatigue) + 3, 0, 100); } },
       { id: 'joke', label: '농담으로 넘긴다 · 웃으면서', hint: '동기 +3 · 쇼맨십 · 다음 달 단체 장면',
-        axis: 'show', say: '선생님 미트가 무거워서 그렇지 제 몸은 멀쩡합니다ㅋㅋ',
+        axis: 'show', say: '관장님 미트가 무거워서 그렇지 제 몸은 멀쩡합니다ㅋㅋ',
         back: '"이 자식이."\n\n그 뒤로 관장님은 단체 채팅방에 내 농담을 그대로 옮겨 놨다. 민수가 세 번 웃었다.',
         later: '단체 채팅방에 회식 공지가 떴다. 맨 아래에 "네 농담 값"이라고 적혀 있었다.',
         eff: function () { S.motiv = clamp(num(S.motiv) + 3, 0, 100); } }
@@ -27539,7 +27556,7 @@ body.v7[data-gym="steel"]{background-image:url(assets/gym-steel.jpg)}
       choices: [
         { label: '매일 새벽에 나온다', note: '한 길로', hint: '스태미나 +1.2 · 피로 +8 · 신뢰 +2',
           after: '남들보다 두 시간 먼저 문을 여는 사람이 됐다. 그 두 시간이 나중에 전부 실력이 됐다.',
-          eff: function () { addStat('sta', 1.2); S.fatigue = clamp(num(S.fatigue) + 8, 0, 100); addTrust(2); axis('ring', 1); return { text: '새벽 다섯 시의 체육관은 소리가 다르다. 발소리도, 숨소리도, 줄이 바닥을 치는 소리도.\n\n한 달을 그렇게 열었다.' , card: 'first-glove' }; } },
+          eff: function () { addStat('sta', 1.2); S.fatigue = clamp(num(S.fatigue) + 8, 0, 100); addTrust(2); axis('ring', 1); return { text: '새벽 다섯 시의 체육관은 소리가 다르다. 발소리도, 숨소리도, 줄이 바닥을 치는 소리도.\n\n한 달을 그렇게 열었다.' }; } },
         { label: '주말만 나온다', note: '균형', hint: '신뢰 +1 · 기술 +0.8',
           after: '주말의 두 시간은 짧았지만, 일주일 내내 그 두 시간을 기다렸다.',
           eff: function () { addTrust(1); addStat('tec', 0.8); axis('truth', 1); return { text: '"주말만 할게요."\n\n관장님은 열쇠를 그대로 밀어 주었다. "그것도 약속이다."' }; } },
@@ -27567,11 +27584,11 @@ body.v7[data-gym="steel"]{background-image:url(assets/gym-steel.jpg)}
     {
       id: 'v919-rt-study-1', who: '담임 선생님', title: '교실 창밖의 링', img: 'assets/gym-school.jpg',
       cond: routeCond('study', 9),
-      text: function () { return '담임 선생님이 성적표를 책상 위에 놓았다.\n\n"복싱 한다며. 이번 학기 출석은 봐줬어. 근데 다음엔 못 봐줘."\n\n창밖 운동장에서 체육 시간이 한창이었다.'; },
+      text: function () { return '담임 선생님이 성적표를 책상 위에 놓았다.\n\n"복싱한다며. 이번 학기 출석은 봐줬어. 근데 다음엔 못 봐줘."\n\n창밖 운동장에서 체육 시간이 한창이었다.'; },
       choices: [
         { label: '방과 후에 남아 공부한다', note: '성적 먼저', hint: '학업 +2 · 신뢰 +1',
           after: '교실에 남은 두 시간이, 링 위의 삼 분을 지켜 주었다.',
-          eff: function () { axis('study', 2); addTrust(1); S.study = num(S.study) - 1 < 0 ? 0 : num(S.study) - 1; return { text: '선생님이 문제집 한 권을 밀어 주었다. "이거 다 풀면 나한테 말해."\n\n그날 밤 열한 시까지 풀었다. 손이 아팠는데, 다른 이유로 아팠다.' }; } },
+          eff: function () { axis('study', 2); addTrust(1); return { text: '선생님이 문제집 한 권을 밀어 주었다. "이거 다 풀면 나한테 말해."\n\n그날 밤 열한 시까지 풀었다. 손이 아팠는데, 다른 이유로 아팠다.' }; } },
         { label: '대회가 있다고 먼저 말한다', note: '링 먼저', hint: '링 +2 · 신뢰 -1 · 동기 +3',
           after: '솔직하게 말한 대신, 교실에서의 자리가 조금 좁아졌다.',
           eff: function () { axis('ring', 2); addTrust(-1); S.motiv = clamp(num(S.motiv) + 3, 0, 100); S.school = num(S.school) + 1; return { text: '"대회요? 그게 공부보다 중요해?"\n\n"지금은요."\n\n선생님은 한참 나를 보다가 성적표를 서랍에 넣었다.' }; } },
@@ -27607,9 +27624,9 @@ body.v7[data-gym="steel"]{background-image:url(assets/gym-steel.jpg)}
         { label: '훈련 날은 비워 둔다', note: '링을 지킨다', hint: '링 +2 · 돈 +20,000',
           after: '돈은 덜 모였지만, 계단은 계속 올라갔다.',
           eff: function () { axis('ring', 2); S.money = num(S.money) + 20000; return { text: '"훈련 날은 안 들어갈게요."\n\n사장님이 시간표에 동그라미를 쳐 줬다. "그 날은 내가 다른 사람 쓴다."\n\n그 말이 고마웠다.' }; } },
-        { label: '관장님께 회비를 미룬다고 말한다', note: '솔직하게', hint: '정직 +2 · 신뢰 +2 · 돈 +40,000',
+        { label: '관장님께 회비를 미룬다고 말한다', note: '솔직하게', hint: '정직 +2 · 신뢰 +2',
           after: '숨기지 않으니, 미안함도 절반이 됐다.',
-          eff: function () { axis('truth', 2); addTrust(2); S.money = num(S.money) + 40000; return { text: '"이번 달은 회비를 다음으로 미룰 수 있을까요."\n\n관장님이 장부에 한 줄 적었다. "적어 뒀다. 잊지 마라."\n\n그 한 줄이 나를 계속 체육관에 서게 했다.' }; } }
+          eff: function () { axis('truth', 2); addTrust(2); return { text: '"이번 달은 회비를 다음으로 미룰 수 있을까요."\n\n관장님이 장부에 한 줄 적었다. "적어 뒀다. 잊지 마라."\n\n그 한 줄이 나를 계속 체육관에 서게 했다.' }; } }
       ]
     },
     {
@@ -27629,19 +27646,19 @@ body.v7[data-gym="steel"]{background-image:url(assets/gym-steel.jpg)}
       ]
     },
     {
-      id: 'v919-rt-show-1', who: '지역 방송', title: '카메라 앞의 아이', img: 'assets/arena-local.webp',
+      id: 'v919-rt-show-1', who: '골목길', title: '방송이 나간 다음 날', img: 'assets/p2/bg-street.webp',
       cond: routeCond('show', 12),
-      text: function () { return '대회장 한쪽에 카메라가 또 세워졌다. 이번엔 지역 방송이다.\n\n기자가 내 이름을 정확히 불렀다. "이번 대회, 몇 라운드에 끝낼 생각이세요?"\n\n뒤에서 관장님이 팔짱을 끼고 있었다.'; },
+      text: function () { return '어제 저녁, 지역 방송에 내 경기가 나갔다.\n\n아침에 학교 가는 길, 편의점 앞에서 아주머니가 나를 알아봤다.\n\n"어제 TV에 나온 학생이지? 우리 조카가 복싱 좋아한단다."\n\n카메라가 없어도, 누군가는 내 이름을 기억하고 있었다.'; },
       choices: [
-        { label: '크게 말한다 · 2라운드', note: '이름을 알린다', hint: '팬 +16 · 쇼맨십 +2',
-          after: '카메라 앞에서 한 말은, 링 위에서 갚아야 한다.',
-          eff: function () { S.fans = num(S.fans) + 16; axis('show', 2); return { text: '"2라운드 안에 끝내겠습니다."\n\n기자가 웃었다. 관장님은 웃지 않았다.\n\n다음 날 지역 신문에 그 말이 그대로 실렸다.' }; } },
-        { label: '짧게 인사만 한다', note: '말은 링에서', hint: '링 +1 · 기술 +0.8',
-          after: '짧게 말하는 쪽을 고르면 카메라는 빨리 떠난다. 대신 링이 오래 남는다.',
-          eff: function () { axis('ring', 1); addStat('tec', 0.8); return { text: '"열심히 하겠습니다."\n\n기자가 조금 아쉬운 얼굴로 카메라를 내렸다. 관장님이 고개를 한 번 끄덕였다.' }; } },
-        { label: '관장님을 먼저 부른다', note: '혼자 만든 게 아니다', hint: '신뢰 +5 · 팬 +6',
-          after: '나를 만든 사람을 먼저 부르는 말은, 익숙해지지 않았다.',
-          eff: function () { addTrust(5); S.fans = num(S.fans) + 6; axis('truth', 2); return { text: '"저를 여기까지 만든 분이 옆에 계십니다."\n\n카메라가 관장님을 잡았다. 관장님은 손을 저었지만, 귀가 빨개져 있었다.' }; } }
+        { label: '웃으면서 인사한다', note: '알아본 만큼 답한다', hint: '팬 +10 · 쇼맨십 +2',
+          after: '인사 한 번이면 됐다. 그 아주머니는 다음 날에도 편의점 앞에서 손을 흔들어 줬다.',
+          eff: function () { S.fans = num(S.fans) + 10; axis('show', 2); return { text: '아주머니가 내 이름을 한 번 더 불렀다.\n\n"다음 경기도 나와? 우리 조카 데리고 갈게."\n\n그 말이 이상하게 힘이 됐다.' }; } },
+        { label: '짧게 고개만 숙인다', note: '말은 링에서', hint: '기술 +0.8 · 링 +1',
+          after: '알아봐 주는 시선이 쑥스러워서 한 번 더 고개를 숙였다.',
+          eff: function () { axis('ring', 1); addStat('tec', 0.8); return { text: '고개만 숙이고 지나갔다. 등 뒤에서 "얌전한 애네." 하는 소리가 들렸다.\n\n그날 오전 내내 잽 자세만 생각했다.' }; } },
+        { label: '부모님께 먼저 전화한다', note: '누구보다 먼저', hint: '동기 +4 · 신뢰 +1',
+          after: '방송을 봤다는 말을 부모님이 먼저 꺼냈다. 나는 아무 말도 못 했다.',
+          eff: function () { S.motiv = clamp(num(S.motiv) + 4, 0, 100); addTrust(1); axis('truth', 1); return { text: '"어제 방송 봤어? 나 나왔어."\n\n전화 너머가 잠깐 조용했다. "…몇 시에 해?"\n\n그 질문이 웃겼다.' }; } }
       ]
     },
     {
@@ -27743,8 +27760,8 @@ body.v7[data-gym="steel"]{background-image:url(assets/gym-steel.jpg)}
       text: function () { return '체육대회 마지막 계주. 내 차례에서 두 명을 앞질렀다.\n\n결승선을 지나는데 관중석에서 내 이름이 들렸다.\n\n김보라가 뛰어 내려오고 있었다. 손에 물병을 들고.'; },
       choices: [
         { label: '같이 급식 먹자고 한다', note: '먹을 것', hint: '보라 +7 · 동기 +3',
-          after: '급식 tray 두 개를 나란히 놓고 앉았다. 그게 그날의 전부였는데, 기억에 오래 남았다.',
-          eff: function () { var b = bondState('bora'); b.aff = clamp(b.aff + 7, 0, 100); b.seen = num(S.months); S.motiv = clamp(num(S.motiv) + 3, 0, 100); axis('show', 1); return { text: '"급식 먹자."\n\n"지금?"\n\n"그래 지금."\n\n보라가 제 tray에서 반찬을 두 개 옮겨 줬다.' }; } },
+          after: '급식 식판 두 개를 나란히 놓고 앉았다. 그게 그날의 전부였는데, 기억에 오래 남았다.',
+          eff: function () { var b = bondState('bora'); b.aff = clamp(b.aff + 7, 0, 100); b.seen = num(S.months); S.motiv = clamp(num(S.motiv) + 3, 0, 100); axis('show', 1); return { text: '"급식 먹자."\n\n"지금?"\n\n"그래 지금."\n\n보라가 제 식판에서 반찬을 두 개 옮겨 줬다.' }; } },
         { label: '고맙다고 한다 · 물병 받으며', note: '진지하게', hint: '보라 +5 · 신뢰 +1',
           after: '고맙다는 말을 제대로 하는 연습을 그때부터 했다.',
           eff: function () { var b = bondState('bora'); b.aff = clamp(b.aff + 5, 0, 100); b.seen = num(S.months); addTrust(1); axis('truth', 1); return { text: '"뛰는 거, 진짜 빨랐어."\n\n보라가 물병을 내밀며 말했다. 손이 조금 떨리고 있었다.\n\n"고마워. 진짜로."' }; } },
@@ -27788,7 +27805,10 @@ body.v7[data-gym="steel"]{background-image:url(assets/gym-steel.jpg)}
     {
       id: 'v919-rv-1', who: '서도현', title: '악수', img: 'assets/rival-a.png',
       cond: function () { var rv = rivalState(); if (!rv || rv.meets < 1) return false; return !bondState('rv').met; },
-      text: function () { return '경기가 끝나고 라커룸 복도. 서도현이 글러브를 벗은 손을 내밀었다.\n\n"오늘은 네가 빨랐어."\n\n그 손은 생각보다 작았다.'; },
+      text: function () {
+        if (rivalWonLast('seo')) return '경기가 끝나고 라커룸 복도. 서도현이 글러브를 벗은 손을 내밀었다.\n\n"오늘은 네가 빨랐어."\n\n그 손은 생각보다 작았다.';
+        return '경기가 끝나고 라커룸 복도. 서도현이 어깨를 툭 치고 지나가다 멈춰 섰다.\n\n"이 정도면 잘 싸운 거야. 근데 나는 아직 안 썼어."\n\n그가 글러브를 벗은 손을 내밀었다. 생각보다 작았다.';
+      },
       choices: [
         { label: '악수한다', note: '라이벌을 인정한다', hint: '존중 +4 · 동기 +4',
           after: '악수는 짧았다. 그 짧은 게 오히려 진짜 같았다.',
@@ -28099,7 +28119,7 @@ body.v7[data-gym="steel"]{background-image:url(assets/gym-steel.jpg)}
 
   /* 성인 + 충분히 가까운 사이 + 곁에 사람이 없을 때만 */
   function canConfess(id) {
-    if (id === 'rv') return false;
+    if (id === 'rv' || id === 'mv') return false;   /* v9.46a — 라이벌·동기(민수)는 마음을 전할 수 없다(반쪽 연인 방지) */
     var b = bondState(id);
     if (!b.met || num(S.age) < 19) return false;
     if (b.aff < 40) return false;
@@ -28177,7 +28197,7 @@ body.v7[data-gym="steel"]{background-image:url(assets/gym-steel.jpg)}
       'v919-rt-study-2': '야자 끝난 체육관에 불이 켜져 있었다',
       'v919-rt-survive-1': '계산대 위에 시간표가 두 장 펼쳐졌다',
       'v919-rt-survive-2': '월말, 영수증을 펼쳐 놓았다',
-      'v919-rt-show-1': '대회장에 카메라가 세워졌다',
+      'v919-rt-show-1': '어제 나간 방송을 동네 사람들이 기억하고 있었다',
       'v919-rt-show-2': '관중석에서 내 이름이 들렸다',
       'v919-rt-quiet-1': '아무도 없는 강변, 발소리만 울린다',
       'v919-rt-quiet-2': '계단 난간에 내 이름표가 붙어 있었다',
@@ -28186,7 +28206,7 @@ body.v7[data-gym="steel"]{background-image:url(assets/gym-steel.jpg)}
       'v919-seoa-1': '라운드마다 물병이 손에 쥐어져 있다',
       'v919-seoa-2': '수건 위에 접힌 메모가 있었다',
       'v919-rv-1': '경기 뒤 라커룸 복도에서 서도현이 손을 내밀었다',
-      'v919-rv-2': '라이즈 체육관 문 앞에서 서도현이 기다렸다',
+      'v919-rv-2': '라이벌 체육관 문 앞에서 서도현이 기다렸다',
       'v919-first': '첫 경기가 끝나고 집에 돌아왔다'
     };
     V919_EVENTS.forEach(function (e) {
@@ -40167,8 +40187,8 @@ body:has(.v938-birth), body:has(.v938-page){background:#1a0e07 !important}
         { t: '먼저 들어가기', s: '첫 종에 앞으로 나간다', eff: function () { addStat('pow', .8); }, re: ['c', '좋다. 들어갔으면 빈손으로 나오지 마라.'] },
         { t: '거리부터 재기', s: '잽을 뻗어 닿는 곳을 확인한다', eff: function () { addStat('spd', .8); }, re: ['c', '그래, 급한 쪽이 먼저 맞는다.'] },
         { t: '숨 고르기', s: '눈을 감고 열까지 센다', eff: function () { fat(-6); }, re: ['c', '손이 안 떨리네. 가자.'] }] },
-    rival: { ch: 2, title: '라이즈의 아이', cast: 'r',
-      lines: function () { return [['', '대회장 복도. 라이즈 유니폼을 입은 아이가 내 이름표를 읽었다.'], ['r', S.name + '? 처음 듣는 이름인데.'], ['r', '난 서도현. 대진표 위쪽에서 기다릴게, 올라올 수 있으면.']]; },
+    rival: { ch: 2, get title() { return rivalGymShort('seo') + '의 아이'; }, cast: 'r',
+      lines: function () { return [['', '대회장 복도. ' + rivalGymShort('seo') + ' 유니폼을 입은 아이가 내 이름표를 읽었다.'], ['r', S.name + '? 처음 듣는 이름인데.'], ['r', '난 서도현. 대진표 위쪽에서 기다릴게, 올라올 수 있으면.']]; },
       opts: [
         { t: '링에서 보자고 하기', s: '눈을 피하지 않는다', eff: function () { mot(8); fat(3); if (TRAITS.hot && !hasTrait('hot')) S.traits.push('hot'); }, re: ['r', '좋아. 대신 지고 울지는 마.'] },
         { t: '이름 적어 두기', s: '대진표에 조용히 동그라미를 친다', eff: function () { addStat('tec', 1.1); }, re: ['me', '서도현. 그 이름을 두 번 눌러 적었다.'] },
@@ -40180,7 +40200,7 @@ body:has(.v938-birth), body:has(.v938-page){background:#1a0e07 !important}
         { t: '집에 먼저 전화하기', s: '신호가 한 번 울리기도 전에 받는다', eff: function () { mot(7); }, re: ['m', '이겼어? 다친 데는? …그래, 밥 해 놓을게.'] },
         { t: '내일 훈련 묻기', s: '“내일도 여섯 시죠?”', eff: function () { addStat('sta', .9); }, re: ['c', '일곱 시. 한 시간은 봐준다.'] }] },
     nation: { ch: 3, title: '전국 무대', cast: 'c',
-      lines: function () { return [['', '체육관 여덟 개를 합친 것 같은 경기장. 어디를 봐도 모르는 이름뿐이었다.'], ['c', '여기선 아무도 널 모른다. 그게 좋은 거다.'], ['me', mine({ inf: '모르면 알게 해 주면 된다. 앞으로 걸어가면서.', out: '아무도 내 발을 모른다. 첫 라운드는 내 것이다.', all: '여기까지 와 보니 알겠다. 내가 잘하는 건 계속 배우는 거다.' })]]; },
+      lines: function () { return [['', '체육관 여덟 개를 붙여 놓은 듯한 경기장. 어디를 봐도 모르는 이름뿐이었다.'], ['c', '여기선 아무도 널 모른다. 그게 좋은 거다.'], ['me', mine({ inf: '모르면 알게 해 주면 된다. 앞으로 걸어가면서.', out: '아무도 내 발을 모른다. 첫 라운드는 내 것이다.', all: '여기까지 와 보니 알겠다. 내가 잘하는 건 계속 배우는 거다.' })]]; },
       opts: [
         { t: '이름 알리고 오기', s: '인터뷰 줄 맨 앞에 선다', eff: function () { S.fans = num(S.fans) + 6; mot(3); }, re: ['c', '말은 짧게 해라. 나머지는 링에서 하고.'] },
         { t: '모자란 것 적기', s: '다른 선수들 경기를 보며 수첩을 채운다', eff: function () { addStat('tec', 1); }, re: ['c', '두 장이나 적었냐. 그중에 하나만 고쳐도 된다.'] },
@@ -43027,6 +43047,939 @@ if (W.UI) UI.renderByTab = rbt945;
 })();
 </script>
 <!-- V945E -->
+
+<!-- V946S -->
+<style id="v946css">
+/* 원본: tools/v946.css */
+.v946{display:flex; flex-direction:column; gap:10px; padding-bottom:8px}
+.v946-top{display:flex; align-items:flex-end; justify-content:space-between; gap:8px; padding:2px 2px 0}
+.v946-top .tk small{display:block; font-size:8.5px; letter-spacing:.2em; font-weight:900; color:#bda472}
+.v946-top .tk b{display:block; font-family:var(--voice); font-size:20px; font-weight:400; color:#fff; line-height:1.15}
+.v946-top .tp{text-align:right; font-size:9px; color:#9fb0c4; font-weight:800}
+.v946-top .tp b{display:block; font-family:var(--num); font-size:17px; color:#ffd98a; line-height:1.05}
+.v946-top .tp b em{font-style:normal; font-size:10.5px; color:#9fb0c4}
+.v946-prog{height:5px; border-radius:4px; background:rgba(255,255,255,.09); overflow:hidden}
+.v946-prog i{display:block; height:100%; border-radius:4px; background:linear-gradient(90deg,#ffd98a,#e8a04a)}
+.v946-chaps{display:flex; gap:6px; overflow-x:auto; padding:1px 1px 3px; scrollbar-width:none}
+.v946-chaps::-webkit-scrollbar{display:none}
+.v946-chp{flex:1 0 auto; min-width:60px; display:flex; flex-direction:column; align-items:center; gap:1px; padding:7px 8px 6px; border-radius:12px;
+border:1px solid rgba(232,196,119,.18); background:rgba(255,255,255,.04); color:#cbd6e4}
+.v946-chp small{font-size:8px; letter-spacing:.08em; font-weight:900; color:#bda472}
+.v946-chp b{font-size:11.5px; font-weight:900; letter-spacing:-.02em; color:#eef3f8}
+.v946-chp i{font-style:normal; font-size:8.5px; color:#8fa1b5}
+.v946-chp.on{background:linear-gradient(180deg,rgba(232,196,119,.24),rgba(232,196,119,.08)); border-color:rgba(232,196,119,.62); box-shadow:0 6px 14px -10px #000}
+.v946-chp.on b{color:#fff}
+.v946-chp.done i{color:#a8e06a}
+.v946-chp.open i{color:#ffd98a}
+.v946-chp.lock{opacity:.62}
+.v946-chead{padding:11px 12px 10px; border-radius:14px; border:1px solid rgba(232,196,119,.2);
+background:linear-gradient(168deg, rgba(22,33,52,.95), rgba(10,16,26,.97))}
+.v946-chead .cem small{display:block; font-size:8px; letter-spacing:.18em; font-weight:900; color:#e8c477}
+.v946-chead .cem b{display:block; font-family:var(--voice); font-size:19px; font-weight:400; color:#fff; line-height:1.2; margin-top:1px}
+.v946-chead p{margin:4px 0 8px; font-size:11px; color:#a9b8ca; line-height:1.5}
+.v946-chead .cprog{display:flex; align-items:center; gap:7px; font-size:9px; color:#9fb0c4; font-weight:800}
+.v946-chead .cprog .bar{flex:1; height:5px; border-radius:4px; background:rgba(255,255,255,.1); overflow:hidden}
+.v946-chead .cprog .bar em{display:block; height:100%; background:linear-gradient(90deg,#ffd98a,#e8a04a)}
+.v946-chead .cprog b{font-family:var(--num); font-size:11px; color:#ffd98a}
+.v946-list{display:flex; flex-direction:column; gap:7px}
+.v946-st{display:flex; align-items:center; gap:9px; padding:9px 10px; border-radius:14px;
+border:1px solid rgba(232,196,119,.16); background:linear-gradient(168deg, rgba(20,31,48,.92), rgba(9,14,22,.95))}
+.v946-st .no{flex:none; width:24px; height:24px; border-radius:50%; display:grid; place-items:center; font-size:11px; font-weight:900;
+background:rgba(255,255,255,.08); color:#9fb0c4}
+.v946-st .tx{flex:1; min-width:0}
+.v946-st .tx small{display:block; font-size:8px; letter-spacing:.1em; font-weight:900; color:#bda472}
+.v946-st .tx b{display:block; font-size:12.5px; font-weight:900; letter-spacing:-.02em; color:#eef3f8; line-height:1.3; margin-top:1px;
+white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.v946-st .tx span{display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+font-size:9.5px; color:#93a3b6; line-height:1.35; margin-top:2px}
+.v946-st .go{flex:none; min-width:58px; height:32px; padding:0 10px; border-radius:10px; font-size:10.5px; font-weight:900;
+border:1px solid rgba(232,196,119,.45); background:linear-gradient(180deg,#ffd98a,#e8a04a); color:#2a1c08}
+.v946-st .go.off{background:rgba(255,255,255,.05); color:#77879a; border-color:rgba(255,255,255,.1)}
+.v946-st.open{border-color:rgba(255,217,138,.5); box-shadow:0 10px 22px -16px #000}
+.v946-st.open .no{background:linear-gradient(180deg,#ffd98a,#e8a04a); color:#2a1c08}
+.v946-st.done{opacity:.88}
+.v946-st.done .no{background:rgba(168,224,106,.22); color:#bfe88f}
+.v946-st.done .go{background:rgba(255,255,255,.07); color:#d9e3ee; border-color:rgba(255,255,255,.16)}
+.v946-st.lock{opacity:.6}
+.v946-st.skip{opacity:.5}
+.v946-boss{border-radius:16px; padding:11px 12px 10px; border:1px solid rgba(255,217,138,.42);
+background:linear-gradient(160deg, rgba(58,42,22,.92), rgba(14,18,28,.97) 62%);
+box-shadow:0 14px 30px -22px #000, inset 0 1px 0 rgba(255,255,255,.06)}
+.v946-boss .bh{display:flex; align-items:center; gap:9px}
+.v946-boss .bh .no{flex:none; width:26px; height:26px; border-radius:50%; display:grid; place-items:center; font-size:12px; font-weight:900;
+background:linear-gradient(180deg,#ffd98a,#e8a04a); color:#2a1c08}
+.v946-boss .bh .bt{flex:1; min-width:0}
+.v946-boss .bh .bt small{display:block; font-size:8px; letter-spacing:.16em; font-weight:900; color:#ffd98a}
+.v946-boss .bh .bt b{display:block; font-family:var(--voice); font-size:16.5px; font-weight:400; color:#fff; line-height:1.2; letter-spacing:-.01em}
+.v946-boss .bh .rk{flex:none; font-style:normal; font-size:8.5px; font-weight:900; letter-spacing:.08em; color:#2a1c08;
+background:linear-gradient(180deg,#ffe6ab,#f0b45a); padding:3px 8px; border-radius:999px}
+.v946-boss .bsub{font-size:10px; color:#e3cfa6; font-weight:800; margin:6px 0 8px; letter-spacing:.02em}
+.v946-boss .bodds{display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:8px}
+.v946-boss .bodds span{display:flex; flex-direction:column; gap:2px; padding:6px 8px; border-radius:10px;
+background:rgba(0,0,0,.28); border:1px solid rgba(232,196,119,.2)}
+.v946-boss .bodds small{font-size:8px; color:#bda472; font-weight:800; letter-spacing:.04em}
+.v946-boss .bodds b{font-family:var(--num); font-size:15px; color:#fff; line-height:1.05}
+.v946-boss .brow{display:flex; gap:8px; align-items:flex-start; padding:4px 0; border-top:1px dashed rgba(232,196,119,.16); font-size:10.5px; line-height:1.45}
+.v946-boss .brow i{flex:none; width:30px; font-style:normal; font-weight:900; color:#e8c477; font-size:9.5px; padding-top:1px}
+.v946-boss .brow span{flex:1; color:#dbe5ef; font-weight:700}
+.v946-boss .bnote{margin-top:6px; font-size:9.5px; color:#a9b8ca; line-height:1.5}
+.v946-boss .bfoot{margin-top:8px; display:flex; justify-content:flex-end}
+.v946-boss .bgo{display:inline-flex; align-items:center; height:30px; padding:0 12px; border-radius:10px; font-size:10.5px; font-weight:900;
+border:1px solid rgba(232,196,119,.5); background:linear-gradient(180deg,#ffd98a,#e8a04a); color:#2a1c08}
+.v946-boss .bgo.done{background:rgba(168,224,106,.2); color:#c9ee9a; border-color:rgba(168,224,106,.4)}
+.v946-boss .bgo.lock{background:rgba(255,255,255,.06); color:#8b9bb0; border-color:rgba(255,255,255,.12)}
+.v946-boss.done{opacity:.88}
+.v946-boss.lock{opacity:.68}
+.v946-eps{border-radius:14px; border:1px solid rgba(232,196,119,.16); background:linear-gradient(168deg, rgba(20,31,48,.86), rgba(9,14,22,.92)); overflow:hidden}
+.v946-eps summary{display:flex; align-items:center; gap:8px; padding:10px 12px; cursor:pointer; list-style:none}
+.v946-eps summary::-webkit-details-marker{display:none}
+.v946-eps summary b{font-size:12px; font-weight:900; color:#eef3f8}
+.v946-eps summary span{flex:1; font-size:9px; color:#93a3b6}
+.v946-eps summary i{font-style:normal; font-size:9px; font-weight:800; color:#ffd98a}
+.v946-epl{padding:0 8px 8px; display:flex; flex-direction:column; gap:5px}
+.v946-ep{display:flex; align-items:center; gap:8px; padding:7px 8px; border-radius:11px; background:rgba(255,255,255,.035)}
+.v946-ep .dot{flex:none; width:20px; height:20px; border-radius:50%; display:grid; place-items:center; font-size:9px; background:rgba(255,255,255,.07); color:#93a3b6}
+.v946-ep .tx{flex:1; min-width:0}
+.v946-ep .tx b{display:block; font-size:11px; font-weight:800; color:#dfe8f2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.v946-ep .tx span{display:block; font-size:9px; color:#8fa1b5; line-height:1.35; margin-top:1px}
+.v946-ep .go{flex:none; height:26px; padding:0 9px; border-radius:8px; font-size:9.5px; font-weight:900; border:1px solid rgba(232,196,119,.45); background:rgba(232,196,119,.16); color:#ffd98a}
+.v946-ep.lock{opacity:.55}
+.v946-ep.open{background:rgba(232,196,119,.08)}
+.v946-ep.open .dot{background:linear-gradient(180deg,#ffd98a,#e8a04a); color:#2a1c08}
+.v946-ep.seen .dot{background:rgba(168,224,106,.2); color:#bfe88f}
+.v946-titles{display:flex; flex-wrap:wrap; gap:5px; align-items:center; padding:2px 2px 0}
+.v946-titles small{flex:none; font-size:8.5px; font-weight:900; color:#bda472; letter-spacing:.08em}
+.v946-titles b{font-size:9.5px; font-weight:900; color:#2a1c08; background:linear-gradient(180deg,#ffe6ab,#f0b45a); padding:3px 8px; border-radius:999px}
+.v946-foot{padding:4px 2px 0; font-size:9.5px; color:#93a3b6}
+.v946-foot b{color:#ffd98a; font-weight:800}
+.v946-note{display:flex; gap:8px; align-items:flex-start; margin:8px 0 2px; padding:8px 10px; border-radius:11px;
+background:rgba(232,196,119,.1); border:1px solid rgba(232,196,119,.3)}
+.v946-note b{flex:none; font-size:9px; letter-spacing:.1em; font-weight:900; color:#ffd98a}
+.v946-note span{font-size:11px; color:#f1e6cf; line-height:1.5; font-weight:700}
+.v946-rv{display:flex; flex-direction:column; gap:6px; margin:8px 0 6px}
+.v946-rv .row{display:flex; gap:10px; align-items:flex-start; padding:8px 10px; border-radius:11px; background:rgba(255,255,255,.045); border:1px solid rgba(232,196,119,.14)}
+.v946-rv .row span{flex:none; width:46px; font-size:9px; font-weight:900; color:#bda472; padding-top:2px}
+.v946-rv .row b{flex:1; font-size:11.5px; font-weight:700; color:#e6edf3; line-height:1.55}
+.v946-empty{padding:30px 10px; text-align:center; color:#9fb0c4; font-size:12px}
+.v7-lobby[data-v932l="1"] .v946-fb{
+position:relative; width:50px; height:50px; border-radius:50%; display:flex; flex-direction:column;
+align-items:center; justify-content:center; gap:1px; padding:0;
+background:linear-gradient(180deg,#fffaef 0%, #f0dcba 100%);
+border:1.5px solid rgba(74,47,23,.85);
+box-shadow:0 8px 14px -8px rgba(10,6,2,.9), 0 2px 0 rgba(40,20,5,.35), inset 0 1px 0 #fff;
+-webkit-tap-highlight-color:transparent;
+}
+.v7-lobby[data-v932l="1"] .v946-fb:active{transform:scale(.95)}
+.v7-lobby[data-v932l="1"] .v946-fb svg{width:18px; height:18px; stroke:#a8632e; fill:none; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round}
+.v7-lobby[data-v932l="1"] .v946-fb span{font-family:var(--num); font-weight:700; font-size:8px; color:#6b4a28; line-height:1; letter-spacing:-.01em}
+.v7-lobby .v946-fb .v946-bub{position:absolute; top:-4px; right:-4px; min-width:16px; height:16px; padding:0 4px; border-radius:8px; display:grid; place-items:center;
+font-style:normal; font-family:var(--num); font-weight:700; font-size:8.5px; color:#fff;
+background:linear-gradient(180deg,#f2996b,#e0683c); border:1.5px solid #fff8ea; box-shadow:0 2px 4px rgba(20,10,3,.5)}
+.overlay.dark5 .choice .ch-hint{display:inline-block; margin-top:6px; font-size:10.5px; font-weight:800; color:#ffd98a;
+background:rgba(232,196,119,.15); border:1px solid rgba(232,196,119,.34); border-radius:999px; padding:2px 9px}
+</style>
+<script id="v946js">
+/* v9.46a 원본: tools/v946.js — 고친 뒤 python3 tools/v946-embed.py */
+(function () {
+'use strict';
+var W = window;
+if (W.__v946) return;
+W.__v946 = true;
+var V = W.V946 = W.V946 || { ver: '9.46a' };
+function $(s, r) { try { return (r || document).querySelector(s); } catch (e) { return null; } }
+function $$(s, r) { try { return Array.prototype.slice.call((r || document).querySelectorAll(s)); } catch (e) { return []; } }
+function num(v) { v = +v; return isFinite(v) ? v : 0; }
+function cl(v, a, b) { return Math.max(a, Math.min(b, v)); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function E(n) { return String(Math.round(num(n))).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+function wonE(n) { return '₩' + E(n); }
+function sfx(n) { try { SFX.play(n); } catch (e) { } }
+function saveNow() { try { save(); } catch (e) { } }
+function say(msg, kind) { try { toast(String(msg), kind || 'STORY'); } catch (e) { } }
+function warn(w, e) { if (W.console) console.warn('[v946] ' + w, e); }
+function sv() { return W.S || null; }
+function coachCall() {
+try { var g = GYMS[S.gym] || GYMS.daeseong; return g.coach || g.title || '관장님'; } catch (e) { return '관장님'; }
+}
+var KEEP = ['라이즈 관장님', '강철 관장님', '한빛 관장님', '백호 관장님', '우리 관장님'];
+function dtxt(s) {
+s = String(s == null ? '' : s);
+if (!s || !sv()) return s;
+try {
+if (W.rivalGymName) {
+var sN = rivalGymName('seo'), yN = rivalGymName('yu'), sS = rivalGymShort('seo');
+if (sN !== RIVAL_GYM.seo) s = s.split('라이즈 복싱 클럽').join(sN).split('라이즈').join(sS);
+if (yN !== RIVAL_GYM.yu) s = s.split('강철 복싱 체육관').join(yN).split('강철 체육관').join(yN);
+}
+if (s.indexOf('관장님') >= 0) {
+var cc = coachCall();
+if (cc !== '관장님') {
+var k, t = s;
+for (k = 0; k < KEEP.length; k++) t = t.split(KEEP[k]).join('\u0001' + k + '\u0001');
+t = t.replace(/(박 관장님|강 관장님)|관장님/g, function (m, keep) { return keep ? keep : cc; });
+for (k = 0; k < KEEP.length; k++) t = t.split('\u0001' + k + '\u0001').join(KEEP[k]);
+s = t;
+}
+}
+} catch (e) { }
+return s;
+}
+V.dyn = dtxt;
+function dynEl(el) {
+try {
+el = el || (W.OV || null); if (!el || !el.textContent) return;
+if (el.textContent.indexOf('관장님') < 0 && el.textContent.indexOf('라이즈') < 0 && el.textContent.indexOf('강철') < 0) return;
+var w = document.createTreeWalker(el, 4, null), n, arr = [];
+while ((n = w.nextNode())) arr.push(n);
+for (var i = 0; i < arr.length; i++) { var t = dtxt(arr[i].nodeValue); if (t !== arr[i].nodeValue) arr[i].nodeValue = t; }
+} catch (e) { }
+}
+function viewChoice(c) {
+var o = { t: c && c.t };
+o.label = dtxt(String(c.label == null ? '' : c.label));
+if (c.note != null) o.note = dtxt(String(c.note));
+if (c.hint != null) o.hint = dtxt(String(c.hint));
+if (c.tag != null) o.tag = c.tag;
+if (typeof c.after === 'string') o.after = dtxt(c.after);
+else if (typeof c.after === 'function') {
+(function (f) { o.after = function () { return dtxt(String(f.apply(c, arguments))); }; })(c.after);
+}
+var ef = c.eff;
+o.eff = function () {
+var r = ef.apply(c, arguments);
+try { if (r && typeof r.text === 'string') r.text = dtxt(r.text); } catch (e) { }
+return r;
+};
+return o;
+}
+function viewNode(node) {
+if (!node || node.__v946view) return node;
+var o = {};
+try { for (var k in node) o[k] = node[k]; } catch (e) { }
+o.__v946view = 1;
+o.who = dtxt(String(node.who == null ? '' : node.who));
+o.title = dtxt(String(node.title == null ? '' : node.title));
+var tf = node.text;
+o.text = function () { return dtxt(String(typeof tf === 'function' ? tf.apply(node, arguments) : tf)); };
+var cs = [];
+try { cs = node.choices || []; } catch (e) { cs = []; }
+o.choices = Array.prototype.slice.call(cs).map(viewChoice);
+return o;
+}
+var CH = V.chapters = [
+{ n: 1, t: '체육관 입문', short: '입문', sub: '체육관 문을 밀고 들어가 글러브를 빌린 날', title: '체육관 문을 연 아이' },
+{ n: 2, t: '부모님의 허락', short: '허락', sub: '운동이 대회가 되려면 도장이 필요하다', title: '식탁 위의 도장' },
+{ n: 3, t: '신인전과 라이벌', short: '신인전', sub: '처음으로 공식 링에 오르는 계절', title: '신인전의 링' },
+{ n: 4, t: '지역에서 전국으로', short: '전국', sub: '이름이 도는 선수가 된다', title: '전국의 얼굴' },
+{ n: 5, t: '성인 · 링 밖의 삶', short: '성인', sub: '월급과 월세, 그리고 같은 링', title: '링 위의 계절' }
+];
+var ST = V.stages = [
+{ id: '1-1', ch: 1, kind: 'cut', src: 'interview', r: { money: 10000, fans: 3 } },
+{ id: '1-2', ch: 1, kind: 'cut', src: 'glove', r: { money: 10000, shards: 5 } },
+{ id: '1-3', ch: 1, kind: 'event', src: 'firstSpar', r: { money: 15000, fans: 5 } },
+{ id: '1-4', ch: 1, kind: 'event', src: 'c-mitt', r: { money: 10000, fans: 4 } },
+{ id: '2-1', ch: 2, kind: 'cut', src: 'permit', r: { money: 10000, shards: 3 } },
+{ id: '2-2', ch: 2, kind: 'event', src: 'consent', r: { money: 5000 } },
+{ id: '2-3', ch: 2, kind: 'cut', src: 'stamp', r: { money: 15000, fans: 4, shards: 5 } },
+{ id: '2-4', ch: 2, kind: 'event', src: 'exam', r: { money: 15000 } },
+{ id: '2-5', ch: 2, kind: 'event', src: 'growth', r: { money: 10000, fans: 3 } },
+{ id: '3-1', ch: 3, kind: 'cut', src: 'firstbout', need: '2-3', r: { money: 10000, fans: 5 } },
+{ id: '3-2', ch: 3, kind: 'boss', title: '시·도 학생 신인 복싱대회', boss: { type: 'comp', level: 1, round: 1 }, rec: 18, sub: '보스 시합 · 1판 · 지역 신인 벨트', extra: '우승 상금 ₩10,000 · 지역 신인 벨트 · 타이틀 +1 · 카드 ‘지역 대회 우승’', r: { money: 20000, sp: 1, fans: 10, shards: 5 } },
+{ id: '3-3', ch: 3, kind: 'event', src: 'v919-first', r: { money: 10000, fans: 3 } },
+{ id: '3-4', ch: 3, kind: 'cut', src: 'rival', r: { money: 10000, shards: 3 } },
+{ id: '3-5', ch: 3, kind: 'boss', title: '서도현 1차전', boss: { type: 'rival', rival: 'seo', n: 1 }, rec: 'x', sub: '보스 시합 · 라이벌 1차전', extra: '라이벌 상금(그 무대 상금 ×1.5) · 라이벌 전적 1승', r: { money: 15000, fans: 6 } },
+{ id: '3-6', ch: 3, kind: 'event', src: 'seo-after', r: { money: 10000, fans: 4 } },
+{ id: '4-1', ch: 4, kind: 'cut', src: 'city', need: '3-2', r: { money: 20000, shards: 5 } },
+{ id: '4-2', ch: 4, kind: 'cut', src: 'nation', r: { money: 20000, fans: 6 } },
+{ id: '4-3', ch: 4, kind: 'boss', title: '소년체전 지역 선발전 준결승', boss: { type: 'comp', level: 2, round: 1 }, rec: 32, sub: '보스 시합 · 1판(준결승)', extra: '준결승 승리 상금 ₩20,000', r: { money: 15000, fans: 8 } },
+{ id: '4-4', ch: 4, kind: 'boss', title: '소년체전 지역 선발전 결승', boss: { type: 'comp', level: 2, round: 2 }, rec: 32, sub: '보스 시합 · 결승', extra: '결승 승리 상금 ₩20,000 · 카드 ‘전국 제패’', r: { money: 25000, sp: 1, shards: 3 } },
+{ id: '4-5', ch: 4, kind: 'boss', title: '서도현 2차전', boss: { type: 'rival', rival: 'seo', n: 2 }, rec: 'x', sub: '보스 시합 · 라이벌 2차전', extra: '라이벌 상금 ×1.5 · 2승을 거두면 유태건이 나선다', r: { money: 20000, fans: 8 } },
+{ id: '4-6', ch: 4, kind: 'event', src: 'yu-meet', r: { money: 10000, shards: 3 } },
+{ id: '4-7', ch: 4, kind: 'boss', title: '유태건 1차전', boss: { type: 'rival', rival: 'yu', n: 3 }, rec: 'x', sub: '보스 시합 · 라이벌 1차전', extra: '라이벌 상금 ×1.5', r: { money: 30000, fans: 10 } },
+{ id: '4-8', ch: 4, kind: 'boss', title: '유태건 2차전', boss: { type: 'rival', rival: 'yu', n: 4 }, rec: 'x', sub: '보스 시합 · 라이벌 2차전', extra: '라이벌 상금 ×1.5', r: { money: 40000, fans: 12, shards: 5 } },
+{ id: '4-9', ch: 4, kind: 'boss', title: '전국체전 지역 선발전 준결승', boss: { type: 'comp', level: 3, round: 1 }, rec: 46, sub: '보스 시합 · 1판(준결승)', extra: '준결승 승리 상금 ₩40,000', r: { money: 20000, fans: 10 } },
+{ id: '4-10', ch: 4, kind: 'boss', title: '전국체전 지역 선발전 결승', boss: { type: 'comp', level: 3, round: 2 }, rec: 46, sub: '보스 시합 · 결승 · 프로 계약', extra: '결승 승리 상금 ₩40,000 · 프로 계약 · 카드 ‘전국 제패’', r: { money: 35000, sp: 1, shards: 5 } },
+{ id: '4-11', ch: 4, kind: 'event', src: 'pro-eve', r: { money: 20000, fans: 5 } },
+{ id: '4-12', ch: 4, kind: 'boss', title: '프로 데뷔전', boss: { type: 'comp', level: 4, round: 1 }, rec: 58, sub: '보스 시합 · 1판 · 프로 데뷔', extra: '데뷔전 승리 상금 ₩95,000 · 프로 데뷔', r: { money: 50000, sp: 2, fans: 15, shards: 5 } },
+{ id: '5-1', ch: 5, kind: 'event', src: 'title-eve', need: '4-12', adult: 1, r: { money: 30000, shards: 5 } },
+{ id: '5-2', ch: 5, kind: 'boss', title: '한국 챔피언십 타이틀전', boss: { type: 'comp', level: 5, round: 1 }, rec: 70, sub: '보스 시합 · 1판 · 한국 챔피언 벨트', extra: '타이틀전 승리 상금 ₩160,000 · 한국 챔피언 벨트 · 카드 ‘챔피언’', r: { money: 60000, sp: 1, fans: 25, shards: 5 } },
+{ id: '5-3', ch: 5, kind: 'boss', title: '동양 챔피언십 타이틀전', boss: { type: 'comp', level: 6, round: 1 }, rec: 80, sub: '보스 시합 · 1판 · 동양 챔피언 벨트', extra: '타이틀전 승리 상금 ₩260,000 · 동양 챔피언 벨트', r: { money: 100000, sp: 2, fans: 40, shards: 10 } },
+{ id: '5-4', ch: 5, kind: 'event', src: 'world-eve', r: { money: 50000, fans: 10 } },
+{ id: '5-5', ch: 5, kind: 'boss', title: '세계 챔피언십 타이틀전', boss: { type: 'comp', level: 7, round: 1 }, rec: 88, sub: '보스 시합 · 1판 · 세계 챔피언 벨트', extra: '타이틀전 승리 상금 ₩400,000 · 세계 챔피언 벨트', r: { money: 200000, sp: 2, fans: 60, shards: 10 } },
+{ id: '5-6', ch: 5, kind: 'end', title: '링 위의 계절', r: {} }
+];
+var EP_CH = V.episodes = {
+1: ['m-taunt', 'm-rain', 'm-meal', 'm-gamble', 'm-bridge', 'oldMan', 'v919-bora-1', 'v919-seoa-1', 'v919-follow-co', 'v919-follow-rv', 'v919-follow-mt', 'v919-follow-lv'],
+2: ['dinner', 'teacher', 'lateFee', 'partTime', 'scholarship', 'call', 'hJudge', 'm-hustle', 'm-coach', 'm-suit', 'v97-allin', 'v97-night'],
+3: ['v919-rv-1', 'v919-rv-2', 'v919-bora-2', 'v919-seoa-2', 'heal-roof', 'heal-cat', 'heal-dinner', 'slump-night'],
+4: ['v919-rt-allin-1', 'v919-rt-allin-2', 'v919-rt-study-1', 'v919-rt-study-2', 'v919-rt-survive-1', 'v919-rt-survive-2', 'v919-rt-show-1', 'v919-rt-show-2', 'f-glove', 'v97-mic'],
+5: ['v919-rt-quiet-1', 'v919-rt-quiet-2', 'fatherGlove', 'injury-rehab', 'v97-exam', 'v97-solo']
+};
+function stageById(id) { for (var i = 0; i < ST.length; i++) if (ST[i].id === id) return ST[i]; return null; }
+function stageIndex(id) { for (var i = 0; i < ST.length; i++) if (ST[i].id === id) return i; return -1; }
+function prevStage(stg) { var i = stageIndex(stg.id); return i > 0 ? ST[i - 1] : null; }
+function findEvent(id) {
+var i;
+try { if (W.EVENTS) for (i = 0; i < EVENTS.length; i++) if (EVENTS[i] && EVENTS[i].id === id) return EVENTS[i]; } catch (e) { }
+try { if (W.V5_STORIES) for (i = 0; i < V5_STORIES.length; i++) if (V5_STORIES[i] && V5_STORIES[i].id === id) return V5_STORIES[i]; } catch (e) { }
+try { if (W.MICRO_EVENTS) for (i = 0; i < MICRO_EVENTS.length; i++) if (MICRO_EVENTS[i] && MICRO_EVENTS[i].id === id) return MICRO_EVENTS[i]; } catch (e) { }
+return null;
+}
+function blank() { return { v: 1, mig: 0, clear: {}, paid: {}, pick: {}, lost: {}, titles: [] }; }
+function lvWin(st, lv, round) {
+var fs = st.fights || [];
+for (var i = 0; i < fs.length; i++) {
+var f = fs[i]; if (!f || num(f.level) !== lv || f.result !== '승') continue;
+var fin = /결승/.test(String(f.comp || ''));
+if (round === 2 ? fin : !fin) return true;
+}
+return false;
+}
+function legacyDone(stg, st) {
+st = st || sv(); if (!st || !stg) return false;
+if (stg.kind === 'cut') {
+var c = st.v938 && st.v938.cut ? st.v938.cut[stg.src] : 0;
+return Math.abs(num(c)) >= 1;
+}
+if (stg.kind === 'event') {
+if (stg.src === 'consent') return !!(st.permission && ((st.story && st.story.consent) || (st.ev && st.ev.consent)));
+return !!((st.story && st.story[stg.src]) || (st.ev && st.ev[stg.src]));
+}
+if (stg.kind === 'boss') {
+var b = stg.boss;
+if (b.type === 'comp') {
+if (b.level === 1) return !!(st.flags && st.flags.cityChamp);
+if (b.level === 2) return lvWin(st, 2, b.round);
+if (b.level === 3) return !!(st.pro) || lvWin(st, 3, b.round);
+if (b.level === 4) return !!st.proDebutDone;
+if (b.level === 5) return num(st.korTitle) > 0;
+if (b.level === 6) return num(st.orientTitle) > 0;
+if (b.level === 7) return num(st.worldTitle) > 0;
+}
+if (b.type === 'rival') return num(st.rival && st.rival.wins) >= b.n;
+return false;
+}
+return false;
+}
+function ensure(st) {
+st = st || sv(); if (!st || typeof st !== 'object') return null;
+var v = st.v946;
+if (!v || typeof v !== 'object' || Array.isArray(v)) v = st.v946 = blank();
+if (typeof v.v !== 'number') v.v = 1;
+if (!v.clear || typeof v.clear !== 'object') v.clear = {};
+if (!v.paid || typeof v.paid !== 'object') v.paid = {};
+if (!v.pick || typeof v.pick !== 'object') v.pick = {};
+if (!v.lost || typeof v.lost !== 'object') v.lost = {};
+if (!Array.isArray(v.titles)) v.titles = [];
+if (typeof st.greetOldMan !== 'number' || !isFinite(st.greetOldMan)) st.greetOldMan = 0;
+if (!v.mig) {
+var pre38 = !st.v938 && (num(st.months) > 0 || (st.fights || []).length > 0 || !!st.permission || num(st.titles) > 0);
+if (pre38) { try { if (W.V938 && typeof V938.state === 'function') V938.state(st); } catch (e) { } }
+for (var i = 0; i < ST.length; i++) {
+var s = ST[i];
+if (s.kind === 'end') continue;
+if (legacyDone(s, st) && !v.clear[s.id]) { v.clear[s.id] = 1; v.paid[s.id] = 1; }
+}
+for (var j = 0; j < CH.length; j++) if (chDone(CH[j].n, st) && v.titles.indexOf(CH[j].title) < 0) v.titles.push(CH[j].title);
+v.mig = 1;
+if (st === W.S) saveNow();
+}
+return v;
+}
+V.ensure = ensure;
+V.legacy = legacyDone;
+var _ensure = W.ensureState;
+if (typeof _ensure === 'function' && !_ensure.__v946) {
+var ens946 = function (st) {
+var r = _ensure.apply(this, arguments);
+try { ensure(st || r || sv()); } catch (e) { warn('ensure', e); }
+return r;
+};
+ens946.__v946 = true;
+W.ensureState = ens946;
+}
+try { if (W.S) ensure(S); } catch (e) { }
+function stageDone(stg, st) {
+st = st || sv(); if (!st || !stg) return false;
+var v = st.v946;
+if (v && v.clear && v.clear[stg.id]) return true;
+return legacyDone(stg, st);
+}
+function permitChosenLied(st) {
+st = st || sv(); if (!st) return false;
+var c = st.v938 && st.v938.cut ? num(st.v938.cut.permit) : 0;
+return c === 3 || (!!st.lied && !st.permission);
+}
+function unlocked(stg, st) {
+st = st || sv(); if (!st || !stg) return false;
+if (stg.id === '1-1') return true;
+if (stg.id === '2-2') return stageDone(stageById('2-1'), st) && permitChosenLied(st);
+if (stg.id === '2-3') return stageDone(stageById('2-2'), st) || !!st.permission;
+if (stg.id === '5-6') return stageDone(stageById('5-5'), st) || num(st.age) >= 27;
+if (stg.need) { if (!stageDone(stageById(stg.need), st)) return false; }
+else { var p = prevStage(stg); if (p && !stageDone(p, st)) return false; }
+if (stg.id === '5-1' && num(st.age) < 19) return false;
+return true;
+}
+function skipped(stg, st) {
+return stg.id === '2-2' && stageDone(stageById('2-1'), st) && !stageDone(stg, st) && !permitChosenLied(st);
+}
+function stageState(stg, st) {
+st = st || sv();
+if (stageDone(stg, st)) return 'done';
+if (skipped(stg, st)) return 'skip';
+if (!unlocked(stg, st)) return 'lock';
+return 'open';
+}
+V.state = stageState;
+function chDone(n, st) {
+for (var i = 0; i < ST.length; i++) {
+var s = ST[i]; if (s.ch !== n) continue;
+var k = stageState(s, st);
+if (k !== 'done' && k !== 'skip') return false;
+}
+return true;
+}
+function doneCount(st) {
+var n = 0;
+for (var i = 0; i < ST.length; i++) { var k = stageState(ST[i], st); if (k === 'done' || k === 'skip') n++; }
+return n;
+}
+function availCount() {
+if (!sv()) return 0;
+var n = 0;
+for (var i = 0; i < ST.length; i++) {
+var s = ST[i]; if (s.kind !== 'cut' && s.kind !== 'event') continue;
+if (stageState(s) === 'open') n++;
+}
+return n;
+}
+function curChDefault() {
+for (var c = 1; c <= CH.length; c++) if (!chDone(c)) return c - 1;
+return CH.length - 1;
+}
+function rText(stg) {
+var r = stg.r || {}, out = [];
+if (r.money) out.push(wonE(r.money));
+if (r.sp) out.push('SP +' + r.sp);
+if (r.fans) out.push('팬 +' + r.fans);
+if (r.shards) out.push('조각 +' + r.shards);
+return out.length ? out.join(' · ') : '칭호';
+}
+V.rewardText = rText;
+function grant(stg) {
+var v = ensure(stg && sv()); if (!v || v.paid[stg.id]) return null;
+var r = stg.r || {}, out = [];
+v.paid[stg.id] = 1;
+if (r.money) { S.money = num(S.money) + r.money; out.push(wonE(r.money)); }
+if (r.fans) { S.fans = cl(num(S.fans) + r.fans, 0, 99999); out.push('팬 +' + r.fans); }
+if (r.shards) {
+try { var d = W.V933 && V933.data ? V933.data() : (S.v933 || null); if (d) { d.shards = num(d.shards) + r.shards; out.push('조각 +' + r.shards); } } catch (e) { }
+}
+if (r.sp) {
+try {
+if (W.V922 && V922.api && typeof V922.api.grant === 'function') { V922.api.grant(r.sp, '스토리 ' + stg.id); out.push('SP +' + r.sp); }
+else { if (!S.v922) S.v922 = {}; S.v922.sp = num(S.v922.sp) + r.sp; out.push('SP +' + r.sp); }
+} catch (e) { }
+}
+saveNow();
+return out.length ? out : null;
+}
+V.grant = grant;
+function finishChapter(id, lines, st) {
+st = st || sv();
+var stg = stageById(id); if (!stg) return;
+var v = ensure(st); var ch = CH[stg.ch - 1];
+if (v && ch && chDone(stg.ch, st) && v.titles.indexOf(ch.title) < 0) {
+v.titles.push(ch.title);
+if (lines) lines.push('칭호 「' + ch.title + '」');
+}
+}
+function sync(notify) {
+var st = sv(); if (!st) return [];
+var v = ensure(st); if (!v) return [];
+var got = [], i;
+for (i = 0; i < ST.length; i++) {
+var s = ST[i]; if (s.kind === 'end') continue;
+if (!v.clear[s.id] && legacyDone(s, st)) v.clear[s.id] = 1;
+if (v.clear[s.id] && !v.paid[s.id] && notify) {
+var g = grant(s); if (g) got.push(titleOf(s) + ' · ' + g.join(' · '));
+}
+}
+for (i = 0; i < CH.length; i++) {
+if (chDone(CH[i].n, st) && v.titles.indexOf(CH[i].title) < 0) { v.titles.push(CH[i].title); if (notify) got.push('칭호 ' + CH[i].title); }
+}
+if (notify && got.length) saveNow();
+return got;
+}
+V.sync = sync;
+var _openCut = W.V938 && V938.openCut;
+if (typeof _openCut === 'function' && !_openCut.__v946) {
+var openCut946 = function (id, from) {
+var r = _openCut.apply(this, arguments);
+if (from === 'story' && r && V._cutPending) { V._cutFlow = V._cutPending; V._cutPending = null; }
+return r;
+};
+openCut946.__v946 = true;
+V938.openCut = openCut946;
+}
+var _cutEnd = W.UI && UI.v938CutEnd;
+if (typeof _cutEnd === 'function' && !_cutEnd.__v946) {
+var cutEnd946 = function () {
+var f = V._cutFlow; V._cutFlow = null; V._cutPending = null;
+var r = _cutEnd.apply(this, arguments);
+if (f) { try { afterCutStage(f.stage); } catch (e) { warn('cut', e); } }
+return r;
+};
+cutEnd946.__v946 = true;
+UI.v938CutEnd = cutEnd946;
+}
+var _chap = W.UI && UI.v93Chapters;
+if (typeof _chap === 'function' && !_chap.__v946) {
+var chap946 = function () {
+if (V._replay) { V._replay = 0; try { closeSheet(); } catch (e) { } V.open(); return; }
+return _chap.apply(this, arguments);
+};
+chap946.__v946 = true;
+UI.v93Chapters = chap946;
+}
+var _uics = W.UI && UI.closeSheet;
+if (typeof _uics === 'function' && !_uics.__v946) {
+var uics946 = function () {
+var cb = V._onClose; V._onClose = null;
+var r = _uics.apply(this, arguments);
+if (cb) { try { cb(); } catch (e) { warn('close', e); } }
+return r;
+};
+uics946.__v946 = true;
+UI.closeSheet = uics946;
+}
+function afterCutStage(id) {
+var stg = stageById(id); var v = ensure(sv()); if (!stg || !v) return;
+v.clear[id] = 1;
+var got = grant(stg) || [];
+finishChapter(id, got);
+saveNow();
+V.open();
+if (got.length) say('스토리 ' + id + ' ' + titleOf(stg) + ' · ' + got.join(' · '), 'STORY');
+}
+function addNote(t) {
+try {
+var sheet = $('.overlay .sheet'); if (!sheet) return;
+if ($('[data-v946-note]', sheet)) { $('[data-v946-note] span', sheet).textContent = t; return; }
+var d = document.createElement('div'); d.className = 'v946-note'; d.setAttribute('data-v946-note', '1');
+d.innerHTML = '<b>스토리</b><span></span>';
+$('span', d).textContent = t;
+var cta = sheet.querySelector('button.cta');
+if (cta && cta.parentNode === sheet) sheet.insertBefore(d, cta); else sheet.appendChild(d);
+} catch (e) { }
+}
+function afterStageEvent(id, node, i) {
+var stg = stageById(id); var v = ensure(sv()); if (!stg || !v) return;
+if (stg.src === 'consent' && !S.permission) {
+try { if (S.story) delete S.story.consent; if (S.ev) S.ev.consent = false; } catch (e) { }
+addNote('아직 도장은 받지 못했다 · 관장님 신뢰 20 이상이면 허락을 받는다');
+saveNow();
+V._onClose = function () { V.open(); };
+return;
+}
+v.clear[id] = 1;
+try { v.pick[id] = { i: i, l: String((node.choices[i] && node.choices[i].label) || '') }; } catch (e) { }
+var got = grant(stg) || [];
+finishChapter(id, got);
+saveNow();
+if (got.length) addNote('스토리 보상 · ' + got.join(' · '));
+V._onClose = function () { V.open(); };
+}
+function afterEpisode(id, node, i) {
+saveNow();
+if (id === 'oldMan') {
+var done = !!(S.ev && S.ev.oldManDone);
+addNote(done ? '숏 훅을 익혔다 · 히든 카드 ‘다리 밑 노인’을 받았다'
+: '관장님께 인사를 ' + num(S.greetOldMan) + '번 했어요 · 세 번 하면 배울 게 있어요');
+}
+V._onClose = function () { V.open(); };
+}
+var _choose = W.chooseV5;
+if (typeof _choose === 'function' && !_choose.__v946) {
+var choose946 = function (i) {
+var node = W.G2 && G2.storyNode;
+var st = V._evPending, ep = V._epPending;
+V._evPending = null; V._epPending = null;
+var r = _choose.apply(this, arguments);
+try { dynEl(); } catch (e) { }
+try {
+if (st && node) afterStageEvent(st, node, i);
+else if (ep) afterEpisode(ep, node, i);
+} catch (e) { warn('choose', e); }
+return r;
+};
+choose946.__v946 = true;
+W.chooseV5 = choose946;
+if (W.UI) UI.chooseV5 = choose946;
+}
+var _show = W.showStoryV5;
+if (typeof _show === 'function' && !_show.__v946) {
+var show946 = function (node) {
+var v = node && typeof node === 'object' ? viewNode(node) : node;
+var r = _show.apply(this, [v].concat(Array.prototype.slice.call(arguments, 1)));
+try { dynEl(); } catch (e) { }
+return r;
+};
+show946.__v946 = true;
+W.showStoryV5 = show946;
+if (W.UI && UI.showStoryV5) UI.showStoryV5 = show946;
+}
+function epAvail(id) {
+var ev = findEvent(id); if (!ev) return false;
+try {
+if (id.indexOf('m-') === 0) {
+var last = (S.evSeq || {})[id];
+if (last !== undefined && (num(S.seasonNo) - last) < (ev.cool || 5)) return false;
+}
+return !!ev.cond();
+} catch (e) { return false; }
+}
+V.epAvail = epAvail;
+V.ep = function (id) {
+if (!sv() || S.ended) return false;
+ensure(S);
+if (!epAvail(id)) { say(epHint(id), 'STORY'); return false; }
+if (id === 'oldMan' && typeof S.greetOldMan !== 'number') S.greetOldMan = 0;
+V._epPending = id;
+showEvent(id);
+return true;
+};
+V.replayCut = function (src) {
+if (!W.V938) return false;
+V._replay = 1;
+var ok = V938.openCut(src, 'replay');
+if (!ok) V._replay = 0;
+return ok;
+};
+V.tap = function (id) {
+if (!sv() || S.ended) return false;
+var stg = stageById(id); if (!stg) return false;
+ensure(S);
+if (stg.kind === 'end') { V.endCard(id); return true; }
+if (stg.kind === 'boss') return false;
+var st = stageState(stg);
+if (st === 'lock') { say(lockHint(stg), 'STORY'); return false; }
+if (st === 'skip') return false;
+if (stg.kind === 'cut') {
+if (stageDone(stg)) return V.replayCut(stg.src);
+V._cutPending = { stage: id };
+var ok = V938.openCut(stg.src, 'story');
+if (!ok) { V._cutPending = null; say('지금은 열 수 없는 장면이에요', 'STORY'); }
+return ok;
+}
+if (stageDone(stg)) { V.review(id); return true; }
+V._evPending = id;
+if (stg.src === 'oldMan' && typeof S.greetOldMan !== 'number') S.greetOldMan = 0;
+showEvent(stg.src);
+return true;
+};
+V.review = function (id) {
+var stg = stageById(id); if (!stg || !sv()) return;
+ensure(S);
+var v = S.v946, p = v.pick && v.pick[id];
+var line = '';
+try { if (p && typeof p.i === 'number' && W.V919 && typeof V919.afterFor === 'function') line = V919.afterFor(stg.src, p.i) || ''; } catch (e) { }
+var html = '<div class="kicker-sm">STORY · ' + esc(id) + '</div><h3>' + esc(titleOf(stg)) + '</h3>' +
+'<div class="v946-rv">' +
+'<div class="row"><span>내 대답</span><b>' + esc(p && p.l ? dtxt(p.l) : '이미 지나간 이야기예요') + '</b></div>' +
+(line ? '<div class="row"><span>그 뒤</span><b>' + esc(dtxt(line)) + '</b></div>' : '') +
+'<div class="row"><span>보상</span><b>' + esc(rText(stg)) + (v.paid[id] ? ' · 받음' : '') + '</b></div>' +
+'</div><button class="cta" onclick="UI.closeSheet()">닫기' + icon('arrow') + '</button>';
+showSheetDark(html);
+V._onClose = function () { V.open(); };
+sfx('card');
+};
+V.endCard = function (id) {
+if (!sv()) return;
+var v = ensure(S);
+if (stageDone(stageById(id))) { say('이미 지나온 계절이에요', 'STORY'); return; }
+v.clear[id] = 1;
+var lines = [];
+finishChapter(id, lines);
+saveNow();
+var recap = ''; try { recap = v93Recap(); } catch (e) { }
+var html = '<div class="kicker-sm">ENDING · ' + esc(S.age) + '세</div><h3>링 위의 계절</h3>' +
+'<div class="body" style="color:#e6edf3;font-size:14px;line-height:1.8">' + esc('세계 타이틀까지 지나온 링. 벨트를 내려놓는 날에도, 발은 아직 계단을 오르는 법을 기억하고 있다.\n\n' + recap) + '</div>' +
+'<div class="v946-rv"><div class="row"><span>칭호</span><b>' + esc(CH[4].title) + '</b></div></div>' +
+'<div class="v946-bnote">스물일곱 살이 되면 은퇴 크레딧과 함께 이 이야기가 마무리돼요.</div>' +
+'<button class="cta" onclick="UI.closeSheet()">계속' + icon('arrow') + '</button>';
+showSheetDark(html);
+V._onClose = function () { V.open(); };
+sfx('win');
+};
+function titleOf(stg) {
+if (!stg) return '';
+if (stg.title) return dtxt(stg.title);
+if (stg.kind === 'cut') { try { return dtxt(V938.CUTS[stg.src].title); } catch (e) { return stg.src; } }
+var ev = findEvent(stg.src);
+return dtxt(ev && ev.title ? ev.title : (stg.src || ''));
+}
+V.titleOf = titleOf;
+function lockHint(stg) {
+if (stg.id === '2-2') return '2-1에서 ‘몰래 준비하기’를 고른 경우에만 열려요';
+if (stg.id === '2-3') return '부모님 동의서에 도장이 필요해요 · 2-2 대회 신청서에서 허락을 받아요';
+if (stg.id === '5-1') return '4-12 프로 데뷔전을 깨고, 성인(19세)이 되면 열려요';
+if (stg.id === '5-6') return '5-5 세계 챔피언십 타이틀전을 깨거나 스물일곱 살이 되면 열려요';
+if (stg.need) { var n = stageById(stg.need); var nm = n ? n.id + ' ' + titleOf(n) : '앞 스테이지'; return (typeof josa === 'function' ? josa(nm, '을', '를') : nm + '을') + ' 먼저 깨요'; }
+var p = prevStage(stg); var pm = p ? p.id + ' ' + titleOf(p) : '앞 스테이지';
+return (typeof josa === 'function' ? josa(pm, '을', '를') : pm + '을') + ' 먼저 깨요';
+}
+function epHint(id) {
+var why = '';
+try { if (W.V93_GATE && V93_GATE[id] && V93_GATE[id].why) why = V93_GATE[id].why; } catch (e) { }
+if (!why) {
+var ev = findEvent(id);
+why = ev && ev.cool ? '다음 이야기가 ' + ev.cool + '시즌 뒤에 열려요' : '아직 열리지 않은 이야기예요';
+}
+return dtxt(why);
+}
+V.epHint = epHint;
+function baseR(level) { return level === 1 ? 18 : (level === 2 ? 32 : (level === 3 ? 46 : (level === 4 ? 58 : (level === 5 ? 70 : (level === 6 ? 80 : 88))))); }
+function odds(stg, myR) {
+var b = stg.boss;
+if (b.type === 'comp') {
+var base = baseR(b.level);
+var opp = cl(base + 0.4 * (myR - base), base * 0.8, base * 1.15);
+return { opp: opp, pct: cl(Math.round(50 + (myR - opp) * 2.6), 5, 95) };
+}
+var c = Math.max(myR * 1.06, 20);
+return { opp: c, pct: cl(Math.round(50 + (myR - c) * 2.6), 5, 95) };
+}
+function bossNote(stg) {
+var b = stg.boss;
+if (b.type === 'rival') return '시즌 대회의 마지막 판에 이 라이벌이 나서요. 이기면 라이벌 전적이 올라가요.';
+if (b.level === 1) return '자유 육성에서 3개월마다 열리는 시즌 대회(시·도 학생 신인전)에서 이 무대에 오르면 함께 깨져요.';
+if (b.level === 2) return b.round === 1 ? '유스 시즌 대회 ‘소년체전 지역 선발전’의 준결승에서 이겨요.' : '소년체전 지역 선발전 준결승을 이기면 결승이 열려요.';
+if (b.level === 3) return b.round === 1 ? '유스 시즌 대회 ‘전국체전 지역 선발전’의 준결승에서 이겨요.' : '전국체전 지역 선발전 준결승을 이기면 결승이 열려요.';
+if (b.level === 4) return '프로 계약 뒤 시즌 대회 프로 데뷔전(또는 성인 시합)에서 이 무대가 열려요.';
+return '프로 데뷔 후 랭킹전 타이틀전(1 AP · 월 1회)이나 시즌 대회에서 이 무대가 열려요.';
+}
+function ico(st) { return st === 'done' ? '✓' : st === 'open' ? '▶' : st === 'skip' ? '–' : '🔒'; }
+function stageRow(stg) {
+var st = stageState(stg);
+var title = titleOf(stg);
+var kindLab = stg.kind === 'cut' ? '컷' : '사건';
+var act = st === 'done' ? (stg.kind === 'cut' ? '다시 보기' : '내 대답') : st === 'open' ? '시작' : st === 'skip' ? '지나감' : '잠김';
+var dis = st === 'lock' || st === 'skip';
+var sub = st === 'done' ? rText(stg) : st === 'skip' ? '이번 생은 허락을 받아 지나갔어요' : st === 'lock' ? lockHint(stg) : rText(stg);
+return '<div class="v946-st ' + st + '" data-v946-st="' + stg.id + '" data-v946-kind="' + stg.kind + '">' +
+'<span class="no">' + ico(st) + '</span>' +
+'<div class="tx"><small>' + stg.id + ' · ' + kindLab + '</small><b>' + esc(title) + '</b><span>' + esc(sub) + '</span></div>' +
+'<button type="button" class="go' + (dis ? ' off' : '') + '" data-v946-go="' + stg.id + '"' + (dis ? ' disabled' : ' onclick="V946.tap(\'' + stg.id + '\')"') + '>' + act + '</button>' +
+'</div>';
+}
+function bossCard(stg) {
+var st = stageState(stg), b = stg.boss;
+var myR = Math.round(rating(effStats()) * 10) / 10;
+var o = odds(stg, myR);
+var recTxt = b.type === 'comp' ? String(stg.rec) : '×1.06';
+var act = st === 'done' ? '✓ 클리어' : st === 'lock' ? '잠김' : '자유 육성에서 도전';
+return '<div class="v946-boss ' + st + '" data-v946-st="' + stg.id + '" data-v946-boss="' + stg.id + '">' +
+'<div class="bh"><span class="no">' + ico(st) + '</span>' +
+'<div class="bt"><small>BOSS · ' + stg.id + '</small><b>★ ' + esc(titleOf(stg)) + '</b></div><em class="rk">보스</em></div>' +
+'<div class="bsub">' + esc(stg.sub || '보스 시합') + '</div>' +
+'<div class="bodds">' +
+'<span><small>권장 OVR</small><b>' + esc(recTxt) + '</b></span>' +
+'<span><small>내 OVR</small><b>' + esc(String(myR)) + '</b></span>' +
+'<span><small>예상 승률</small><b>' + o.pct + '%</b></span>' +
+'</div>' +
+'<div class="brow"><i>보상</i><span>' + esc(rText(stg)) + '</span></div>' +
+(stg.extra ? '<div class="brow"><i>함께</i><span>' + esc(stg.extra) + '</span></div>' : '') +
+'<div class="bnote">' + esc(st === 'lock' ? lockHint(stg) : bossNote(stg)) + '</div>' +
+'<div class="bfoot"><span class="bgo ' + st + '">' + act + '</span></div>' +
+'</div>';
+}
+function epsHTML(chN) {
+var ids = EP_CH[chN] || [], avail = 0, seenN = 0, rows = '';
+for (var i = 0; i < ids.length; i++) {
+var id = ids[i], ev = findEvent(id); if (!ev) continue;
+var seen = !!((S.story && S.story[id]) || (S.ev && S.ev[id]));
+var ok = epAvail(id);
+if (ok) avail++;
+if (seen) seenN++;
+var cls = ok ? 'open' : seen ? 'seen' : 'lock';
+var hint = ok ? (seen ? '이어서 볼 수 있어요' : '지금 볼 수 있어요') : (seen ? '이미 본 이야기예요' : epHint(id));
+rows += '<div class="v946-ep ' + cls + '" data-v946-ep="' + id + '">' +
+'<span class="dot">' + (ok ? '▶' : seen ? '✓' : '🔒') + '</span>' +
+'<div class="tx"><b>' + esc(dtxt(ev.title || id)) + '</b><span>' + esc(hint) + '</span></div>' +
+(ok ? '<button type="button" class="go" data-v946-epgo="' + id + '" onclick="V946.ep(\'' + id + '\')">' + (seen ? '이어서' : '보기') + '</button>' : '') +
+'</div>';
+}
+return '<details class="v946-eps" data-v946-eps="1"' + (V.epOpen ? ' open' : '') + ' ontoggle="V946.epToggle(this.open)">' +
+'<summary><b>에피소드</b><span>조건을 채우면 열리는 이야기</span><i>열림 ' + avail + ' · 봄 ' + seenN + ' / ' + ids.length + '</i></summary>' +
+'<div class="v946-epl">' + rows + '</div></details>';
+}
+V.epToggle = function (open) { V.epOpen = !!open; };
+function curStageLine() {
+var st = ST[0];
+for (var i = 0; i < ST.length; i++) if (stageState(ST[i]) !== 'done' && stageState(ST[i]) !== 'skip') { st = ST[i]; break; }
+return st.id + ' ' + titleOf(st);
+}
+function html() {
+if (!sv() || S.ended) return '<div class="v946"><div class="v946-empty">스토리는 인생이 시작된 뒤에 열려요.</div></div>';
+var v = ensure(S);
+var got = sync(true);
+if (got && got.length) setTimeout(function () { say('스토리 보상 · ' + got[0] + (got.length > 1 ? ' 외 ' + (got.length - 1) + '건' : ''), 'STORY'); }, 160);
+var cur = V.curCh == null ? (V.curCh = curChDefault()) : cl(num(V.curCh), 0, CH.length - 1);
+var c = CH[cur];
+var dc = doneCount(), pctAll = Math.round(dc / ST.length * 100);
+var chSt = [], chDoneN = 0;
+for (var i = 0; i < ST.length; i++) {
+if (ST[i].ch !== c.n) continue;
+var k = stageState(ST[i]);
+chSt.push(ST[i]);
+if (k === 'done' || k === 'skip') chDoneN++;
+}
+var chPct = chSt.length ? Math.round(chDoneN / chSt.length * 100) : 0;
+var tabs = '';
+for (var t = 0; t < CH.length; t++) {
+var n = CH[t].n, dn = chDone(n), opened = unlocked((function () { for (var q = 0; q < ST.length; q++) if (ST[q].ch === n) return ST[q]; return null; })());
+tabs += '<button type="button" role="tab" aria-selected="' + (t === cur) + '" class="v946-chp' + (t === cur ? ' on' : '') + (dn ? ' done' : opened ? ' open' : ' lock') + '" data-v946-ch="' + t + '" onclick="V946.tab(' + t + ')">' +
+'<small>' + n + '장</small><b>' + esc(CH[t].short) + '</b><i>' + (dn ? '✓' : opened ? '●' : '🔒') + '</i></button>';
+}
+var list = '';
+for (var j = 0; j < chSt.length; j++) {
+var stg = chSt[j];
+if (stg.kind === 'boss') list += bossCard(stg);
+else if (stg.kind === 'end') {
+var es = stageState(stg);
+list += '<div class="v946-st end ' + es + '" data-v946-st="' + stg.id + '" data-v946-kind="end">' +
+'<span class="no">' + ico(es) + '</span>' +
+'<div class="tx"><small>' + stg.id + ' · 엔딩</small><b>' + esc(titleOf(stg)) + '</b><span>' + esc(es === 'done' ? '칭호 「' + CH[4].title + '」' : es === 'lock' ? lockHint(stg) : '5-5를 깨면 열려요 · 칭호 「' + CH[4].title + '」') + '</span></div>' +
+'<button type="button" class="go' + (es === 'lock' ? ' off' : '') + '" data-v946-go="' + stg.id + '"' + (es === 'lock' ? ' disabled' : ' onclick="V946.tap(\'' + stg.id + '\')"') + '>' + (es === 'done' ? '✓ 봄' : '보기') + '</button></div>';
+} else list += stageRow(stg);
+}
+var titles = v.titles.length ? '<div class="v946-titles"><small>스토리 칭호</small>' + v.titles.map(function (x) { return '<b>' + esc(x) + '</b>'; }).join('') + '</div>' : '';
+return '<div class="v946" data-v946="1">' +
+'<div class="v946-top"><div class="tk"><small>STORY MODE</small><b>링 위의 계절</b></div>' +
+'<div class="tp"><span>전체 진행</span><b>' + dc + ' <em>/ ' + ST.length + '</em></b></div></div>' +
+'<div class="v946-prog"><i style="width:' + pctAll + '%"></i></div>' +
+'<div class="v946-chaps" role="tablist" aria-label="장">' + tabs + '</div>' +
+'<section class="v946-chead">' +
+'<div class="cem"><small>CHAPTER ' + c.n + '</small><b>' + esc(c.t) + '</b></div>' +
+'<p>“' + esc(c.sub) + '”</p>' +
+'<div class="cprog"><span>이 장 진행</span><i class="bar"><em style="width:' + chPct + '%"></em></i><b>' + chDoneN + ' / ' + chSt.length + '</b></div>' +
+'</section>' +
+'<div class="v946-list" data-v946-list="' + cur + '">' + list + '</div>' +
+epsHTML(c.n) +
+titles +
+'<div class="v946-foot">다음 스테이지 · <b>' + esc(curStageLine()) + '</b></div>' +
+'</div>';
+}
+V.html = html;
+V.tab = function (n) {
+V.curCh = cl(num(n), 0, CH.length - 1);
+if (W.V7 && V7.stack && V7.stack.length && V7.stack[V7.stack.length - 1].kind === 'v946story') { v7Refresh(); sfx('tap'); }
+};
+V.open = function () {
+if (!sv() || S.ended) return;
+try { ensure(S); } catch (e) { }
+try { closeSheet(); } catch (e) { }
+if (V.curCh == null) V.curCh = curChDefault();
+try {
+if (V7.stack.some(function (x) { return !x.el.isConnected; })) V7.stack.length = 0;
+if (!$('.v7-lobby')) renderHome();
+} catch (e) { }
+try { UI.tab = 'home'; } catch (e2) { }
+v7Open('v946story');
+};
+if (W.V7SCENES) V7SCENES.v946story = { title: '스토리 모드', sub: 'STORY · 5장 · 33스테이지', html: function () { return html(); } };
+if (typeof W.v93MonthRollover === 'function' && !W.v93MonthRollover.__v946) {
+var _roll = W.v93MonthRollover;
+var roll946 = function () {
+var s = W.v93PickMonthStory;
+W.v93PickMonthStory = function () { return null; };
+try { return _roll.apply(this, arguments); } finally { W.v93PickMonthStory = s; }
+};
+roll946.__v946 = true;
+W.v93MonthRollover = roll946;
+}
+if (typeof W.buildSeasonQueue === 'function' && !W.buildSeasonQueue.__v946) {
+var _bsq = W.buildSeasonQueue;
+var bsq946 = function () {
+var s = W.v93PickMonthStory;
+W.v93PickMonthStory = function () { return null; };
+try { return _bsq.apply(this, arguments); } finally { W.v93PickMonthStory = s; }
+};
+bsq946.__v946 = true;
+W.buildSeasonQueue = bsq946;
+}
+function decorateLobby() {
+try {
+if (!sv() || S.ended) return;
+var lob = $('.v7-lobby'); if (!lob) return;
+var n = availCount();
+var fl = $('.v932-float', lob);
+if (fl) {
+var btn = $('[data-v946-open]', fl);
+if (!btn) {
+fl.insertAdjacentHTML('afterbegin',
+'<button type="button" class="v946-fb" data-v946-open="1" onclick="V946.open()" aria-label="스토리 모드">' +
+'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.6c2.6-.8 5.3-.6 8 .9 2.7-1.5 5.4-1.7 8-.9v12.2c-2.6-.8-5.3-.6-8 .9-2.7-1.5-5.4-1.7-8-.9Z"></path><path d="M12 6.5v12.2"></path></svg>' +
+'<span>스토리</span></button>');
+btn = $('[data-v946-open]', fl);
+}
+if (btn) {
+var bub = $('.v946-bub', btn);
+if (n && !bub) btn.insertAdjacentHTML('beforeend', '<i class="v946-bub">' + (n > 9 ? '9+' : n) + '</i>');
+else if (n && bub) { var tx = n > 9 ? '9+' : String(n); if (bub.textContent !== tx) bub.textContent = tx; }
+else if (!n && bub) bub.parentNode.removeChild(bub);
+}
+}
+$$('.v93-ch', lob).forEach(function (ch) {
+if (ch.getAttribute('data-v946-chbtn') === '1') return;
+ch.setAttribute('data-v946-chbtn', '1');
+ch.setAttribute('onclick', 'V946.open()');
+ch.setAttribute('aria-label', '스토리 모드 열기');
+});
+} catch (e) { warn('lobby', e); }
+}
+V.decorateLobby = decorateLobby;
+var _lob = W.v7Lobby;
+if (typeof _lob === 'function' && !_lob.__v946) {
+var lob946 = function () {
+var r = _lob.apply(this, arguments);
+try { decorateLobby(); } catch (e) { warn('lobby', e); }
+setTimeout(function () { try { decorateLobby(); } catch (e) { } }, 60);
+return r;
+};
+lob946.__v946 = true;
+W.v7Lobby = lob946;
+if (W.UI && UI.v7Lobby) UI.v7Lobby = lob946;
+}
+var _menu = W.UI && UI.v7Menu;
+if (typeof _menu === 'function' && !_menu.__v946) {
+var menu946 = function () {
+var r = _menu.apply(this, arguments);
+try {
+if (W.V7 && V7.menuEl) {
+var b = $('.v7-menu', V7.menuEl);
+if (b && !$('[data-v946-menu]', b)) {
+var n = availCount();
+b.insertAdjacentHTML('afterbegin',
+'<button data-v946-menu="1" onclick="v7MenuClose();V946.open()"><span class="v933-me"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.6c2.6-.8 5.3-.6 8 .9 2.7-1.5 5.4-1.7 8-.9v12.2c-2.6-.8-5.3-.6-8 .9-2.7-1.5-5.4-1.7-8-.9Z"></path><path d="M12 6.5v12.2"></path></svg></span>스토리 모드<span class="mr">' + (n ? '새 스테이지 ' + n : '5장 · 33스테이지') + '</span></button>');
+}
+}
+} catch (e) { warn('menu', e); }
+return r;
+};
+menu946.__v946 = true;
+UI.v7Menu = W.v7Menu = menu946;
+}
+try {
+if (W.V919 && V919.PEOPLE && V919.PEOPLE.rv) {
+Object.defineProperty(V919.PEOPLE.rv, 'role', { configurable: true, enumerable: true, get: function () { return rivalGymName('seo') + ' · 라이벌'; } });
+}
+} catch (e) { }
+})();
+</script>
+<!-- V946E -->
 
 </body>
 </html>
