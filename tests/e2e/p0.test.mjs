@@ -207,9 +207,9 @@ test('P0-11 인트로 "다음"은 표준 <button>이고 한 번 누르면 한 �
     const p = g.page;
     await p.click('text=시작하기');
     await p.waitForTimeout(300);
-    await birthStep(p);
+    /* v9.48 — 질문 4개를 답하면 첫 출발(8/9) 결과 화면 → 이 출발로 시작 → 첫 체육관(9/9) */
     const steps = ["UI.saveName()", "UI.createLookDone()", "UI.pickTrait('complete')", "UI.traitDone()",
-      "UI.pickAnswer(0)", "UI.pickAnswer(0)", "UI.pickAnswer(0)", "UI.pickAnswer(0)", "UI.pickGym('daeseong')"];
+      "UI.pickAnswer(0)", "UI.pickAnswer(0)", "UI.pickAnswer(0)", "UI.pickAnswer(0)", "UI.birthStart()", "UI.pickGym('daeseong')"];
     for (const oc of steps) {
       await p.waitForTimeout(350);
       await p.evaluate(oc => { const el = [...document.querySelectorAll('[onclick]')].reverse().find(e => e.getAttribute('onclick') === oc && e.getBoundingClientRect().width > 0); if (el) el.click(); }, oc);

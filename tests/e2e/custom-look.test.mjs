@@ -8,14 +8,18 @@ import { openGame, press, birthStep } from './flow.mjs';
 async function createWithLook(p, { hair = 0, skin = 1 } = {}) {
   await p.click('text=시작하기');
   await p.waitForTimeout(300);
-  await birthStep(p);
-  await p.waitForTimeout(250);
   await press(p, 'UI.saveName()');
   await p.waitForTimeout(250);
   for (const [k, d] of [['hair', hair], ['skin', skin - 1]]) {
     for (let i = 0; i < d; i++) { await p.evaluate((k) => UI.lookPart(k, 1), k); await p.waitForTimeout(80); }
   }
-  for (const oc of ["UI.createLookDone()", "UI.pickTrait('complete')", "UI.traitDone()", "UI.pickAnswer(0)", "UI.pickAnswer(0)", "UI.pickAnswer(0)", "UI.pickAnswer(0)", "UI.pickGym('daeseong')"]) {
+  /* v9.48 — 타고난 특성 → 문항 4개 → 첫 출발(문항 답으로 정해진 결과) → 첫 체육관 */
+  for (const oc of ["UI.createLookDone()", "UI.pickTrait('complete')", "UI.traitDone()", "UI.pickAnswer(0)", "UI.pickAnswer(0)", "UI.pickAnswer(0)", "UI.pickAnswer(0)"]) {
+    await p.waitForTimeout(220);
+    assert.ok(await press(p, oc), '생성 단계 버튼: ' + oc);
+  }
+  await birthStep(p);
+  for (const oc of ["UI.pickGym('daeseong')"]) {
     await p.waitForTimeout(220);
     assert.ok(await press(p, oc), '생성 단계 버튼: ' + oc);
   }

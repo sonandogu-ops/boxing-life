@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
-import { openGame, createCharacter } from './flow.mjs';
+import { openGame, createCharacter, press } from './flow.mjs';
 
 const HTML = readFileSync('index.html', 'utf8');
 const MAN = JSON.parse(readFileSync('assets/v937/manifest.json', 'utf8'));
@@ -40,7 +40,15 @@ test('v9.37-2 출발 집안 3종: 카드에서 고르기 · 랜덤 · 자금과 
   await Promise.all([['dirt', 1], ['normal', 2], ['gold', 3]].map(async ([id, tier]) => {
     const g = await openGame({ viewport: { width: 390, height: 844 } }), p = g.page; t.after(() => g.close());
     await p.click('text=시작하기'); await p.waitForTimeout(400);
+    /* v9.48 — 문항 4개 뒤 첫 출발(결과) 화면에서, 접힌 '집안 직접 바꾸기'를 열어 집안 3종을 고른다 */
+    for (const oc of ["UI.saveName()", "UI.createLookDone()", "UI.pickTrait('complete')", "UI.traitDone()",
+      "UI.pickAnswer(0)", "UI.pickAnswer(0)", "UI.pickAnswer(0)", "UI.pickAnswer(0)"]) {
+      await p.waitForTimeout(250); assert.ok(await press(p, oc), '생성 단계 버튼: ' + oc);
+    }
+    await p.waitForTimeout(350);
     assert.equal(await p.locator('[data-v937-origin]').count(), 3);
+    assert.equal(await p.evaluate(() => document.querySelector('.v948-org').open), false, '집안 3종은 접힌 보조 동선');
+    await p.click('.v948-org summary'); await p.waitForTimeout(150);
     await p.click(`[data-v937-origin="${id}"]`); await p.waitForTimeout(100);
     const c = await p.evaluate(() => ({ on: document.querySelector('[data-v937-origin].on').dataset.v937Origin, dec: V99B.cur.dec, txt: document.querySelector('.bp-card').innerText }));
     assert.equal(c.on, id); assert.match(c.txt, [, /반지하 월세/, /원룸 보증금 \+ 월세/, /오피스텔 전세/][tier]);

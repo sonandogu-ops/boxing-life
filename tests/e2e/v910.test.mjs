@@ -8,7 +8,7 @@
 //  ⑦ 커스텀 외형: SD 레이어 겹침 0(한 층씩만) · 증명사진(작은 아바타) 머리색 연동
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { openGame, completeCreate, birthStep, press, visible } from './flow.mjs';
+import { openGame, completeCreate, finishGym, press, visible } from './flow.mjs';
 
 /* 테스트마다 새 브라우저 세션 — 앞 테스트의 세이브가 섞이지 않게 */
 async function withGame(fn, opts = {}) {
@@ -21,9 +21,8 @@ async function withGame(fn, opts = {}) {
 async function newLife(p, birth = { country: 'KOR', city: '목포', dec: 6 }) {
   await p.click('text=시작하기');
   await p.waitForTimeout(500);
-  await birthStep(p, birth);
-  await p.waitForTimeout(220);
-  await completeCreate(p);
+  /* v9.48 — 문항 4개 뒤 첫 출발(결과) 단계에서 출생값을 정한다 */
+  await completeCreate(p, { birth });
   await p.waitForTimeout(300);
 }
 
@@ -94,7 +93,13 @@ test('출생 카드에 "0원 · 자립"이 뜨고, 시작하면 용돈 0원으�
   await withGame(async (p) => {
     await p.click('text=시작하기');
     await p.waitForTimeout(500);
-    await p.evaluate(() => { UI.birthDirect('KOR', '목포', 1); if (window.V99B && V99B.renderBirth) V99B.renderBirth(); });
+    /* v9.48 — 문항 4개 뒤 첫 출발(결과) 화면에서 분위를 1로 정한다 */
+    for (const oc of ["UI.saveName()", "UI.createLookDone()", "UI.pickTrait('complete')", "UI.traitDone()",
+      "UI.pickAnswer(0)", "UI.pickAnswer(0)", "UI.pickAnswer(0)", "UI.pickAnswer(0)"]) {
+      await p.waitForTimeout(250); assert.ok(await press(p, oc), '생성 단계 버튼: ' + oc);
+    }
+    await p.waitForTimeout(350);
+    await p.evaluate(() => UI.birthDirect('KOR', '목포', 1));
     await p.waitForTimeout(300);
     await p.click('[data-v938-more] summary');   // v9.38 — 상세 수치는 '자세히 보기' 안에 있다
     const card = await p.evaluate(() => (document.querySelector('.bp-wrap') || {}).innerText || '');
@@ -102,7 +107,7 @@ test('출생 카드에 "0원 · 자립"이 뜨고, 시작하면 용돈 0원으�
     assert.match(card, /0원 · 자립/);
     await press(p, 'UI.birthStart()');
     await p.waitForTimeout(250);
-    await completeCreate(p);
+    await finishGym(p);
     await p.waitForTimeout(300);
     const st = await p.evaluate(() => ({ allow: S.allowance, self: S.flags.v910Self, age: S.age, route: V910.routeKey() }));
     assert.equal(st.allow, 0, '월 용돈 0원');

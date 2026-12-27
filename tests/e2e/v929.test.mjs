@@ -244,7 +244,7 @@ test('v9.29-4 타이틀·캐릭터 생성 화면에서 소리 버튼을 눌러�
 
     /* 캐릭터 생성 화면 머리말의 소리 버튼 */
     await p.click('text=시작하기'); await p.waitForTimeout(400);
-    await birthStep(p); await p.waitForTimeout(300);
+    await p.waitForTimeout(300);                 /* v9.48 — '시작하기' 바로 내 선수 만들기(1/9) 화면 */
     const cbtn = await p.$('.hub-tool[data-nosfx]');
     assert.ok(cbtn, '생성 화면 소리 버튼');
     await cbtn.click(); await p.waitForTimeout(300);

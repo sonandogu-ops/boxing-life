@@ -205,7 +205,7 @@ test('v9.33-7 새 인생: 도감·천장·꾸미기는 이어지고, 관계는 �
   assert.equal(live, false, '새 인생을 누르면 이전 세이브는 비워진다');
   /* 만드는 도중 새로고침해도 이어진다 */
   await p.reload({ waitUntil: 'networkidle' }); await p.evaluate(() => UI.startCreate ? UI.startCreate() : startCreate()); await p.waitForTimeout(300);
-  await birthStep(p); await p.waitForTimeout(300); await completeCreate(p);
+  await p.waitForTimeout(300); await completeCreate(p);
   const d = await p.evaluate(() => S.v933);
   assert.deepEqual(d.owned['s-01'], { n: 1, aff: 0, at: 0 }); assert.equal(d.pity, 17); assert.equal(d.shards, 9); assert.equal(d.frameId, 'f02-bronze');
   assert.equal(d.partner, ''); assert.deepEqual(d.staff, {}); assert.equal(d.purse, 0);

@@ -6,7 +6,7 @@
 //  ⑤ BOX96 세이브 호환 (birth 없는 옛 세이브)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { openGame, createCharacter, completeCreate, birthStep, press, visible } from './flow.mjs';
+import { openGame, createCharacter, completeCreate, finishGym, birthStep, press, visible } from './flow.mjs';
 
 let G = null;
 async function game() {
@@ -72,46 +72,73 @@ test('출생 뽑기: 2만 번 굴리면 실제 비율에 가깝게 나오고, 1~
   assert.ok(r.tmin <= 2 && r.tmax >= 21, '시각이 하루 전체 ' + r.tmin + '~' + r.tmax);
 });
 
-test('새 게임 첫 화면: 출생 카드에 나라·도시·시각·소득 분위가 뜨고, 다시 굴리기로 값이 바뀐다', async () => {
+test('v9.48 새 게임: 내 선수 만들기(1/9)로 시작하고, 문항 4개를 답하면 첫 출발(8/9)이 문항 답으로 정해진다', async () => {
   const { page: p } = await game();
   await p.click('text=시작하기');
   await p.waitForTimeout(500);
-  assert.equal(await p.evaluate(() => G2.view), 'birth', '첫 화면이 출생');
+  assert.equal(await p.evaluate(() => G2.view), 'create', '첫 화면은 내 선수 만들기 — 출생 화면이 맨 앞이 아니다');
+  assert.equal(await p.evaluate(() => G2.create.step), 0);
+  assert.equal(await p.evaluate(() => document.querySelector('.hub-date span').textContent), '1 / 9', '9칸 중 첫째');
+  /* 1/9 이름 → 2/9 증명사진 → 3/9 특성 → 4~7/9 문항(학원·친척 북적 = 넉넉한 쪽 답) → 8/9 첫 출발 */
+  const steps = ["UI.saveName()", "UI.createLookDone()", "UI.pickTrait('complete')", "UI.traitDone()",
+    "UI.pickAnswer(0)", "UI.pickAnswer(0)", "UI.pickAnswer(0)", "UI.pickAnswer(0)"];
+  const shown = ['2 / 9', '3 / 9', '3 / 9', '4 / 9', '5 / 9', '6 / 9', '7 / 9'];
+  for (let i = 0; i < steps.length; i++) {
+    await p.waitForTimeout(300);
+    assert.ok(await press(p, steps[i]), '생성 단계 버튼: ' + steps[i]);
+    if (i < shown.length) {
+      await p.waitForTimeout(120);
+      assert.equal(await p.evaluate(() => document.querySelector('.hub-date span').textContent), shown[i], '진행 ' + shown[i]);
+    }
+  }
+  await p.waitForTimeout(500);
+  assert.equal(await p.evaluate(() => G2.view), 'birth', '마지막 문항 뒤 첫 출발 결과 화면');
   const card = await p.evaluate(() => {
     const more = document.querySelector('[data-v938-more]'); if (more) more.open = true;   /* v9.38 — 상세 수치는 '자세히 보기' 안에 있다 */
     const w = document.querySelector('.bp-wrap');
     return {
       text: w ? w.innerText : '',
+      head: (document.querySelector('.bp-kick b') || {}).textContent || '',
+      dots: document.querySelectorAll('.bp-wrap .v948-prog i').length,
+      dotsOn: document.querySelectorAll('.bp-wrap .v948-prog i.on').length,
       code: (document.querySelector('.bp-code') || {}).textContent || '',
       dec: document.querySelectorAll('.bp-dec i').length,
       decOn: document.querySelectorAll('.bp-dec i.on').length,
       roll: !!document.querySelector('[onclick="UI.birthRoll()"]'),
       pick: !!document.querySelector('[onclick="UI.birthPick()"]'),
       start: !!document.querySelector('[onclick="UI.birthStart()"]'),
-      first: V99B.cur
+      first: V99B.cur,
+      v948: G2.create.v948,
+      orgOpen: document.querySelector('.v948-org').open
     };
   });
+  assert.equal(card.head, '첫 출발'); assert.match(card.text, /8 \/ 9/);
+  assert.deepEqual([card.dots, card.dotsOn], [9, 8], '진행 바 9칸 중 8칸');
+  assert.equal(card.orgOpen, false, '집안 3종 고르기는 접힌 보조 동선');
   assert.equal(card.code, await p.evaluate(() => V99B.cur.code), '나라 코드 배지');
   assert.equal(card.dec, 10, '10분위 막대');
   assert.ok(card.decOn >= 1 && card.decOn <= 10, '채워진 칸 ' + card.decOn);
   assert.equal(card.decOn, card.first.dec, '막대 = 뽑힌 분위');
   assert.match(card.text, /출생 시각/);
-  assert.match(card.text, /지금, 이 지구에 태어난다면/);
-  assert.match(card.text, /세계 출생/);
+  assert.match(card.text, /문항 답으로 정해진 출발/);
+  assert.match(card.text, /네 답으로 정한 집안[\s\S]*금수저/, '학원·친척 북적 답 → 금수저');
+  assert.equal(card.v948.origin, 'gold');
+  assert.ok(card.first.dec >= 9 && card.first.dec <= 10, '답으로 정한 분위 ' + card.first.dec);
   assert.ok(card.roll && card.pick && card.start, '버튼 세 개');
 
-  // 다시 굴리기(환생) — 12번 굴려 값이 실제로 바뀌는지
+  // 나라 다시 뽑기 — 12번 굴려 나라·도시·시각이 바뀌는지, 집안(분위)은 문항 답 그대로인지
   const seen = new Set([card.first.c + card.first.city + card.first.t]);
   for (let i = 0; i < 12; i++) {
-    assert.ok(await press(p, 'UI.birthRoll()'), '다시 굴리기 버튼');
+    assert.ok(await press(p, 'UI.birthRoll()'), '나라 다시 뽑기 버튼');
     await p.waitForTimeout(120);
     const cur = await p.evaluate(() => V99B.cur.c + V99B.cur.city + V99B.cur.t);
     seen.add(cur);
   }
   assert.ok(seen.size > 3, '굴릴 때마다 값이 바뀐다 (' + seen.size + '/13)');
-  const live = await p.evaluate(() => ({ view: G2.view, label: (document.querySelector('.bp-country') || {}).textContent }));
+  const live = await p.evaluate(() => ({ view: G2.view, label: (document.querySelector('.bp-country') || {}).textContent, dec: V99B.cur.dec }));
   assert.equal(live.view, 'birth', '굴려도 화면 유지(새 인생으로 넘어가지 않음)');
   assert.equal(live.label, await p.evaluate(() => V99B.cur.c), '카드 이름 = 뽑힌 나라');
+  assert.equal(live.dec, card.first.dec, '다시 뽑아도 집안 분위는 문항 답 그대로');
 
   // 직접 지정해도 카드가 그 자리에서 바뀐다(값과 화면이 어긋나지 않게)
   await p.evaluate(() => UI.birthDirect('JPN', '도쿄', 7));
@@ -166,7 +193,7 @@ test('나라·도시 직접 고르기: 검색으로 찾아 고르면 카드와 �
 
   assert.ok(await press(p, 'UI.birthStart()'));
   await p.waitForTimeout(300);
-  await completeCreate(p);
+  await finishGym(p);
   const st = await p.evaluate(() => ({ birth: S.birth, name: S.name, city: V97.myCityNow() }));
   assert.equal(st.birth.c, '대한민국');
   assert.equal(st.birth.city, '목포');
@@ -277,8 +304,7 @@ test('해외 출생: 세계 지도에 출생국이 찍히고, 지도에 없는 �
   try {
     await p.click('text=시작하기');
     await p.waitForTimeout(400);
-    await birthStep(p, { country: 'IND', city: '델리', dec: 3 });
-    await completeCreate(p);
+    await completeCreate(p, { birth: { country: 'IND', city: '델리', dec: 3 } });
     const st = await p.evaluate(() => ({ birth: S.birth, city: V97.myCityNow(), country: V99M.birthCountry() }));
     assert.equal(st.birth.c, '인도');
     assert.equal(st.city, '목포', '해외 출생이어도 한국 랭킹·거점은 그대로');
