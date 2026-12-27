@@ -109,7 +109,7 @@ test('③ 3스텝 안내: 비춘 단추는 그대로 눌리고, 건너뛰면 다
     assert.equal(await p.evaluate(() => V7.stack.length), 1, '훈련 화면이 열렸다'); assert.equal(await p.locator('.v938-tut').count(), 0);
     await p.evaluate(() => v7Back()); await p.waitForSelector('[data-v938-tut="2"]');
     assert.ok(await at('.v931-resbar')); await press(p, 'UI.v938TutNext()');
-    await p.waitForSelector('[data-v938-tut="3"]'); assert.ok(await at('#btnNext')); assert.ok(await at('#v932task'));
+    await p.waitForSelector('[data-v938-tut="3"]'); assert.ok(await at('#v932task')); assert.ok(await at('#btnTrain'));
     assert.equal(await p.evaluate(() => S.v938.tutDone), false);
     await press(p, 'UI.v938TutNext()');
     assert.equal(await p.evaluate(() => S.v938.tutDone), true);
@@ -179,7 +179,7 @@ test('⑤ 용어 풀이: 물음표만 열고 닫고, 원래 단추는 그대로'
     const keys = await p.$$eval('.v7-lobby [data-v938-tip]', es => es.map(e => e.dataset.v938Tip));
     for (const k of ['ap', 'ovr', 'job']) assert.ok(keys.includes(k), keys.join());
     assert.ok(keys.includes('permit') || keys.includes('weigh'));
-    await p.click('[data-v938-tip="ap"]'); assert.match(await p.innerText('.v938-pop'), /AP — 한 달에 3칸/); assert.equal(await p.evaluate(() => OV.innerHTML), '', 'AP 안내 시트는 열리지 않는다');
+    await p.click('[data-v938-tip="ap"]'); assert.match(await p.innerText('.v938-pop'), /AP — 한 달에 5칸/); assert.equal(await p.evaluate(() => OV.innerHTML), '', 'AP 안내 시트는 열리지 않는다');
     await p.click('[data-v938-tip="ap"]'); assert.equal(await p.locator('.v938-pop').count(), 0, '다시 누르면 닫힌다');
     await p.click('[data-v938-tip="ovr"]'); assert.match(await p.innerText('.v938-pop'), /OVR/); assert.equal(await p.evaluate(() => V7.stack.length), 0);
     await p.mouse.click(60, 480); assert.equal(await p.locator('.v938-pop').count(), 0, '바깥을 누르면 닫힌다');

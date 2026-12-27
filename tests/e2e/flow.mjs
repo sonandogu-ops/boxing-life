@@ -95,29 +95,55 @@ export async function settleLobby(p) {
   await press(p, 'UI.v938CutEnd()');
 }
 
-const SKIP = /v9Bgm|sound|help|v7Menu|openAPInfo|openMoney|go\('|v7Talk|v93Chapters|v7Mission|openMatchDetail|v7CoachClose|v7CoachGo|pickTraining\(\)|replay|Gallery|Cards|Hall|v938Tut/;
+const SKIP = /v9Bgm|sound|help|v7Menu|openAPInfo|openMoney|go\('|v7Talk|v93Chapters|v7Mission|openMatchDetail|v7CoachClose|v7CoachGo|replay|Gallery|Cards|Hall|v938Tut/;
 const PRI = [
   /weighPick\('sauna'\)/, /weighDone/, /v94ScoutSkip/,
   /chooseV5\(0\)|pickAnswer\(0\)/,
   /v938Cut\(0\)|v938CutEnd/,
   /cineNext|cineEnd|finishSummary|closeSheet|v93AfterMonth/,
-  /advance/
+  /advance/,
+  /* v9.45 — [다음 진행] 없이: 훈련 탭 → 활동 → 결과 닫기 → 5칸을 다 쓰면 저절로 월말 결산 */
+  /^UI\.afterAction\(\)$/, /v93MiniQuit/, /V926\.skipTrainGame\(\)/, /V914\.skipRun\(\)/, /V914\.skipJob\(\)/, /UI\.v7Run\(/, /UI\.v8TrainTab\('rest'\)/, /pickTraining\(\)/
 ];
 
 /** 로비에서 한 달씩 진행해 첫 대회 시합(실시간)이 열릴 때까지 */
-export async function goToLiveMatch(p, { maxSteps = 120 } = {}) {
+export async function goToLiveMatch(p, { maxSteps = 320 } = {}) {
+  let last = null;
   for (let i = 0; i < maxSteps; i++) {
-    const st = await p.evaluate(() => ({ live: !!(window.V96 && V96.live), view: G2.view }));
+    const st = await p.evaluate(() => ({ live: !!(window.V96 && V96.live), view: G2.view, ov: !!(window.OV && OV.innerHTML), ovt: (window.OV && OV.innerHTML ? (OV.innerText || '').replace(/\s+/g, ' ').slice(0, 70) : ''), ap: (window.S ? apLeft() : -1), months: (window.S ? S.months : -1), inj: (window.S ? S.injury : 0), perm: (window.S ? !!S.permission : false), stack: (window.V7 && V7.stack || []).map(x => x.kind) }));
     if (st.live) return i;
+    /* 활동 결과 연출(.v7-act)이 떠 있으면 먼저 결과 카드를 띄워 '다음 · AP' 버튼을 누른다 */
+    const act = await p.evaluate(() => {
+      const lay = document.querySelector('.v7-act'); if (!lay) return '';
+      const c = lay.querySelector('.v7-cta');
+      if (c) { c.click(); return 'cta'; }
+      lay.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+      return 'settle';
+    });
+    if (act) { await p.waitForTimeout(act === 'cta' ? 260 : 120); continue; }
     const v = (await visible(p)).filter(o => !SKIP.test(o));
     let oc = null;
-    for (const re of PRI) { oc = v.find(o => re.test(o)); if (oc) break; }
+    /* v9.45 — 훈련 화면이면 추천 행동(HP 낮으면 휴식)을 먼저 누른다. 부상으로 시합이 막히지 않게. */
+    if (st.stack.includes('train') && !st.ov) {
+      const rec = await p.evaluate(() => { try { let id = recommendedTraining(); if (apCost(id) > apLeft()) id = 'rest'; return id; } catch (e) { return ''; } });
+      oc = v.find(o => o === `UI.v7Run('${rec}')`) || null;
+    }
+    if (!oc) for (const re of PRI) { oc = v.find(o => re.test(o)); if (oc) break; }
     if (!oc && st.view === 'match') { await p.waitForTimeout(300); continue; }
+    /* PRI가 모르는 시트(결산·안내 등)가 떠 있으면 그 시트의 버튼을 누른다 */
+    if (!oc && st.ov) {
+      oc = await p.evaluate(() => {
+        const els = [...document.querySelectorAll('.overlay .sheet button, .overlay .sheet [onclick]')];
+        const e = els.find(x => !x.disabled && x.getBoundingClientRect().width > 0 && x.getAttribute('onclick'));
+        return e ? e.getAttribute('onclick') : '';
+      }) || null;
+    }
     if (!oc) throw new Error('진행 버튼 없음: ' + JSON.stringify(st) + ' ' + v.join(','));
+    last = { i, st, oc };
     await press(p, oc);
     await p.waitForTimeout(220);
   }
-  throw new Error('시합까지 가지 못함');
+  throw new Error('시합까지 가지 못함: ' + JSON.stringify(last));
 }
 
 /** 주먹이 닿는 거리로 붙인 뒤 키보드로 친다 (시합 판정 로직은 원본 그대로) */

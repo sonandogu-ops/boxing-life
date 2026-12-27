@@ -78,7 +78,7 @@ test('알바 미니게임(편의점 계산대): 거스름돈을 맞히면 PERFEC
   assert.match(after.badge, /PERFECT 3\/3/, '판정 뱃지: ' + after.badge);
   assert.match(after.badge, /일당 ×1\.15/);
   const pay = after.money - before.money;
-  assert.ok(pay >= 48000, '일당 보너스 반영(42,000 × 1.15 = 48,300원): ' + pay);
+  assert.ok(pay >= 33600, '일당 보너스 반영(29,400 × 1.15 = 33,810 → 33,800원): ' + pay);
   assert.ok(after.fat < before.fat + 14, '피로 −2 (기본 14 → 12): ' + (after.fat - before.fat));
   await p.evaluate(() => { closeSheet(); });
 });
@@ -110,8 +110,8 @@ test('알바 미니게임(물류 상하차): 라벨 보고 좌/우 분류 · 틀
   assert.match(r.badge, /아쉬움/);
   assert.equal(r.grades.mul, 0.88, '실패 시 일당 ×0.88');
   const pay = r.money - before0;
-  assert.ok(pay <= 50000, '56,000 × 0.88 = 49,300원 이하: ' + pay);
-  assert.ok(pay >= 48000, '49,300원 근처: ' + pay);
+  assert.ok(pay <= 40000, '39,200 × 0.88 = 34,496원 이하: ' + pay);
+  assert.ok(pay >= 33000, '34,500원 근처: ' + pay);
   await p.evaluate(() => { closeSheet(); });
 });
 
@@ -123,8 +123,8 @@ test('알바 "간편히 하기": 미니게임을 건너뛰면 일당·피로가 
   await p.evaluate(() => V914.api.jobSkip());
   await p.waitForTimeout(500);
   const r = await p.evaluate(() => ({ money: S.money, fat: S.fatigue, badge: !!document.querySelector('.v914-jobgrade') }));
-  assert.equal(r.money, 22000, '전단지 일당 22,000원 그대로');
-  assert.equal(r.fat, 8, '피로 +8 그대로');
+  assert.equal(r.money, 15400, '전단지 일당 22,000 × 0.70 = 15,400원');
+  assert.equal(r.fat, 6, '피로 8 × 0.70 = 6');
   assert.equal(r.badge, false, '간편 처리는 판정 뱃지 없음');
   await p.evaluate(() => { closeSheet(); });
 });

@@ -230,18 +230,34 @@ test("v9.32L-3 통합 카드(챕터·대회 D-day·계체·관장님 한마디·
     });
     assert.equal(Math.round(tr.h), 64, '훈련 버튼 64px');
     assert.match(tr.b, /훈련/, '훈련 · 일상');
-    assert.equal(tr.pips, 3, 'AP 점 3개');
+    assert.equal(tr.pips, 5, 'AP 점 5개 (v9.45: 한 달 5칸)');
     assert.match(tr.s, /AP\s*남음/, 'AP 남음 표기: ' + tr.s);
     await p.click('#btnTrain'); await p.waitForTimeout(600);
     const trScene = await p.evaluate(() => { const sc = document.querySelector('.v7-scene:not(.out)'); return sc ? sc.getAttribute('data-v930') : ''; });
     assert.equal(trScene, 'train', '훈련 버튼 → 훈련 탭');
     await p.evaluate(() => { v7CloseAllScenes(); renderHome(); }); await p.waitForTimeout(500);
 
-    /* 다음 진행 버튼 → 달 넘기기 */
-    const m0 = await p.evaluate(() => S.months);
-    await p.click('#btnNext'); await p.waitForTimeout(800);
-    const m1 = await p.evaluate(() => S.months);
-    assert.ok(m1 > m0, '다음 진행 → 한 달 진행: ' + m0 + ' → ' + m1);
+    /* v9.45 — [다음 진행] 버튼은 없어지고 [훈련 · 일상] 하나만 풀폭으로 남는다 */
+    const single = await p.evaluate(() => {
+      const btns = [...document.querySelectorAll('.v7-dock .v7-btns button')];
+      const b = document.getElementById('btnTrain'), row = b.parentNode.getBoundingClientRect(), r = b.getBoundingClientRect();
+      return { n: btns.length, ids: btns.map(x => x.id), next: !!document.getElementById('btnNext'), bw: Math.round(r.width), rw: Math.round(row.width) };
+    });
+    assert.equal(single.n, 1, '로비 액션 버튼은 하나: ' + JSON.stringify(single));
+    assert.equal(single.next, false, '[다음 진행] 버튼 없음');
+    assert.ok(Math.abs(single.bw - single.rw) <= 1, '훈련 버튼 풀폭: ' + single.bw + ' / ' + single.rw);
+
+    /* AP를 다 쓰면 별도 버튼 없이 달이 넘어간다 — 마지막 1칸으로 한 번 움직이고 결과 카드를 닫으면 월간 결산이 뜬다 */
+    const m0 = await p.evaluate(() => { S.ap = 1; S.flags.mgOff = true; S.flags.fast = false; S.fatigue = 10; save(); renderHome(); return S.months; });
+    await p.waitForTimeout(300);
+    await p.evaluate(() => UI.doAction('rest'));
+    await p.waitForSelector('.v7-act.settled');
+    await p.evaluate(() => UI.afterAction());
+    await p.waitForTimeout(900);
+    const m1 = await p.evaluate(() => ({ m: S.months, ap: apLeft(), report: ((document.querySelector('.overlay .sheet') || {}).innerText || '').replace(/\s+/g, ' ').slice(0, 60) }));
+    assert.ok(m1.m > m0, 'AP 0 → 자동 월말 마감: ' + m0 + ' → ' + JSON.stringify(m1));
+    assert.match(m1.report, /한 달이 지났다/, '월간 결산 카드: ' + m1.report);
+    assert.equal(m1.ap, 5, '다음 달 AP 5칸');
     assert.deepEqual(g.errors, []); assert.deepEqual(g.bad, []);
   });
 });
