@@ -1,9 +1,9 @@
 // v9.49 — v9.32 전용 네이티브 헤어·눈매 파츠를 3피부톤(lt·md·dk) × 5헤어 × 2눈매 = 30조합으로 확장하고
 //   전신 미리보기 · 증명사진 · 로비/선수 전신 · 작은 아바타를 한 벌(v9.32 화풍)로 통일한다.
 //   ① tools/v949.* ≡ index.html V949 블록 (V948 바로 뒤 · 외부주소/저장소/캔버스 없음 · 새 저장 키 없음)
-//   ② 에셋: assets/v932-parts/head-{tone}-h{hair}-e{eyes}.webp 30장(241×200) + acc-t5/s4 6장 · 500KB 미만
-//   ③ 30조합 머리·눈매·피부톤이 모두 다르게 반영되고 브라우저에서 241×200 으로 읽힌다 (404 0)
-//   ④ 외형 화면: 전신 미리보기(.v932-lookcard)와 증명사진(#lookPh)이 같은 헤드 파츠 · 1:1 좌표 · clip-path inset(33%)
+//   ② 에셋: assets/v932-parts/head-{tone}-h{hair}-e{eyes}.webp 30장(241×224 — 턱선·목·후드 겹침 8행) + acc-t5/s4 6장 · 500KB 미만
+//   ③ 30조합 머리·눈매·피부톤이 모두 다르게 반영되고 브라우저에서 241×224 로 읽힌다 (404 0)
+//   ④ 외형 화면: 전신 미리보기(.v932-lookcard)와 증명사진(#lookPh)이 같은 헤드 파츠 · 1:1 좌표 · clip-path inset(36% = 216/600행)
 //   ⑤ 로비·선수·작은 아바타·악세서리(왕관 t5 · 선글라스 s4) · idle 이 아닌 포즈에서는 덮지 않는다
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -47,7 +47,7 @@ test('v9.49-0 삽입: V948 바로 뒤 · 원본과 같다 · 외부주소/저장
 });
 
 /* ------------------------------------------------------------------ 1. 30조합 */
-test('v9.49-1 30조합: 3피부톤 × 5헤어 × 2눈매가 모두 다른 헤드 파츠로 있고 241×200 WebP 로 읽힌다', async () => {
+test('v9.49-1 30조합: 3피부톤 × 5헤어 × 2눈매가 모두 다른 헤드 파츠로 있고 241×224 WebP 로 읽힌다', async () => {
   await withGame(async p => {
     const r = await p.evaluate(async () => {
       const out = { srcs: [], bad: [], sizes: {}, attrs: [] };
@@ -73,7 +73,7 @@ test('v9.49-1 30조합: 3피부톤 × 5헤어 × 2눈매가 모두 다른 헤드
     assert.ok(r.srcs.includes('assets/v932-parts/head-md-h4-e1.webp'), 'md · hair4(골드블론드) · eyes1(매서운 눈)=e1');
     assert.ok(r.srcs.includes('assets/v932-parts/head-dk-h3-e0.webp'), 'dk · hair3(블루블랙) · e0');
     assert.deepEqual(r.bad, [], '빠진 파일 0 (404 0)');
-    for (const s of r.srcs) assert.deepEqual(r.sizes[s], [241, 200], s);
+    for (const s of r.srcs) assert.deepEqual(r.sizes[s], [241, 224], s);
   });
 });
 
@@ -109,8 +109,8 @@ test('v9.49-2 외형 화면: 전신 미리보기와 증명사진이 같은 v9.32
     assert.ok(Math.abs(r0.card.ov.y - r0.card.rig.y) < 0.8 && Math.abs(r0.card.ov.h - r0.card.rig.h) < 1.0);
     assert.ok(Math.abs((r0.card.ov.x + r0.card.ov.w / 2) - (r0.card.rig.x + r0.card.rig.w / 2)) < 0.8);
     assert.ok(Math.abs(r0.card.ov.w / r0.card.ov.h - 241 / 600) < 0.004);
-    assert.ok(Math.abs(r0.card.head.h / r0.card.ov.h - 200 / 600) < 0.006, '헤드 이미지는 캔버스 위 200행(1/3)');
-    assert.match(r0.card.clip, /^inset\(33% 0px 0px\)$/, '원본 머리 가리기 = 직사각형 inset clip-path');
+    assert.ok(Math.abs(r0.card.head.h / r0.card.ov.h - 224 / 600) < 0.006, '헤드 이미지는 캔버스 위 224행(턱·목·후드 겹침 포함)');
+    assert.match(r0.card.clip, /^inset\(36% 0px 0px\)$/, '원본 머리 가리기 = 직사각형 inset clip-path (36% = 216행부터)');
     assert.equal(r0.card.filter, 'none');
     assert.match(r0.card.animFilter, /drop-shadow/, '그림자는 합친 뒤 .art-anim 에 한 번만');
     /* 증명사진 = 같은 241×600 캔버스를 위에서부터 머리·어깨 컷 (폭 100% · 241/600 · top 0 · overflow hidden) */
@@ -120,7 +120,9 @@ test('v9.49-2 외형 화면: 전신 미리보기와 증명사진이 같은 v9.32
     assert.ok(Math.abs(r0.ph.pinOff[0] / r0.ph.pinOff[1] - 241 / 600) < 0.01, '증명사진 안 스프라이트 = 241:600 비율 그대로 ' + r0.ph.pinOff.join('x'));
     assert.equal(r0.ph.headDisp, 'block');
     assert.ok(Math.abs(r0.ph.headOff[0] - r0.ph.figOff[0]) < 0.5, '증명사진 헤드 폭 = 몸통 폭 ' + r0.ph.headOff + ' / ' + r0.ph.figOff);
-    assert.ok(Math.abs(r0.ph.headOff[1] - r0.ph.figOff[0] * 200 / 241) < 0.8, '증명사진 헤드 높이 = 캔버스 위 200행 ' + r0.ph.headOff);
+    assert.ok(Math.abs(r0.ph.headOff[1] - r0.ph.figOff[0] * 224 / 241) < 0.8, '증명사진 헤드 높이 = 캔버스 위 224행 ' + r0.ph.headOff);
+    /* 헤드 판(224행)이 원본 가리기 시작 행(216행)을 8행 넘어 덮는다 → 턱선·목 이음새 겹침 */
+    assert.ok(r0.ph.headOff[1] >= r0.ph.figOff[1] * 0.36, '증명사진 헤드 판이 clip 경계(36%)를 덮는다');
     assert.ok(Math.abs(r0.ph.headOff[2] - r0.ph.figOff[2]) < 0.5 && Math.abs(r0.ph.headOff[3] - r0.ph.figOff[3]) < 0.5, '증명사진 헤드 위치 = 몸통과 같음');
 
     /* 3피부톤 × 5헤어 × 2눈매 = 30조합 전부: 미리보기·증명사진이 같은 헤드 파츠로 바로 바뀐다 */
@@ -168,7 +170,8 @@ test('v9.49-3 로비·선수·작은 아바타·악세서리(t5 왕관 · s4 선
     assert.equal(r0.av, r0.hero.head, '작은 아바타 같은 헤드 파츠');
     assert.equal(r0.hero.ovDisp, 'block');
     assert.ok(Math.abs(r0.hero.ov.h - r0.hero.rig.h) < 1.0 && Math.abs((r0.hero.ov.x + r0.hero.ov.w / 2) - (r0.hero.rig.x + r0.hero.rig.w / 2)) < 0.8, '로비 히어로도 1:1 가운데 정렬');
-    assert.match(r0.hero.clip, /^inset\(33% 0px 0px\)$/);
+    assert.match(r0.hero.clip, /^inset\(36% 0px 0px\)$/);
+    assert.ok(r0.hero.headRect.h / r0.hero.ov.h > 0.36, '로비 헤드 판이 clip 경계(36%)를 넘어 덮는다');
     assert.match(r0.hero.animFilter, /drop-shadow/);
 
     /* 외형 변경 → 로비·아바타 즉시 반영 (골드블론드 hair4 · 동그란 눈 e0 · 구릿빛 dk) */
@@ -191,8 +194,12 @@ test('v9.49-3 로비·선수·작은 아바타·악세서리(t5 왕관 · s4 선
     });
     assert.equal(pl.head, 'assets/v932-parts/head-dk-h4-e0.webp');
     assert.equal(pl.ovDisp, 'block');
-    assert.match(pl.clip, /^inset\(33% 0px 0px\)$/);
+    assert.match(pl.clip, /^inset\(36% 0px 0px\)$/);
     assert.ok(Math.abs(pl.headR[2] - pl.figR[3] * 241 / 600) < 0.6, '선수 화면 헤드 폭 = 스프라이트가 그려진 폭');
+    /* v9.49fix: 선수 탭(.v930-p-rig)은 .v932-fig 와 .v949-ov 둘 다 translateY(-10px) — 헤드 판 y 가 스프라이트와 같아야 한다
+       (전에는 특이도에 져 헤드 판만 10px 아래 → 턱선이 후드 위에서 수평으로 잘렸다) */
+    assert.ok(Math.abs(pl.ov[1] - pl.figR[1]) < 0.8, '선수 화면 헤드 판 tops = 스프라이트 top (10px 어긋남 0): ' + JSON.stringify([pl.ov[1], pl.figR[1]]));
+    assert.ok(pl.headR[1] + pl.headR[3] >= pl.figR[1] + pl.figR[3] * 0.36 - 0.05, '선수 화면 헤드 판이 clip 경계를 덮는다');
 
     /* 악세서리 의상: t5(챔피언 골드, 로브 robe4)=왕관 · s4(다크 레전드, robe8)=선글라스 · t2(robe1)=없음 */
     await p.evaluate(() => { UI.go('home'); }); await p.waitForTimeout(400);
