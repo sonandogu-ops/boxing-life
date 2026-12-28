@@ -19,7 +19,7 @@ async function boot(t, opt = {}) {
 const clean = g => { assert.deepEqual(g.errors, [], '콘솔 에러'); assert.deepEqual(g.bad, [], '빠진 파일'); };
 
 test('v9.45-1 블록: V944 바로 뒤 한 번 · embed 멱등 · 외부 주소/저장소/캔버스/data URI 없음 · AP_MAX 5 · AP_BAL 0.70', () => {
-  assert.match(HTML, /<!-- V944E -->\s*<!-- V945S -->/); assert.match(HTML, /<!-- V945E -->\s*(?:<!-- V947S -->[\s\S]*<!-- V947E -->\s*)?(?:<!-- V946S -->[\s\S]*<!-- V946E -->\s*)?(?:<!-- V948S -->[\s\S]*<!-- V948E -->\s*)?<\/body>/);
+  assert.match(HTML, /<!-- V944E -->\s*<!-- V945S -->/); assert.match(HTML, /<!-- V945E -->\s*(?:<!-- V947S -->[\s\S]*<!-- V947E -->\s*)?(?:<!-- V946S -->[\s\S]*<!-- V946E -->\s*)?(?:<!-- V948S -->[\s\S]*<!-- V948E -->\s*)?(?:<!-- V949S -->[\s\S]*<!-- V949E -->\s*)?<\/body>/);
   for (const m of ['V945S', 'V945E']) assert.equal(HTML.split(`<!-- ${m} -->`).length, 2, m);
   execFileSync('python3', ['tools/v945-embed.py', '--check']);
   const b = HTML.slice(HTML.indexOf('<!-- V945S -->'), HTML.indexOf('<!-- V945E -->') + 15), n = Buffer.byteLength(b);
