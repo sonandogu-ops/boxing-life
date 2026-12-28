@@ -265,7 +265,8 @@ test('⑤ 가이드: 네 계열 첫 진입에 한 번만 · 닫기 전엔 멈춰
     await p.evaluate(() => { S.v940.guides = {}; S.flags.mgOff = false; S.flags.mgRest = -1; S.injury = 0; S.hp = 100; });
     /* 게임마다 '지금까지 흐른 양' */
     const prog = k => p.evaluate(k => { const g = V933.games(); return k === 'job' ? V914.job.grades.length + ':' + (document.querySelector('#v914scan')?.style.top || document.querySelector('#v914stage').innerText) : k === 'mini' ? document.querySelector('.v926tg-notes,#v926tgnotes').innerHTML : k === 'mitt' ? String(g.rh.held) + document.querySelector('.v934-mitt .st').innerText : document.querySelector('.v933-tr').innerText; }, k);
-    for (const k of ['job', 'mini', 'mitt', 'trial']) {
+    /* v9.50 — 알바 미니게임이 3종으로 바뀌며 알바 첫 안내는 V950 의 첫 플레이 안내가 맡는다 (v950-3 이 본다). */
+    for (const k of ['mini', 'mitt', 'trial']) {
       const open = async () => { await p.evaluate(() => { try { v7CloseAct(); } catch (e) { } closeSheet(); S.ap = 3; }); await p.evaluate(OPEN[k]); };
       await open(); await p.waitForSelector(`[data-v940-guide="${k}"][data-first="1"]`);
       const c = await p.evaluate(() => { const e = document.querySelector('.v940-g'), b = e.querySelector('.cd').getBoundingClientRect(), x = document.elementFromPoint(195, b.top + 30); return { li: e.querySelectorAll('li').length, bt: [...e.querySelectorAll('button')].map(b => b.textContent), top: e.contains(x), in: b.top >= 0 && b.bottom <= innerHeight && b.left >= 0 && b.right <= innerWidth, tip: !!e.querySelector('.tip').textContent }; });

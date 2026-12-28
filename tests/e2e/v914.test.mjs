@@ -39,79 +39,66 @@ test('알바 4종 매핑: 모든 나라 알바가 성격에 맞는 미니게임(
   assert.equal(r.sample.kr_logi, 'sort', '상하차 → 분류');
 });
 
-test('알바 미니게임(편의점 계산대): 거스름돈을 맞히면 PERFECT → 일당 ×1.15, 피로 −2', async () => {
+test('알바 미니게임(v9.50 주문·서빙): 주문 6개를 모두 맞히면 팁 45% → 기본 일당 + 팁 · 피로는 그대로', async () => {
   const { page: p } = await game();
-  const before = await p.evaluate(() => { S.ap = 3; S.injury = 0; return { money: S.money, fat: S.fatigue }; });
-  await p.evaluate(() => { closeSheet(); UI.v910Job('kr_conv'); });
+  const before = await p.evaluate(() => { closeSheet(); S.age = 16; S.ap = 3; S.injury = 0; S.money = 50000; S.fatigue = 0; S.v950.hint.serve = 1; save(); return { money: S.money, fat: S.fatigue }; });
+  await p.evaluate(() => { V950.setRoll(0.99); UI.v910Job('kr_conv'); });
   await p.waitForTimeout(250);
   const opened = await p.evaluate(() => ({
-    title: (document.querySelector('#v914sheet .v914mg-t') || {}).textContent || '',
-    receipt: !!document.querySelector('.v914-rcpt'),
-    answers: [...document.querySelectorAll('.v914-ans button')].map(b => b.textContent)
+    kind: V950.job && V950.job.kind,
+    items: document.querySelectorAll('[data-v950-item]').length,
+    order: (document.querySelector('#v950ordern') || {}).textContent || '',
+    title: (document.querySelector('.v950-jt') || {}).textContent || ''
   }));
+  assert.equal(opened.kind, 'serve', '편의점 계산대 → 주문·서빙');
+  assert.equal(opened.items, 4, '메뉴 버튼 4개');
+  assert.ok(opened.order.length > 0, '주문표가 뜬다');
   assert.match(opened.title, /편의점 계산대/);
-  assert.equal(opened.receipt, true, '영수증 판');
-  assert.equal(opened.answers.length, 3, '보기 3개');
-
-  for (let i = 0; i < 3; i++) {
-    const ans = await p.evaluate(() => {
-      const rc = document.querySelector('.v914-rcpt');
-      const rows = [...rc.querySelectorAll('.r')].map(r => r.querySelector('b').textContent.replace(/[^\d]/g, ''));
-      const price = +rows[0], given = +rows[1];
-      const change = given - price;
-      const btn = [...document.querySelectorAll('.v914-ans button')].find(b => b.textContent.replace(/[^\d]/g, '') === String(change));
-      return { change, has: !!btn, text: btn ? btn.textContent : '' };
-    });
-    assert.equal(ans.has, true, '정답 보기가 있어야 함: ' + ans.change);
-    await p.evaluate((txt) => {
-      const btn = [...document.querySelectorAll('.v914-ans button')].find(b => b.textContent === txt);
-      if (btn) btn.click();
-    }, ans.text);
-    await p.waitForTimeout(160);
-  }
-  await p.waitForTimeout(700);
+  await p.evaluate(() => { let g = 0; while (V950.job && !V950.job.done && g++ < 20) V950.pick(V950.job.order); });
+  await p.waitForTimeout(250);
   const after = await p.evaluate(() => ({
     money: S.money, fat: S.fatigue, ap: S.ap,
-    badge: (document.querySelector('.v914-jobgrade') || {}).textContent || '',
+    last: (function () { const l = V950.last; return { base: l.base, bonusPct: l.bonusPct, bonus: l.bonus, pay: l.pay, fat: l.fat, grade: l.grade }; })(),
     text: (document.querySelector('.overlay .sheet') || {}).innerText || ''
   }));
-  assert.match(after.badge, /PERFECT 3\/3/, '판정 뱃지: ' + after.badge);
-  assert.match(after.badge, /일당 ×1\.15/);
-  const pay = after.money - before.money;
-  assert.ok(pay >= 33600, '일당 보너스 반영(29,400 × 1.15 = 33,810 → 33,800원): ' + pay);
-  assert.ok(after.fat < before.fat + 14, '피로 −2 (기본 14 → 12): ' + (after.fat - before.fat));
+  assert.equal(after.last.grade, 'perfect');
+  assert.ok(after.last.bonusPct >= 40 && after.last.bonusPct <= 45, '빠르게 6/6 → 팁 40~45%: ' + after.last.bonusPct);
+  assert.equal(after.last.base, 29400, '편의점 일당 42,000 × 0.70');
+  assert.equal(after.last.pay, 29400 + Math.round(29400 * after.last.bonusPct / 100));
+  assert.equal(after.last.bonus, Math.round(29400 * after.last.bonusPct / 100));
+  assert.equal(after.money - before.money, after.last.pay, '기본 일당 + 팁 정확');
+  assert.equal(after.fat, before.fat + 10, '피로 14 × 0.70 = 10 (서빙은 피로 변화 없음)');
+  assert.match(after.text, /기본 일당/);
+  assert.match(after.text, new RegExp('팁 ' + after.last.bonusPct + '%'));
   await p.evaluate(() => { closeSheet(); });
 });
 
-test('알바 미니게임(물류 상하차): 라벨 보고 좌/우 분류 · 틀리면 MISS로 일당이 깎인다', async () => {
+test('알바 미니게임(v9.50 타이밍 작업): 세 번 다 놓치면 수당 0% · 기본 일당만 (삭감 없음)', async () => {
   const { page: p } = await game();
-  const before0 = await p.evaluate(() => { S.age = 18; S.ap = 3; S.injury = 0; S.money = 100000; return S.money; });
-  await p.evaluate(() => { closeSheet(); UI.v910Job('kr_logi'); });
+  const before0 = await p.evaluate(() => { closeSheet(); S.age = 18; S.ap = 3; S.injury = 0; S.money = 100000; S.fatigue = 0; S.v950.hint.timing = 1; save(); return { money: S.money, fat: S.fatigue }; });
+  await p.evaluate(() => { V950.setRoll(0.99); UI.v910Job('kr_logi'); });
   await p.waitForTimeout(250);
-  const box = await p.evaluate(() => {
-    const b = document.querySelector('.v914-box');
-    return { label: b ? b.textContent : '', side: b ? b.className.replace('v914-box', '').trim() : '' };
-  });
-  assert.match(box.label, /무거움|가벼움/);
-  // 라벨과 반대쪽으로 보내 MISS를 만든다 → 일당 ×0.88
-  for (let i = 0; i < 5; i++) {
-    await p.evaluate(() => {
-      const b = document.querySelector('.v914-box');
-      const side = b && b.classList.contains('l') ? 'r' : 'l';
-      V914.api.sort(side);
-    });
-    await p.waitForTimeout(90);
-  }
-  await p.waitForTimeout(700);
+  const opened = await p.evaluate(() => ({ kind: V950.job && V950.job.kind, track: !!document.querySelector('.v950-track'), tap: !!document.querySelector('[data-v950-tap]'), bg: V950.job && V950.job.bg }));
+  assert.equal(opened.kind, 'timing', '물류 상하차 → 타이밍 작업');
+  assert.equal(opened.track, true);
+  assert.equal(opened.tap, true);
+  assert.match(opened.bg, /assets\/v950\/bg-warehouse\.webp$/);
+  /* 3라운드를 그냥 놓친다 (2.2초씩 → MISS) */
+  await p.waitForFunction(() => !!(window.V950 && V950.last && V950.last.jobId === 'kr_logi'), null, { timeout: 12000 });
+  await p.waitForTimeout(150);
   const r = await p.evaluate(() => ({
-    money: S.money, badge: (document.querySelector('.v914-jobgrade') || {}).textContent || '',
-    grades: V914.api.grade(['miss', 'miss', 'miss', 'miss', 'miss'])
+    money: S.money, fat: S.fatigue, ap: S.ap,
+    last: (function () { const l = V950.last; return { base: l.base, bonusPct: l.bonusPct, bonus: l.bonus, pay: l.pay, fat: l.fat, grade: l.grade, greats: l.greats }; })(),
+    text: (document.querySelector('.overlay .sheet') || {}).innerText || ''
   }));
-  assert.match(r.badge, /아쉬움/);
-  assert.equal(r.grades.mul, 0.88, '실패 시 일당 ×0.88');
-  const pay = r.money - before0;
-  assert.ok(pay <= 40000, '39,200 × 0.88 = 34,496원 이하: ' + pay);
-  assert.ok(pay >= 33000, '34,500원 근처: ' + pay);
+  assert.equal(r.last.grade, 'miss');
+  assert.equal(r.last.greats, 0);
+  assert.equal(r.last.bonusPct, 0, 'MISS 3번 → 수당 0%');
+  assert.equal(r.last.pay, r.last.base, '기본 일당 39,200원 그대로');
+  assert.equal(r.money - before0.money, r.last.pay);
+  assert.equal(r.fat, before0.fat + 18, '피로 26 × 0.70 = 18');
+  assert.equal(r.ap, 1);
+  assert.match(r.text, /기본 일당/);
   await p.evaluate(() => { closeSheet(); });
 });
 
