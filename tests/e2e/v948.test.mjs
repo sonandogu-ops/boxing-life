@@ -205,9 +205,9 @@ test('v9.48-4 전신 미리보기: 증명사진에서 고른 헤어·눈매·피
     assert.ok(Math.abs((a0.ov.x + a0.ov.w / 2) - (a0.rig.x + a0.rig.w / 2)) < 0.8, '가로 가운데 정렬');
     assert.ok(Math.abs(a0.ov.w / a0.ov.h - 241 / 600) < 0.004, '오버레이 상자 = 241:600 캔버스 비율');
     assert.ok(Math.abs(a0.headRect.x - a0.ov.x) < 0.3 && Math.abs(a0.headRect.w - a0.ov.w) < 0.3, '헤드 이미지 폭 = 캔버스 폭');
-    assert.ok(Math.abs(a0.headRect.h / a0.ov.h - 200 / 600) < 0.006, '헤드 이미지는 위 200행(1/3)만 차지');
+    assert.ok(Math.abs(a0.headRect.h / a0.ov.h - 224 / 600) < 0.006, '헤드 이미지는 위 224행(턱·목·후드 겹침 포함)을 차지');
     /* 원본 머리 가리기: 직사각형 inset clip (폴리곤 98점 금지) · 그림자는 합친 뒤 .art-anim 한 번 */
-    assert.match(a0.figClip, /^inset\(33% 0px 0px\)$/, 'clip-path inset 33% (200/600행)');
+    assert.match(a0.figClip, /^inset\(36% 0px 0px\)$/, 'clip-path inset 36% (216/600행)');
     assert.equal(a0.figClip.includes('polygon'), false, '98점 폴리곤 clip-path 없음');
     assert.equal(a0.figFilter, 'none');
     assert.match(a0.animFilter, /drop-shadow/, '그림자는 합친 뒤 .art-anim 에만');
@@ -234,7 +234,7 @@ test('v9.48-4 전신 미리보기: 증명사진에서 고른 헤어·눈매·피
     assert.equal(a4.headSrc, 'assets/v932-parts/head-dk-h3-e1.webp');
     assert.equal(a4.headTone, 'dk');
 
-    /* 30조합(3피부톤 × 5헤어 × 2눈매) 모두 실제 파일이 있고 241×200 으로 읽힌다 */
+    /* 30조합(3피부톤 × 5헤어 × 2눈매) 모두 실제 파일이 있고 241×224 로 읽힌다 */
     const all = await p.evaluate(async () => {
       const out = { srcs: [], bad: [], sizes: {} };
       for (const tone of ['lt', 'md', 'dk']) for (let h = 0; h < 5; h++) for (let e = 0; e < 2; e++) out.srcs.push(V949.headFile(tone, h, e));
@@ -249,7 +249,7 @@ test('v9.48-4 전신 미리보기: 증명사진에서 고른 헤어·눈매·피
     assert.equal(all.srcs.length, 30, '30조합');
     assert.equal(new Set(all.srcs).size, 30);
     assert.deepEqual(all.bad, [], '빠진 헤드 파일 없음');
-    for (const s of all.srcs) assert.deepEqual(all.sizes[s], [241, 200], s + ' 241×200');
+    for (const s of all.srcs) assert.deepEqual(all.sizes[s], [241, 224], s + ' 241×224');
   });
 });
 

@@ -45089,28 +45089,34 @@ body.hub .v948-prog i.on{background:linear-gradient(90deg,#c9f24d,#9ed61f)}
 
 /* ---------- ① v9.32 스프라이트 위 헤드·악세서리 오버레이 ----------
    .v932-fig 가 그려지는 상자와 같은 자리(높이 100% · 241/600 비율 · 가로 가운데)에 판을 얹는다.
-   그 판 안의 머리 이미지(241×200)는 위 0~199행만 차지한다 — 몸통·옷·포즈는 원본 스프라이트 그대로. */
+   그 판 안의 머리 이미지(241×224)는 위 0~223행을 차지한다 — 턱선 아래 목·후드 경계까지 포함
+   (v9.49fix: 200행에서 턱 곡선이 수평으로 잘리던 버그. 215~223행은 원본 스프라이트와 픽셀 동일한 겹침 8행).
+   몸통·옷·포즈는 원본 스프라이트 그대로. */
 .rig.art.v932-rig .v949-ov{position:absolute; top:0; left:50%; height:100%; width:auto; aspect-ratio:241/600;
   transform:translateX(-50%); display:none; pointer-events:none; z-index:1}
 .rig.art.v932-rig .v949-ov img{position:absolute; left:0; top:0; display:block; width:100%; height:auto; margin:0; pointer-events:none;
   user-select:none; -webkit-user-select:none; -webkit-user-drag:none}
 /* 시합 포즈(jab·cross·weave·guard)는 머리 위치가 달라 덮지 않는다 — idle 일 때만 */
 .rig.art.v932-rig.v949-on[data-v932-pose="idle"] .v949-ov{display:block}
-/* 원본 머리 가리기 — 위 0~199행(캔버스 높이의 33.333%)을 직사각형 clip-path 로 잘라 낸다.
-   (98점 폴리곤이 아니라 단순 inset 직사각형 — 헤드 파츠가 그 0~199행을 1:1로 덮으므로 경계가 그대로 이어진다.
-    세로 그라디언트 마스크는 경계 한 줄이 하얗게 뜨는 합성 자국이 생겨서 걷어 냈다) */
-.rig.art.v932-rig.v949-on[data-v932-pose="idle"] .v932-fig{clip-path:inset(33.0% 0 0 0); -webkit-clip-path:inset(33.0% 0 0 0)}
+/* 원본 머리 가리기 — 위 0~215행(캔버스 높이의 36%)을 직사각형 clip-path 로 잘라 낸다.
+   헤드 판은 0~223행(224행)까지 덮으므로 216~223행은 같은 픽셀의 겹침 8행 — 경계가 사라진다.
+   (98점 폴리곤이 아니라 단순 inset 직사각형. clip % 는 .v932-fig 상자 높이 기준이고,
+    모든 화면에서 상자가 241/600 보다 넓어 contain 이 높이 맞춤이라 상자 높이 = 스프라이트 높이다) */
+.rig.art.v932-rig.v949-on[data-v932-pose="idle"] .v932-fig{clip-path:inset(36.0% 0 0 0); -webkit-clip-path:inset(36.0% 0 0 0)}
 
-/* 그림자(drop-shadow)는 머리 판에 따로 걸면 200행 경계(얼굴 한가운데)에 수평 그림자가 생긴다.
+/* 그림자(drop-shadow)는 머리 판에 따로 걸면 겹침 경계에 수평 그림자가 생긴다.
    합친 뒤 .art-anim 에 한 번만 건다 — 원래 .v932-fig 에 있던 그림자와 같은 값 */
 .rig.art.v932-rig.v949-on .v932-fig{filter:none}
 .rig.art.v932-rig.v949-on[data-v932-pose="idle"] .art-anim{filter:drop-shadow(0 3px 4px rgba(50,28,10,.22))}
 
-/* 화면별 .v932-fig 변형(확대·이동·그림자)을 헤드 판에도 똑같이 */
-.v7-lobby[data-v930="1"] .v7-hero .v949-ov{transform:translateX(-50%) scale(1.08); transform-origin:50% 100%}
-.v7-lobby[data-v932l="1"] .v7-hero .v949-ov{transform:translateX(-50%)}
+/* 화면별 .v932-fig 변형(확대·이동·그림자)을 헤드 판에도 똑같이.
+   ⚠ 선택자 특이도 — 기본 규칙의 transform:translateX(-50%) 가 (0,4,0) 이라 화면별 규칙도 그 이상이어야 이긴다.
+   v9.49fix: '.v930-p-rig .v949-ov'(0,2,0) 가 기본 규칙에 져 선수 탭만 translateY(-10px) 가 빠져 있었다
+   → 헤드 판이 스프라이트보다 10px(37행) 아래에 그려져 턱선이 후드 위에서 수평으로 잘렸다. */
+.v7-lobby[data-v930="1"] .v7-hero .rig.art.v932-rig .v949-ov{transform:translateX(-50%) scale(1.08); transform-origin:50% 100%}
+.v7-lobby[data-v932l="1"] .v7-hero .rig.art.v932-rig .v949-ov{transform:translateX(-50%)}
 .v7-lobby[data-v932l="1"] .v7-hero .v932-rig.v949-on[data-v932-pose="idle"] .art-anim{filter:drop-shadow(0 8px 9px rgba(8,5,2,.42))}
-.v930-p-rig .v949-ov{transform:translateX(-50%) translateY(-10px)}
+.v930-p-rig .rig.art.v932-rig .v949-ov{transform:translateX(-50%) translateY(-10px)}
 .arena.v96-fight .stage .fighter .v932-rig .v949-ov{transform:translateX(-50%) scale(1.48); transform-origin:50% 100%}
 .arena.v96-fight .stage .fighter .v932-rig.v949-on .art-anim{filter:none}
 .arena.v96-fight.v940 .stage #fme .v932-rig .v949-ov{transform:translateX(-50%); animation:none !important}
@@ -45134,11 +45140,11 @@ body.hub .v948-prog i.on{background:linear-gradient(90deg,#c9f24d,#9ed61f)}
 /* v9.49 — v9.32 전용 네이티브 헤어·눈매 파츠를 3피부톤(lt·md·dk) × 5헤어 × 2눈매 = 30조합으로 확장해
    전신 미리보기 · 증명사진 · 로비/선수 전신 · 작은 아바타를 한 벌(v9.32 화풍)로 통일한다.
 
-   · 새 그림은 assets/v932-parts/head-{tone}-h{hair}-e{eyes}.webp (241×200) 30장 +
+   · 새 그림은 assets/v932-parts/head-{tone}-h{hair}-e{eyes}.webp (241×224) 30장 +
      악세서리 의상 오버레이 acc-t5-{tone}(왕관) · acc-s4-{tone}(선글라스) 6장.
-   · 좌표는 v9.32 스프라이트(241×600)와 1:1 — 위 200줄은 v9.32 원본과 같은 캔버스 위치다.
-     (base·t1~t4·s1~s3 8벌은 0~199줄이 서로 같아서, 헤드 한 장을 목선 위에 그대로 덮으면 옷·포즈가 안 흔들린다)
-   · 원본 머리는 스프라이트 위에 부드러운 세로 마스크(위 33% 투명)로 가려 새 머리 모양이 작아도 옛 머리가
+   · 좌표는 v9.32 스프라이트(241×600)와 1:1 — 위 224줄(0~223행)은 v9.32 원본과 같은 캔버스 위치다.
+     (base·t1~t4·s1~s3 8벌은 0~214줄이 서로 같고, 215~223줄은 원본 스프라이트와 픽셀 그대로라 턱선 아래 목·후드까지 덮는다)
+   · 원본 머리는 스프라이트 위에 직사각형 clip-path(위 36% 가림 · 216행부터 표시)로 가려 새 머리 모양이 작아도 옛 머리가
      삐져나오지 않는다(clip-path 폴리곤 없음). 시합 포즈(jab·cross·weave·guard)는 머리 위치가 달라
      덮지 않는다 — 자세가 idle 일 때만 헤드를 겹친다.
    · 증명사진(portraitHTML · lookPortraitHTML)과 좌상단 작은 아바타(miniAvatarHTML)도 같은 v9.32 스프라이트
@@ -45184,7 +45190,7 @@ body.hub .v948-prog i.on{background:linear-gradient(90deg,#c9f24d,#9ed61f)}
   V.headFile = headFile; V.accFile = accFile;
 
   /* 헤드·악세서리 오버레이 — v932-fig 가 그려지는 상자와 같은 자리(높이 100% · 241/600 비율 · 가운데)에
-     위 0~199행만 차지하는 241×200 판을 겹친다. .art-anim(inset:0) 기준 절대 배치 */
+     위 0~223행을 차지하는 241×224 판을 겹친다. .art-anim(inset:0) 기준 절대 배치 */
   function overlayHTML(look, outfit, tone) {
     var lk = look || {};
     var t = tone || toneOf(lk), h = hairOf(lk), e = eyesOf(lk);
