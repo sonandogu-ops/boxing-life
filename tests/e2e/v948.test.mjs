@@ -192,6 +192,19 @@ test('v9.48-4 전신 미리보기: 증명사진에서 고른 헤어·눈매·피
     assert.ok(Math.abs(a0.box.h - a0.rig.h) < 1.5, '그림과 같은 높이');
     assert.ok(a0.head.x < a0.box.x && a0.head.y < a0.box.y, '머리 파츠 판이 얼굴·머리 위로');
     assert.ok(a0.head.w > a0.box.w, '머리 파츠가 그림 머리보다 넓게 덮는다');
+    /* 머리 위치·크기 보정(v9.48-lookhead): 판을 스프라이트 241×600 의 0.52배(266px)로 줄이고 턱 끝을 옛 턱선·목선(y217)에 내림.
+       원래 그려진 머리는 clip-path 로 목선 위만 가리고, 그림자(drop-shadow)는 가린 뒤 .art-anim 에만 건다 */
+    assert.ok(Math.abs(a0.head.w / a0.box.w - 110.473 / 100) < 0.01, '머리 판 폭 = 스프라이트 266px(110.5%) ' + (a0.head.w / a0.box.w));
+    assert.ok(Math.abs(a0.head.h / a0.box.h - 44.373 / 100) < 0.01, '머리 판 높이 = 스프라이트 266px(44.4%) ' + (a0.head.h / a0.box.h));
+    const chinY = a0.head.y + a0.head.h * 434 / 512, collarY = a0.rig.y + a0.rig.h * 217 / 600;
+    assert.ok(Math.abs(chinY - collarY) < 1.5, '턱 끝이 목선에 닿는다 ' + chinY.toFixed(1) + ' vs ' + collarY.toFixed(1));
+    const fit = await p.evaluate(() => {
+      const f = document.querySelector('.v932-lookcard .v932-fig');
+      return { clip: getComputedStyle(f).clipPath, filter: getComputedStyle(f).filter, anim: getComputedStyle(f.closest('.art-anim')).filter };
+    });
+    assert.match(fit.clip, /^polygon\(/, '옛 머리는 clip-path 로 가린다');
+    assert.equal(fit.filter, 'none', '그림 그림자는 끄고');
+    assert.match(fit.anim, /drop-shadow/, '가린 뒤 .art-anim 에만 그림자');
 
     /* 헤어 3번(블루 블랙)까지 — 바로 반영 */
     for (let i = 0; i < 3; i++) { await p.evaluate(() => UI.lookPart('hair', 1)); await p.waitForTimeout(100); }
