@@ -212,8 +212,10 @@ test('v9.29-3 효과음 이중 재생 없음 · KO heavy 한 번 · 리미터·�
     assert.equal(r.limiter, true, 'master 뒤에 리미터가 붙는다');
     assert.ok(r.comp >= 1 && r.shaper >= 1, 'DynamicsCompressor + 천장(WaveShaper): ' + r.comp + '/' + r.shaper);
     assert.equal(r.punch.mp3, 1, 'punch mp3 한 번');
-    assert.equal(r.punch.osc, 0, 'punch 합성 레이어 없음(이중 재생 제거): osc ' + r.punch.osc);
-    assert.equal(r.heavy.osc, 0, 'heavy 합성 레이어 없음: osc ' + r.heavy.osc);
+    /* v9.51 — punch/heavy 는 mp3 한 겹에 V951 합성 레이어(잽 스냅 / 스트레이트 서브 썸)를 얹는다.
+       같은 이름이 두 번(합성끼리) 울리지는 않는다: 한 번의 호출에 한 레이어만. */
+    assert.ok(r.punch.osc > 0 && r.punch.osc <= 4, 'punch = mp3 1 + v9.51 합성 레이어 한 겹: osc ' + r.punch.osc);
+    assert.ok(r.heavy.osc > 0 && r.heavy.osc <= 6, 'heavy = mp3 1 + v9.51 합성 레이어 한 겹: osc ' + r.heavy.osc);
     assert.ok(r.guardbreak.osc > 0 && r.guardbreak.peak > 0, '합성 전용 효과음은 살아 있다: ' + JSON.stringify(r.guardbreak));
     assert.equal(r.impactKo.acs, 1, '임팩트도 같은 AudioContext 하나');
     assert.ok(r.impactKo.peak > 0, '임팩트 피크 > 0: ' + r.impactKo.peak);
