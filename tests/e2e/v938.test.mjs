@@ -12,8 +12,16 @@ async function withGame(fn) {
 }
 /** v9.9 부터 새 화면이 뜬 직후 0.6초는 손가락 입력을 받지 않는다 */
 const unlock = p => p.waitForTimeout(750);
-/** 만들기 카드까지 */
-async function toCard(p, birth) { await p.click('text=시작하기'); await p.waitForTimeout(400); await birthStep(p, birth); await p.waitForSelector('[data-v938-ob]'); await unlock(p); }
+/** 만들기 카드까지 — v9.48: '시작하기' → 곧바로 내 선수 만들기(1/9) 카드 (출생 화면은 문항 뒤 8/9) */
+async function toCard(p) { await p.click('text=시작하기'); await p.waitForTimeout(400); await p.waitForSelector('[data-v938-ob]'); await unlock(p); }
+/** 문항 4개까지 답해 첫 출발(결과) 화면으로 */
+async function toBirth(p) {
+  await p.click('text=시작하기'); await p.waitForTimeout(400);
+  for (const oc of ['UI.saveName()', 'UI.createLookDone()', "UI.pickTrait('complete')", 'UI.traitDone()', 'UI.pickAnswer(0)', 'UI.pickAnswer(0)', 'UI.pickAnswer(0)', 'UI.pickAnswer(0)']) {
+    await p.waitForTimeout(300); assert.ok(await press(p, oc), '생성 단계 버튼: ' + oc);
+  }
+  await p.waitForTimeout(350);
+}
 const fits = (p, sel) => p.$eval(sel, e => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth; });
 
 test('블록: V937 바로 뒤 · 원본 파일과 같다 · 외부주소/저장소/캔버스 없음', () => {
@@ -25,13 +33,17 @@ test('블록: V937 바로 뒤 · 원본 파일과 같다 · 외부주소/저장�
   assert.doesNotMatch(b, /https?:\/\/|localStorage|sessionStorage|fetch\(|<canvas/);
 });
 
-test('① 출생 화면: 우드 톤 · 한국어 머리글 · 핵심 셋만 보이고 상세는 접힌다', async () => {
+test('① 첫 출발(8/9) 결과 화면: 우드 톤 · 문항 답으로 정해진 집안 · 상세는 접힌다 (v9.48 순서)', async () => {
   await withGame(async p => {
-    await p.click('text=시작하기'); await p.waitForTimeout(400);
+    await toBirth(p);
     await p.evaluate(() => UI.birthDirect('KOR', '목포', 1)); await p.waitForTimeout(150);
-    const a = await p.evaluate(() => ({ head: document.querySelector('.bp-kick b').textContent, txt: document.querySelector('.bp-wrap').innerText, card: document.querySelector('.bp-card').innerText,
-      bg: getComputedStyle(document.querySelector('.bp-wrap')).backgroundImage, open: document.querySelector('[data-v938-more]').open, org: document.querySelectorAll('[data-v937-origin]').length, all: document.querySelector('.bp-wrap').textContent }));
-    assert.equal(a.head, '첫 출발 · 집안 선택');
+    const a = await p.evaluate(() => ({ head: document.querySelector('.bp-kick b').textContent, sub: document.querySelector('.bp-kick span').textContent, txt: document.querySelector('.bp-wrap').innerText, card: document.querySelector('.bp-card').innerText,
+      bg: getComputedStyle(document.querySelector('.bp-wrap')).backgroundImage, open: document.querySelector('[data-v938-more]').open, org: document.querySelectorAll('[data-v937-origin]').length, all: document.querySelector('.bp-wrap').textContent,
+      dots: document.querySelectorAll('.bp-wrap .v948-prog i').length, on: document.querySelectorAll('.bp-wrap .v948-prog i.on').length, orgDetails: document.querySelector('.v948-org').open, res: document.querySelector('[data-v948-res]').innerText }));
+    assert.equal(a.head, '첫 출발'); assert.match(a.sub, /8 \/ 9/);
+    assert.deepEqual([a.dots, a.on], [9, 8], '진행 바 9칸 중 8칸');
+    assert.equal(a.orgDetails, false, '집안 직접 고르기는 접힘');
+    assert.match(a.res, /직접 고른 집안[\s\S]*흙수저/, '문항 답(금수저)과 다른 분위를 지정하면 직접 고른 집안');
     assert.doesNotMatch(a.txt, /BIRTH LOTTERY|120개국|초기 자금|월 용돈|UN World/);
     assert.match(a.card, /반지하 월세/); assert.equal(a.org, 3); assert.equal(a.open, false);
     assert.match(a.bg, /rgb\(74, 45, 24\)/, '우드 #4a2d18');
@@ -39,8 +51,10 @@ test('① 출생 화면: 우드 톤 · 한국어 머리글 · 핵심 셋만 보�
     assert.ok(await fits(p, '[onclick="UI.birthStart()"]'), '시작 버튼이 첫 화면 안');
     await unlock(p); await p.click('[data-v938-more] summary');
     assert.match(await p.innerText('.bp-wrap'), /출생 시각[\s\S]*초기 자금[\s\S]*월 용돈[\s\S]*120개국 중[\s\S]*UN World/);
+    await p.click('.v948-org summary'); await p.waitForTimeout(150);
     await p.click('[data-v937-origin="gold"]'); await p.waitForTimeout(150);
     assert.match(await p.innerText('.bp-card'), /오피스텔 전세/);
+    assert.match(await p.innerText('[data-v948-res]'), /네 답으로 정한 집안[\s\S]*금수저/);
     assert.equal(await p.$eval('[data-v938-more]', e => e.open), true, '다시 그려도 펼친 채');
   });
 });
@@ -69,7 +83,7 @@ test('② 내 선수 만들기: 빈칸은 막고 8자까지 · 프로필/방식�
 
 test('② 커스텀: 만들기 화면에서 외형 편집기를 열고, 닫으면 이름·프로필·방식·출생지가 그대로다', async () => {
   await withGame(async p => {
-    await toCard(p, { city: '부산', dec: 4 });
+    await toCard(p);
     await p.fill('#nameInput', '번개'); await p.click('[data-v938-av="base-06-tanned"]'); await p.click('[data-v938-style="out"]');
     const state = () => p.evaluate(() => ({ n: document.querySelector('#nameInput').value, av: document.querySelector('[data-v938-av].on').dataset.v938Av, st: document.querySelector('[data-v938-style].on').dataset.v938Style, face: document.querySelector('#v938face').src, birth: JSON.stringify(G2.create.birth), step: G2.create.step }));
     const was = await state(), look = () => p.evaluate(() => ({ ...G2.create.look, h: G2.create.body.height })), l0 = await look();

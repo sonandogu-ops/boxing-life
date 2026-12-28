@@ -1,0 +1,51 @@
+/* v9.48 — 온보딩 순서(문항 → 출발 자동 결정) · 전신 미리보기 파츠 반영 */
+
+/* ---------- ① 외형(증명사진) 화면 — 전신 미리보기 위에 증명사진과 같은 머리 파츠(v925) ----------
+   .v932-lookcard-rig(150×232) 안에서 v932 스프라이트가 object-fit:contain(50% 100%)으로 그려지는 상자와
+   같은 자리(높이 100% · 241/600 비율 · 가운데)에 머리 파츠 판(512×512)을 겹친다.
+   판 위치·크기: 스프라이트 241×600 좌표에서 x -48 · y -52 · 350×350 (머리 얼굴·헤어가 원래 머리를 덮음) */
+.v932-lookcard-rig{position:relative}
+.v948-lookhead{position:absolute; left:50%; top:0; height:100%; aspect-ratio:241/600;
+  transform:translateX(-50%); pointer-events:none; z-index:3}
+.v948-lookhead .v925-head{position:absolute; display:block; pointer-events:none;
+  left:-19.917%; top:-8.667%; width:145.228%; height:58.333%}
+.v948-lookhead .v925-head .lay{position:absolute; inset:0; width:100%; height:100%; display:block;
+  background-size:100% 100%; background-repeat:no-repeat; background-position:0 0; pointer-events:none}
+.v948-lookhead .v925-head .v925-eyes,
+.v948-lookhead .v925-head .v925-brow,
+.v948-lookhead .v925-head .v925-mouth{display:none}
+.v948-lookhead .v925-head[data-eyes="sharp"] .v925-e-sharp,
+.v948-lookhead .v925-head[data-eyes="round"] .v925-e-round,
+.v948-lookhead .v925-head[data-eyes="sleep"] .v925-e-sleep,
+.v948-lookhead .v925-head[data-brow="normal"] .v925-b-normal,
+.v948-lookhead .v925-head[data-brow="soft"] .v925-b-soft,
+.v948-lookhead .v925-head[data-brow="serious"] .v925-b-serious,
+.v948-lookhead .v925-head[data-expr="smile"] .v925-m-smile,
+.v948-lookhead .v925-head[data-expr="laugh"] .v925-m-laugh,
+.v948-lookhead .v925-head[data-expr="serious"] .v925-m-serious,
+.v948-lookhead .v925-head[data-expr="awkward"] .v925-m-awkward,
+.v948-lookhead .v925-head[data-expr="sleep"] .v925-m-sleep{display:block}
+.v948-lookhead .v925-head[data-eyes="round"][data-brow="serious"] .v925-b-serious{transform:translateY(-5.4%)}
+
+/* ---------- ② 첫 출발 결과 화면(8/9) ---------- */
+.v948-prog{margin:0 2px 12px}
+body.hub .v948-prog i{background:rgba(255,255,255,.12)}
+body.hub .v948-prog i.on{background:linear-gradient(90deg,#c9f24d,#9ed61f)}
+.v948-res{position:relative; display:flex; align-items:center; flex-wrap:wrap; gap:4px 8px;
+  margin:10px 0 2px; padding:9px 11px; border-radius:12px;
+  background:linear-gradient(180deg,#fff3d6,#f7e3b8); border:1.5px solid #c9964a;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7)}
+.v948-res span{font-size:12px; font-weight:700; color:#7a5a2c}
+.v948-res b{font-family:var(--display); font-size:19px; font-weight:400; line-height:1.1; color:#7a3f12}
+.v948-res em{margin-left:auto; font-style:normal; font-size:11.5px; font-weight:700; color:#6b4a2a; text-align:right}
+.v948-org{margin:12px 0 0; border:1px solid rgba(214,160,88,.42); border-radius:13px; background:rgba(18,11,6,.5)}
+.v948-org summary{display:flex; align-items:center; gap:9px; min-height:46px; padding:0 14px;
+  list-style:none; cursor:pointer; color:#fff0d8}
+.v948-org summary::-webkit-details-marker{display:none}
+.v948-org summary b{font-weight:700; font-size:13.5px; color:#fff0d8}
+.v948-org summary span{font-size:12px; color:#d8c6ab}
+.v948-org summary:after{content:""; margin-left:auto; width:8px; height:8px; border:solid #ffc862;
+  border-width:0 2px 2px 0; transform:rotate(45deg) translate(-2px,-2px); transition:transform .18s}
+.v948-org[open] summary:after{transform:rotate(225deg) translate(-2px,-2px)}
+.v948-org .v937-org{margin:0 14px 12px}
+.v948-org .v937-org .v937-h{margin:0 0 8px}

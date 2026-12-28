@@ -14,8 +14,8 @@ async function newGame(birth) {
   const p = g.page;
   await p.click('text=시작하기');
   await p.waitForTimeout(400);
-  await birthStep(p, birth);
-  await completeCreate(p);
+  /* v9.48 — 문항 4개 뒤 첫 출발(결과) 단계에서 출생값을 정한다 */
+  await completeCreate(p, { birth });
   return g;
 }
 

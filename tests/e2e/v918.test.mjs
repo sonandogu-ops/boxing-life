@@ -35,12 +35,11 @@ test('v9.18-1 새 게임을 시작하면 이전 인생 타임라인·옛 카드�
       saveCards(all);
     });
 
-    // 새 인생 시작 → 출생 → 캐릭터 생성
+    // 새 인생 시작 → 내 선수 만들기(1/9) → 문항 뒤 첫 출발 → 캐릭터 생성 (v9.48)
     await p.evaluate(() => UI.newLife());
     await p.waitForTimeout(450);
-    assert.equal(await p.evaluate(() => G2.view), 'birth');
-    await birthStep(p);
-    await p.waitForTimeout(250);
+    assert.equal(await p.evaluate(() => G2.view), 'create');
+    assert.equal(await p.evaluate(() => G2.create.step), 0, '1/9 내 선수 만들기부터');
     await completeCreate(p);
 
     const st = await p.evaluate(() => ({
