@@ -81,11 +81,11 @@ test('v9.32-1 로비·선수·외형·시합 전신이 완성 일러스트(v932)
     const lk0 = await p.evaluate(() => {
       const c = document.querySelector('.v932-lookcard .v932-rig');
       const f = c ? c.querySelector('.v932-fig') : null;
-      return { card: !!document.querySelector('.v932-lookcard'), src: f ? f.getAttribute('src') : '', photoHead: !!document.querySelector('#lookPh .v925-head') };
+      return { card: !!document.querySelector('.v932-lookcard'), src: f ? f.getAttribute('src') : '', photoHead: !!document.querySelector('#lookPh .v949-ph .v932-rig .v949-head') };
     });
     assert.equal(lk0.card, true, '외형 화면 전신 미리보기 카드');
     assert.match(lk0.src, /assets\/v932\/idle-t1-md\.webp/, '미리보기 = 저장된 톤 스프라이트');
-    assert.equal(lk0.photoHead, true, '증명사진 흉상(v925 머리)은 헤어·눈매용으로 유지');
+    assert.equal(lk0.photoHead, true, '증명사진 흉상도 v9.32 헤드 파츠(v9.49)로 그린다');
     await p.evaluate(() => UI.lookPart('skin', 1)); await p.waitForTimeout(400);
     const lk1 = await p.evaluate(() => (document.querySelector('.v932-lookcard .v932-fig') || {}).getAttribute('src'));
     assert.match(lk1, /assets\/v932\/idle-t1-dk\.webp/, '피부톤을 바꾸면 전신 미리보기도 dk 로 바뀐다');

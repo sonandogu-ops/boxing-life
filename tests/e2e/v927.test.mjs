@@ -73,29 +73,30 @@ test('v9.27-1 눈매 라벨↔파츠↔눈썹: 동그란 눈=eyes-round+부드�
   await p.evaluate(() => { S.look = { face: 1, eyes: 0, nose: 1, hair: 2, skin: 0 }; S.gear.hair = 'hair2'; save(); UI.openLook(); });
   await p.waitForTimeout(450);
   const readLook = () => p.evaluate(() => {
-    const h = document.querySelector('#lookPh .v925-head');
-    const vis = s => [...document.querySelectorAll('#lookPh ' + s)].filter(e => getComputedStyle(e).display !== 'none').map(e => e.className.replace(/.*v925-/, ''));
+    const root = document.querySelector('#lookPh .v949-ph');
+    const head = root && root.querySelector('.v949-head');
     return {
       label: document.querySelectorAll('.look-row .lv')[1].textContent.trim(),
-      eyes: h.getAttribute('data-eyes'), eyelook: h.getAttribute('data-eyelook'), brow: h.getAttribute('data-brow'), expr: h.getAttribute('data-expr'),
-      eyesShown: vis('.v925-eyes'), browShown: vis('.v925-brow'),
-      hasSoftLayer: document.querySelectorAll('#lookPh .v925-b-soft').length
+      eyes: root ? root.getAttribute('data-v949-eyes') : '',
+      hair: root ? root.getAttribute('data-v949-hair') : '',
+      tone: root ? root.getAttribute('data-v949-tone') : '',
+      src: head ? head.getAttribute('src') : '',
+      v925: document.querySelectorAll('#lookPh .v925-head').length
     };
   });
   const l0 = await readLook();
   assert.equal(l0.label, '동그란 눈 1/2');
-  assert.equal(l0.eyes, 'round'); assert.equal(l0.eyelook, 'round'); assert.equal(l0.brow, 'soft'); assert.equal(l0.expr, 'smile');
-  assert.deepEqual(l0.eyesShown, ['e-round'], '동그란 눈이면 눈 레이어도 eyes-round 하나만 보인다');
-  assert.deepEqual(l0.browShown, ['b-soft'], '동그란 눈이면 부드러운 눈썹 하나만 보인다 (매서운 눈썹 숨김)');
-  assert.equal(l0.hasSoftLayer, 1, '증명사진 리그에 brow-soft 레이어가 들어 있다');
+  assert.equal(l0.eyes, '0', '증명사진 헤드 = 동그란 눈(e0)');
+  assert.equal(l0.hair, '2'); assert.equal(l0.tone, 'lt');
+  assert.match(l0.src, /assets\/v932-parts\/head-lt-h2-e0\.webp/, '증명사진이 v9.32 전용 헤드 파츠(v9.49)로 그려진다');
+  assert.equal(l0.v925, 0, '옛 v925 고정틀 머리는 걷어 냈다');
 
   await p.evaluate(() => UI.lookPart('eyes', 1));
   await p.waitForTimeout(320);
   const l1 = await readLook();
   assert.equal(l1.label, '매서운 눈 2/2');
-  assert.equal(l1.eyes, 'sharp'); assert.equal(l1.eyelook, 'sharp'); assert.equal(l1.brow, 'normal');
-  assert.deepEqual(l1.eyesShown, ['e-sharp'], '매서운 눈이면 eyes-sharp 하나만 보인다');
-  assert.deepEqual(l1.browShown, ['b-normal'], '매서운 눈이면 brow-normal 하나만 보인다');
+  assert.equal(l1.eyes, '1');
+  assert.match(l1.src, /assets\/v932-parts\/head-lt-h2-e1\.webp/, '매서운 눈이면 e1 헤드 파츠');
 
   await p.evaluate(() => UI.lookPart('eyes', -1));
   await p.waitForTimeout(250);
@@ -107,10 +108,12 @@ test('v9.27-1 눈매 라벨↔파츠↔눈썹: 동그란 눈=eyes-round+부드�
   /* 로비: v9.32 전신은 완성 일러스트(.v932-rig) · 동그란 눈 설정은 아바타(v925-head)에 반영 */
   const lobby = await p.evaluate(() => {
     const rig = document.querySelector('.v7-hero .rig.art');
-    const avHead = document.querySelector('.v7-av .v925-head');
+    const av = document.querySelector('.v7-av .v949-av');
     const fig = rig && rig.querySelector('.v932-fig');
+    const hd = rig && rig.querySelector('.v949-head');
     const r0 = { v932: !!(rig && rig.classList.contains('v932-rig')), fig: fig ? fig.getAttribute('src') : '',
-      avEyelook: avHead && avHead.getAttribute('data-eyelook'), avBrow: avHead && avHead.getAttribute('data-brow'), eyes: S.look.eyes };
+      headSrc: hd ? hd.getAttribute('src') : '', headEyes: hd ? hd.getAttribute('data-v949-eyes') : '',
+      avSrc: av ? av.getAttribute('src') : '', eyes: S.look.eyes };
     V99EMO.set('panic');
     const clsPanic = !!(rig && rig.classList.contains('emo-panic'));
     V99EMO.set('normal');
@@ -119,8 +122,9 @@ test('v9.27-1 눈매 라벨↔파츠↔눈썹: 동그란 눈=eyes-round+부드�
   assert.equal(lobby.r0.v932, true, '로비 전신은 v9.32 완성 일러스트(.v932-rig)');
   assert.match(lobby.r0.fig, /assets\/v932\/idle-t1-(lt|md|dk)\.webp/, '로비 스프라이트 src');
   assert.equal(lobby.r0.eyes, 0, '저장된 눈매 = 동그란 눈');
-  assert.equal(lobby.r0.avEyelook, 'round', '좌상단 아바타(v925 머리)는 동그란 눈');
-  assert.equal(lobby.r0.avBrow, 'soft', '동그란 눈이면 아바타 기본 눈썹도 soft');
+  assert.equal(lobby.r0.headEyes, '0', '로비 전신 헤드 파츠도 동그란 눈(e0)');
+  assert.match(lobby.r0.headSrc, /head-lt-h2-e0\.webp/);
+  assert.equal(lobby.r0.avSrc, lobby.r0.headSrc, '좌상단 작은 아바타도 같은 헤드 파츠(동그란 눈)');
   assert.equal(lobby.clsPanic, true, 'V99EMO 표정 기호는 v932 리그에도 붙는다');
 
   /* 대화창 흉상(P2.bust): 동그란 눈/매서운 눈 이 그대로 쓰인다 */

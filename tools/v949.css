@@ -1,0 +1,45 @@
+/* v9.49 — v9.32 전용 네이티브 헤어·눈매 파츠(3피부톤 × 5헤어 × 2눈매) 통일
+   전신 미리보기 · 증명사진 · 로비/선수 전신 · 작은 아바타가 모두 같은 v9.32 스프라이트 + 같은 헤드 파츠를 쓴다. */
+
+/* ---------- ① v9.32 스프라이트 위 헤드·악세서리 오버레이 ----------
+   .v932-fig 가 그려지는 상자와 같은 자리(높이 100% · 241/600 비율 · 가로 가운데)에 판을 얹는다.
+   그 판 안의 머리 이미지(241×200)는 위 0~199행만 차지한다 — 몸통·옷·포즈는 원본 스프라이트 그대로. */
+.rig.art.v932-rig .v949-ov{position:absolute; top:0; left:50%; height:100%; width:auto; aspect-ratio:241/600;
+  transform:translateX(-50%); display:none; pointer-events:none; z-index:1}
+.rig.art.v932-rig .v949-ov img{position:absolute; left:0; top:0; display:block; width:100%; height:auto; margin:0; pointer-events:none;
+  user-select:none; -webkit-user-select:none; -webkit-user-drag:none}
+/* 시합 포즈(jab·cross·weave·guard)는 머리 위치가 달라 덮지 않는다 — idle 일 때만 */
+.rig.art.v932-rig.v949-on[data-v932-pose="idle"] .v949-ov{display:block}
+/* 원본 머리 가리기 — 위 0~199행(캔버스 높이의 33.333%)을 직사각형 clip-path 로 잘라 낸다.
+   (98점 폴리곤이 아니라 단순 inset 직사각형 — 헤드 파츠가 그 0~199행을 1:1로 덮으므로 경계가 그대로 이어진다.
+    세로 그라디언트 마스크는 경계 한 줄이 하얗게 뜨는 합성 자국이 생겨서 걷어 냈다) */
+.rig.art.v932-rig.v949-on[data-v932-pose="idle"] .v932-fig{clip-path:inset(33.0% 0 0 0); -webkit-clip-path:inset(33.0% 0 0 0)}
+
+/* 그림자(drop-shadow)는 머리 판에 따로 걸면 200행 경계(얼굴 한가운데)에 수평 그림자가 생긴다.
+   합친 뒤 .art-anim 에 한 번만 건다 — 원래 .v932-fig 에 있던 그림자와 같은 값 */
+.rig.art.v932-rig.v949-on .v932-fig{filter:none}
+.rig.art.v932-rig.v949-on[data-v932-pose="idle"] .art-anim{filter:drop-shadow(0 3px 4px rgba(50,28,10,.22))}
+
+/* 화면별 .v932-fig 변형(확대·이동·그림자)을 헤드 판에도 똑같이 */
+.v7-lobby[data-v930="1"] .v7-hero .v949-ov{transform:translateX(-50%) scale(1.08); transform-origin:50% 100%}
+.v7-lobby[data-v932l="1"] .v7-hero .v949-ov{transform:translateX(-50%)}
+.v7-lobby[data-v932l="1"] .v7-hero .v932-rig.v949-on[data-v932-pose="idle"] .art-anim{filter:drop-shadow(0 8px 9px rgba(8,5,2,.42))}
+.v930-p-rig .v949-ov{transform:translateX(-50%) translateY(-10px)}
+.arena.v96-fight .stage .fighter .v932-rig .v949-ov{transform:translateX(-50%) scale(1.48); transform-origin:50% 100%}
+.arena.v96-fight .stage .fighter .v932-rig.v949-on .art-anim{filter:none}
+.arena.v96-fight.v940 .stage #fme .v932-rig .v949-ov{transform:translateX(-50%); animation:none !important}
+
+/* ---------- ② 증명사진 — 같은 v9.32 스프라이트를 머리·어깨 컷으로 ----------
+   .v923-ph 안에서 v9.32 캔버스(241×600)를 폭 100%로 두고 위에서부터 잘라 보여 준다(위 0~약 300행 = 머리·목·어깨).
+   .id-photo(82×100)·.pf-photo(74×90)·.polaroid .ph·.v9p-photo·.mp-ph 모두 같은 비율이라 어디서든 같은 컷이 된다 */
+.v99-ph.v923-ph.v949-ph .v923-ph-in{left:50%; top:0; width:100%; height:auto; aspect-ratio:241/600; transform:translateX(-50%)}
+.v949-ph .v949-ph-in .rig.art.v932-rig{position:absolute; inset:0; width:100%; height:100%}
+.v949-ph .v949-ph-in .art-anim{animation:none; filter:none !important}
+.v949-ph .v949-ph-in .v932-fig{filter:none !important}
+.v949-ph .v949-ph-in .v949-ov{filter:none !important}
+
+/* ---------- ③ 좌상단 작은 원형 아바타 — 같은 헤드 파츠를 원형 컷으로 ---------- */
+.v910-mr.v949-mr{position:absolute; inset:0; overflow:hidden; border-radius:50%;
+  background:radial-gradient(60% 60% at 50% 32%,#2a3340,#141a22 78%)}
+.v949-mr .v949-av{position:absolute; left:50%; top:2%; width:108%; display:block; transform:translateX(-50%);
+  pointer-events:none; -webkit-user-select:none; user-select:none; -webkit-user-drag:none}

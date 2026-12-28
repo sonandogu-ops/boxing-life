@@ -9,10 +9,10 @@
       · 결과 카드의 '나라 다시 뽑기' · '나라·도시 고르기' · '집안 직접 바꾸기'(접힘)는 보조 동선.
       · 새 저장 키 없음 — 지금까지처럼 G2.create 안에서만 흐른다.
 
-   ② 외형(증명사진 촬영) 화면의 '전신 미리보기':
-      v9.32 완성 일러스트(고정 그림: 기본 흑발·둥근 눈)는 그대로 두고, 증명사진과 같은
-      v9.25 머리 파츠(v925HeadHTML — 헤어 5종 · 눈매 2종 · 피부톤 3종)를 얼굴·머리 위에 겹쳐
-      고른 헤어·눈매·피부톤이 바뀔 때마다 바로 반영된다. 새 이미지 0장(기존 assets/v925/*.png). */
+   ② 외형(증명사진 촬영) 화면의 '전신 미리보기' 머리 반영은 v9.49 가 맡는다:
+      v9.48 에서는 v9.25 증명사진 머리를 스티커처럼 덮었지만(v948-lookhead),
+      이제 v9.32 화풍 전용 네이티브 헤어·눈매 파츠(assets/v932-parts, 3피부톤 × 5헤어 × 2눈매)로
+      전신 미리보기·증명사진·로비/선수 전신을 한 벌로 통일한다(tools/v949.*). */
 (function () {
   'use strict';
   if (window.__v948 || !window.V99B || !window.V937 || !window.V938) return;
@@ -275,34 +275,6 @@
   var _renderBirth = W.V99B.renderBirth;
   W.V99B.renderBirth = function () { var r = _renderBirth.apply(this, arguments); try { syncBirth(); dress(); } catch (e) { } return r; };
 
-  /* ======================================================================
-     ④ 전신 미리보기 — v9.32 완성 일러스트 위에 머리 파츠(v9.25)를 겹친다
-     ====================================================================== */
-  function lookHeadHTML(lk) {
-    var h = '';
-    try { h = W.v925HeadHTML({ look: lk || {} }); } catch (e) { h = ''; }
-    return h ? '<span class="v948-lookhead" data-v948-lookhead="1">' + h + '</span>' : '';
-  }
-  V.lookHeadHTML = lookHeadHTML;
-
-  if (typeof W.lookEditorHTML === 'function' && !W.lookEditorHTML.__v948) {
-    var _le = W.lookEditorHTML;
-    var le948 = function () {
-      var h = _le.apply(this, arguments);
-      try {
-        var t = (typeof lookTarget === 'function' ? lookTarget() : null) || {};
-        var lk = t.look || (W.S && S.look) || { skin: 1 };
-        var head = lookHeadHTML(lk);
-        if (head) {
-          var k = h.lastIndexOf('</div></div>');
-          if (k >= 0) h = h.slice(0, k) + head + h.slice(k);
-        }
-        h = h.split('v9.32 일러스트 · 피부톤 반영').join('v9.32 일러스트 · 헤어·눈매·피부톤 반영');
-      } catch (e) { warn('lookEditor', e); }
-      return h;
-    };
-    le948.__v948 = true;
-    W.lookEditorHTML = le948;
-    if (W.UI && UI.lookEditorHTML) UI.lookEditorHTML = le948;
-  }
+  /* ④ 전신 미리보기의 헤어·눈매 반영과 증명사진·로비 통일은 v9.49 레이어(아래 V949 블록)가 맡는다.
+     v9.48 에 있던 v9.25 스티커 머리(.v948-lookhead)와 98점 clip-path 는 걷어 냈다. */
 })();

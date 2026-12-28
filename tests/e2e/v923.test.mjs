@@ -147,7 +147,7 @@ test('v9.25-1 고정틀 머리: 5헤어·눈·눈썹·입·3피부톤이 (0,0) �
   assert.deepEqual(G.errors, []);
 });
 
-test('v9.25-2 외형 커스텀 증명사진: v925 고정틀 파츠 미리보기 — 헤어 5종이 서로 다르고 눈매·피부톤·의상을 그대로 보여 준다', async () => {
+test('v9.25-2 (v9.49) 외형 커스텀 증명사진: v9.32 스프라이트 + v9.32 전용 헤드 파츠로 그린다 — 헤어 5종·눈매·피부톤·의상이 그대로 보인다', async () => {
   const { page: p } = await game();
   await p.evaluate(() => { closeSheet(); if (window.v7CloseAllScenes) v7CloseAllScenes(); S.look = { face: 1, eyes: 1, nose: 1, hair: 0, skin: 1 }; S.gear.hair = 'hair0'; save(); renderHome(); });
   await p.waitForTimeout(300);
@@ -159,56 +159,51 @@ test('v9.25-2 외형 커스텀 증명사진: v925 고정틀 파츠 미리보기 
     const s2 = portraitHTML(Object.assign({}, looks[0], { skin: 2 }));
     return {
       unique: new Set(htmls).size,
-      parts: htmls.every(h => h.indexOf('class="v99-ph v923-ph"') >= 0 && h.indexOf('class="v925-head"') >= 0),
-      hairOk: htmls.every((h, i) => h.indexOf('assets/v925/hair' + i + '.png') >= 0),
+      parts: htmls.every(h => h.indexOf('class="v99-ph v923-ph v949-ph"') >= 0 && h.indexOf('class="v949-head"') >= 0 && h.indexOf('class="v932-fig"') >= 0),
+      hairOk: htmls.every((h, i) => h.indexOf('assets/v932-parts/head-md-h' + i + '-e1.webp') >= 0),
       noPhoto: htmls.every(h => h.indexOf('face-h') < 0),
-      eyesDiffer: e0 !== htmls[0] && e0.indexOf('data-eyes="round"') >= 0 && htmls[0].indexOf('data-eyes="sharp"') >= 0,
-      skinDiffer: s2 !== htmls[0] && s2.indexOf('assets/v925/skin2.png') >= 0
+      eyesDiffer: e0 !== htmls[0] && e0.indexOf('assets/v932-parts/head-md-h0-e0.webp') >= 0 && htmls[0].indexOf('assets/v932-parts/head-md-h0-e1.webp') >= 0,
+      skinDiffer: s2 !== htmls[0] && s2.indexOf('assets/v932-parts/head-dk-h0-e1.webp') >= 0 && s2.indexOf('assets/v932/idle-t1-dk.webp') >= 0
     };
   });
   assert.equal(direct.unique, 5, '헤어 5종 증명사진이 모두 다른 모습이다 (0·2 중복 없음)');
-  assert.equal(direct.parts, true, '증명사진은 v925 고정틀 머리 합성(v925-head)으로 그린다');
-  assert.equal(direct.hairOk, true, '증명사진에 고른 헤어 파츠(hair0~4)가 하나씩 들어간다');
+  assert.equal(direct.parts, true, '증명사진은 v9.32 스프라이트 + v9.49 헤드 파츠(v949-head)로 그린다');
+  assert.equal(direct.hairOk, true, '증명사진에 고른 헤어 파츠(head-md-h0~4)가 하나씩 들어간다');
   assert.equal(direct.noPhoto, true, '옛 얼굴 사진 에셋(face-h*)은 쓰지 않는다');
-  assert.equal(direct.eyesDiffer, true, '눈매(동그란 눈 / 매서운 눈)가 미리보기에 반영된다');
-  assert.equal(direct.skinDiffer, true, '피부톤이 미리보기 두상(skin2)에 반영된다');
+  assert.equal(direct.eyesDiffer, true, '눈매(동그란 눈 e0 / 매서운 눈 e1)가 미리보기에 반영된다');
+  assert.equal(direct.skinDiffer, true, '피부톤(dk)이 미리보기 헤드·스프라이트에 반영된다');
 
   await p.evaluate(() => UI.openLook());
   await p.waitForTimeout(450);
   const snaps = [];
   for (let i = 0; i < 5; i++) {
     snaps.push(await p.evaluate(() => {
-      const ph = document.querySelector('#lookPh');
-      const head = ph && ph.querySelector('.v923-ph .rig.art .v925-head .v925-hair');
-      return { hair: G2.lookTmp.look.hair, bg: head ? head.style.backgroundImage : '' };
+      const head = document.querySelector('#lookPh .v949-ph .v949-head');
+      return { hair: G2.lookTmp.look.hair, src: head ? head.getAttribute('src') : '' };
     }));
     if (i < 4) { await p.evaluate(() => UI.lookPart('hair', 1)); await p.waitForTimeout(280); }
   }
   assert.deepEqual(snaps.map(s => s.hair), [0, 1, 2, 3, 4]);
-  assert.ok(snaps.every(s => s.bg), '#lookPh 에 고정틀 헤어 레이어가 그려진다');
-  assert.equal(new Set(snaps.map(s => s.bg)).size, 5, '헤어를 넘길 때마다 머리 파츠가 실제로 바뀐다');
+  assert.ok(snaps.every(s => /assets\/v932-parts\/head-md-h\d-e1\.webp/.test(s.src)), '#lookPh 에 헤드 파츠가 그려진다');
+  assert.equal(new Set(snaps.map(s => s.src)).size, 5, '헤어를 넘길 때마다 머리 파츠가 실제로 바뀐다');
 
   await p.evaluate(() => { UI.lookPart('eyes', 1); });
   await p.waitForTimeout(220);
-  assert.equal(await p.evaluate(() => {
-    const h = document.querySelector('#lookPh .v923-ph .v925-head');
-    return h ? h.getAttribute('data-eyes') : '';
-  }), 'round', '눈매를 바꾸면 고정틀 눈 레이어(eyes-round)로 바뀐다');
+  assert.equal(await p.evaluate(() => document.querySelector('#lookPh .v949-ph').getAttribute('data-v949-eyes')), '0', '눈매를 바꾸면 헤드 파츠가 동그란 눈(e0)으로 바뀐다');
+  assert.match(await p.evaluate(() => document.querySelector('#lookPh .v949-ph .v949-head').getAttribute('src')), /head-md-h4-e0\.webp/);
   await p.evaluate(() => { UI.lookPart('skin', 1); });
   await p.waitForTimeout(220);
-  assert.equal(await p.evaluate(() => {
-    const s = document.querySelector('#lookPh .v923-ph .v925-head .v925-skin');
-    return s ? s.style.backgroundImage : '';
-  }).then(x => /skin2\.png/.test(x)), true, '구릿빛 피부(skin2)');
+  assert.match(await p.evaluate(() => document.querySelector('#lookPh .v949-ph .v949-head').getAttribute('src')), /head-dk-h4-e0\.webp/, '구릿빛 피부(dk)');
   await p.evaluate(() => UI.saveLook());
   await p.waitForTimeout(400);
   await p.evaluate(() => UI.go('player'));
   await p.waitForTimeout(450);
   const player = await p.evaluate(() => ({
-    v9p: !!document.querySelector('.v9p-photo .v923-ph .rig.art .v925-head'),
+    v9p: !!document.querySelector('.v9p-photo .v949-ph .v932-rig .v949-head'),
+    pf: !!document.querySelector('.pf-photo .v949-ph .v932-rig .v949-head'),
     photoImg: document.querySelectorAll('.v9p-photo img[src*="face-h"], .pf-photo img[src*="face-h"]').length
   }));
-  assert.equal(player.v9p, true, '선수 탭 미리보기(.v9p-photo)가 v925 고정틀 파츠로 그려진다');
+  assert.equal(player.v9p || player.pf, true, '선수 탭 사진이 v9.32 스프라이트 + v9.49 헤드 파츠로 그려진다');
   assert.equal(player.photoImg, 0, '선수 탭에 옛 얼굴 사진이 남지 않는다');
   await p.evaluate(() => { UI.go('home'); S.flags.fast = true; });
   await p.waitForTimeout(250);

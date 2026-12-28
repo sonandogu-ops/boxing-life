@@ -41,13 +41,15 @@ test('외형: 만들 때 고른 피부톤과 헤어가 로비 전신(v9.32 일�
     var html = artOf({ src: 'assets/hero-sd.png' });
     var fig = document.querySelector('.v7-hero .rig.art .v932-fig');
     var av = document.querySelector('.v7-av');
+    var hd = document.querySelector('.v7-hero .rig.art .v949-head');
     return {
       look: S.look.hair, gear: S.gear.hair,
       heroTone: html.indexOf('assets/v932/idle-t1-dk.webp') >= 0,
       heroV932: !!document.querySelector('.v7-hero .rig.art.v932-rig'),
       figTone: fig ? fig.getAttribute('src') : '',
-      avHair: av ? av.innerHTML.indexOf('assets/v925/hair3.png') >= 0 : false,
-      photoHair: portraitHTML(S.look).indexOf('assets/v925/hair3.png') >= 0,
+      heroHead: hd ? hd.getAttribute('src') : '',
+      avHair: av ? av.innerHTML.indexOf('assets/v932-parts/head-dk-h3-e1.webp') >= 0 : false,
+      photoHair: portraitHTML(S.look).indexOf('assets/v932-parts/head-dk-h3-e1.webp') >= 0 && portraitHTML(S.look).indexOf('assets/v932/idle-t1-dk.webp') >= 0,
       head: !!document.querySelector('.v7-hero .rig.art .v925-head'),
       oldChin: document.querySelectorAll('.v7-hero .rig.art .lay.lch, .v7-hero .rig.art .headg').length
     };
@@ -56,8 +58,9 @@ test('외형: 만들 때 고른 피부톤과 헤어가 로비 전신(v9.32 일�
   assert.equal(r.gear, 'hair3', '헤어 슬롯도 같이 맞춰진다');
   assert.ok(r.heroTone && r.heroV932, '로비 전신은 고른 피부톤(dk)의 v9.32 완성 일러스트로 그려진다');
   assert.match(r.figTone, /assets\/v932\/idle-t1-dk\.webp/, '로비 스프라이트 src = idle-t1-dk');
-  assert.ok(r.avHair, '좌상단 아바타는 고른 머리(hair3) v925 레이어로 그려진다');
-  assert.ok(r.photoHair, '증명사진(흉상)도 고른 머리(hair3)로 그려진다');
+  assert.equal(r.heroHead, 'assets/v932-parts/head-dk-h3-e1.webp', '로비 전신에 고른 헤어(hair3)·피부톤(dk) 헤드 파츠가 덮인다');
+  assert.ok(r.avHair, '좌상단 아바타는 같은 v9.32 헤드 파츠(head-dk-h3-e1)로 그려진다');
+  assert.ok(r.photoHair, '증명사진도 고른 머리(hair3)·피부톤(dk) v9.32 스프라이트 + 헤드 파츠로 그려진다');
   assert.equal(r.head, false, 'v9.32 전신 일러스트에는 옛 고정틀 머리(.v925-head)가 없다');
   assert.equal(r.oldChin, 0, '옛 .headg 좌표 보정·턱 그림자(.lch) 레이어는 없다');
   assert.deepEqual(g.errors, []);
@@ -74,17 +77,20 @@ test('외형: 편집에서 저장한 피부·헤어가 로비에 반영되고 �
   await p.waitForTimeout(300);
   await p.evaluate(() => UI.lookPart('skin', 1));
   await p.waitForTimeout(200);
+  const prev = await p.evaluate(() => (document.querySelector('#lookPh .v949-head') || {}).getAttribute ? document.querySelector('#lookPh .v949-head').getAttribute('src') : '');
+  assert.match(prev, /assets\/v932-parts\/head-dk-h0-e1\.webp/, '증명사진 미리보기도 dk 헤드 파츠로 바뀐다');
   await p.evaluate(() => UI.saveLook());
   await p.waitForTimeout(500);
 
   const after = await p.evaluate(() => {
     var html = artOf({ src: 'assets/hero-sd.png' });
     var fig = document.querySelector('.v7-hero .rig.art .v932-fig');
+    var hd = document.querySelector('.v7-hero .rig.art .v949-head');
     return {
       skin: S.look.skin,
       tone: html.indexOf('assets/v932/idle-t1-dk.webp') >= 0,
       fig: fig ? fig.getAttribute('src') : '',
-      preview: (document.querySelector('#lookPh') || {}).innerHTML ? document.querySelector('#lookPh').innerHTML.indexOf('assets/v925/skin2.png') >= 0 : false,
+      headSrc: hd ? hd.getAttribute('src') : '',
       view: G2.view
     };
   });
@@ -92,6 +98,7 @@ test('외형: 편집에서 저장한 피부·헤어가 로비에 반영되고 �
   assert.equal(after.view, 'game', '로비로 복귀');
   assert.ok(after.tone, '로비 전신이 저장된 톤(dk) v9.32 일러스트로 그려진다');
   assert.match(after.fig, /assets\/v932\/idle-t1-dk\.webp/, '로비 스프라이트가 dk 톤으로 바뀐다');
+  assert.equal(after.headSrc, 'assets/v932-parts/head-dk-h0-e1.webp', '로비 헤드 파츠도 dk');
 
   // 새로고침 = 세이브 로드 후에도 같은 외형
   await p.reload({ waitUntil: 'networkidle' });

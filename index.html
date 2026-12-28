@@ -44772,36 +44772,10 @@ Object.defineProperty(V919.PEOPLE.rv, 'role', { configurable: true, enumerable: 
 
 <!-- V948S -->
 <style id="v948css">
-/* v9.48 — 온보딩 순서(문항 → 출발 자동 결정) · 전신 미리보기 파츠 반영 */
+/* v9.48 — 온보딩 순서(문항 → 출발 자동 결정)
+   (전신 미리보기의 헤어·눈매 파츠 스타일은 v9.49 — tools/v949.css 로 옮겼다) */
 
-/* ---------- ① 외형(증명사진) 화면 — 전신 미리보기 위에 증명사진과 같은 머리 파츠(v925) ----------
-   .v932-lookcard-rig(150×232) 안에서 v932 스프라이트가 object-fit:contain(50% 100%)으로 그려지는 상자와
-   같은 자리(높이 100% · 241/600 비율 · 가운데)에 머리 파츠 판(512×512)을 겹친다.
-   판 위치·크기: 스프라이트 241×600 좌표에서 x -48 · y -52 · 350×350 (머리 얼굴·헤어가 원래 머리를 덮음) */
-.v932-lookcard-rig{position:relative}
-.v948-lookhead{position:absolute; left:50%; top:0; height:100%; aspect-ratio:241/600;
-  transform:translateX(-50%); pointer-events:none; z-index:3}
-.v948-lookhead .v925-head{position:absolute; display:block; pointer-events:none;
-  left:-19.917%; top:-8.667%; width:145.228%; height:58.333%}
-.v948-lookhead .v925-head .lay{position:absolute; inset:0; width:100%; height:100%; display:block;
-  background-size:100% 100%; background-repeat:no-repeat; background-position:0 0; pointer-events:none}
-.v948-lookhead .v925-head .v925-eyes,
-.v948-lookhead .v925-head .v925-brow,
-.v948-lookhead .v925-head .v925-mouth{display:none}
-.v948-lookhead .v925-head[data-eyes="sharp"] .v925-e-sharp,
-.v948-lookhead .v925-head[data-eyes="round"] .v925-e-round,
-.v948-lookhead .v925-head[data-eyes="sleep"] .v925-e-sleep,
-.v948-lookhead .v925-head[data-brow="normal"] .v925-b-normal,
-.v948-lookhead .v925-head[data-brow="soft"] .v925-b-soft,
-.v948-lookhead .v925-head[data-brow="serious"] .v925-b-serious,
-.v948-lookhead .v925-head[data-expr="smile"] .v925-m-smile,
-.v948-lookhead .v925-head[data-expr="laugh"] .v925-m-laugh,
-.v948-lookhead .v925-head[data-expr="serious"] .v925-m-serious,
-.v948-lookhead .v925-head[data-expr="awkward"] .v925-m-awkward,
-.v948-lookhead .v925-head[data-expr="sleep"] .v925-m-sleep{display:block}
-.v948-lookhead .v925-head[data-eyes="round"][data-brow="serious"] .v925-b-serious{transform:translateY(-5.4%)}
-
-/* ---------- ② 첫 출발 결과 화면(8/9) ---------- */
+/* ---------- 첫 출발 결과 화면(8/9) ---------- */
 .v948-prog{margin:0 2px 12px}
 body.hub .v948-prog i{background:rgba(255,255,255,.12)}
 body.hub .v948-prog i.on{background:linear-gradient(90deg,#c9f24d,#9ed61f)}
@@ -44836,10 +44810,10 @@ body.hub .v948-prog i.on{background:linear-gradient(90deg,#c9f24d,#9ed61f)}
       · 결과 카드의 '나라 다시 뽑기' · '나라·도시 고르기' · '집안 직접 바꾸기'(접힘)는 보조 동선.
       · 새 저장 키 없음 — 지금까지처럼 G2.create 안에서만 흐른다.
 
-   ② 외형(증명사진 촬영) 화면의 '전신 미리보기':
-      v9.32 완성 일러스트(고정 그림: 기본 흑발·둥근 눈)는 그대로 두고, 증명사진과 같은
-      v9.25 머리 파츠(v925HeadHTML — 헤어 5종 · 눈매 2종 · 피부톤 3종)를 얼굴·머리 위에 겹쳐
-      고른 헤어·눈매·피부톤이 바뀔 때마다 바로 반영된다. 새 이미지 0장(기존 assets/v925/*.png). */
+   ② 외형(증명사진 촬영) 화면의 '전신 미리보기' 머리 반영은 v9.49 가 맡는다:
+      v9.48 에서는 v9.25 증명사진 머리를 스티커처럼 덮었지만(v948-lookhead),
+      이제 v9.32 화풍 전용 네이티브 헤어·눈매 파츠(assets/v932-parts, 3피부톤 × 5헤어 × 2눈매)로
+      전신 미리보기·증명사진·로비/선수 전신을 한 벌로 통일한다(tools/v949.*). */
 (function () {
   'use strict';
   if (window.__v948 || !window.V99B || !window.V937 || !window.V938) return;
@@ -45102,39 +45076,237 @@ body.hub .v948-prog i.on{background:linear-gradient(90deg,#c9f24d,#9ed61f)}
   var _renderBirth = W.V99B.renderBirth;
   W.V99B.renderBirth = function () { var r = _renderBirth.apply(this, arguments); try { syncBirth(); dress(); } catch (e) { } return r; };
 
-  /* ======================================================================
-     ④ 전신 미리보기 — v9.32 완성 일러스트 위에 머리 파츠(v9.25)를 겹친다
-     ====================================================================== */
-  function lookHeadHTML(lk) {
-    var h = '';
-    try { h = W.v925HeadHTML({ look: lk || {} }); } catch (e) { h = ''; }
-    return h ? '<span class="v948-lookhead" data-v948-lookhead="1">' + h + '</span>' : '';
-  }
-  V.lookHeadHTML = lookHeadHTML;
-
-  if (typeof W.lookEditorHTML === 'function' && !W.lookEditorHTML.__v948) {
-    var _le = W.lookEditorHTML;
-    var le948 = function () {
-      var h = _le.apply(this, arguments);
-      try {
-        var t = (typeof lookTarget === 'function' ? lookTarget() : null) || {};
-        var lk = t.look || (W.S && S.look) || { skin: 1 };
-        var head = lookHeadHTML(lk);
-        if (head) {
-          var k = h.lastIndexOf('</div></div>');
-          if (k >= 0) h = h.slice(0, k) + head + h.slice(k);
-        }
-        h = h.split('v9.32 일러스트 · 피부톤 반영').join('v9.32 일러스트 · 헤어·눈매·피부톤 반영');
-      } catch (e) { warn('lookEditor', e); }
-      return h;
-    };
-    le948.__v948 = true;
-    W.lookEditorHTML = le948;
-    if (W.UI && UI.lookEditorHTML) UI.lookEditorHTML = le948;
-  }
+  /* ④ 전신 미리보기의 헤어·눈매 반영과 증명사진·로비 통일은 v9.49 레이어(아래 V949 블록)가 맡는다.
+     v9.48 에 있던 v9.25 스티커 머리(.v948-lookhead)와 98점 clip-path 는 걷어 냈다. */
 })();
 </script>
 <!-- V948E -->
+
+<!-- V949S -->
+<style id="v949css">
+/* v9.49 — v9.32 전용 네이티브 헤어·눈매 파츠(3피부톤 × 5헤어 × 2눈매) 통일
+   전신 미리보기 · 증명사진 · 로비/선수 전신 · 작은 아바타가 모두 같은 v9.32 스프라이트 + 같은 헤드 파츠를 쓴다. */
+
+/* ---------- ① v9.32 스프라이트 위 헤드·악세서리 오버레이 ----------
+   .v932-fig 가 그려지는 상자와 같은 자리(높이 100% · 241/600 비율 · 가로 가운데)에 판을 얹는다.
+   그 판 안의 머리 이미지(241×200)는 위 0~199행만 차지한다 — 몸통·옷·포즈는 원본 스프라이트 그대로. */
+.rig.art.v932-rig .v949-ov{position:absolute; top:0; left:50%; height:100%; width:auto; aspect-ratio:241/600;
+  transform:translateX(-50%); display:none; pointer-events:none; z-index:1}
+.rig.art.v932-rig .v949-ov img{position:absolute; left:0; top:0; display:block; width:100%; height:auto; margin:0; pointer-events:none;
+  user-select:none; -webkit-user-select:none; -webkit-user-drag:none}
+/* 시합 포즈(jab·cross·weave·guard)는 머리 위치가 달라 덮지 않는다 — idle 일 때만 */
+.rig.art.v932-rig.v949-on[data-v932-pose="idle"] .v949-ov{display:block}
+/* 원본 머리 가리기 — 위 0~199행(캔버스 높이의 33.333%)을 직사각형 clip-path 로 잘라 낸다.
+   (98점 폴리곤이 아니라 단순 inset 직사각형 — 헤드 파츠가 그 0~199행을 1:1로 덮으므로 경계가 그대로 이어진다.
+    세로 그라디언트 마스크는 경계 한 줄이 하얗게 뜨는 합성 자국이 생겨서 걷어 냈다) */
+.rig.art.v932-rig.v949-on[data-v932-pose="idle"] .v932-fig{clip-path:inset(33.0% 0 0 0); -webkit-clip-path:inset(33.0% 0 0 0)}
+
+/* 그림자(drop-shadow)는 머리 판에 따로 걸면 200행 경계(얼굴 한가운데)에 수평 그림자가 생긴다.
+   합친 뒤 .art-anim 에 한 번만 건다 — 원래 .v932-fig 에 있던 그림자와 같은 값 */
+.rig.art.v932-rig.v949-on .v932-fig{filter:none}
+.rig.art.v932-rig.v949-on[data-v932-pose="idle"] .art-anim{filter:drop-shadow(0 3px 4px rgba(50,28,10,.22))}
+
+/* 화면별 .v932-fig 변형(확대·이동·그림자)을 헤드 판에도 똑같이 */
+.v7-lobby[data-v930="1"] .v7-hero .v949-ov{transform:translateX(-50%) scale(1.08); transform-origin:50% 100%}
+.v7-lobby[data-v932l="1"] .v7-hero .v949-ov{transform:translateX(-50%)}
+.v7-lobby[data-v932l="1"] .v7-hero .v932-rig.v949-on[data-v932-pose="idle"] .art-anim{filter:drop-shadow(0 8px 9px rgba(8,5,2,.42))}
+.v930-p-rig .v949-ov{transform:translateX(-50%) translateY(-10px)}
+.arena.v96-fight .stage .fighter .v932-rig .v949-ov{transform:translateX(-50%) scale(1.48); transform-origin:50% 100%}
+.arena.v96-fight .stage .fighter .v932-rig.v949-on .art-anim{filter:none}
+.arena.v96-fight.v940 .stage #fme .v932-rig .v949-ov{transform:translateX(-50%); animation:none !important}
+
+/* ---------- ② 증명사진 — 같은 v9.32 스프라이트를 머리·어깨 컷으로 ----------
+   .v923-ph 안에서 v9.32 캔버스(241×600)를 폭 100%로 두고 위에서부터 잘라 보여 준다(위 0~약 300행 = 머리·목·어깨).
+   .id-photo(82×100)·.pf-photo(74×90)·.polaroid .ph·.v9p-photo·.mp-ph 모두 같은 비율이라 어디서든 같은 컷이 된다 */
+.v99-ph.v923-ph.v949-ph .v923-ph-in{left:50%; top:0; width:100%; height:auto; aspect-ratio:241/600; transform:translateX(-50%)}
+.v949-ph .v949-ph-in .rig.art.v932-rig{position:absolute; inset:0; width:100%; height:100%}
+.v949-ph .v949-ph-in .art-anim{animation:none; filter:none !important}
+.v949-ph .v949-ph-in .v932-fig{filter:none !important}
+.v949-ph .v949-ph-in .v949-ov{filter:none !important}
+
+/* ---------- ③ 좌상단 작은 원형 아바타 — 같은 헤드 파츠를 원형 컷으로 ---------- */
+.v910-mr.v949-mr{position:absolute; inset:0; overflow:hidden; border-radius:50%;
+  background:radial-gradient(60% 60% at 50% 32%,#2a3340,#141a22 78%)}
+.v949-mr .v949-av{position:absolute; left:50%; top:2%; width:108%; display:block; transform:translateX(-50%);
+  pointer-events:none; -webkit-user-select:none; user-select:none; -webkit-user-drag:none}
+</style>
+<script id="v949js">
+/* v9.49 — v9.32 전용 네이티브 헤어·눈매 파츠를 3피부톤(lt·md·dk) × 5헤어 × 2눈매 = 30조합으로 확장해
+   전신 미리보기 · 증명사진 · 로비/선수 전신 · 작은 아바타를 한 벌(v9.32 화풍)로 통일한다.
+
+   · 새 그림은 assets/v932-parts/head-{tone}-h{hair}-e{eyes}.webp (241×200) 30장 +
+     악세서리 의상 오버레이 acc-t5-{tone}(왕관) · acc-s4-{tone}(선글라스) 6장.
+   · 좌표는 v9.32 스프라이트(241×600)와 1:1 — 위 200줄은 v9.32 원본과 같은 캔버스 위치다.
+     (base·t1~t4·s1~s3 8벌은 0~199줄이 서로 같아서, 헤드 한 장을 목선 위에 그대로 덮으면 옷·포즈가 안 흔들린다)
+   · 원본 머리는 스프라이트 위에 부드러운 세로 마스크(위 33% 투명)로 가려 새 머리 모양이 작아도 옛 머리가
+     삐져나오지 않는다(clip-path 폴리곤 없음). 시합 포즈(jab·cross·weave·guard)는 머리 위치가 달라
+     덮지 않는다 — 자세가 idle 일 때만 헤드를 겹친다.
+   · 증명사진(portraitHTML · lookPortraitHTML)과 좌상단 작은 아바타(miniAvatarHTML)도 같은 v9.32 스프라이트
+     +같은 헤드 조합을 머리·어깨 컷으로 보여 준다.
+   · 표시 전용 — 새 저장 키 없음. */
+(function () {
+  'use strict';
+  if (window.__v949) return;
+  window.__v949 = true;
+  var W = window;
+  var V = W.V949 = W.V949 || { ver: '9.49.0' };
+  var TONES = ['lt', 'md', 'dk'];
+  var DIR = 'assets/v932-parts/';
+
+  function $(s, r) { try { return (r || document).querySelector(s); } catch (e) { return null; } }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function warn(w, e) { if (window.console) console.warn('[v949] ' + w, e); }
+  function defLook() {
+    try { if (typeof W.defaultLook === 'function') return W.defaultLook(); } catch (e) { }
+    return { face: 1, eyes: 1, nose: 1, hair: 0, skin: 1 };
+  }
+  function lookNow(o) { return (o && o.look) || (W.S && W.S.look) || defLook(); }
+  function toneOf(look) {
+    var sk = look && typeof look.skin === 'number' ? look.skin : 1;
+    return TONES[clamp(sk | 0, 0, 2)];
+  }
+  function hairOf(look) {
+    return clamp(look && typeof look.hair === 'number' ? (look.hair | 0) : 0, 0, 4);
+  }
+  function eyesOf(look) {
+    /* look.eyes: 0 = 동그란 눈, 1 = 매서운 눈 (기본 1) */
+    var e = (look && typeof look.eyes === 'number') ? (look.eyes | 0) : 1;
+    return e === 0 ? 0 : 1;
+  }
+  function url(p) {
+    try { if (typeof W.mbImg === 'function') return W.mbImg(p); } catch (e) { }
+    return p;
+  }
+  /* miniapp-sync: headFile */
+  function headFile(tone, hair, eyes) { return DIR + 'head-' + tone + '-h' + hair + '-e' + eyes + '.webp'; }
+  function accFile(outfit, tone) { return (outfit === 't5' || outfit === 's4') ? DIR + 'acc-' + outfit + '-' + tone + '.webp' : ''; }
+  V.toneOf = toneOf; V.hairOf = hairOf; V.eyesOf = eyesOf;
+  V.headFile = headFile; V.accFile = accFile;
+
+  /* 헤드·악세서리 오버레이 — v932-fig 가 그려지는 상자와 같은 자리(높이 100% · 241/600 비율 · 가운데)에
+     위 0~199행만 차지하는 241×200 판을 겹친다. .art-anim(inset:0) 기준 절대 배치 */
+  function overlayHTML(look, outfit, tone) {
+    var lk = look || {};
+    var t = tone || toneOf(lk), h = hairOf(lk), e = eyesOf(lk);
+    var s = '<span class="v949-ov" data-v949-ov="1" aria-hidden="true">' +
+      '<img class="v949-head" data-v949-head="1" data-v949-tone="' + t + '" data-v949-hair="' + h + '" data-v949-eyes="' + e +
+      '" src="' + url(headFile(t, h, e)) + '" alt="" draggable="false" decoding="async">';
+    var acc = accFile(outfit, t);
+    if (acc) s += '<img class="v949-acc" data-v949-acc="' + outfit + '" data-v949-tone="' + t + '" src="' + url(acc) + '" alt="" draggable="false" decoding="async">';
+    return s + '</span>';
+  }
+
+  /* V932U.sprite() 가 만든 HTML 문자열에 헤드 오버레이를 끼운다 (앞서 처리됐으면 그대로) */
+  function decorate(html, look) {
+    if (!html || typeof html !== 'string') return html;
+    if (html.indexOf('data-v949-head') >= 0) return html;
+    if (html.indexOf('v932-rig') < 0) return html;
+    var m = /data-v932-outfit="([^"]*)" data-v932-pose="([^"]*)" data-v932-tone="([^"]*)"/.exec(html);
+    if (!m) return html;
+    var at = html.indexOf('<img class="v932-fig"');
+    if (at < 0) return html;
+    var gt = html.indexOf('>', at);
+    if (gt < 0) return html;
+    var ov = overlayHTML(look, m[1], m[3]);
+    html = html.slice(0, gt + 1) + ov + html.slice(gt + 1);
+    html = html.replace('class="rig art w2 v932-rig', 'class="rig art w2 v932-rig v949-on');
+    return html;
+  }
+  V.decorate = decorate;
+
+  /* ---------------------------------------------------------------- ① artOf — 로비·선수·타이틀·행동 장면 전신 */
+  if (typeof W.artOf === 'function' && !W.artOf.__v949) {
+    var _art = W.artOf;
+    var art949 = function (o) {
+      var h = _art.apply(this, arguments);
+      try { return decorate(h, lookNow(o)); } catch (e) { warn('artOf', e); return h; }
+    };
+    art949.__v949 = true;
+    W.artOf = art949;
+  }
+  if (W.V932U && typeof W.V932U.sprite === 'function' && !W.V932U.sprite.__v949) {
+    var _sp = W.V932U.sprite;
+    var sp949 = function (o) {
+      var h = _sp.apply(this, arguments);
+      try { return decorate(h, lookNow(o)); } catch (e) { warn('sprite', e); return h; }
+    };
+    sp949.__v949 = true;
+    W.V932U.sprite = sp949;
+  }
+
+  /* ---------------------------------------------------------------- ② 전신 미리보기(.v932-lookcard) — 외형 화면 */
+  if (typeof W.lookEditorHTML === 'function' && !W.lookEditorHTML.__v949) {
+    var _le = W.lookEditorHTML;
+    var le949 = function () {
+      var h = _le.apply(this, arguments);
+      try {
+        h = h.split('v9.32 일러스트 · 피부톤 반영').join('v9.32 일러스트 · 헤어·눈매·피부톤 반영');
+        var t = (typeof lookTarget === 'function' ? lookTarget() : null) || {};
+        var lk = t.look || (W.S && W.S.look) || defLook();
+        var k = h.indexOf('class="v932-lookcard"');
+        if (k >= 0) h = h.slice(0, k) + decorate(h.slice(k), lk);
+      } catch (e) { warn('lookEditor', e); }
+      return h;
+    };
+    le949.__v949 = true;
+    W.lookEditorHTML = le949;
+    if (W.UI && UI.lookEditorHTML) UI.lookEditorHTML = le949;
+  }
+
+  /* ---------------------------------------------------------------- ③ 증명사진 — 같은 v9.32 스프라이트를 머리·어깨 컷으로 */
+  function photoGear(look) {
+    var g = null;
+    try { g = (typeof currentGear === 'function') ? currentGear() : null; } catch (e) { g = null; }
+    g = g || {};
+    var h = clamp((look && look.hair | 0), 0, 4);
+    return { robe: g.robe || 'robe0', glove: g.glove || 'glove0', shoe: g.shoe || 'shoe0',
+      hair: 'hair' + h, face: g.face || 'face0', style: g.style || 'style0' };
+  }
+  function lookPortrait949(look) {
+    try {
+      look = look || (W.S && S.look) || defLook();
+      if (!look.hair && look.skin == null) look = defLook();
+      var rig = '';
+      if (W.V932U && typeof W.V932U.sprite === 'function') {
+        rig = V932U.sprite({ look: look, gear: photoGear(look), shadow: false, cls: 'v949-ph-rig' });
+        rig = decorate(rig, look);
+      }
+      if (!rig) return '<span class="v99-ph v923-ph v949-ph"></span>';
+      return '<span class="v99-ph v923-ph v949-ph" data-v923-ph="1" data-v949-photo="1" data-v949-tone="' + toneOf(look) +
+        '" data-v949-hair="' + hairOf(look) + '" data-v949-eyes="' + eyesOf(look) + '"><span class="v923-ph-in v949-ph-in">' + rig + '</span></span>';
+    } catch (e) {
+      warn('portrait', e);
+      return '<span class="v99-ph v923-ph v949-ph"></span>';
+    }
+  }
+  W.lookPortraitHTML = lookPortrait949;
+  W.portraitHTML = function (look) { return lookPortrait949(look); };
+  try { if (W.UI) UI.lookPortraitHTML = lookPortrait949; } catch (e) { }
+
+  /* ---------------------------------------------------------------- ④ 좌상단 작은 원형 아바타 — 같은 헤드 컷 */
+  W.miniAvatarHTML = function (look) {
+    try {
+      look = look || (W.S && S.look) || defLook();
+      var t = toneOf(look), h = hairOf(look), e = eyesOf(look);
+      return '<span class="v910-mr v949-mr" data-v949-av="1" data-v949-tone="' + t + '" data-v949-hair="' + h + '" data-v949-eyes="' + e + '">' +
+        '<img class="v949-av" src="' + url(headFile(t, h, e)) + '" alt="" draggable="false" decoding="async"></span>';
+    } catch (e2) { warn('miniAvatar', e2); return ''; }
+  };
+
+  /* 테스트·검증용 상태 */
+  V.state = function () {
+    var rig = $('#lookPh .v949-ph .v932-rig') || $('.v932-lookcard .v932-rig');
+    if (!rig) return null;
+    var hd = rig.querySelector('.v949-head');
+    return {
+      tone: rig.getAttribute('data-v932-tone'), outfit: rig.getAttribute('data-v932-outfit'), pose: rig.getAttribute('data-v932-pose'),
+      on: rig.classList.contains('v949-on'), src: hd ? hd.getAttribute('src') : '',
+      hair: hd ? hd.getAttribute('data-v949-hair') : '', eyes: hd ? hd.getAttribute('data-v949-eyes') : ''
+    };
+  };
+})();
+</script>
+<!-- V949E -->
 
 </body>
 </html>
