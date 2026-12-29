@@ -22,7 +22,7 @@ test('v9.49-0 삽입: V948 바로 뒤 · 원본과 같다 · 외부주소/저장
   const s = readFileSync('index.html', 'utf8');
   assert.match(s, /<!-- V948E -->\s*<!-- V949S -->/);
   assert.equal(s.split('<!-- V949S -->').length, 2);
-  assert.match(s, /<!-- V949E -->\s*<!-- V950S -->[\s\S]*<!-- V950E -->\s*(?:<!-- V951S -->[\s\S]*<!-- V951E -->\s*)?(?:<!-- V952S -->[\s\S]*<!-- V952E -->\s*)?(?:<!-- V953S -->[\s\S]*<!-- V953E -->\s*)?<\/body>/);
+  assert.match(s, /<!-- V949E -->\s*<!-- V950S -->[\s\S]*<!-- V950E -->\s*(?:<!-- V951S -->[\s\S]*<!-- V951E -->\s*)?(?:<!-- V952S -->[\s\S]*<!-- V952E -->\s*)?(?:<!-- V953S -->[\s\S]*<!-- V953E -->\s*)?(?:<!-- V954S -->[\s\S]*<!-- V954E -->\s*)?<\/body>/);
   const b = s.slice(s.indexOf('<!-- V949S -->'), s.indexOf('<!-- V949E -->'));
   assert.ok(b.includes(readFileSync('tools/v949.css', 'utf8')) && b.includes(readFileSync('tools/v949.js', 'utf8')), '임베드가 최신');
   assert.doesNotMatch(b, /https?:\/\/|localStorage|sessionStorage|fetch\(|<canvas/);

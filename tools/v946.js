@@ -192,6 +192,10 @@
     }
     /* v9.47a 번호 사다리 — v9.46b(v=1) 세이브만 옛 번호를 새 번호로 한 칸씩 옮긴다(멱등) */
     while (v.v < DVER) { remapStep(v, v.v); v.v++; }
+    /* v9.54 — 이미 조건을 채운 세이브(ch5 완료·27세 등)에도 칭호가 빠지지 않게 매번 확인(소급) */
+    for (var jj = 0; jj < CH.length; jj++) {
+      if (chDone(CH[jj].n, st) && v.titles.indexOf(CH[jj].title) < 0) { v.titles.push(CH[jj].title); if (st === W.S) saveNow(); }
+    }
     return v;
   }
   /* REMAP[from] 으로 clear · paid · pick · lost 를 통째로 옮긴다 — 옛 키는 지우고, 새 키에 그대로 복사(보상 재지급 0) */
@@ -259,17 +263,25 @@
     return 'open';
   }
   V.state = stageState;
+  /* v9.54 — 엔딩 카드(5-6)는 조건(5-5 세계 타이틀 클리어 또는 27세)이 차면 '열림'으로 보고,
+     카드를 눌러 보기 전에도 CH.5 완료(칭호 「링 위의 계절」 · 진행 44/44)로 인정한다.
+     엔딩 카드 자체는 지금처럼 '보기'로 남아 있어 언제든 다시 열어 볼 수 있다 */
+  function endReady(st) { return !!unlocked(stageById('5-6'), st); }
+  V.endReady = endReady;
+  function stageResolved(stg, st) {
+    var k = stageState(stg, st);
+    return k === 'done' || k === 'skip' || (stg && stg.kind === 'end' && endReady(st));
+  }
   function chDone(n, st) {
     for (var i = 0; i < ST.length; i++) {
       var s = ST[i]; if (s.ch !== n) continue;
-      var k = stageState(s, st);
-      if (k !== 'done' && k !== 'skip') return false;
+      if (!stageResolved(s, st)) return false;
     }
     return true;
   }
   function doneCount(st) {
     var n = 0;
-    for (var i = 0; i < ST.length; i++) { var k = stageState(ST[i], st); if (k === 'done' || k === 'skip') n++; }
+    for (var i = 0; i < ST.length; i++) { if (stageResolved(ST[i], st)) n++; }
     return n;
   }
   function availCount() {
@@ -329,6 +341,7 @@
   /* 기존 플래그로 이미 깨진 스테이지(자유 육성의 대회·랭킹전·라이벌전 등)는 씬을 열 때 한 번만 정산 */
   function sync(notify) {
     var st = sv(); if (!st) return [];
+    var pre = (st.v946 && Array.isArray(st.v946.titles)) ? st.v946.titles.slice() : [];
     var v = ensure(st); if (!v) return [];
     var got = [], i;
     for (i = 0; i < ST.length; i++) {
@@ -341,6 +354,8 @@
     for (i = 0; i < CH.length; i++) {
       if (chDone(CH[i].n, st) && v.titles.indexOf(CH[i].title) < 0) { v.titles.push(CH[i].title); if (notify) got.push('칭호 ' + CH[i].title); }
     }
+    /* v9.54 — ensure 가 소급으로 넣어 준 칭호도 알림 대상에 넣는다(스토리 화면을 열 때 토스트) */
+    if (notify) for (i = 0; i < v.titles.length; i++) if (pre.indexOf(v.titles[i]) < 0) got.push('칭호 ' + v.titles[i]);
     if (notify && got.length) saveNow();
     return got;
   }
@@ -671,7 +686,7 @@
     var sub = '';
     if (st === 'lock') sub = '<span class="v946-sub">' + esc(lockHint(stg)) + '</span>';
     else if (st === 'skip') sub = '<span class="v946-sub">이번 생은 허락을 받아 지나갔어요</span>';
-    else if (isEnd) sub = '<span class="v946-sub">' + esc(st === 'done' ? '칭호 「' + CH[4].title + '」' : '5-5를 깨면 열려요 · 칭호 「' + CH[4].title + '」') + '</span>';
+    else if (isEnd) sub = '<span class="v946-sub">' + esc(st === 'done' ? '칭호 「' + CH[4].title + '」' : (st === 'open' ? '칭호 「' + CH[4].title + '」 · 엔딩 카드를 열어 볼 수 있어요' : '5-5를 깨면 열려요 · 칭호 「' + CH[4].title + '」')) + '</span>';
     var rw = isEnd ? '' : '<div class="v946-rw">' + chipsHTML(r) + '</div>';
     return '<div class="v946-st ' + st + '" data-v946-st="' + stg.id + '" data-v946-kind="' + stg.kind + '">' + nodeHTML(st) + pfsHTML(stg) +
       '<div class="v946-tx"><div class="v946-meta"><span class="no">' + stg.id + '</span>' + badge + now + '</div>' +
@@ -749,8 +764,8 @@
     var chSt = [], chDoneN = 0;
     for (var i = 0; i < ST.length; i++) {
       if (ST[i].ch !== c.n) continue;
-      var k = stageState(ST[i]); chSt.push(ST[i]);
-      if (k === 'done' || k === 'skip') chDoneN++;
+      chSt.push(ST[i]);
+      if (stageResolved(ST[i])) chDoneN++;
     }
     var chPct = chSt.length ? Math.round(chDoneN / chSt.length * 100) : 0;
 
