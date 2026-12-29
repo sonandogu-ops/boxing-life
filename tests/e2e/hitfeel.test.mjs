@@ -14,14 +14,16 @@ async function game() {
 }
 test.after(async () => { if (G) await G.close(); });
 
-test('히트스톱 값: 잽 40ms · 강타 100ms · 가드 30ms · 카운터 120ms', async () => {
+/* v9.52 — 히트스톱을 등급표(V952.TIERS)로 다시 잡았다: 잽·가드 생략, 훅 34 · 어퍼 42 · 카운터 58 · 저스트가드 46 · KO 66ms
+   (v9.9 hitfx 의 V99FX.stopFor 도 v9.52 가 같은 표로 덮는다 — V99FX.lastStop 은 실제 적용값 그대로) */
+test('히트스톱 값: 잽 0(생략) · 훅 34ms · 어퍼 42ms · 가드 0 · 카운터 58ms (v9.52)', async () => {
   const { page: p } = await game();
   const v = await p.evaluate(() => ({
     jab: V99FX.stopFor('jab', 'hit'), hook: V99FX.stopFor('hook', 'hit'),
     upper: V99FX.stopFor('upper', 'hit'), guard: V99FX.stopFor('guard', 'hit'),
     counter: V99FX.stopFor('jab', 'perfect')
   }));
-  assert.deepEqual(v, { jab: 40, hook: 100, upper: 100, guard: 30, counter: 120 });
+  assert.deepEqual(v, { jab: 0, hook: 34, upper: 42, guard: 0, counter: 58 });
 });
 
 test('잽: 의성어·흰 번쩍임·스쿼시가 뜨고, 무대는 흔들리지 않는다 (흔들림은 강타·다운만)', async () => {
@@ -45,11 +47,11 @@ test('잽: 의성어·흰 번쩍임·스쿼시가 뜨고, 무대는 흔들리지
   assert.equal(r.squash, true, '스쿼시');
   assert.ok(r.kb && r.kb !== '0px', '뒤로 밀림 ' + r.kb);
   assert.equal(r.shake, false, '잽에는 화면 흔들림 없음');
-  assert.equal(r.stop, 40, '잽 히트스톱 40ms');
+  assert.equal(r.stop, 0, '잽 히트스톱 생략 (v9.52)');
   await p.waitForTimeout(500);
 });
 
-test('강타(훅): 히트스톱 100ms · 화면 흔들림 · 큰 피격 포즈', async () => {
+test('강타(훅): 히트스톱 34ms · 화면 흔들림 · 큰 피격 포즈', async () => {
   const { page: p } = await game();
   await p.evaluate(() => { const R = V96.R; if (R) { R.op.stunT = 0; R.op.cd = R.w + 1.2; } });
   const h0 = await p.evaluate(() => V99FX._debug().stats.hits);
@@ -60,7 +62,7 @@ test('강타(훅): 히트스톱 100ms · 화면 흔들림 · 큰 피격 포즈',
     return { stop: V99FX.lastStop, shake: st.classList.contains('shake'), hard: st.classList.contains('hard'),
       heavy: !!op && op.classList.contains('v99-heavy'), word: (document.querySelector('.v99-word') || {}).textContent || '' };
   });
-  assert.equal(r.stop, 100, '강타 히트스톱 100ms');
+  assert.equal(r.stop, 34, '훅 히트스톱 34ms (v9.52)');
   assert.equal(r.shake, true, '강타는 화면 흔들림');
   assert.equal(r.hard, true, '강타는 강하게');
   assert.equal(r.heavy, true, '큰 피격 포즈');
@@ -81,7 +83,7 @@ test('카운터: 슬로모션 + 줌인 + 집중선', async () => {
     lines: !!document.querySelector('.v99-lines'),
     word: (document.querySelector('.v99-word') || {}).textContent || ''
   }));
-  assert.equal(r.stop, 120, '카운터 히트스톱');
+  assert.equal(r.stop, 58, '카운터 히트스톱 58ms (v9.52)');
   assert.ok(r.slow > 0, '슬로모션 ' + r.slow);
   assert.equal(r.zoom, true, '줌인');
   assert.equal(r.lines, true, '집중선');

@@ -38,7 +38,7 @@ test('v9.50-0 삽입: V949 바로 뒤 · 도구 파일과 같다 · 외부주소
   const s = readFileSync('index.html', 'utf8');
   assert.match(s, /<!-- V949E -->\s*<!-- V950S -->/);
   assert.equal(s.split('<!-- V950S -->').length, 2);
-  assert.match(s, /<!-- V950E -->\s*(?:<!-- V951S -->[\s\S]*<!-- V951E -->\s*)?<\/body>/);
+  assert.match(s, /<!-- V950E -->\s*(?:<!-- V951S -->[\s\S]*<!-- V951E -->\s*)?(?:<!-- V952S -->[\s\S]*<!-- V952E -->\s*)?<\/body>/);
   const b = s.slice(s.indexOf('<!-- V950S -->'), s.indexOf('<!-- V950E -->'));
   assert.ok(b.includes(readFileSync('tools/v950.css', 'utf8')) && b.includes(readFileSync('tools/v950.js', 'utf8')), '임베드가 최신');
   assert.doesNotMatch(b, /https?:\/\/|localStorage|sessionStorage|fetch\(|<canvas/);
