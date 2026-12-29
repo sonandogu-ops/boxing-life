@@ -41,7 +41,7 @@ async function ring(p, auto = false) {
 const bell = p => p.evaluate(() => { V96.R.op.cd = V96.R.op.dangerAt = 1e9; V96.R.op.windup = null; V96.R.t = V96.R.dur; }).then(() => p.waitForFunction(() => M.betweenRounds));
 
 test('v9.43-1 블록: V942 바로 뒤 한 번 · embed 멱등 · 60KB 이하 · 외부 주소/캔버스/data URI/새 저장 키 없음', () => {
-  assert.match(HTML, /<!-- V942E -->\s*<!-- V943S -->/); assert.match(HTML, /<!-- V943E -->\s*(?:<!-- V944S -->[\s\S]*<!-- V944E -->\s*)?(?:<!-- V945S -->[\s\S]*<!-- V945E -->\s*)?(?:<!-- V947S -->[\s\S]*<!-- V947E -->\s*)?(?:<!-- V946S -->[\s\S]*<!-- V946E -->\s*)?(?:<!-- V948S -->[\s\S]*<!-- V948E -->\s*)?(?:<!-- V949S -->[\s\S]*<!-- V949E -->\s*)?(?:<!-- V950S -->[\s\S]*<!-- V950E -->\s*)?(?:<!-- V951S -->[\s\S]*<!-- V951E -->\s*)?(?:<!-- V952S -->[\s\S]*<!-- V952E -->\s*)?<\/body>/);
+  assert.match(HTML, /<!-- V942E -->\s*<!-- V943S -->/); assert.match(HTML, /<!-- V943E -->\s*(?:<!-- V944S -->[\s\S]*<!-- V944E -->\s*)?(?:<!-- V945S -->[\s\S]*<!-- V945E -->\s*)?(?:<!-- V947S -->[\s\S]*<!-- V947E -->\s*)?(?:<!-- V946S -->[\s\S]*<!-- V946E -->\s*)?(?:<!-- V948S -->[\s\S]*<!-- V948E -->\s*)?(?:<!-- V949S -->[\s\S]*<!-- V949E -->\s*)?(?:<!-- V950S -->[\s\S]*<!-- V950E -->\s*)?(?:<!-- V951S -->[\s\S]*<!-- V951E -->\s*)?(?:<!-- V952S -->[\s\S]*<!-- V952E -->\s*)?(?:<!-- V953S -->[\s\S]*<!-- V953E -->\s*)?<\/body>/);
   for (const m of ['V943S', 'V943E']) assert.equal(HTML.split(`<!-- ${m} -->`).length, 2, m);
   execFileSync('python3', ['tools/v943-embed.py', '--check']);
   const b = HTML.slice(HTML.indexOf('<!-- V943S -->'), HTML.indexOf('<!-- V943E -->') + 15), n = Buffer.byteLength(b);
@@ -85,7 +85,7 @@ test('v9.43-3 고용 · 승급 · 해고: 버튼으로 되고, 조건이 모자�
   await tap('[data-v943-promote=mitt]'); assert.equal(await p.evaluate(() => V943.lv('mitt')), 1, '한 번 더 묻는다');
   await tap('[data-v943-no]'); assert.equal(await p.evaluate(() => S.money), 100000);
   await tap('[data-v943-promote=mitt]'); await tap('[data-v943-ok]');
-  assert.deepEqual(await p.evaluate(() => [V943.lv('mitt'), S.money, V943.salary('mitt')]), [2, 70000, 26000]);
+  assert.deepEqual(await p.evaluate(() => [V943.lv('mitt'), S.money, V943.salary('mitt')]), [2, 70000, 39000]);
   assert.equal(await p.evaluate(() => { S.money = 1e6; return V943.promote('mitt'); }), false, 'Lv.3 은 3개월');
   assert.deepEqual(await p.evaluate(() => { S.v943.staff.mitt.months = 3; const ok = V943.promote('mitt'); return [ok, V943.lv('mitt'), S.money, V943.promote('mitt')]; }), [true, 3, 940000, false]);
   assert.ok(await p.evaluate(() => JSON.parse(localStorage.getItem('boxing-life.save.v1')).v943.staff.mitt.lv === 3), '저장된다');
@@ -96,7 +96,7 @@ test('v9.43-3 고용 · 승급 · 해고: 버튼으로 되고, 조건이 모자�
   assert.equal(await p.evaluate(() => { V943.hire('mitt'); return V943.lv('mitt'); }), 1, '다시 고용하면 Lv.1');
   /* 수치표 */
   const r = await p.evaluate(ids => { const o = {}; ids.forEach(id => { o[id] = [1, 2, 3].map(l => { back({ [id]: l }); const x = { pay: V943.salary(id) }; for (const k in V943.BAL[id].fx) x[k] = V943.bonus(id, k); V943.open(); x.t = document.querySelector(`[data-v943-card=${id}]`).innerText; return x; }); }); return { o, up: ids.map(i => V943.BAL[i].up), need: V943.BAL.need }; }, IDS);
-  const pay = { mitt: [12000, 26000, 48000], trainer: [14000, 30000, 55000], cutman: [16000, 34000, 62000], manager: [18000, 38000, 70000] };
+  const pay = { mitt: [12000, 39000, 72000], trainer: [14000, 45000, 82500], cutman: [16000, 51000, 93000], manager: [18000, 57000, 105000] };
   assert.deepEqual(r.up, [[30000, 60000], [34000, 68000], [38000, 76000], [42000, 86000]]); assert.deepEqual(r.need, [1, 3]);
   for (const id of IDS) for (let l = 0; l < 3; l++) { const x = r.o[id][l]; assert.equal(x.pay, pay[id][l]); assert.ok(x.t.includes('₩' + pay[id][l].toLocaleString('en-US'))); for (const k in FX[id]) { const v = FX[id][k][l]; assert.equal(x[k], v, id + k + l); assert.ok(x.t.includes((k === 'injury' ? '−' : '+') + (v < 1 ? Math.round(v * 100) + '%' : v)), `${id} Lv.${l + 1} ${k} 표기 ${x.t}`); } }
   clean(g);
@@ -113,9 +113,9 @@ test('v9.43-4 월 급여: 고용한 달은 무급 → 다음 달부터 차감 ·
   /* 승급한 달의 마감은 옛 급여, 그다음부터 새 급여 (시즌 달이라 보고서는 없다) */
   assert.ok(await p.evaluate(() => V943.promote('mitt'))); m = await month(); assert.deepEqual(m.last.paid.map(x => x.won), [12000, 18000]);
   assert.equal(m.d, m.net + m.goal, '원래 있던 시즌 목표 보상을 빼면 살림표와 같다');
-  await p.evaluate(() => { closeSheet(); G2.view = 'game'; renderHome(); }); m = await month(); assert.equal(m.last.paid[0].won, 26000); assert.equal(m.last.paid[0].lv, 2); assert.equal(m.d, m.net + m.goal); assert.equal('upAt' in m.st.mitt, false);
+  await p.evaluate(() => { closeSheet(); G2.view = 'game'; renderHome(); }); m = await month(); assert.equal(m.last.paid[0].won, 39000); assert.equal(m.last.paid[0].lv, 2); assert.equal(m.d, m.net + m.goal); assert.equal('upAt' in m.st.mitt, false);
   /* 살림 상세에도 한 줄 */
-  await p.evaluate(() => UI.v93Money()); assert.match(await p.innerText('[data-v943-pay=sum]'), /44,000/); await p.evaluate(() => closeSheet());
+  await p.evaluate(() => UI.v93Money()); assert.match(await p.innerText('[data-v943-pay=sum]'), /57,000/); await p.evaluate(() => closeSheet());
   /* 낼 수 있는 사람만 낸다 */
   const u = await p.evaluate(() => { back({ mitt: 1, trainer: 1, cutman: 1 }, { money: 0, fatigue: 50, months: 5 }); S.money = 29000 - V937.extraIncome().sum; V937.month(); const o = { money: S.money, last: S.v943.lastMonth, left: V943.team(), log: S.log.slice(-1)[0].text }; showMonthReport(); o.row = document.querySelector('[data-v943-pay=cutman]').innerText; closeSheet();
     back({ mitt: 1 }, { money: -5000, months: 5 }); const b = S.money + V937.extraIncome().sum; V937.month(); o.neg = [S.money === b, V943.team().length]; return o; });

@@ -38,7 +38,7 @@ test('v9.50-0 삽입: V949 바로 뒤 · 도구 파일과 같다 · 외부주소
   const s = readFileSync('index.html', 'utf8');
   assert.match(s, /<!-- V949E -->\s*<!-- V950S -->/);
   assert.equal(s.split('<!-- V950S -->').length, 2);
-  assert.match(s, /<!-- V950E -->\s*(?:<!-- V951S -->[\s\S]*<!-- V951E -->\s*)?(?:<!-- V952S -->[\s\S]*<!-- V952E -->\s*)?<\/body>/);
+  assert.match(s, /<!-- V950E -->\s*(?:<!-- V951S -->[\s\S]*<!-- V951E -->\s*)?(?:<!-- V952S -->[\s\S]*<!-- V952E -->\s*)?(?:<!-- V953S -->[\s\S]*<!-- V953E -->\s*)?<\/body>/);
   const b = s.slice(s.indexOf('<!-- V950S -->'), s.indexOf('<!-- V950E -->'));
   assert.ok(b.includes(readFileSync('tools/v950.css', 'utf8')) && b.includes(readFileSync('tools/v950.js', 'utf8')), '임베드가 최신');
   assert.doesNotMatch(b, /https?:\/\/|localStorage|sessionStorage|fetch\(|<canvas/);
@@ -154,7 +154,7 @@ test('v9.50-2 알바 목록: 권역 배경·분류 배지·숙련도 스트립�
 });
 
 /* ------------------------------------------------------------------ 3. ① 주문·서빙 */
-test('v9.50-3 주문·서빙: 첫 안내 1회 → 6개 맞히면 팁 45% · 기본 일당+팁 정확 · 영수증·XP 바', async () => {
+test('v9.50-3 주문·서빙: 첫 안내 1회 → 6개 맞히면 팁 30% · 기본 일당+팁 정확 · 영수증·XP 바', async () => {
   await withGame(async (p) => {
     await boot(p);
     await p.evaluate(() => { S.age = 16; S.ap = 5; S.money = 50000; S.fatigue = 0; S.v910.jobs = 0; save(); });
@@ -171,7 +171,7 @@ test('v9.50-3 주문·서빙: 첫 안내 1회 → 6개 맞히면 팁 45% · 기�
     assert.equal(hint.hint, true);
     assert.equal(hint.li, 3, '안내 3줄');
     assert.deepEqual(hint.btns, ['건너뛰기', '시작']);
-    /* 시작 → 6개 즉시 정답 (속도 만점 → 팁 45%) */
+    /* 시작 → 6개 즉시 정답 (속도 만점 → 팁 30% · v9.53) */
     const play = await p.evaluate(() => {
       V950.hintDone();
       const st = V950.job;
@@ -199,10 +199,10 @@ test('v9.50-3 주문·서빙: 첫 안내 1회 → 6개 맞히면 팁 45% · 기�
     assert.equal(out.last.n, 6);
     assert.equal(out.last.grade, 'perfect');
     assert.equal(out.last.base, job.pay);
-    assert.equal(out.last.bonusPct, 45, '즉시 6/6 → 팁 45%');
-    assert.equal(out.last.bonus, Math.round(job.pay * 45 / 100));
+    assert.equal(out.last.bonusPct, 30, '즉시 6/6 → 팁 30% (v9.53)');
+    assert.equal(out.last.bonus, Math.round(job.pay * 30 / 100));
     assert.equal(out.last.masteryPct, 0, '첫 알바는 숙련 Lv.1 (+0%)');
-    assert.equal(out.last.pay, job.pay + Math.round(job.pay * 45 / 100));
+    assert.equal(out.last.pay, job.pay + Math.round(job.pay * 30 / 100));
     assert.equal(out.last.fat, job.fat);
     assert.equal(out.last.extra, 0, '알바 레벨 보너스 없음 (Lv.1)');
     assert.equal(out.money, 50000 + out.last.pay, '기본 일당 + 팁 정확');
@@ -213,7 +213,7 @@ test('v9.50-3 주문·서빙: 첫 안내 1회 → 6개 맞히면 팁 45% · 기�
     assert.equal(out.payTxt, '+' + out.last.pay.toLocaleString('en-US') + '원');
     assert.equal(out.bonusTxt, '+' + out.last.bonus.toLocaleString('en-US') + '원');
     assert.match(out.text, /기본 일당/);
-    assert.match(out.text, /팁 45%/);
+    assert.match(out.text, /팁 30%/);
     assert.match(out.text, /숙련도 보너스/);
     assert.equal(out.xpBar, true, '영수증 숙련도 XP 바');
     assert.deepEqual(out.xp, { xp: 24, runs: 1 }, '완벽 6/6 → XP 24');
@@ -239,7 +239,7 @@ test('v9.50-3 주문·서빙: 첫 안내 1회 → 6개 맞히면 팁 45% · 기�
 });
 
 /* ------------------------------------------------------------------ 4. ② 타이밍 작업 */
-test('v9.50-4 타이밍 작업: 3번 GREAT → 수당 18% · 피로 3 감소 · 영수증에 정확히 반영', async () => {
+test('v9.50-4 타이밍 작업: 3번 GREAT → 수당 26% · 피로 3 감소 · 영수증에 정확히 반영', async () => {
   await withGame(async (p) => {
     await boot(p);
     await p.evaluate(() => { S.age = 16; S.ap = 5; S.money = 40000; S.fatigue = 10; S.v910.jobs = 0; S.v950.hint.timing = 1; save(); });
@@ -275,9 +275,9 @@ test('v9.50-4 타이밍 작업: 3번 GREAT → 수당 18% · 피로 3 감소 · 
     assert.equal(out.last.maxStreak, 3);
     assert.equal(out.last.grade, 'perfect');
     assert.equal(out.last.base, job.pay);
-    assert.equal(out.last.bonusPct, 18, 'GREAT 3번 → 수당 18%');
-    assert.equal(out.last.bonus, Math.round(job.pay * 18 / 100));
-    assert.equal(out.last.pay, job.pay + Math.round(job.pay * 18 / 100));
+    assert.equal(out.last.bonusPct, 26, 'GREAT 3번 → 수당 26% (v9.53)');
+    assert.equal(out.last.bonus, Math.round(job.pay * 26 / 100));
+    assert.equal(out.last.pay, job.pay + Math.round(job.pay * 26 / 100));
     assert.equal(out.last.fatDelta, -3);
     assert.equal(out.last.fat, job.fat - 3, '피로 3 감소');
     assert.equal(out.money, 40000 + out.last.pay);
@@ -287,19 +287,19 @@ test('v9.50-4 타이밍 작업: 3번 GREAT → 수당 18% · 피로 3 감소 · 
     assert.equal(out.fatAttr, String(job.fat - 3));
     assert.match(out.badge, /PERFECT · GREAT 3\/3/);
     assert.match(out.text, /타이밍 수당/);
-    assert.match(out.text, /18%/);
-    /* 순수 계산: 1 GREAT + 1 GOOD → 수당 (6+2)=8%, 피로 감소 0 */
+    assert.match(out.text, /26%/);
+    /* 순수 계산: 1 GREAT + 1 GOOD → 수당 (9+3)=12%, 피로 감소 0 (v9.53 상한 26% 기준) */
     const pure = await p.evaluate(() => {
       const r = V950.computeResult(V910.job('kr_flyer'), { greats: 1, goods: 1, maxStreak: 1 });
       return { pct: r.bonusPct, fat: r.fat, fatDelta: r.fatDelta, grade: r.grade };
     });
-    assert.deepEqual(pure, { pct: 8, fat: job.fat, fatDelta: 0, grade: 'good' });
+    assert.deepEqual(pure, { pct: 12, fat: job.fat, fatDelta: 0, grade: 'good' });
     await p.evaluate(() => closeSheet());
   });
 });
 
 /* ------------------------------------------------------------------ 5. ③ 분류·스피드 */
-test('v9.50-5 분류·스피드: 8개 전부 맞히면 수당 20% + 기술 +0.2·동기 +2 · 영수증에 정확히 반영', async () => {
+test('v9.50-5 분류·스피드: 8개 전부 맞히면 수당 26% + 기술 +0.2·동기 +2 · 영수증에 정확히 반영', async () => {
   await withGame(async (p) => {
     await boot(p);
     await p.evaluate(() => { S.age = 18; S.ap = 5; S.money = 30000; S.fatigue = 0; S.stats.tec = 12; S.motiv = 65; S.v910.jobs = 0; S.v950.hint.sort = 1; save(); });
@@ -332,9 +332,9 @@ test('v9.50-5 분류·스피드: 8개 전부 맞히면 수당 20% + 기술 +0.2�
     assert.equal(out.last.comboMax, 8);
     assert.equal(out.last.grade, 'perfect');
     assert.equal(out.last.base, job.pay);
-    assert.equal(out.last.bonusPct, 20, '전부 정답 + 만콤보 → 수당 20%');
-    assert.equal(out.last.bonus, Math.round(job.pay * 20 / 100));
-    assert.equal(out.last.pay, job.pay + Math.round(job.pay * 20 / 100));
+    assert.equal(out.last.bonusPct, 26, '전부 정답 + 만콤보 → 수당 26% (v9.53)');
+    assert.equal(out.last.bonus, Math.round(job.pay * 26 / 100));
+    assert.equal(out.last.pay, job.pay + Math.round(job.pay * 26 / 100));
     assert.equal(out.money, 30000 + out.last.pay);
     assert.equal(out.fat, job.fat);
     assert.equal(out.ap, 3);
@@ -343,7 +343,7 @@ test('v9.50-5 분류·스피드: 8개 전부 맞히면 수당 20% + 기술 +0.2�
     assert.equal(out.motiv, Math.max(0, Math.min(100, 65 + job.mot + 2)), '동기 +2');
     assert.equal(out.tecAttr, '0.2');
     assert.match(out.text, /분류 수당/);
-    assert.match(out.text, /20%/);
+    assert.match(out.text, /26%/);
     assert.match(out.text, /기술 \+0\.2/);
     assert.equal(out.receipt, true);
     /* 과외 알바는 맞음/틀림 분류 테마 */
@@ -366,7 +366,7 @@ test('v9.50-6 숙련도: 오르고 새로고침 뒤에도 남는다 · Lv.2 +3% 
     assert.equal(st.lv.lv, 1);
     assert.equal(st.lv.cur, 24);
     assert.equal(st.lv.need, 30);
-    assert.equal(st.money, 100000 + base + Math.round(base * 45 / 100));
+    assert.equal(st.money, 100000 + base + Math.round(base * 30 / 100));
     /* 새로고침 → 이어하기: 숙련도·기록 유지 */
     await p.reload({ waitUntil: 'networkidle' });
     assert.equal(await press(p, 'UI.continueGame()'), true);

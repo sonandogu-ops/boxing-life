@@ -1,6 +1,6 @@
 /* v9.50 — 알바(Part-Time Job) 오버홀
    · 알바 미니게임 3종 (모든 권역 · 90개 알바 전부 매핑)
-       ① 주문·서빙  — 주문표에 맞는 메뉴를 빠르게 톡톡 · 6개 / 7초 · 정확도+속도 → 팁 0~45%
+       ① 주문·서빙  — 주문표에 맞는 메뉴를 빠르게 톡톡 · 6개 / 7초 · 정확도+속도 → 팁 0~30%
        ② 타이밍 작업 — 좌우로 움직이는 막대가 금색 칸을 지날 때 탭 · 3번 / 약 6초 · 연속 GREAT → 수당 + 피로 감소
        ③ 분류·스피드 — 물건을 보고 왼쪽·오른쪽으로 분류 · 8개 / 7초 · 콤보 → 수당 + 기술(+0.1~0.2)·동기
    · 숙련도(카테고리별 Lv.1~5 · XP 바) · Lv.1→5 완만한 시급 보너스 0→12%
@@ -85,7 +85,7 @@
   /* ------------------------------------------------------------------ 1. 3종 미니게임 · 90개 알바 매핑 */
   var KIND = {
     serve: { key: 'serve', nm: '주문·서빙', short: '서빙', em: '🍽', tag: 'SERVE',
-      desc: '주문표에 맞는 메뉴를 빠르게 톡톡 · 정확할수록 팁이 붙어요 (최대 +45%)' },
+      desc: '주문표에 맞는 메뉴를 빠르게 톡톡 · 정확할수록 팁이 붙어요 (최대 +30%)' },
     timing: { key: 'timing', nm: '타이밍 작업', short: '타이밍', em: '🔨', tag: 'TIMING',
       desc: '막대가 금색 칸을 지날 때 탭! 3번 중 연속 GREAT면 수당·피로 보너스' },
     sort: { key: 'sort', nm: '분류·스피드', short: '분류', em: '📦', tag: 'SORT',
@@ -220,13 +220,13 @@
       var acc = raw.n ? num(raw.hits) / num(raw.n) : 0;
       /* 빨리 끝낼수록(제한 시간의 45% 안에 끝내면 만점) 속도 가산 */
       var speed = cl(1 - num(raw.usedMs) / (num(raw.limitMs) * 0.55), 0, 1);
-      return cl(Math.round(45 * acc * (0.55 + 0.45 * speed)), 0, 45);
+      return cl(Math.round(30 * acc * (0.55 + 0.45 * speed)), 0, 30);
     }
-    if (kind === 'timing') return cl(num(raw.greats) * 6 + num(raw.goods) * 2, 0, 18);
+    if (kind === 'timing') return cl(num(raw.greats) * 9 + num(raw.goods) * 3, 0, 26);
     /* sort — 정확도 × 콤보 */
     var a = raw.n ? num(raw.hits) / num(raw.n) : 0;
     var cm = raw.n ? num(raw.comboMax) / num(raw.n) : 0;
-    return cl(Math.round(20 * a * cm), 0, 20);
+    return cl(Math.round(26 * a * cm), 0, 26);
   }
   function fatCutOf(kind, raw) {
     if (!raw || raw.skip || kind !== 'timing') return 0;
@@ -396,17 +396,17 @@
       '주문표에 뜬 메뉴를 아래 버튼에서 찾아 누른다',
       '6개를 7초 안에 — 빠르고 정확할수록 팁이 커진다',
       '틀려도 다음 주문은 바로 나온다'
-    ], tip: '팁 최대 +45% · 남은 시간이 넉넉하면 팁이 더 붙어요' },
+    ], tip: '팁 최대 +30% · 남은 시간이 넉넉하면 팁이 더 붙어요' },
     timing: { title: '금색 칸을 지나는 순간, 톡!', li: [
       '막대가 좌우로 움직인다. 가운데 금색 칸을 노린다',
       '세 번 중 연속 GREAT면 피로가 줄고 수당이 붙는다',
       '2.2초 안에 안 누르면 MISS — 큰 버튼이나 SPACE'
-    ], tip: 'GREAT 3번이면 +18% · 피로 −3 · 숙련 Lv.2부터 빠른 마무리' },
+    ], tip: 'GREAT 3번이면 +26% · 피로 −3 · 숙련 Lv.2부터 빠른 마무리' },
     sort: { title: '빠르게 나눠서 콤보를 쌓아!', li: [
       '가운데 물건을 보고 왼쪽·오른쪽 버튼으로 나눈다',
       '8개를 7초 안에 — 콤보가 길수록 수당이 붙는다',
       '잘하면 기술 +0.1~0.2 · 동기도 조금 오른다'
-    ], tip: '전부 맞히면 수당 +20% · 숙련 Lv.2부터 빠른 마무리' }
+    ], tip: '전부 맞히면 수당 +26% · 숙련 Lv.2부터 빠른 마무리' }
   };
 
   function pipsHTML(st) {
@@ -445,7 +445,7 @@
   }
   function sumHTML(st) {
     var K = st.K;
-    var tail = st.kind === 'serve' ? '최대 팁 +45%' : (st.kind === 'timing' ? '최대 수당 +18% · 피로 −3' : '최대 수당 +20% · 기술 +0.2');
+    var tail = st.kind === 'serve' ? '최대 팁 +30%' : (st.kind === 'timing' ? '최대 수당 +26% · 피로 −3' : '최대 수당 +26% · 기술 +0.2');
     return '<div class="v950-sum" id="v950sum">기본 일당 ' + won(st.job.pay || 0) + ' · ' + tail + '</div>';
   }
   function gameInnerHTML(st) {
