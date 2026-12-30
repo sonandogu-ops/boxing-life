@@ -1,0 +1,52 @@
+/* ============================================================================
+   v9.56 — 대화창 「나」 흉상 = v9.33 프로필 아바타 크롭 · 시합 4포즈 머리 = v9.32 헤드 파츠 통일
+   ① 시합(v940) 4포즈: 포즈 스프라이트(415×600)의 옛 머리를 v9.56 마스크(assets/v956/mask-{pose}-{base}.webp)로
+      가리고, 그 바로 아래층에 assets/v932-parts/head-{tone}-h{h}-e{e}.webp(241×224)를 포즈·의상별
+      translate·rotate·scale 로 겹친다. 레이어 순서가 "헤드(아래) → 스프라이트(위)"라서 앞에 있는
+      글러브·맨손은 새 머리 위에 그대로 남는다.
+   ② 대화창 「나」 흉상(.p2-bust · .v917-pf-me · .v916-busts): 옛 v925 고정틀 머리 대신 현재 착용 중인
+      v9.33 프로필 아바타 이미지를 원형·둥근 사각 프레임에 크롭해 보여 준다. 표정 라벨·기호는 그대로.
+   원칙: 새 저장 키 0 · 외부 주소 0 · 로비 좌상단 아바타/프로필 탭(v9.33) 변경 0.
+   ========================================================================== */
+
+/* ---------- ① 시합 4포즈 헤드 오버레이 ----------
+   .lay 안에서 img.bs(포즈 스프라이트) 바로 앞(아래층)에 놓인다. 상자 = 스프라이트와 같은 비율 좌표
+   (241/415 × 224/600) — 회전·확대 중심은 헤드 파츠의 (120.5, 110) → 50% 49.107%. */
+.v940-rig .lay img.v956-head{position:absolute; inset:auto; left:0; top:0; width:58.0723%; height:37.3333%;
+  max-width:none; margin:0; padding:0; border:0; display:block;
+  transform-origin:50% 49.107%; pointer-events:none; user-select:none; -webkit-user-select:none; -webkit-user-drag:none;
+  filter:none; animation:none}
+/* 포즈·의상별 배치 — tools/v956-art.py FIT 표와 같은 값 (스프라이트 415×600 좌표 실측) */
+.v940-rig[data-v956-base="base"] .lay[data-p="guard"] img.v956-head{transform:translate(39.0041%,0.4464%) rotate(0deg) scale(1)}
+.v940-rig[data-v956-base="t1"] .lay[data-p="guard"] img.v956-head{transform:translate(39.0041%,0%) rotate(0deg) scale(1)}
+.v940-rig[data-v956-base="t2"] .lay[data-p="guard"] img.v956-head{transform:translate(39.0041%,0.4464%) rotate(-0.4deg) scale(1)}
+.v940-rig[data-v956-base="base"] .lay[data-p="jab"] img.v956-head{transform:translate(39.0041%,0.4464%) rotate(-0.6deg) scale(1)}
+.v940-rig[data-v956-base="t1"] .lay[data-p="jab"] img.v956-head{transform:translate(45.6432%,1.3393%) rotate(-5.4deg) scale(0.997)}
+.v940-rig[data-v956-base="t2"] .lay[data-p="jab"] img.v956-head{transform:translate(46.8880%,0.8929%) rotate(-4.2deg) scale(0.986)}
+.v940-rig[data-v956-base="base"] .lay[data-p="cross"] img.v956-head{transform:translate(39.8340%,0.4464%) rotate(-6.6deg) scale(0.986)}
+.v940-rig[data-v956-base="t1"] .lay[data-p="cross"] img.v956-head{transform:translate(43.5685%,0.8929%) rotate(-5.0deg) scale(1.006)}
+.v940-rig[data-v956-base="t2"] .lay[data-p="cross"] img.v956-head{transform:translate(53.9419%,0.8929%) rotate(-6.0deg) scale(0.97)}
+.v940-rig[data-v956-base="base"] .lay[data-p="weave"] img.v956-head{transform:translate(15.3527%,36.1607%) rotate(8.2deg) scale(1.004)}
+.v940-rig[data-v956-base="t1"] .lay[data-p="weave"] img.v956-head{transform:translate(16.5975%,19.6429%) rotate(9.8deg) scale(1.006)}
+.v940-rig[data-v956-base="t2"] .lay[data-p="weave"] img.v956-head{transform:translate(68.8797%,27.2321%) rotate(-19.2deg) scale(0.974)}
+
+/* ---------- ② 대화창 「나」 흉상 = v9.33 프로필 아바타 크롭 ---------- */
+.p2-bust.v956-bust{background:radial-gradient(62% 62% at 50% 30%, #8a6e4e, #3a2b1d 88%)}
+.p2-bust.v956-bust .v956-bust-in{position:absolute; left:0; top:0; width:100%; height:100%; display:block}
+.p2-bust.v956-bust .v956-av{position:absolute; inset:0; display:block; width:100%; height:100%; max-width:none;
+  object-fit:cover; object-position:50% 26%; pointer-events:none; user-select:none; -webkit-user-select:none; -webkit-user-drag:none}
+.p2-bust.v956-bust .v956-ex{position:absolute; right:2px; bottom:2px; font-style:normal; font-size:12px; line-height:1;
+  pointer-events:none; filter:drop-shadow(0 1px 2px rgba(0,0,0,.85))}
+/* v917 비주얼노벨 대화창(96×96 둥근 사각) — 아래 페이드 마스크는 옛 SD 흉상용이라 아바타에는 끈다 */
+.v917-pf .p2-bust.v956-bust{width:100%; height:100%; border-radius:0; -webkit-mask-image:none; mask-image:none;
+  background:none; box-shadow:none; border:0}
+.v917-pf .p2-bust.v956-bust .v956-bust-in{left:0; top:0; width:100%; height:100%}
+.v917-pf .p2-bust.v956-bust .v956-ex{font-size:19px; right:3px; bottom:3px}
+/* 스토리 카드 대화 흉상 줄(44×44 원형) */
+.v916-busts .p2-bust.v956-bust .v956-bust-in{left:0; top:0; width:100%; height:100%}
+.v916-busts .p2-bust.v956-bust .v956-ex{font-size:11px; right:1px; bottom:1px}
+/* v916 캡션 흉상(52×52 원형) */
+.v916-cap .p2-bust.v956-bust .v956-ex{font-size:13px}
+@media (max-height:700px){
+  .v917-pf .p2-bust.v956-bust .v956-ex{font-size:16px}
+}
