@@ -435,3 +435,30 @@ test('v9.56-7 의상 3종: base→base 마스크·변환 / robe1(t2)→t2 마스
     assert.deepEqual(r.baseOf, { t1: 't1', base: 'base', t2: 't2', t3: 't2', s4: 't2' }, '포즈 원화 없는 의상은 t2 좌표');
   });
 });
+
+/* ------------------------------------------------------------------ 8. 잽 vs 크로스 연출 구분 (원화가 거의 같은 t1·t2 대응) */
+test('v9.56-8 잽·크로스 구분: 잽 = 가벼운 스냅(v956jab · 제자리) / 크로스 = 몸통 기울임·런지(v956cross · 더 앞·더 기움)', async () => {
+  await withGame(async (p) => {
+    await createCharacter(p, { birth: { dec: 6 } });
+    await startFight(p, { skin: 1, hair: 4, eyes: 0 }, 'robe0');
+    const snap = async (pose) => {
+      await setPose(p, pose);
+      await p.waitForTimeout(320);                       /* 애니메이션 끝(잽 .24s · 크로스 .42s) 뒤 */
+      return p.evaluate(() => {
+        const rig = document.querySelector('#fme .v940-rig'), bd = rig.querySelector('.bd'), cs = getComputedStyle(bd);
+        const m = cs.transform.match(/matrix\(([^)]+)\)/);
+        const v = m ? m[1].split(',').map(Number) : [1, 0, 0, 1, 0, 0];
+        return { pose: rig.getAttribute('data-pose'), act: rig.getAttribute('data-act'), anim: cs.animationName, a: v[0], b: v[1], tx: v[4] };
+      });
+    };
+    const jab = await snap('jab'), cross = await snap('cross');
+    assert.equal(jab.anim, 'v956jab', '잽 = v956jab 스냅');
+    assert.equal(cross.anim, 'v956cross', '크로스 = v956cross 런지');
+    assert.equal(jab.pose, 'jab'); assert.equal(cross.pose, 'cross');
+    assert.ok(Math.abs(jab.b) < 0.06, '잽은 거의 안 기운다: ' + jab.b);
+    assert.ok(cross.b < -0.08, '크로스는 몸통을 기울인다: ' + cross.b);
+    assert.ok(cross.tx >= jab.tx + 8, '크로스가 더 앞으로 나간다: ' + jab.tx + ' → ' + cross.tx);
+    assert.ok(cross.a >= 1.015, '크로스는 체중 실려 커진다: ' + cross.a);
+    await p.evaluate(() => { V96.duckOn = false; });
+  });
+});

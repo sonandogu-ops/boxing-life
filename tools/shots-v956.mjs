@@ -98,6 +98,36 @@ for (const [skin, tone] of [[0, 'lt'], [2, 'dk']]) {
   } finally { await g.close(); }
 }
 
+/* ====================================================================== ⑤ 턱선 교차 검증 — 4포즈 × (md h4e0 · lt h4e0 · dk h4e0 · md h0e1) @3x
+   결과: raw/chin-{md|lt|dk}-h{4|0}e{0|1}-{pose}.png · v956-sheet.py 가 06 시트로 합친다 */
+{
+  const g = await openGame({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
+  const p = g.page;
+  try {
+    await createCharacter(p, { birth: { dec: 6 } });
+    await startFight(p, { skin: 1, hair: 4, eyes: 0 }, 'robe0');
+    const combos = [['md', 1, 4, 0], ['lt', 0, 4, 0], ['dk', 2, 4, 0], ['md', 1, 0, 1]];
+    for (const [tone, skin, hair, eyes] of combos) {
+      const tag = tone + '-h' + hair + 'e' + eyes;
+      await p.evaluate(({ skin, hair, eyes }) => {
+        S.look = Object.assign({}, S.look, { skin, hair, eyes });
+        document.querySelectorAll('#fme .v940-rig').forEach(r => r.setAttribute('data-v956-key', ''));
+        V956.decorateFight();
+      }, { skin, hair, eyes });
+      await p.waitForTimeout(260);
+      for (const pose of ['guard', 'jab', 'cross', 'weave']) {
+        await setPose(p, pose);
+        await p.waitForTimeout(120);                       /* 스윙 애니메이션 끝까지 */
+        await decodeAll(p); await p.waitForTimeout(140);
+        await p.screenshot({ path: join(RAW, 'chin-' + tag + '-' + pose + '.png') });
+        meta['chin|' + tag + '|' + pose] = await rects(p, pose);
+      }
+      console.log('chin', tag, 'ok');
+    }
+    console.log('errors', g.errors, g.bad);
+  } finally { await g.close(); }
+}
+
 /* ====================================================================== ① 대화창 · ④ 로비/프로필 @2x */
 {
   const g = await openGame({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });

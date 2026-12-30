@@ -18,12 +18,12 @@
   var POSES = ['guard', 'jab', 'cross', 'weave'];
   var BASES = ['base', 't1', 't2'];
   var MASK_DIR = 'assets/v956/';
-  /* 시합 포즈 헤드 파츠(241×224) 배치 — tools/v956-art.py FIT 표 · tools/v956.css 와 같은 값 (스프라이트 415×600 좌표) */
+  /* 시합 포즈 헤드 파츠(241×224) 배치 — tools/v956-art.py FIT 표(ECC 재정합, cv2 각도 규약) · tools/v956.css 는 rotate(−angle) (스프라이트 415×600 좌표) */
   V.FIT = {
-    'guard|base': [1.000, 0.0, 94, 1], 'guard|t1': [1.000, 0.0, 94, 0], 'guard|t2': [1.000, -0.4, 94, 1],
-    'jab|base': [1.000, -0.6, 94, 1], 'jab|t1': [0.997, -5.4, 110, 3], 'jab|t2': [0.986, -4.2, 113, 2],
-    'cross|base': [0.986, -6.6, 96, 1], 'cross|t1': [1.006, -5.0, 105, 2], 'cross|t2': [0.970, -6.0, 130, 2],
-    'weave|base': [1.004, 8.2, 37, 81], 'weave|t1': [1.006, 9.8, 40, 44], 'weave|t2': [0.974, -19.2, 166, 61]
+'guard|base': [1, 0, 93.7, 1], 'guard|t1': [1, 0, 93.7, 0.1], 'guard|t2': [1, 0, 93.8, 0.9],
+'jab|base': [1, -0.2, 94.4, 0.3], 'jab|t1': [0.997, -8.28, 129.3, -10.2], 'jab|t2': [0.986, -7.8, 134.3, -9.6],
+'cross|base': [0.986, -10.6, 122.7, -15.3], 'cross|t1': [1.006, -5.96, 117.6, -7.5], 'cross|t2': [0.97, -9.59, 155.9, -8.7],
+'weave|base': [1.004, 7.55, 28.2, 99.3], 'weave|t1': [1.006, 4.71, 41.8, 60.2], 'weave|t2': [0.974, -17.04, 207.1, 39.9]
   };
   function warn(tag, e) { if (window.console) console.warn('[v956 ' + tag + ']', e); }
   function mb(p) { try { if (typeof W.mbImg === 'function') return W.mbImg(p); } catch (e) { } return p; }

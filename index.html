@@ -49425,24 +49425,25 @@ body.hub .v948-prog i.on{background:linear-gradient(90deg,#c9f24d,#9ed61f)}
 
 /* ---------- ① 시합 4포즈 헤드 오버레이 ----------
    .lay 안에서 img.bs(포즈 스프라이트) 바로 앞(아래층)에 놓인다. 상자 = 스프라이트와 같은 비율 좌표
-   (241/415 × 224/600) — 회전·확대 중심은 헤드 파츠의 (120.5, 110) → 50% 49.107%. */
+   (241/415 × 224/600) — 회전·확대 중심은 헤드 파츠의 (120.5, 110) → 50% 49.107%.
+   좌표는 ECC 재정합(2026-12-31 PR #53 보정): 머리가 후드 목깃 위에 정확히 앉는다. */
 .v940-rig .lay img.v956-head{position:absolute; inset:auto; left:0; top:0; width:58.0723%; height:37.3333%;
   max-width:none; margin:0; padding:0; border:0; display:block;
   transform-origin:50% 49.107%; pointer-events:none; user-select:none; -webkit-user-select:none; -webkit-user-drag:none;
   filter:none; animation:none}
-/* 포즈·의상별 배치 — tools/v956-art.py FIT 표와 같은 값 (스프라이트 415×600 좌표 실측) */
-.v940-rig[data-v956-base="base"] .lay[data-p="guard"] img.v956-head{transform:translate(39.0041%,0.4464%) rotate(0deg) scale(1)}
-.v940-rig[data-v956-base="t1"] .lay[data-p="guard"] img.v956-head{transform:translate(39.0041%,0%) rotate(0deg) scale(1)}
-.v940-rig[data-v956-base="t2"] .lay[data-p="guard"] img.v956-head{transform:translate(39.0041%,0.4464%) rotate(-0.4deg) scale(1)}
-.v940-rig[data-v956-base="base"] .lay[data-p="jab"] img.v956-head{transform:translate(39.0041%,0.4464%) rotate(-0.6deg) scale(1)}
-.v940-rig[data-v956-base="t1"] .lay[data-p="jab"] img.v956-head{transform:translate(45.6432%,1.3393%) rotate(-5.4deg) scale(0.997)}
-.v940-rig[data-v956-base="t2"] .lay[data-p="jab"] img.v956-head{transform:translate(46.8880%,0.8929%) rotate(-4.2deg) scale(0.986)}
-.v940-rig[data-v956-base="base"] .lay[data-p="cross"] img.v956-head{transform:translate(39.8340%,0.4464%) rotate(-6.6deg) scale(0.986)}
-.v940-rig[data-v956-base="t1"] .lay[data-p="cross"] img.v956-head{transform:translate(43.5685%,0.8929%) rotate(-5.0deg) scale(1.006)}
-.v940-rig[data-v956-base="t2"] .lay[data-p="cross"] img.v956-head{transform:translate(53.9419%,0.8929%) rotate(-6.0deg) scale(0.97)}
-.v940-rig[data-v956-base="base"] .lay[data-p="weave"] img.v956-head{transform:translate(15.3527%,36.1607%) rotate(8.2deg) scale(1.004)}
-.v940-rig[data-v956-base="t1"] .lay[data-p="weave"] img.v956-head{transform:translate(16.5975%,19.6429%) rotate(9.8deg) scale(1.006)}
-.v940-rig[data-v956-base="t2"] .lay[data-p="weave"] img.v956-head{transform:translate(68.8797%,27.2321%) rotate(-19.2deg) scale(0.974)}
+/* 포즈·의상별 배치 — tools/v956-art.py FIT 표(ECC 재정합)와 같은 값. CSS rotate 는 cv2 각도의 반대 부호(−angle). */
+.v940-rig[data-v956-base="base"] .lay[data-p="guard"] img.v956-head{transform:translate(38.8797%,0.4464%) rotate(0deg) scale(1)}
+.v940-rig[data-v956-base="t1"] .lay[data-p="guard"] img.v956-head{transform:translate(38.8797%,0.0446%) rotate(0deg) scale(1)}
+.v940-rig[data-v956-base="t2"] .lay[data-p="guard"] img.v956-head{transform:translate(38.9212%,0.4018%) rotate(0deg) scale(1)}
+.v940-rig[data-v956-base="base"] .lay[data-p="jab"] img.v956-head{transform:translate(39.1701%,0.1339%) rotate(0.2deg) scale(1)}
+.v940-rig[data-v956-base="t1"] .lay[data-p="jab"] img.v956-head{transform:translate(53.6515%,-4.5536%) rotate(8.28deg) scale(0.997)}
+.v940-rig[data-v956-base="t2"] .lay[data-p="jab"] img.v956-head{transform:translate(55.7261%,-4.2857%) rotate(7.8deg) scale(0.986)}
+.v940-rig[data-v956-base="base"] .lay[data-p="cross"] img.v956-head{transform:translate(50.9129%,-6.8304%) rotate(10.6deg) scale(0.986)}
+.v940-rig[data-v956-base="t1"] .lay[data-p="cross"] img.v956-head{transform:translate(48.7967%,-3.3482%) rotate(5.96deg) scale(1.006)}
+.v940-rig[data-v956-base="t2"] .lay[data-p="cross"] img.v956-head{transform:translate(64.6888%,-3.8839%) rotate(9.59deg) scale(0.97)}
+.v940-rig[data-v956-base="base"] .lay[data-p="weave"] img.v956-head{transform:translate(11.7012%,44.3304%) rotate(-7.55deg) scale(1.004)}
+.v940-rig[data-v956-base="t1"] .lay[data-p="weave"] img.v956-head{transform:translate(17.3444%,26.8750%) rotate(-4.71deg) scale(1.006)}
+.v940-rig[data-v956-base="t2"] .lay[data-p="weave"] img.v956-head{transform:translate(85.9336%,17.8125%) rotate(17.04deg) scale(0.974)}
 
 /* ---------- ② 대화창 「나」 흉상 = v9.33 프로필 아바타 크롭 ---------- */
 .p2-bust.v956-bust{background:radial-gradient(62% 62% at 50% 30%, #8a6e4e, #3a2b1d 88%)}
@@ -49464,6 +49465,21 @@ body.hub .v948-prog i.on{background:linear-gradient(90deg,#c9f24d,#9ed61f)}
 @media (max-height:700px){
   .v917-pf .p2-bust.v956-bust .v956-ex{font-size:16px}
 }
+
+/* ---------- ③ 잽 vs 크로스 — 원화(jab·cross t1·t2)가 거의 같은 그림이라 연출로 확실히 가른다 ----------
+   잽: 가볍고 빠른 스냅(제자리 유지 · 살짝 앞으로 5% · 얕은 기울기 −2.5° · 0.24s)
+   크로스: 체중 실은 강한 스트레이트(깊게 앞으로 13% · 몸통 기울임 −9.5° · 살짝 낮은 무게중심 scaleY .97 · 0.42s)
+   upper(data-act="upper")는 기존 v940upper 그대로 — data-pose="cross" + data-act="hook" 인 크로스만 덮는다. */
+@keyframes v956jab{0%{transform:translate(-2%,0) rotate(-1deg)}
+  26%{transform:translate(4.5%,-.8%) rotate(-2.5deg) scale(1.012,.994)}
+  58%{transform:translate(4%,-.8%) rotate(-2.5deg) scale(1.01,.995)}
+  100%{transform:translate(.5%,0) rotate(-1deg)}}
+.v940-rig[data-act="jab"] .bd{animation:v956jab .24s cubic-bezier(.2,.9,.3,1) both}
+@keyframes v956cross{0%{transform:translate(-6%,3%) rotate(-5deg) scale(.99,.98)}
+  26%{transform:translate(15%,2.6%) rotate(-10.5deg) scale(1.06,.968)}
+  62%{transform:translate(14%,2.4%) rotate(-10deg) scale(1.05,.97)}
+  100%{transform:translate(8%,2%) rotate(-7.5deg) scale(1.03,.985)}}
+.v940-rig[data-pose="cross"][data-act="hook"] .bd{animation:v956cross .42s cubic-bezier(.2,.9,.3,1) both}
 </style>
 <script id="v956js">
 /* ============================================================================
@@ -49486,12 +49502,12 @@ body.hub .v948-prog i.on{background:linear-gradient(90deg,#c9f24d,#9ed61f)}
   var POSES = ['guard', 'jab', 'cross', 'weave'];
   var BASES = ['base', 't1', 't2'];
   var MASK_DIR = 'assets/v956/';
-  /* 시합 포즈 헤드 파츠(241×224) 배치 — tools/v956-art.py FIT 표 · tools/v956.css 와 같은 값 (스프라이트 415×600 좌표) */
+  /* 시합 포즈 헤드 파츠(241×224) 배치 — tools/v956-art.py FIT 표(ECC 재정합, cv2 각도 규약) · tools/v956.css 는 rotate(−angle) (스프라이트 415×600 좌표) */
   V.FIT = {
-    'guard|base': [1.000, 0.0, 94, 1], 'guard|t1': [1.000, 0.0, 94, 0], 'guard|t2': [1.000, -0.4, 94, 1],
-    'jab|base': [1.000, -0.6, 94, 1], 'jab|t1': [0.997, -5.4, 110, 3], 'jab|t2': [0.986, -4.2, 113, 2],
-    'cross|base': [0.986, -6.6, 96, 1], 'cross|t1': [1.006, -5.0, 105, 2], 'cross|t2': [0.970, -6.0, 130, 2],
-    'weave|base': [1.004, 8.2, 37, 81], 'weave|t1': [1.006, 9.8, 40, 44], 'weave|t2': [0.974, -19.2, 166, 61]
+'guard|base': [1, 0, 93.7, 1], 'guard|t1': [1, 0, 93.7, 0.1], 'guard|t2': [1, 0, 93.8, 0.9],
+'jab|base': [1, -0.2, 94.4, 0.3], 'jab|t1': [0.997, -8.28, 129.3, -10.2], 'jab|t2': [0.986, -7.8, 134.3, -9.6],
+'cross|base': [0.986, -10.6, 122.7, -15.3], 'cross|t1': [1.006, -5.96, 117.6, -7.5], 'cross|t2': [0.97, -9.59, 155.9, -8.7],
+'weave|base': [1.004, 7.55, 28.2, 99.3], 'weave|t1': [1.006, 4.71, 41.8, 60.2], 'weave|t2': [0.974, -17.04, 207.1, 39.9]
   };
   function warn(tag, e) { if (window.console) console.warn('[v956 ' + tag + ']', e); }
   function mb(p) { try { if (typeof W.mbImg === 'function') return W.mbImg(p); } catch (e) { } return p; }

@@ -52,8 +52,12 @@ poses = ['guard', 'jab', 'cross', 'weave']
 raw = {p: Image.open(os.path.join(RAW, 'fight-md-' + p + '.png')).convert('RGB') for p in poses}
 # 패널: 파이터 상자 잘라 높이 420 으로 맞춤
 panels = []
+# 4포즈 공통 상자(합집합)로 잘라 — 포즈마다 상자가 달라 jab/cross 의 몸통 이동(런지)이 가려지지 않게
+fx0 = min(M[p]['fighter'][0] for p in poses); fy0 = min(M[p]['fighter'][1] for p in poses)
+fx1 = max(M[p]['fighter'][0] + M[p]['fighter'][2] for p in poses); fy1 = max(M[p]['fighter'][1] + M[p]['fighter'][3] for p in poses)
+common = [fx0, fy0, fx1 - fx0, fy1 - fy0]
 for p in poses:
-    c = crop_px(raw[p], M[p]['fighter'], DPR_FIGHT, pad=14)
+    c = crop_px(raw[p], common, DPR_FIGHT, pad=14)
     k = 420 / c.height
     panels.append(c.resize((int(c.width * k), 420), Image.LANCZOS))
 gap = 18
@@ -127,3 +131,38 @@ label(d, (gap, 62), '390×844 · @2x — 왼쪽: 로비(좌상단 v9.33 아바�
 sheet.paste(lob, (gap, 92)); sheet.paste(pro, (gap * 2 + lob.width, 92))
 sheet.save(os.path.join(OUT, '04-lobby-profile-v933-untouched-390x844.png'))
 print('04-lobby-profile-v933-untouched-390x844.png', sheet.size)
+
+# ------------------------------------------------------------------ 06 4포즈 턱선 교차 검증 3× (md·lt·dk × h4e0 + md h0e1)
+chin_tags = [('md-h4e0', 'MD · h4 · e0'), ('lt-h4e0', 'LT · h4 · e0'), ('dk-h4e0', 'DK · h4 · e0'), ('md-h0e1', 'MD · h0 · e1')]
+chin_poses = ['guard', 'jab', 'cross', 'weave']
+cell_crop = {}
+for tag, _ in chin_tags:
+    for pz in chin_poses:
+        k = 'chin|' + tag + '|' + pz
+        if k not in M: cell_crop[(tag, pz)] = None; continue
+        im = Image.open(os.path.join(RAW, 'chin-' + tag + '-' + pz + '.png')).convert('RGB')
+        hd = M[k]['head']
+        cx, cy = hd[0] + hd[2] / 2, hd[1] + hd[3] / 2
+        cw, ch = hd[2] * 1.15, hd[3] * 1.45
+        cell_crop[(tag, pz)] = crop_px(im, [cx - cw / 2, cy - ch / 2, cw, ch], DPR_FIGHT)
+cw = max(c.width for c in cell_crop.values() if c); chh = max(c.height for c in cell_crop.values() if c)
+lab_w = 118; gap2 = 10
+W6 = lab_w + gap2 + (cw + gap2) * 4 + gap2
+title6 = 'v9.56 보정 후 — 시합 4포즈 턱선·목깃 3× 확대 (md·lt·dk × h4·e0 + md h0·e1 · 후드 t1)'
+H6 = 92 + 30 + (chh + gap2) * len(chin_tags) + 14
+W6 = max(W6, int(_D.textlength(title6, font=F_T)) + gap2 * 2)
+sheet6 = Image.new('RGB', (W6, H6), BG); d6 = ImageDraw.Draw(sheet6)
+label(d6, (gap2, 18), title6, F_T)
+label(d6, (gap2, 60), 'cross·weave 는 아래턱이 후드 목깃 위에 앉고(검은 선 침범 0) · weave 는 머리가 글러브 사이 목깃에 안착 · guard·jab 도 턱선 침범/머리 뜸 없음', F_S, DIM)
+x0 = lab_w
+for j, pz in enumerate(chin_poses):
+    label(d6, (x0 + j * (cw + gap2) + cw // 2, 92), pz.upper(), F_L, FG, 'mm')
+y6 = 92 + 26
+for tag, lab in chin_tags:
+    label(d6, (gap2, y6 + chh // 2), lab, F_S, FG, 'lm')
+    for j, pz in enumerate(chin_poses):
+        c = cell_crop.get((tag, pz))
+        if c: sheet6.paste(c, (x0 + j * (cw + gap2), y6))
+    y6 += chh + gap2
+sheet6.save(os.path.join(OUT, '06-all-4poses-chin-3x-md-lt-dk.png'))
+print('06-all-4poses-chin-3x-md-lt-dk.png', sheet6.size)
