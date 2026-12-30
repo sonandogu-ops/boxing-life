@@ -25,7 +25,7 @@ async function ring(p, auto = false) {
 const bell = p => p.evaluate(() => { V96.R.op.cd = V96.R.op.dangerAt = 1e9; V96.R.op.windup = null; V96.R.t = V96.R.dur; }).then(() => p.waitForFunction(() => M.betweenRounds));
 
 test('v9.44-1 블록: V943 바로 뒤 한 번 · embed 멱등 · 외부 주소/저장소/캔버스/data URI 없음 · 새 저장 키 없음', () => {
-  assert.match(HTML, /<!-- V943E -->\s*<!-- V944S -->/); assert.match(HTML, /<!-- V944E -->\s*(?:<!-- V945S -->[\s\S]*<!-- V945E -->\s*)?(?:<!-- V947S -->[\s\S]*<!-- V947E -->\s*)?(?:<!-- V946S -->[\s\S]*<!-- V946E -->\s*)?(?:<!-- V948S -->[\s\S]*<!-- V948E -->\s*)?(?:<!-- V949S -->[\s\S]*<!-- V949E -->\s*)?(?:<!-- V950S -->[\s\S]*<!-- V950E -->\s*)?(?:<!-- V951S -->[\s\S]*<!-- V951E -->\s*)?(?:<!-- V952S -->[\s\S]*<!-- V952E -->\s*)?(?:<!-- V953S -->[\s\S]*<!-- V953E -->\s*)?(?:<!-- V954S -->[\s\S]*<!-- V954E -->\s*)?<\/body>/);
+  assert.match(HTML, /<!-- V943E -->\s*<!-- V944S -->/); assert.match(HTML, /<!-- V944E -->\s*(?:<!-- V945S -->[\s\S]*<!-- V945E -->\s*)?(?:<!-- V947S -->[\s\S]*<!-- V947E -->\s*)?(?:<!-- V946S -->[\s\S]*<!-- V946E -->\s*)?(?:<!-- V948S -->[\s\S]*<!-- V948E -->\s*)?(?:<!-- V949S -->[\s\S]*<!-- V949E -->\s*)?(?:<!-- V950S -->[\s\S]*<!-- V950E -->\s*)?(?:<!-- V951S -->[\s\S]*<!-- V951E -->\s*)?(?:<!-- V952S -->[\s\S]*<!-- V952E -->\s*)?(?:<!-- V953S -->[\s\S]*<!-- V953E -->\s*)?(?:<!-- V954S -->[\s\S]*<!-- V954E -->\s*)?(?:<!-- V955S -->[\s\S]*<!-- V955E -->\s*)?<\/body>/);
   for (const m of ['V944S', 'V944E']) assert.equal(HTML.split(`<!-- ${m} -->`).length, 2, m);
   execFileSync('python3', ['tools/v944-embed.py', '--check']);
   const b = HTML.slice(HTML.indexOf('<!-- V944S -->'), HTML.indexOf('<!-- V944E -->') + 15), n = Buffer.byteLength(b);

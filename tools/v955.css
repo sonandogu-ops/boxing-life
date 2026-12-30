@@ -1,0 +1,36 @@
+/* v9.55 — 복싱 연계 알바: 카드 배지 · 미니게임 훈련 태그 · 영수증 복싱 감각 줄/멘트 */
+
+/* ── 알바 목록 카드: 분류 칩 + 복싱 감각 배지 한 줄 ───────────────────── */
+.v955-cardcats{display:flex; align-items:center; gap:4px; flex-wrap:nowrap; max-width:100%; align-self:flex-start}
+.v955-cardcats .v950-cardcat{margin-top:0; flex:none}
+.v955-bbadge{display:inline-flex; align-items:center; gap:2px; flex:none; padding:2px 5px; border-radius:6px;
+  font-family:var(--num); font-size:8px; font-weight:800; letter-spacing:.01em; white-space:nowrap;
+  color:#ffdcc6; background:rgba(190,72,48,.26); border:1px solid rgba(255,142,108,.62)}
+.v955-bbadge.v955-bb-spd{color:#ffe9b0; background:rgba(255,196,84,.18); border-color:rgba(255,206,110,.62)}
+.v955-bbadge.v955-bb-pow{color:#ffd0bc; background:rgba(214,92,58,.26); border-color:rgba(255,140,110,.66)}
+.v955-bbadge.v955-bb-def{color:#c8e8ff; background:rgba(110,170,235,.18); border-color:rgba(140,200,247,.62)}
+
+/* ── 미니게임 배너: 복싱 감각 훈련 태그 ──────────────────────────────── */
+.v955-mtag{position:absolute; right:7px; top:7px; z-index:3; display:inline-flex; align-items:center; gap:3px;
+  padding:2px 7px; border-radius:999px; font-family:var(--num); font-size:8.5px; font-weight:800; letter-spacing:.01em;
+  color:#ffe6cc; background:rgba(24,11,5,.82); border:1px solid rgba(255,140,110,.7);
+  box-shadow:0 2px 6px rgba(0,0,0,.45); white-space:nowrap; pointer-events:none}
+.v955-mtag.v955-mt-spd{color:#fff0c8; border-color:rgba(255,206,110,.72)}
+.v955-mtag.v955-mt-pow{color:#ffd6c4; border-color:rgba(255,140,110,.76)}
+.v955-mtag.v955-mt-def{color:#d4ecff; border-color:rgba(140,200,247,.72)}
+
+/* ── 결과 영수증: 복싱 감각 보너스 줄 + 멘트 1줄 ─────────────────────── */
+.v950-rc-rows .rr.v955-boxrow span{color:#8a3a1e}
+.v950-rc-rows .rr.v955-boxrow span i{color:#b3441c}
+.v950-rc-rows .rr.v955-boxrow b{color:#b3441c}
+.v950-rc-rows .rr.v955-boxrow.zero b{color:#9a8a72}
+.v955-rc-cmt{display:flex; align-items:center; gap:6px; margin:7px 1px 0; padding:7px 9px; border-radius:11px;
+  background:linear-gradient(180deg, rgba(255,233,190,.92), rgba(244,206,150,.92));
+  border:1px solid rgba(201,150,74,.72); box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}
+.v955-rc-cmt .em{flex:none; font-size:13px; line-height:1}
+.v955-rc-cmt p{margin:0; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  font-family:var(--voice); font-weight:400; font-size:12px; line-height:1.3; color:#5a2c12; letter-spacing:0}
+@media (max-width:340px){
+  .v955-bbadge{font-size:7.5px; padding:2px 4px}
+  .v955-rc-cmt p{font-size:11px}
+}
