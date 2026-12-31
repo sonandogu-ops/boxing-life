@@ -1,19 +1,19 @@
-// v9.56 — 대화창 「나」 흉상 = v9.33 프로필 아바타 크롭 · 시합 4포즈 = v9.32 헤드 파츠 통일
+// v9.56 — 대화창 「나」 흉상 = v9.33 프로필 아바타 크롭 · 시합 4포즈 lt·dk 머리카락 노이즈 제거(원화 클리닝)
 //   ① tools/v956.* ≡ index.html V956 블록(V955 바로 뒤 · 외부주소/저장소/캔버스 없음 · 추가 ≤ 20KB)
-//   ② 에셋: assets/v956/mask-{pose}-{base}.webp 12장(포즈 4 × 의상 base·t1·t2 · 415×600 · 합계 ≤ 25KB)
-//   ③ 시합 4포즈(v940): 포즈 스프라이트에 마스크(옛 머리 가림) + 바로 아래층에 head-{tone}-h{h}-e{e}.webp 오버레이
-//      — 헤어 5·눈매 2·피부톤 3 반영, lt/dk 머리카락 점박이 노이즈 가림, base 손·t1/t2 글러브 보호
+//   ② 시합 4포즈는 v9.32 원본 일체형 스프라이트 그대로 — 마스크(assets/v956)·헤드 오버레이(v956-head)·decorateFight 없음
+//   ③ lt/dk 스프라이트 24장(4포즈 × base·t1·t2)은 머리카락이 md 스프라이트와 같다(점박이 노이즈 제거) · 실루엣(알파) 동일
 //   ④ 대화창 「나」 흉상: v9.33 프로필 아바타 크롭(추가 용량 0B) · 아바타 변경 즉시 반영 · 표정 라벨/기호 유지
-//   ⑤ 로비 좌상단 아바타·프로필 탭(v9.33) 변경 0 · 콘솔/페이지/404 에러 0 · 새 저장 키 0
+//   ⑤ 잽(v956jab 스냅 .24s) vs 크로스(v956cross 런지 .42s) 연출 구분
+//   ⑥ 로비 좌상단 아바타·프로필 탭(v9.33) 변경 0 · 콘솔/페이지/404 에러 0 · 새 저장 키 0
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { openGame, createCharacter, visible, press } from './flow.mjs';
 
 const phone = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
 const POSES = ['guard', 'jab', 'cross', 'weave'];
-const BASES = ['base', 't1', 't2'];
+const OUTFITS = ['base', 't1', 't2'];
 
 async function withGame(fn) {
   const g = await openGame(phone);
@@ -58,29 +58,30 @@ async function fightInfo(p) {
     const rig = document.querySelector('#fme .v940-rig');
     if (!rig) return null;
     const lays = [...rig.querySelectorAll('.lay[data-p]')].map(l => {
-      const bs = l.querySelector('img.bs'), hd = l.querySelector('img.v956-head');
-      const cs = hd ? getComputedStyle(hd) : null;
-      const org = cs ? cs.transformOrigin.split(' ').map(parseFloat) : [0, 0];
+      const bs = l.querySelector('img.bs');
       return {
         pose: l.getAttribute('data-p'), flip: l.classList.contains('f'),
-        bsSrc: bs ? bs.getAttribute('src') : '', mask: bs ? bs.style.getPropertyValue('mask-image') : '',
-        maskAttr: bs ? bs.getAttribute('data-v956-mask') : '',
-        hdBefore: !!(hd && bs && hd.nextElementSibling === bs), hdAfterBs: !!(hd && bs && bs.nextElementSibling === hd),
-        wr: !!l.querySelector('img.wr'), ht: !!l.querySelector('img.ht'),
-        head: hd ? { src: hd.getAttribute('src'), pose: hd.getAttribute('data-v956-pose'), base: hd.getAttribute('data-v956-base'), tf: cs.transform, origin: cs.transformOrigin,
-          ox: hd && hd.offsetWidth ? org[0] / hd.offsetWidth : 0, oy: hd && hd.offsetHeight ? org[1] / hd.offsetHeight : 0, vis: cs.visibility, disp: cs.display } : null
+        bsSrc: bs ? bs.getAttribute('src') : '',
+        imgs: [...l.querySelectorAll('img')].map(i => i.className || i.tagName),
+        heads: l.querySelectorAll('img.v956-head').length,
+        mask: bs ? (bs.style.getPropertyValue('mask-image') || bs.style.getPropertyValue('-webkit-mask-image') || '') : '',
+        maskAttr: bs ? (bs.getAttribute('data-v956-mask') || '') : '',
+        wr: !!l.querySelector('img.wr'), ht: !!l.querySelector('img.ht')
       };
     });
     return {
-      pose: rig.getAttribute('data-pose'), act: rig.getAttribute('data-act'), base: rig.getAttribute('data-v956-base'),
-      tone: rig.getAttribute('data-v956-tone'), hair: rig.getAttribute('data-v956-hair'), eyes: rig.getAttribute('data-v956-eyes'),
-      key: rig.getAttribute('data-v956-key'), lays, heads: rig.querySelectorAll('img.v956-head').length
+      pose: rig.getAttribute('data-pose'), act: rig.getAttribute('data-act'),
+      v956Attrs: [...rig.attributes].map(a => a.name).filter(n => n.indexOf('data-v956') === 0),
+      lays, heads: rig.querySelectorAll('img.v956-head').length,
+      docHeads: document.querySelectorAll('.v956-head').length,
+      opHeads: document.querySelectorAll('#fop .v956-head').length,
+      opMasks: [...document.querySelectorAll('#fop img.bs')].filter(i => i.style.getPropertyValue('mask-image') || i.style.getPropertyValue('-webkit-mask-image')).length
     };
   });
 }
 
 /* ------------------------------------------------------------------ 0. 블록 · 에셋 */
-test('v9.56-0 삽입: V955 바로 뒤 · 도구 파일과 같다 · 외부주소/저장소/캔버스 없음 · 추가 ≤ 20KB · 마스크 12장 ≤ 25KB', () => {
+test('v9.56-0 삽입: V955 바로 뒤 · 도구 파일과 같다 · 외부주소/저장소/캔버스 없음 · 추가 ≤ 20KB · 마스크/헤드 오버레이 코드 0', () => {
   const s = readFileSync('index.html', 'utf8');
   assert.match(s, /<!-- V955E -->\s*<!-- V956S -->/);
   assert.equal(s.split('<!-- V956S -->').length, 2);
@@ -92,65 +93,106 @@ test('v9.56-0 삽입: V955 바로 뒤 · 도구 파일과 같다 · 외부주소
   const added = Buffer.byteLength(b, 'utf8') + 2;
   assert.ok(added <= 20 * 1024, '추가 용량 ' + added);
   execFileSync('python3', ['tools/v956-embed.py', '--check']);
-  const js = readFileSync('tools/v956.js', 'utf8');
-  assert.ok(js.includes('W.V956'), 'V956 전역');
-  assert.ok(js.includes("var MASK_DIR = 'assets/v956/'"), '마스크 경로');
-  for (const p of POSES) for (const o of BASES) assert.ok(js.includes("'" + p + '|' + o + "'"), 'FIT ' + p + '|' + o);
 
-  /* 마스크 12장(포즈 4 × 의상 base·t1·t2) — 415×600 WebP, 합계 25KB 이하 */
-  const dir = 'assets/v956';
-  const files = readdirSync(dir).sort();
-  assert.equal(files.length, 12, 'v956 마스크는 12장만');
-  let total = 0;
-  for (const p of POSES) for (const o of BASES) {
-    const f = 'mask-' + p + '-' + o + '.webp';
-    assert.ok(files.includes(f), f + ' 존재');
-    const buf = readFileSync(dir + '/' + f);
-    assert.equal(buf.slice(0, 4).toString(), 'RIFF', f + ' RIFF');
-    assert.equal(buf.slice(8, 12).toString(), 'WEBP', f + ' WEBP');
-    total += statSync(dir + '/' + f).size;
+  const js = readFileSync('tools/v956.js', 'utf8');
+  const css = readFileSync('tools/v956.css', 'utf8');
+  assert.ok(js.includes('W.V956'), 'V956 전역');
+  assert.ok(js.includes("ver: '9.56.0'"), '버전 9.56.0');
+  /* 시합 헤드 오버레이·마스크 제거 — v9.32 원본 일체형 스프라이트 그대로 */
+  for (const [name, t] of [['v956.js', js], ['v956.css', css], ['index.html V956', b]]) {
+    assert.doesNotMatch(t, /v956-head|MASK_DIR|assets\/v956|mask-\{|maskUrl|decorateFight|data-v956-base|data-v956-tone|data-v956-hair|data-v956-eyes|v956\.head/, name + ' 에 마스크/헤드 오버레이 코드가 남아 있다');
   }
-  assert.ok(total <= 25 * 1024, '마스크 합계 ≤ 25KB: ' + total);
-  /* v9.56 은 새 파일만 — v932-parts 는 36장 그대로(v949) */
-  assert.equal(readdirSync('assets/v932-parts').length, 36, 'v932-parts 36장 유지');
+  assert.equal(existsSync('assets/v956'), false, 'v956 마스크 폴더 없음(12장 삭제)');
+  assert.equal(readdirSync('assets/v932-parts').length, 36, 'v932-parts 36장 유지(v949)');
+  /* 잽·크로스 연출 구분은 유지 */
+  assert.ok(css.includes('@keyframes v956jab') && css.includes('.24s'), 'v956jab 스냅 .24s');
+  assert.ok(css.includes('@keyframes v956cross') && css.includes('.42s'), 'v956cross 런지 .42s');
+  assert.ok(readdirSync('tools').includes('v956-hair-clean.py'), '머리카락 클리닝 도구');
 });
 
-/* ------------------------------------------------------------------ 1. 마스크 픽셀 */
-test('v9.56-1 마스크: 구워진 옛 머리는 가리고(alpha 0) · 손·글러브·몸통은 남긴다(alpha 255) · lt/dk 점박이 노이즈도 같은 마스크로 가림', async () => {
+/* ------------------------------------------------------------------ 1. lt·dk 머리카락 노이즈 제거 (원화 자체) */
+test('v9.56-1 lt·dk 스프라이트 24장: 머리카락이 md 와 같다(점박이 노이즈 0) · 실루엣(알파) 픽셀 동일 · 피부·얼굴은 md 와 다른 그대로', async () => {
   await withGame(async (p) => {
-    const r = await p.evaluate(async ({ POSES, BASES }) => {
+    const r = await p.evaluate(async ({ POSES, OUTFITS }) => {
       async function load(url) {
-        const im = new Image(); im.src = url;
-        await im.decode();
+        const im = new Image(); im.src = url; await im.decode();
         const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
         const x = c.getContext('2d'); x.drawImage(im, 0, 0);
-        return { w: im.naturalWidth, h: im.naturalHeight, d: x.getImageData(0, 0, c.width, c.height).data };
+        return { w: c.width, h: c.height, d: x.getImageData(0, 0, c.width, c.height).data };
       }
-      const out = { sizes: {}, a: {} };
-      for (const p of POSES) for (const b of BASES) {
-        const im = await load('assets/v956/mask-' + p + '-' + b + '.webp');
-        out.sizes[p + '|' + b] = [im.w, im.h];
-        const at = (x, y) => im.d[(y * im.w + x) * 4 + 3];
-        out.a[p + '|' + b] = { hair: at(215, 90), body: at(215, 450), hiddenPct: Math.round([...Array(im.w * im.h).keys()].filter(i => im.d[i * 4 + 3] === 0).length / (im.w * im.h) * 1000) / 10 };
+      /* md 스프라이트의 머리카락 덩어리 — 맨 꼭대기와 이어진 저채도 어두운 픽셀(8-연결) 중 가장 큰 덩어리 */
+      function hairMask(md) {
+        const { w, h, d } = md, n = w * h;
+        const cand = new Uint8Array(n), seen = new Uint8Array(n);
+        for (let i = 0; i < n; i++) {
+          const r = d[i * 4], g = d[i * 4 + 1], b = d[i * 4 + 2], a = d[i * 4 + 3];
+          const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+          if (a > 200 && mx - mn < 30 && mx < 185) cand[i] = 1;
+        }
+        let ty = -1;
+        for (let y = 0; y < h && ty < 0; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 200) { ty = y; break; }
+        let best = [];
+        const stack = [];
+        for (let x = 0; x < w; x++) {
+          const s0 = ty * w + x; if (!cand[s0] || seen[s0]) continue;
+          seen[s0] = 1; stack.push(s0);
+          const comp = [];
+          while (stack.length) {
+            const k = stack.pop(); comp.push(k);
+            const kx = k % w, ky = (k - kx) / w;
+            for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+              if (!dx && !dy) continue;
+              const nx = kx + dx, ny = ky + dy;
+              if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+              const ni = ny * w + nx;
+              if (cand[ni] && !seen[ni]) { seen[ni] = 1; stack.push(ni); }
+            }
+          }
+          if (comp.length > best.length) best = comp;
+        }
+        return best;
       }
-      /* guard base 손(맨손 주먹) vs t1 글러브 자리 */
-      const gb = await load('assets/v956/mask-guard-base.webp'), gt = await load('assets/v956/mask-guard-t1.webp');
-      const at = (im, x, y) => im.d[(y * im.w + x) * 4 + 3];
-      out.fists = { baseL: at(gb, 150, 235), baseR: at(gb, 300, 230), t1L: at(gt, 150, 235), t1R: at(gt, 300, 230) };
-      /* lt/dk 스프라이트의 머리카락 점박이 위치도 같은 마스크로 가려진다 (마스크는 톤 공통) */
-      const hd = await load('assets/v932/guard-t1-lt.webp');
-      out.sameMaskForTones = hd.w === 415 && at(gb, 215, 90) === 0 && at(gt, 215, 90) === 0;
+      const out = {};
+      for (const pose of POSES) for (const o of OUTFITS) {
+        const md = await load('assets/v932/' + pose + '-' + o + '-md.webp');
+        const idx = hairMask(md);
+        for (const tone of ['lt', 'dk']) {
+          const t = await load('assets/v932/' + pose + '-' + o + '-' + tone + '.webp');
+          const key = pose + '|' + o + '|' + tone;
+          let alphaSame = t.w === md.w && t.h === md.h;
+          if (alphaSame) for (let i = 0; i < t.w * t.h; i++) if (t.d[i * 4 + 3] !== md.d[i * 4 + 3]) { alphaSame = false; break; }
+          const diffs = []; let sum = 0;
+          for (const i of idx) {
+            const dr = Math.abs(t.d[i * 4] - md.d[i * 4]), dg = Math.abs(t.d[i * 4 + 1] - md.d[i * 4 + 1]), db = Math.abs(t.d[i * 4 + 2] - md.d[i * 4 + 2]);
+            const m = Math.max(dr, dg, db);
+            diffs.push(m); sum += (dr + dg + db) / 3;
+          }
+          diffs.sort((a, b) => a - b);
+          /* 피부 색은 톤마다 달라야 한다 (lt = 밝게, dk = 구릿빛) — 머리카락만 md 로 맞췄는지 확인하는 대조값 */
+          let skinDiff = 0, skinN = 0;
+          for (let i = 0; i < md.w * md.h; i += 7) {
+            const a = md.d[i * 4 + 3]; if (a < 250) continue;
+            const r0 = md.d[i * 4], g0 = md.d[i * 4 + 1], b0 = md.d[i * 4 + 2];
+            if (!(r0 > 150 && g0 > 80 && r0 - b0 > 40)) continue;
+            skinDiff += Math.abs(t.d[i * 4] - r0) + Math.abs(t.d[i * 4 + 1] - g0) + Math.abs(t.d[i * 4 + 2] - b0); skinN++;
+          }
+          out[key] = { w: t.w, h: t.h, n: idx.length, alphaSame, mean: sum / Math.max(1, idx.length),
+            p99: diffs[Math.floor(diffs.length * 0.99)] || 0, max: diffs[diffs.length - 1] || 0,
+            skinDiff: skinDiff / Math.max(1, skinN) / 3 };
+        }
+      }
       return out;
-    }, { POSES, BASES });
-    for (const p of POSES) for (const b of BASES) {
-      assert.deepEqual(r.sizes[p + '|' + b], [415, 600], p + '|' + b + ' 415×600');
-      assert.ok(r.a[p + '|' + b].body === 255, p + '|' + b + ' 몸통은 남는다');
-      assert.ok(r.a[p + '|' + b].hiddenPct > 8 && r.a[p + '|' + b].hiddenPct < 25, p + '|' + b + ' 가림 비율 ' + r.a[p + '|' + b].hiddenPct);
+    }, { POSES, OUTFITS });
+    for (const pose of POSES) for (const o of OUTFITS) for (const tone of ['lt', 'dk']) {
+      const k = pose + '|' + o + '|' + tone, x = r[k];
+      assert.ok(x, k + ' 존재');
+      assert.deepEqual([x.w, x.h], [415, 600], k + ' 415×600');
+      assert.ok(x.n > 15000, k + ' 머리 마스크 픽셀 ' + x.n);
+      assert.equal(x.alphaSame, true, k + ' 실루엣(알파) md 와 픽셀 동일');
+      assert.ok(x.mean <= 3.0, k + ' 머리카락 평균 차 ' + x.mean.toFixed(2) + ' (md 기준 ≤ 3)');
+      assert.ok(x.p99 <= 12, k + ' 머리카락 p99 차 ' + x.p99.toFixed(1) + ' (≤ 12)');
+      assert.ok(x.skinDiff > 8, k + ' 피부는 톤별 색 그대로여야 한다: ' + x.skinDiff.toFixed(1));
     }
-    /* guard/jab/cross 는 옛 머리 중심(215,90)이 가려진다 · weave 는 머리가 아래(옛 머리 y≈100~)라 그 점은 배경 */
-    for (const p of ['guard', 'jab', 'cross']) for (const b of BASES) assert.equal(r.a[p + '|' + b].hair, 0, p + '|' + b + ' 옛 머리 가림');
-    assert.deepEqual(r.fists, { baseL: 255, baseR: 255, t1L: 255, t1R: 255 }, 'base 맨손 주먹·t1 글러브는 가리지 않는다');
-    assert.equal(r.sameMaskForTones, true);
   });
 });
 
@@ -289,150 +331,109 @@ test('v9.56-4 v916 캡션(52px)·스토리 카드(44px) 흉상도 같은 아바�
   });
 });
 
-/* ------------------------------------------------------------------ 5. 시합 4포즈 (md·h4·e0) */
-test('v9.56-5 시합 4포즈(t1·md·h4·e0): 레이어마다 마스크 + 헤드 파츠가 바로 아래층 · 포즈별 변환 · 앞의 글러브 보호', async () => {
+/* ------------------------------------------------------------------ 5. 시합 4포즈 = 원본 일체형 (덧씌우기·마스크 없음) */
+test('v9.56-5 시합 4포즈(t1·md·h4·e0): 원본 스프라이트 한 장씩 — 헤드 오버레이·마스크 없음 · 포즈 전환', async () => {
   await withGame(async (p) => {
     await createCharacter(p, { birth: { dec: 6 } });
     await startFight(p, { skin: 1, hair: 4, eyes: 0 }, 'robe0');
     const info = await fightInfo(p);
-    assert.equal(info.base, 't1', '기본 후드(t1)');
-    assert.equal(info.tone, 'md'); assert.equal(info.hair, '4'); assert.equal(info.eyes, '0');
-    assert.equal(info.key, 't1|md|4|0');
-    assert.equal(info.heads, 4, '4포즈 레이어마다 헤드 파츠 1장');
+    assert.equal(info.heads, 0, '#fme 에 img.v956-head 없음');
+    assert.equal(info.docHeads, 0, '문서 전체에 v956-head 없음');
+    assert.equal(info.opHeads, 0, '상대(#fop)에도 v956-head 없음');
+    assert.equal(info.opMasks, 0, '상대 스프라이트에 마스크 없음');
+    assert.deepEqual(info.v956Attrs, [], 'rig 에 data-v956-* 속성 없음');
+    assert.equal(info.lays.length, 4, '4포즈 레이어');
     for (const l of info.lays) {
-      assert.ok(l.head, l.pose + ' 헤드 오버레이');
-      assert.equal(l.head.src, 'assets/v932-parts/head-md-h4-e0.webp', l.pose + ' 헤드 파츠 = md·h4·e0');
-      assert.equal(l.head.pose, l.pose);
-      assert.equal(l.head.base, 't1');
-      assert.ok(Math.abs(l.head.ox - 0.5) < 0.005 && Math.abs(l.head.oy - 110 / 224) < 0.005, l.pose + ' 회전 중심 = 헤드 (120.5,110) ' + l.head.ox + ',' + l.head.oy);
-      assert.equal(l.hdBefore, true, l.pose + ' 헤드가 스프라이트보다 먼저(아래층) — 글러브·맨손이 앞에 남는다');
-      assert.equal(l.hdAfterBs, false);
-      assert.ok(l.mask.includes('assets/v956/mask-' + l.pose + '-t1.webp'), l.pose + ' 마스크 = mask-' + l.pose + '-t1');
-      assert.equal(l.maskAttr, l.pose + '-t1');
-      assert.ok(l.bsSrc.includes(l.pose + '-t1-md.webp'), l.pose + ' 스프라이트 src 그대로');
+      assert.equal(l.heads, 0, l.pose + ' 헤드 오버레이 없음');
+      assert.equal(l.mask, '', l.pose + ' 마스크 스타일 없음');
+      assert.equal(l.maskAttr, '', l.pose + ' data-v956-mask 없음');
+      assert.equal(l.imgs[0], 'bs', l.pose + ' 첫 그림 = 포즈 스프라이트');
+      assert.ok(l.bsSrc.includes(l.pose + '-t1-md.webp'), l.pose + ' 스프라이트 = ' + l.pose + '-t1-md');
+      assert.equal(l.wr, false, l.pose + ' 덧입기 없음(t1)');
+      assert.equal(l.ht, l.pose === 'guard', l.pose + ' 피격 표정은 guard 에만');
     }
-    /* 포즈별 변환은 서로 다르다 (guard 평행이동 · jab/cross 회전 · weave 큰 이동) */
-    const tfs = Object.fromEntries(info.lays.map(l => [l.pose, l.head.tf]));
-    assert.notEqual(tfs.jab, tfs.guard); assert.notEqual(tfs.cross, tfs.jab); assert.notEqual(tfs.weave, tfs.cross);
-    assert.match(tfs.guard, /^matrix\(1, 0, 0, 1,/, 'guard = 회전 없는 평행이동');
-
-    /* 실제 포즈 전환 — 보이는 레이어의 헤드만 visible, 나머지는 hidden */
+    /* 포즈 전환 — 보이는 레이어 1장 · 스프라이트 원본 그대로 */
     for (const pose of POSES) {
       await setPose(p, pose);
       const st = await p.evaluate(() => {
         const rig = document.querySelector('#fme .v940-rig');
-        const vis = [...rig.querySelectorAll('.lay[data-p]')].map(l => ({ p: l.getAttribute('data-p'), lv: getComputedStyle(l).visibility, hv: l.querySelector('img.v956-head') ? getComputedStyle(l.querySelector('img.v956-head')).visibility : '', bv: l.querySelector('img.bs') ? getComputedStyle(l.querySelector('img.bs')).visibility : '' }));
+        const vis = [...rig.querySelectorAll('.lay[data-p]')].map(l => ({
+          p: l.getAttribute('data-p'), lv: getComputedStyle(l).visibility,
+          bv: l.querySelector('img.bs') ? getComputedStyle(l.querySelector('img.bs')).visibility : '',
+          src: l.querySelector('img.bs') ? l.querySelector('img.bs').getAttribute('src') : '',
+          op: l.querySelectorAll('img:not(.bs):not(.wr):not(.ht)').length
+        }));
         return { pose: rig.getAttribute('data-pose'), vis };
       });
       assert.equal(st.pose, pose, '포즈 = ' + pose);
       const on = st.vis.filter(x => x.lv === 'visible');
       assert.equal(on.length, 1, pose + ' 레이어 1장만 보임');
       assert.equal(on[0].p, pose);
-      assert.equal(on[0].hv, 'visible', pose + ' 헤드 보임');
       assert.equal(on[0].bv, 'visible', pose + ' 스프라이트 보임');
-      for (const off of st.vis.filter(x => x.lv !== 'visible')) assert.equal(off.hv, 'hidden', pose + ' 안 보이는 레이어 헤드도 hidden');
+      assert.ok(on[0].src.includes(pose + '-t1-md.webp'), pose + ' 스프라이트가 그 포즈 원본');
+      for (const l of st.vis) assert.equal(l.op, 0, l.p + ' 덧그림 요소 없음');
     }
-    await p.evaluate(() => { V96.duckOn = false; });
+    await p.evaluate(() => { V96.duckOn = false; V96.R.me.weaveT = 0; V96.R.me.punch = null; });
   });
 });
 
-/* ------------------------------------------------------------------ 6. 3피부톤 · 헤어 · 눈매 / lt·dk 노이즈 가림 */
-test('v9.56-6 3피부톤(lt·dk) × 헤어·눈매: 헤드 파츠가 피부톤·헤어·눈매대로 바뀌고 lt/dk 스프라이트에 같은 마스크가 걸린다', async () => {
-  for (const [skin, tone, hair, eyes] of [[0, 'lt', 3, 1], [2, 'dk', 2, 0]]) {
+/* ------------------------------------------------------------------ 6. 3피부톤 — lt·dk 도 같은 원본 스프라이트(정리된 파일) */
+test('v9.56-6 3피부톤(lt·dk): 시합 스프라이트도 톤별 원본(정리된 파일) 그대로 · 오버레이 0', async () => {
+  for (const [skin, tone] of [[0, 'lt'], [2, 'dk']]) {
     await withGame(async (p) => {
       await createCharacter(p, { birth: { dec: 6 } });
-      await startFight(p, { skin, hair, eyes }, 'robe0');
+      await startFight(p, { skin, hair: 3, eyes: 1 }, 'robe0');
       const info = await fightInfo(p);
-      assert.equal(info.tone, tone); assert.equal(info.hair, String(hair)); assert.equal(info.eyes, String(eyes));
-      assert.equal(info.key, 't1|' + tone + '|' + hair + '|' + eyes);
+      assert.equal(info.heads, 0, tone + ' 오버레이 없음');
+      assert.deepEqual(info.v956Attrs, [], tone + ' rig 에 data-v956-* 없음');
       for (const l of info.lays) {
-        assert.equal(l.head.src, 'assets/v932-parts/head-' + tone + '-h' + hair + '-e' + eyes + '.webp', tone + ' 헤드');
-        assert.ok(l.mask.includes('assets/v956/mask-' + l.pose + '-t1.webp'), tone + ' 마스크(톤 공통)');
-        assert.ok(l.bsSrc.includes(l.pose + '-t1-' + tone + '.webp'), tone + ' 스프라이트 = ' + tone);
+        assert.ok(l.bsSrc.includes(l.pose + '-t1-' + tone + '.webp'), tone + ' 스프라이트 = ' + l.pose + '-t1-' + tone);
+        assert.equal(l.mask, '', tone + ' 마스크 없음');
       }
-      /* lt/dk 스프라이트에서 옛 머리(점박이 노이즈가 있던 머리카락)는 마스크로 가려져 화면에 안 나온다 */
-      const r = await p.evaluate(async () => {
+      /* 실제로 그려진 그림(가드 레이어)이 망가짐 없이 화면 안에 있다 */
+      const geo = await p.evaluate(() => {
         const bs = document.querySelector('#fme .v940-rig .lay[data-p="guard"] img.bs');
-        const hd = document.querySelector('#fme .v940-rig .lay[data-p="guard"] img.v956-head');
-        const m = /url\("([^"]+)"\)/.exec(bs.style.getPropertyValue('mask-image'));
-        const im = new Image(); im.src = m ? m[1] : ''; await im.decode();
-        const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
-        const x = c.getContext('2d'); x.drawImage(im, 0, 0);
-        const d = x.getImageData(0, 0, c.width, c.height).data;
-        const bsVis = getComputedStyle(bs).visibility, hdVis = getComputedStyle(hd).visibility;
-        const cr = bs.getBoundingClientRect(), hr = hd.getBoundingClientRect();
-        return { maskW: im.naturalWidth, maskH: im.naturalHeight, hairAlpha: d[(90 * im.naturalWidth + 215) * 4 + 3], bodyAlpha: d[(450 * im.naturalWidth + 215) * 4 + 3],
-          bsVis, hdVis, maskSize: bs.style.getPropertyValue('mask-size'), insideRig: hr.left >= cr.left - 2 && hr.right <= cr.right + 2 && hr.top >= cr.top - 2 && hr.bottom <= cr.bottom + 2 };
+        const r = bs.getBoundingClientRect(), rig = document.querySelector('#fme .v940-rig').getBoundingClientRect();
+        return { w: Math.round(r.width), h: Math.round(r.height), nw: bs.naturalWidth, nh: bs.naturalHeight, inside: r.left >= rig.left - 4 && r.right <= rig.right + 4 };
       });
-      assert.deepEqual([r.maskW, r.maskH], [415, 600], tone + ' 마스크 로드');
-      assert.deepEqual([r.bsVis, r.hdVis], ['visible', 'visible']);
-      assert.equal(r.hairAlpha, 0, tone + ' 옛 머리카락 = 마스크로 가림(노이즈 안 보임)');
-      assert.equal(r.bodyAlpha, 255, tone + ' 몸통은 보임');
-      assert.equal(r.maskSize, '100% 100%');
-      assert.equal(r.insideRig, true, tone + ' 헤드가 파이터 상자 안');
+      assert.deepEqual([geo.nw, geo.nh], [415, 600], tone + ' 스프라이트 원본 크기');
+      assert.ok(geo.w > 40 && geo.h > 60, tone + ' 그려진 크기 ' + geo.w + '×' + geo.h);
+      assert.equal(geo.inside, true, tone + ' 파이터 상자 안');
     });
   }
 });
 
-/* ------------------------------------------------------------------ 7. 의상 base·t1·t2 (+ 덧입기 의상은 t2) */
-test('v9.56-7 의상 3종: base→base 마스크·변환 / robe1(t2)→t2 마스크·회전 / 포즈 원화 없는 의상(robe2=t3)은 t2 + 덧입기', async () => {
-  /* t2(navy) — robe1 */
+/* ------------------------------------------------------------------ 7. 의상 t2 · 덧입기(포즈 원화 없는 의상) */
+test('v9.56-7 의상: robe1(t2)=t2 스프라이트 그대로 / robe2(t3)=t2 원화 + 덧입기(wr) · 오버레이 0', async () => {
   await withGame(async (p) => {
     await createCharacter(p, { birth: { dec: 6 } });
     await startFight(p, { skin: 1, hair: 1, eyes: 1 }, 'robe1');
     const info = await fightInfo(p);
-    assert.equal(info.base, 't2', 'robe1 = t2(navy) 포즈 원화');
+    assert.equal(info.heads, 0, 'robe1 오버레이 없음');
     for (const l of info.lays) {
-      assert.ok(l.head.src.endsWith('head-md-h1-e1.webp'));
-      assert.ok(l.mask.includes('assets/v956/mask-' + l.pose + '-t2.webp'), l.pose + ' t2 마스크');
       assert.ok(l.bsSrc.includes(l.pose + '-t2-md.webp'), l.pose + ' t2 스프라이트');
-      assert.equal(l.hdBefore, true);
+      assert.equal(l.wr, false, l.pose + ' robe1 은 덧입기 없음');
+      assert.equal(l.mask, '', l.pose + ' 마스크 없음');
     }
-    const tfs = Object.fromEntries(info.lays.map(l => [l.pose, l.head.tf]));
-    /* weave t2 는 머리가 오른쪽(+100px)으로 크게 이동 → t1 weave 와 다른 회전·이동 */
-    assert.match(tfs.weave, /^matrix\(0\.9/, 'weave t2 회전(-19.2°) 포함 행렬');
-    assert.notEqual(tfs.guard, tfs.jab);
   });
-  /* t3(robe2) — 포즈 원화 없음 → t2 원화 + 덧입기(wr) */
   await withGame(async (p) => {
     await createCharacter(p, { birth: { dec: 6 } });
     await startFight(p, { skin: 1, hair: 4, eyes: 0 }, 'robe2');
     const info = await fightInfo(p);
-    assert.equal(info.base, 't2', 't3 = t2 원화 + 덧입기');
+    assert.equal(info.heads, 0, 'robe2 오버레이 없음');
     for (const l of info.lays) {
-      assert.ok(l.mask.includes('assets/v956/mask-' + l.pose + '-t2.webp'), l.pose + ' t2 마스크');
-      assert.ok(l.bsSrc.includes(l.pose + '-t2-md.webp'));
+      assert.ok(l.bsSrc.includes(l.pose + '-t2-md.webp'), l.pose + ' t2 원화');
       assert.equal(l.wr, true, l.pose + ' 덧입기 레이어 있음');
-      assert.equal(l.hdBefore, true, l.pose + ' 헤드가 스프라이트 아래(덧입기보다 아래)');
       const order = await p.evaluate(pose => {
         const lay = document.querySelector('#fme .v940-rig .lay[data-p="' + pose + '"]');
-        return [...lay.children].map(e => e.tagName + '.' + e.className);
+        return [...lay.children].map(e => e.tagName + '.' + (e.className || ''));
       }, l.pose);
-      assert.equal(order[0].includes('v956-head'), true, l.pose + ' 첫 자식 = 헤드');
-      assert.ok(order.indexOf('IMG.bs') === 1, l.pose + ' 둘째 = 스프라이트');
-      assert.ok(order.indexOf('IMG.wr') === 2, l.pose + ' 셋째 = 덧입기(헤드 위)');
+      assert.ok(order[0] === 'IMG.bs', l.pose + ' 첫 자식 = 스프라이트: ' + order.join(' '));
+      assert.ok(order.indexOf('IMG.wr') === 1, l.pose + ' 둘째 = 덧입기: ' + order.join(' '));
     }
-  });
-  /* base 의상 — 로직(기본 바디 outfit) 확인: rig 가 base 의상이면 base 마스크·base 변환 규칙 */
-  await withGame(async (p) => {
-    await createCharacter(p, { birth: { dec: 6 } });
-    await startFight(p, { skin: 1, hair: 4, eyes: 0 }, 'robe0');
-    const r = await p.evaluate(() => {
-      const host = document.querySelector('#fme .rig.art');
-      host.setAttribute('data-v932-outfit', 'base');
-      const rig = document.querySelector('#fme .v940-rig');
-      rig.setAttribute('data-v956-key', '');
-      V956.decorateFight();
-      const bs = rig.querySelector('.lay[data-p="guard"] img.bs'), hd = rig.querySelector('.lay[data-p="guard"] img.v956-head');
-      return { base: rig.getAttribute('data-v956-base'), mask: bs.style.getPropertyValue('mask-image'), maskAttr: bs.getAttribute('data-v956-mask'), hdBase: hd.getAttribute('data-v956-base'), tf: getComputedStyle(hd).transform,
-        baseOf: { t1: V956.baseOf('t1'), base: V956.baseOf('base'), t2: V956.baseOf('t2'), t3: V956.baseOf('t3'), s4: V956.baseOf('s4') } };
-    });
-    assert.equal(r.base, 'base');
-    assert.ok(r.mask.includes('assets/v956/mask-guard-base.webp'), 'base 의상 → base 마스크(맨손 보호)');
-    assert.equal(r.maskAttr, 'guard-base');
-    assert.equal(r.hdBase, 'base');
-    assert.match(r.tf, /^matrix\(1, 0, 0, 1,/, 'guard base = 평행이동');
-    assert.deepEqual(r.baseOf, { t1: 't1', base: 'base', t2: 't2', t3: 't2', s4: 't2' }, '포즈 원화 없는 의상은 t2 좌표');
+    /* 포즈 원화가 있는 의상 3종 그대로 */
+    const po = await p.evaluate(() => V932.POSE_OUTFITS);
+    assert.deepEqual(po, { base: 1, t1: 1, t2: 1 }, '포즈 원화 의상 = base·t1·t2');
   });
 });
 

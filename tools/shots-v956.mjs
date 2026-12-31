@@ -1,9 +1,10 @@
 // v9.56 화면 캡처 — node tools/shots-v956.mjs [출력폴더=/workspace/downloads/boxing-v956-shots]
 //   01 대화창 「나」 흉상 = v9.33 프로필 아바타 (390×844 · @2x)
-//   02 시합 4포즈(guard·jab·cross·weave · md·h4·e0) 시트 + cross/weave 3× 확대 (원본은 @3x)
-//   03 lt/dk 머리카락 점박이 노이즈 가림 3× 확대 전/후 (원본은 @3x)
+//   02 시합 4포즈(guard·jab·cross·weave · md·h4·e0) 시트 — 원본 일체형 스프라이트(덧씌우기·마스크 없음, @3x)
+//   03 lt/dk 머리카락 3× — BEFORE(원본 스프라이트 폴더 인자) | AFTER(정리된 스프라이트) + 실화면 crop
 //   04 로비 좌상단 아바타 · 프로필 탭 v9.33 그대로 (390×844 · @2x)
 // 원본 조각은 [출력폴더]/raw 에 저장하고, 시트 합성은 tools/v956-sheet.py 가 한다.
+//   03 의 BEFORE 를 넣으려면: python3 tools/v956-sheet.py <출력폴더> <원본 lt·dk 스프라이트 24장 폴더>
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -20,7 +21,7 @@ const decodeAll = (p) => p.evaluate(() => Promise.all([...document.images].map(i
 async function startFight(p, look, robe) {
   await p.evaluate(({ look, robe }) => {
     if (look) S.look = Object.assign({}, S.look, look);
-    if (robe) S.gear = Object.assign({}, S.gear, { robe });
+    if (robe) S.gear = Object.assign({}, S.gear, { robe: robe });
     S.v940.paid = 1; S.injury = 0; save();
   }, { look: look || null, robe: robe || null });
   await p.evaluate(() => { beginMatch(makeOpponent(1), 1); OV.innerHTML = ''; if (window.CINE) try { cineEnd(); } catch (e) { } G2.view = 'match'; renderMatchStart(); });
@@ -50,12 +51,12 @@ async function setPose(p, pose) {
 }
 const rects = (p, pose) => p.evaluate((pose) => {
   const f = document.querySelector('#fme'), rig = document.querySelector('#fme .v940-rig');
-  const hd = rig.querySelector('.lay[data-p="' + pose + '"] img.v956-head'), bs = rig.querySelector('.lay[data-p="' + pose + '"] img.bs');
+  const bs = rig.querySelector('.lay[data-p="' + pose + '"] img.bs');
   const R = e => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; };
-  return { fighter: R(f), head: hd ? R(hd) : null, bs: bs ? R(bs) : null, pose: rig.dataset.pose, act: rig.dataset.act };
+  return { fighter: R(f), bs: bs ? R(bs) : null, pose: rig.dataset.pose, act: rig.dataset.act, heads: rig.querySelectorAll('img.v956-head').length };
 }, pose);
 
-/* ====================================================================== ① 시합 4포즈 (md·h4·e0) @3x */
+/* ====================================================================== ② 시합 4포즈 (md·h4·e0) @3x */
 const meta = {};
 {
   const g = await openGame({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
@@ -74,7 +75,7 @@ const meta = {};
   } finally { await g.close(); }
 }
 
-/* ====================================================================== ③ lt/dk 노이즈 전/후 @3x */
+/* ====================================================================== ③ lt/dk 실화면 (정리된 원화) @3x */
 for (const [skin, tone] of [[0, 'lt'], [2, 'dk']]) {
   const g = await openGame({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
   const p = g.page;
@@ -83,47 +84,9 @@ for (const [skin, tone] of [[0, 'lt'], [2, 'dk']]) {
     await startFight(p, { skin, hair: 0, eyes: 1 }, 'robe0');
     await setPose(p, 'guard');
     await decodeAll(p); await p.waitForTimeout(200);
-    await p.screenshot({ path: join(RAW, 'noise-' + tone + '-after.png') });
-    meta['noise-' + tone] = await rects(p, 'guard');
-    /* 전(前): v956 장식을 떼면 예전처럼 구워진 머리(점박이 노이즈)가 그대로 보인다 */
-    await p.evaluate(() => {
-      document.querySelectorAll('#fme .v940-rig img.v956-head').forEach(e => e.remove());
-      document.querySelectorAll('#fme .v940-rig img.bs').forEach(bs => { ['mask-image', '-webkit-mask-image'].forEach(k => bs.style.removeProperty(k)); });
-      const rig = document.querySelector('#fme .v940-rig'); rig.setAttribute('data-v956-key', ''); rig.removeAttribute('data-v956-base');
-    });
-    await p.waitForTimeout(260);
-    await p.screenshot({ path: join(RAW, 'noise-' + tone + '-before.png') });
-    console.log('noise', tone, 'ok');
-    console.log('errors', g.errors, g.bad);
-  } finally { await g.close(); }
-}
-
-/* ====================================================================== ⑤ 턱선 교차 검증 — 4포즈 × (md h4e0 · lt h4e0 · dk h4e0 · md h0e1) @3x
-   결과: raw/chin-{md|lt|dk}-h{4|0}e{0|1}-{pose}.png · v956-sheet.py 가 06 시트로 합친다 */
-{
-  const g = await openGame({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
-  const p = g.page;
-  try {
-    await createCharacter(p, { birth: { dec: 6 } });
-    await startFight(p, { skin: 1, hair: 4, eyes: 0 }, 'robe0');
-    const combos = [['md', 1, 4, 0], ['lt', 0, 4, 0], ['dk', 2, 4, 0], ['md', 1, 0, 1]];
-    for (const [tone, skin, hair, eyes] of combos) {
-      const tag = tone + '-h' + hair + 'e' + eyes;
-      await p.evaluate(({ skin, hair, eyes }) => {
-        S.look = Object.assign({}, S.look, { skin, hair, eyes });
-        document.querySelectorAll('#fme .v940-rig').forEach(r => r.setAttribute('data-v956-key', ''));
-        V956.decorateFight();
-      }, { skin, hair, eyes });
-      await p.waitForTimeout(260);
-      for (const pose of ['guard', 'jab', 'cross', 'weave']) {
-        await setPose(p, pose);
-        await p.waitForTimeout(120);                       /* 스윙 애니메이션 끝까지 */
-        await decodeAll(p); await p.waitForTimeout(140);
-        await p.screenshot({ path: join(RAW, 'chin-' + tag + '-' + pose + '.png') });
-        meta['chin|' + tag + '|' + pose] = await rects(p, pose);
-      }
-      console.log('chin', tag, 'ok');
-    }
+    await p.screenshot({ path: join(RAW, 'fight-' + tone + '-guard.png') });
+    meta['fight-' + tone] = await rects(p, 'guard');
+    console.log('fight', tone, JSON.stringify(meta['fight-' + tone]));
     console.log('errors', g.errors, g.bad);
   } finally { await g.close(); }
 }
@@ -141,7 +104,7 @@ for (const [skin, tone] of [[0, 'lt'], [2, 'dk']]) {
     await p.waitForTimeout(650);
     await decodeAll(p); await p.waitForTimeout(150);
     await p.screenshot({ path: join(RAW, 'profile.png') });
-    await p.evaluate(() => { try { v7CloseAllScenes && v7CloseAllScenes(); } catch (e) { } closeSheet(); renderHome(); });
+    await p.evaluate(() => { try { v7CloseAllScenes && v7CloseAllScenes(); } catch (e) { } closeSheet(); renderHome(); } });
     await p.waitForTimeout(350);
     await p.evaluate(() => { S.ap = 3; S.injury = 0; S.flags.fast = false; UI.doAction('family'); });
     await p.waitForTimeout(650);
@@ -160,5 +123,5 @@ for (const [skin, tone] of [[0, 'lt'], [2, 'dk']]) {
 }
 
 writeFileSync(join(RAW, 'meta.json'), JSON.stringify({ meta, dpr: { fight: 3, shots: 2 } }, null, 1));
-execFileSync('python3', [join(HERE, 'v956-sheet.py'), OUT], { stdio: 'inherit' });
+execFileSync('python3', [join(HERE, 'v956-sheet.py'), OUT, ...process.argv.slice(3)], { stdio: 'inherit' });
 console.log('done →', OUT);

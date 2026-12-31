@@ -37,7 +37,7 @@ const opThrow = (p, ko) => p.evaluate(ko => new Promise((ok, no) => {
 }), ko);
 /** 지금 보이는 그림에서 글러브 끝 x 와 선 자리(몸 중심) x — 무대 좌표 */
 const fist = (p, id) => p.evaluate(id => {
-  const rig = document.querySelector(`#${id} .v940-rig`), lay = [...rig.querySelectorAll('.lay')].find(l => getComputedStyle(l).visibility === 'visible'), img = lay.querySelector('img.bs') || lay.querySelector('img');   /* v9.56: 헤드 오버레이(img.v956-head) 말고 포즈 스프라이트 */
+  const rig = document.querySelector(`#${id} .v940-rig`), lay = [...rig.querySelectorAll('.lay')].find(l => getComputedStyle(l).visibility === 'visible'), img = lay.querySelector('img');
   /* 변환 전체를 합쳐 원화 픽셀이 화면 어디에 놓이는지 잰다 */
   let m = new DOMMatrix(), e = img;
   for (; e && e.id !== 'stage'; e = e.parentElement) {
