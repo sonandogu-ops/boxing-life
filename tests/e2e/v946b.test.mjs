@@ -128,9 +128,9 @@ test('v9.46b-3 스토리 보드 리디자인: 우드×브라스 · 배지 탭·�
   });
   assert.match(a.theme, /rgb\(23, 13, 5\)|rgb\(44, 26, 12\)|gradient/, '우드 배경');
   assert.equal(a.head, true, '우드 헤더');
-  assert.match(a.top, /STORY MODE.*링 위의 계절.*전체 진행.*1 \/ 44/);
-  assert.equal(a.progW, Math.round(1 / 44 * 100) + '%');
-  assert.equal(a.tabs.length, 5);
+  assert.match(a.top, /STORY MODE.*링 위의 계절.*전체 진행.*1 \/ 45/);
+  assert.equal(a.progW, Math.round(1 / 45 * 100) + '%');
+  assert.equal(a.tabs.length, 7);
   assert.equal(a.tabs[0].on, true); assert.equal(a.tabs[0].mini, 10); assert.equal(a.tabs[0].f, 1, '현재 장 미니 진행칸(1/10)');
   assert.match(a.tabs[1].cls, /lock/); assert.match(a.tabs[2].cls, /lock/);
   assert.match(a.ban.bg, /gym-interior\.jpg/, 'CH.1 기존 배경'); assert.equal(a.ban.ch, 'CHAPTER 1'); assert.equal(a.ban.title, '체육관 입문');

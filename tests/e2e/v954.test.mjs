@@ -28,7 +28,7 @@ test('v9.54-0 삽입: V953 바로 뒤 · 도구 파일과 같다 · 외부주소
   const s = readFileSync('index.html', 'utf8');
   assert.match(s, /<!-- V953E -->\s*<!-- V954S -->/);
   assert.equal(s.split('<!-- V954S -->').length, 2);
-  assert.match(s, /<!-- V954E -->\s*(?:<!-- V955S -->[\s\S]*<!-- V955E -->\s*)?(?:<!-- V956S -->[\s\S]*<!-- V956E -->\s*)?<\/body>/);
+  assert.match(s, /<!-- V954E -->\s*(?:<!-- V955S -->[\s\S]*<!-- V955E -->\s*)?(?:<!-- V956S -->[\s\S]*<!-- V956E -->\s*)?(?:<!-- V957S -->[\s\S]*<!-- V957E -->\s*)?<\/body>/);
   const b = s.slice(s.indexOf('<!-- V954S -->'), s.indexOf('<!-- V954E -->'));
   assert.ok(b.includes(readFileSync('tools/v954.js', 'utf8')), 'JS 임베드가 최신 (python3 tools/v954-embed.py)');
   assert.doesNotMatch(b, /https?:\/\/|localStorage|sessionStorage|fetch\(|<canvas/);
@@ -79,7 +79,7 @@ test('v9.54-1 CH.5 세계 타이틀을 깨면 엔딩 카드를 누르지 않아�
       };
     });
     assert.ok(dom.titles.includes('링 위의 계절'), 'CH.5 칭호 지급: ' + JSON.stringify(dom.titles));
-    assert.match(dom.top, /44 \/ 44/, '전체 진행 44/44: ' + dom.top);
+    assert.match(dom.top, /44 \/ 45/, '전체 진행 44/45 (CH.1~5 44칸 + 6장 게이트 6-0): ' + dom.top);
     assert.match(dom.chTabDone, /\bdone\b/, '5장 탭 완료 표시');
     assert.match(dom.bannerTitle, /\bon\b/, '칭호 배지 켜짐: ' + dom.bannerTitle);
     assert.match(dom.bannerTitle, /링 위의 계절/);

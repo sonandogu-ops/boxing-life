@@ -1,0 +1,22 @@
+/* v9.47b — 7장 탭 맞춤 · 다른 루트 안내 · 엔딩 도감 · 귀인 노하우 (전부 글자와 기존 색 변수만, 새 이미지 0KB) */
+.v946 .v946-chaps{gap:4px}
+.v946 .v946-chp{height:50px; padding:3px 1px 0}
+.v946 .v946-chp small{font-size:7px; letter-spacing:0}
+.v946 .v946-chp b{font-size:12.5px}
+.v946-hide{padding:9px 4px 2px; text-align:center; font-family:var(--num); font-weight:700; font-size:9.5px; letter-spacing:.06em; color:#b08a5c}
+.v947-dex{border-radius:13px; border:1.5px solid #9a6c3d; background:linear-gradient(180deg,#4d3118 0%,#2e1b0c 100%); box-shadow:inset 0 1px 0 rgba(255,222,176,.24), 0 5px 10px -5px rgba(0,0,0,.65); overflow:hidden}
+.v947-dex summary{display:flex; align-items:center; gap:8px; min-height:44px; padding:0 10px; cursor:pointer; list-style:none}
+.v947-dex summary::-webkit-details-marker{display:none}
+.v947-dex summary b{flex:1; min-width:0; font-family:var(--voice); font-weight:400; font-size:13.5px; color:#fff3da}
+.v947-dex summary span{font-size:9px; color:#d0ad7a}
+.v947-dex summary em{font-style:normal; font-family:var(--num); font-weight:700; font-size:10px; color:#ffd98a}
+.v947-dex .list{padding:2px 9px 9px; display:flex; flex-direction:column; gap:5px}
+.v947-ende{display:flex; flex-direction:column; gap:2px; padding:7px 9px; border-radius:10px; background:rgba(12,6,2,.4); border:1px solid rgba(242,200,121,.22)}
+.v947-ende b{font-family:var(--voice); font-weight:400; font-size:12.5px; color:#9d8666; display:flex; align-items:center; gap:5px}
+.v947-ende b i{font-style:normal; font-family:var(--num); font-weight:700; font-size:8px; letter-spacing:.04em; padding:1px 5px; border-radius:999px; border:1px solid rgba(242,200,121,.35); color:#cba36b}
+.v947-ende span{font-size:9.5px; line-height:1.35; color:#8f7658}
+.v947-ende.on{border-color:rgba(242,200,121,.62); background:linear-gradient(180deg, rgba(110,72,35,.7) 0%, rgba(46,27,12,.85) 100%)}
+.v947-ende.on b{color:#ffe8bd}
+.v947-ende.on b i{color:#3a2106; background:linear-gradient(180deg,#f9d88f 0%,#d2943a 100%); border-color:#fff0c8}
+.v947-ende.on span{color:#d8b788}
+.v947-ende .k{font-family:var(--num); font-weight:700; font-size:8.5px; letter-spacing:.03em; color:#c59a5f}
