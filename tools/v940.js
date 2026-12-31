@@ -177,8 +177,8 @@
         내 주먹은 오른쪽(상대), 상대 주먹은 왼쪽(나)으로만 나간다
      ====================================================================== */
   var POSES = ['guard', 'jab', 'cross', 'weave'], ART = 'assets/v940/fight/';
-  /* 원화가 왼쪽을 보는 것 — 뒤집어 쓴다 (guard 는 모두 오른쪽) */
-  function facesLeft(outfit, pose) { return pose === 'jab' || pose === 'cross' || (pose === 'weave' && outfit !== 't2'); }
+  /* 원화가 왼쪽을 보는 것 — 뒤집어 쓴다 (guard 는 모두 오른쪽 · v9.57 cross v2 는 원래 오른쪽을 보므로 제외) */
+  function facesLeft(outfit, pose) { return pose === 'jab' || (pose === 'weave' && outfit !== 't2'); }
   function layer(pose, flip, imgs) {
     return '<div class="lay' + (flip ? ' f' : '') + '" data-p="' + pose + '">' + imgs.map(function (i) {
       return '<img src="' + i[0] + '"' + (i[1] ? ' class="' + i[1] + '"' : '') + ' alt="" draggable="false">';
