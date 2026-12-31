@@ -127,14 +127,19 @@ test('v9.27-1 눈매 라벨↔파츠↔눈썹: 동그란 눈=eyes-round+부드�
   assert.equal(lobby.r0.avSrc, lobby.r0.headSrc, '좌상단 작은 아바타도 같은 헤드 파츠(동그란 눈)');
   assert.equal(lobby.clsPanic, true, 'V99EMO 표정 기호는 v932 리그에도 붙는다');
 
-  /* 대화창 흉상(P2.bust): 동그란 눈/매서운 눈 이 그대로 쓰인다 */
+  /* v9.56 — 대화창 흉상(P2.bust)은 v9.33 프로필 아바타 크롭이다(옛 v925 눈매 레이어 없음).
+     동그란 눈/매서운 눈 레이어는 P2.rig(SD 흉상 리그)에서 그대로 쓰인다 */
   const bust = await p.evaluate(() => {
     const html = P2.bust({ expr: 'smile', look: { face: 1, eyes: 0, nose: 1, hair: 2, skin: 0 } });
-    const html2 = P2.bust({ expr: 'smile', look: { face: 1, eyes: 1, nose: 1, hair: 2, skin: 0 } });
-    return { round: html.indexOf('data-eyelook="round" data-brow="soft"') >= 0 && html.indexOf('assets/v925/brow-soft.png') >= 0, sharp: html2.indexOf('data-eyelook="sharp" data-brow="normal"') >= 0 };
+    const rig = P2.rig({ expr: 'smile', look: { face: 1, eyes: 0, nose: 1, hair: 2, skin: 0 } });
+    const rig2 = P2.rig({ expr: 'smile', look: { face: 1, eyes: 1, nose: 1, hair: 2, skin: 0 } });
+    return { av: html.indexOf('v956-av') >= 0 && html.indexOf('v925') < 0,
+      round: rig.indexOf('data-eyelook="round" data-brow="soft"') >= 0 && rig.indexOf('assets/v925/brow-soft.png') >= 0,
+      sharp: rig2.indexOf('data-eyelook="sharp" data-brow="normal"') >= 0 };
   });
-  assert.equal(bust.round, true, '대화창 흉상: 동그란 눈 = round + soft + brow-soft 레이어');
-  assert.equal(bust.sharp, true, '대화창 흉상: 매서운 눈 = sharp + normal');
+  assert.equal(bust.av, true, '대화창 흉상: v9.56 v9.33 아바타 크롭');
+  assert.equal(bust.round, true, 'P2.rig: 동그란 눈 = round + soft + brow-soft 레이어');
+  assert.equal(bust.sharp, true, 'P2.rig: 매서운 눈 = sharp + normal');
 
   await p.evaluate(() => { UI.go('home'); S.flags.fast = true; });
   await p.waitForTimeout(250);

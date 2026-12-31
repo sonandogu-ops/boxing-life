@@ -34,7 +34,8 @@ else:
     head, tail = s[:k] + '\n\n', s[k:]
 out = head + block + tail
 assert head.rstrip().endswith(AFTER), 'V955 은 V954 바로 뒤'
-assert tail.lstrip().startswith('</body>'), 'V955 다음은 </body>'
+_tail = tail.lstrip()
+assert _tail.startswith('</body>') or _tail.startswith('<!-- V956S -->'), 'V955 다음은 V956 또는 </body>'
 for t in ('script', 'style'):
     n = [len(re.findall(r'<%s[\s>]' % t, x)) - len(re.findall(r'</%s>' % t, x)) for x in (head + tail, out)]
     assert n[0] == n[1], '태그 짝: ' + t

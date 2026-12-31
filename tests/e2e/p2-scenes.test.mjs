@@ -150,14 +150,16 @@ test('P2-3 나 차례: 플레이어 커스텀 외형(피부·헤어)이 흉상�
   assert.equal(me.dlg.name, '나', '두 번째 줄은 나');
   assert.ok(me.dlg.isMe, '나 차례에는 커스텀 흉상');
   assert.equal(me.dlg.src, 'me');
-  assert.equal(me.dlg.meTone, '2', '고른 피부(구릿빛)가 흉상에 반영된다');
-  assert.equal(me.dlg.meHair, '3', '고른 헤어(블루 블랙)가 흉상에 반영된다');
+  /* v9.56 — 대화창 「나」 흉상은 v925 고정틀 머리 대신 현재 착용 중인 v9.33 프로필 아바타를 크롭해 보여 준다 */
   assert.equal(me.dlg.meGloves, 0, '흉상은 글러브를 끼지 않는다');
   const head = await p.evaluate(() => {
-    var b = document.querySelector('.v917-pf-me');
-    return b ? { headg: !!b.querySelector('.v925-head'), expr: (b.querySelector('.p2-rig') || {}).getAttribute('data-p2-expr') } : null;
+    var b = document.querySelector('.v917-pf-me .p2-bust');
+    var av = b && b.querySelector('img.v956-av');
+    return b ? { v956: b.classList.contains('v956-bust'), src: av && av.getAttribute('src'), old: !!b.querySelector('.v925-head, .p2-rig'), expr: b.getAttribute('data-p2-expr') } : null;
   });
-  assert.ok(head && head.headg, '머리·얼굴 파츠(v925 고정틀 머리)가 그려진다');
+  assert.ok(head && head.v956, 'v9.56 v933 아바타 흉상(.p2-bust.v956-bust)이 그려진다');
+  assert.match(head.src, /assets\/v933\/avatars\/base-01-boyish\.webp$/, '현재 착용 v9.33 아바타 크롭');
+  assert.equal(head.old, false, '옛 v925 고정틀 머리 없음');
   assert.equal(head.expr, 'smile', '가족 장면 표정(미소)이 흉상에도 적용된다');
   await p.evaluate((old) => { S.look = old; }, before);
   assert.deepEqual(G.errors, []);
@@ -252,14 +254,17 @@ test('P2-7 표정은 고정틀 얼굴 레이어(눈·눈썹·입) 교체로 그�
     box.innerHTML = P2.bust({ expr: 'serious' });
     document.body.appendChild(box);
     var el = box.querySelector('.p2-bust');
-    var rig = box.querySelector('.p2-rig');
     var one = el.getAttribute('data-p2-expr');
-    var two = rig.getAttribute('data-p2-expr');
+    var av = !!el.querySelector('img.v956-av');
+    var old = !!el.querySelector('.p2-rig');
     box.remove();
-    return { one: one, two: two };
+    return { one: one, av: av, old: old };
   });
   assert.equal(bust.one, 'serious');
-  assert.equal(bust.two, 'serious');
+  assert.equal(bust.av, true, 'v9.56 — P2.bust 는 v9.33 아바타 흉상');
+  assert.equal(bust.old, false, 'v9.56 — 옛 p2-rig 없음');
+  /* P2.rig(전신 SD 리그)·표정 글리프는 그대로 남는다 */
+  assert.match(await p.evaluate(() => P2.rig({ expr: 'serious' })), /data-p2-expr="serious"/);
   assert.equal(await p.evaluate(() => P2.setExpr('awkward')), 'awkward');
   assert.equal(await p.evaluate(() => P2.expr), 'awkward');
   assert.deepEqual(G.errors, []);

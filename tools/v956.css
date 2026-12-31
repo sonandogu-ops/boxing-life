@@ -1,0 +1,43 @@
+/* ============================================================================
+   v9.56 — 대화창 「나」 흉상 = v9.33 프로필 아바타 크롭 · 잽/크로스 연출 구분
+   ① 대화창 「나」 흉상(.p2-bust · .v917-pf-me · .v916-busts): 옛 v925 고정틀 머리 대신 현재 착용 중인
+      v9.33 프로필 아바타 이미지를 원형·둥근 사각 프레임에 크롭해 보여 준다. 표정 라벨·기호는 그대로.
+   ② 시합 4포즈는 v9.32 원본 스프라이트 그대로(덧씌우기·마스크 없음). 잽·크로스는 연출로 가른다.
+   원칙: 새 저장 키 0 · 외부 주소 0 · 로비 좌상단 아바타/프로필 탭(v9.33) 변경 0.
+   ========================================================================== */
+
+/* ---------- ① 대화창 「나」 흉상 = v9.33 프로필 아바타 크롭 ---------- */
+.p2-bust.v956-bust{background:radial-gradient(62% 62% at 50% 30%, #8a6e4e, #3a2b1d 88%)}
+.p2-bust.v956-bust .v956-bust-in{position:absolute; left:0; top:0; width:100%; height:100%; display:block}
+.p2-bust.v956-bust .v956-av{position:absolute; inset:0; display:block; width:100%; height:100%; max-width:none;
+  object-fit:cover; object-position:50% 26%; pointer-events:none; user-select:none; -webkit-user-select:none; -webkit-user-drag:none}
+.p2-bust.v956-bust .v956-ex{position:absolute; right:2px; bottom:2px; font-style:normal; font-size:12px; line-height:1;
+  pointer-events:none; filter:drop-shadow(0 1px 2px rgba(0,0,0,.85))}
+/* v917 비주얼노벨 대화창(96×96 둥근 사각) — 아래 페이드 마스크는 옛 SD 흉상용이라 아바타에는 끈다 */
+.v917-pf .p2-bust.v956-bust{width:100%; height:100%; border-radius:0; -webkit-mask-image:none; mask-image:none;
+  background:none; box-shadow:none; border:0}
+.v917-pf .p2-bust.v956-bust .v956-bust-in{left:0; top:0; width:100%; height:100%}
+.v917-pf .p2-bust.v956-bust .v956-ex{font-size:19px; right:3px; bottom:3px}
+/* 스토리 카드 대화 흉상 줄(44×44 원형) */
+.v916-busts .p2-bust.v956-bust .v956-bust-in{left:0; top:0; width:100%; height:100%}
+.v916-busts .p2-bust.v956-bust .v956-ex{font-size:11px; right:1px; bottom:1px}
+/* v916 캡션 흉상(52×52 원형) */
+.v916-cap .p2-bust.v956-bust .v956-ex{font-size:13px}
+@media (max-height:700px){
+  .v917-pf .p2-bust.v956-bust .v956-ex{font-size:16px}
+}
+
+/* ---------- ② 잽 vs 크로스 — 원화(jab·cross t1·t2)가 거의 같은 그림이라 연출로 확실히 가른다 ----------
+   잽: 가볍고 빠른 스냅(제자리 유지 · 살짝 앞으로 5% · 얕은 기울기 −2.5° · 0.24s)
+   크로스: 체중 실은 강한 스트레이트(깊게 앞으로 13% · 몸통 기울임 −9.5° · 살짝 낮은 무게중심 scaleY .97 · 0.42s)
+   upper(data-act="upper")는 기존 v940upper 그대로 — data-pose="cross" + data-act="hook" 인 크로스만 덮는다. */
+@keyframes v956jab{0%{transform:translate(-2%,0) rotate(-1deg)}
+  26%{transform:translate(4.5%,-.8%) rotate(-2.5deg) scale(1.012,.994)}
+  58%{transform:translate(4%,-.8%) rotate(-2.5deg) scale(1.01,.995)}
+  100%{transform:translate(.5%,0) rotate(-1deg)}}
+.v940-rig[data-act="jab"] .bd{animation:v956jab .24s cubic-bezier(.2,.9,.3,1) both}
+@keyframes v956cross{0%{transform:translate(-6%,3%) rotate(-5deg) scale(.99,.98)}
+  26%{transform:translate(15%,2.6%) rotate(-10.5deg) scale(1.06,.968)}
+  62%{transform:translate(14%,2.4%) rotate(-10deg) scale(1.05,.97)}
+  100%{transform:translate(8%,2%) rotate(-7.5deg) scale(1.03,.985)}}
+.v940-rig[data-pose="cross"][data-act="hook"] .bd{animation:v956cross .42s cubic-bezier(.2,.9,.3,1) both}
