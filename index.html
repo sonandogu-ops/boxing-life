@@ -40868,8 +40868,9 @@ body:has(.v938-birth), body:has(.v938-page){background:#1a0e07 !important}
 .arena.v940 .stage .fighter .art-anim.v940-on > *:not(.v940-rig){visibility:hidden !important}
 /* 옛 그림이 그대로 보이는 순간(새 그림을 아직 못 읽었을 때)에도 주먹은 상대 쪽으로 */
 .arena.v96-fight.v940 .stage #fme .v932-rig .v932-fig{transform:none; animation:none !important}
-.arena.v96-fight.v940 .stage #fme .v932-rig[data-v932-pose="jab"] .v932-fig, .arena.v96-fight.v940 .stage #fme .v932-rig[data-v932-pose="cross"] .v932-fig,
+.arena.v96-fight.v940 .stage #fme .v932-rig[data-v932-pose="jab"] .v932-fig,
 .arena.v96-fight.v940 .stage #fme .v932-rig[data-v932-pose="weave"]:not([data-v932-outfit="t2"]) .v932-fig{transform:scaleX(-1)}
+/* v9.57: cross 원화(v2 우측 파워 스트레이트)는 원래 오른쪽을 보므로 뒤집지 않는다 */
 
 .v940-rig{position:absolute; inset:0; pointer-events:none}
 .v940-rig .sh{position:absolute; left:3%; right:3%; bottom:-3.2%; height:10%; border-radius:50%; background:radial-gradient(closest-side,rgba(6,8,16,.7),rgba(6,8,16,.36) 55%,transparent)}
@@ -41234,8 +41235,8 @@ body.v940-hold .v934-mitt .pz{visibility:hidden}
         내 주먹은 오른쪽(상대), 상대 주먹은 왼쪽(나)으로만 나간다
      ====================================================================== */
   var POSES = ['guard', 'jab', 'cross', 'weave'], ART = 'assets/v940/fight/';
-  /* 원화가 왼쪽을 보는 것 — 뒤집어 쓴다 (guard 는 모두 오른쪽) */
-  function facesLeft(outfit, pose) { return pose === 'jab' || pose === 'cross' || (pose === 'weave' && outfit !== 't2'); }
+  /* 원화가 왼쪽을 보는 것 — 뒤집어 쓴다 (guard 는 모두 오른쪽 · v9.57 cross v2 는 원래 오른쪽을 보므로 제외) */
+  function facesLeft(outfit, pose) { return pose === 'jab' || (pose === 'weave' && outfit !== 't2'); }
   function layer(pose, flip, imgs) {
     return '<div class="lay' + (flip ? ' f' : '') + '" data-p="' + pose + '">' + imgs.map(function (i) {
       return '<img src="' + i[0] + '"' + (i[1] ? ' class="' + i[1] + '"' : '') + ' alt="" draggable="false">';

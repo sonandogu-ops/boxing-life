@@ -1,7 +1,8 @@
 // v9.56 — 대화창 「나」 흉상 = v9.33 프로필 아바타 크롭 · 시합 4포즈 lt·dk 머리카락 노이즈 제거(원화 클리닝)
 //   ① tools/v956.* ≡ index.html V956 블록(V955 바로 뒤 · 외부주소/저장소/캔버스 없음 · 추가 ≤ 20KB)
 //   ② 시합 4포즈는 v9.32 원본 일체형 스프라이트 그대로 — 마스크(assets/v956)·헤드 오버레이(v956-head)·decorateFight 없음
-//   ③ lt/dk 스프라이트 24장(4포즈 × base·t1·t2)은 머리카락이 md 스프라이트와 같다(점박이 노이즈 제거) · 실루엣(알파) 동일
+//   ③ lt/dk 스프라이트 18장(guard·jab·weave × base·t1·t2)은 머리카락이 md 스프라이트와 같다(점박이 노이즈 제거) · 실루엣(알파) 동일
+//      (v9.57 에서 cross 9장은 CROSS v2 우측 파워 스트레이트로 교체 — tests/e2e/v957.test.mjs 가 검사)
 //   ④ 대화창 「나」 흉상: v9.33 프로필 아바타 크롭(추가 용량 0B) · 아바타 변경 즉시 반영 · 표정 라벨/기호 유지
 //   ⑤ 잽(v956jab 스냅 .24s) vs 크로스(v956cross 런지 .42s) 연출 구분
 //   ⑥ 로비 좌상단 아바타·프로필 탭(v9.33) 변경 0 · 콘솔/페이지/404 에러 0 · 새 저장 키 0
@@ -13,6 +14,7 @@ import { openGame, createCharacter, visible, press } from './flow.mjs';
 
 const phone = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
 const POSES = ['guard', 'jab', 'cross', 'weave'];
+const HAIR_POSES = ['guard', 'jab', 'weave'];   /* v9.57 — cross 9장은 CROSS v2 로 교체되어 v957.test 가 검사 */
 const OUTFITS = ['base', 't1', 't2'];
 
 async function withGame(fn) {
@@ -111,7 +113,7 @@ test('v9.56-0 삽입: V955 바로 뒤 · 도구 파일과 같다 · 외부주소
 });
 
 /* ------------------------------------------------------------------ 1. lt·dk 머리카락 노이즈 제거 (원화 자체) */
-test('v9.56-1 lt·dk 스프라이트 24장: 머리카락이 md 와 같다(점박이 노이즈 0) · 실루엣(알파) 픽셀 동일 · 피부·얼굴은 md 와 다른 그대로', async () => {
+test('v9.56-1 lt·dk 스프라이트 18장(guard·jab·weave): 머리카락이 md 와 같다(점박이 노이즈 0) · 실루엣(알파) 픽셀 동일 · 피부·얼굴은 md 와 다른 그대로', async () => {
   await withGame(async (p) => {
     const r = await p.evaluate(async ({ POSES, OUTFITS }) => {
       async function load(url) {
@@ -182,8 +184,8 @@ test('v9.56-1 lt·dk 스프라이트 24장: 머리카락이 md 와 같다(점박
         }
       }
       return out;
-    }, { POSES, OUTFITS });
-    for (const pose of POSES) for (const o of OUTFITS) for (const tone of ['lt', 'dk']) {
+    }, { POSES: HAIR_POSES, OUTFITS });
+    for (const pose of HAIR_POSES) for (const o of OUTFITS) for (const tone of ['lt', 'dk']) {
       const k = pose + '|' + o + '|' + tone, x = r[k];
       assert.ok(x, k + ' 존재');
       assert.deepEqual([x.w, x.h], [415, 600], k + ' 415×600');
