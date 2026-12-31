@@ -50,13 +50,15 @@
     try { var g = stageOf(id); if (g && W.V946 && V946.state(g) === 'done') return true; } catch (e) { }
     return clearOf(s, id);
   }
+  /* 세계 벨트 방어전 횟수 — v926.defenses.world(실제 세계 타이틀 방어전 승리)만 센다.
+     S.defenses 는 지역·전국·월간 시합 승리까지 섞여 있어(6-0 시점 16~26) 세계 방어 횟수로 쓰면
+     7-5·7-6 이 같은 달에 함께 열려 「링 위의 계절」이 나오지 않는다 */
   function defsW(s) {
-    var d = 0;
-    try { d = num(s.v926 && s.v926.defenses && s.v926.defenses.world); } catch (e) { d = 0; }
-    return Math.max(num(s.defenses), d);
+    try { return num(s && s.v926 && s.v926.defenses && s.v926.defenses.world); } catch (e) { return 0; }
   }
   V.routeOf = routeOf;
   V.clearOf = clearOf;
+  V.defsW = defsW;
 
   /* ------------------------------------------------------------------ 2. 루트·조건 (when) */
   function isChamp(s) { return strictRoute(s) === 'champ'; }

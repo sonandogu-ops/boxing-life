@@ -334,16 +334,16 @@ test('v9.47b-5 챔피언 루트: 6-1(프로 테스트) → 6-2~6-6 → 7-1(방�
   assert.equal((await stMap(p, ['6-4']))['6-4'], 'done', 'away6: 스파링 5 · 통산 10승');
   r = await tapEv(p, '6-5', 0); assert.equal(r.id, 'presser');
   assert.equal((await stMap(p, ['6-6']))['6-6'], 'open', '방어 0회 — 6-6 조건 미달(열림·미완료)');
-  await p.evaluate(() => { S.defenses = 1; save(); }); await sync(p);
+  await p.evaluate(() => { S.v926.defenses.world = 1; save(); }); await sync(p);
   assert.equal((await stMap(p, ['6-6', '7-1']))['6-6'], 'done');
   assert.equal((await stMap(p, ['7-1']))['7-1'], 'open', '7-1 은 방어 2회');
-  await p.evaluate(() => { S.defenses = 2; save(); }); await sync(p);
+  await p.evaluate(() => { S.v926.defenses.world = 2; save(); }); await sync(p);
   assert.equal((await stMap(p, ['7-1', '7-2']))['7-1'], 'done');
   r = await tapEv(p, '7-2', 1); assert.equal(r.id, 'media');
   r = await tapEv(p, '7-3', 0); assert.equal(r.id, 'cutman');
   r = await tapEv(p, '7-4', 0); assert.equal(r.id, 'final-eve');
   assert.equal((await stMap(p, ['7-5']))['7-5'], 'open', '방어 2회 — 7-5 조건 미달(열림·미완료)');
-  await p.evaluate(() => { S.defenses = 3; save(); }); await sync(p);
+  await p.evaluate(() => { S.v926.defenses.world = 3; save(); }); await sync(p);
   assert.equal((await stMap(p, ['7-5', '7-6', '7-7']))['7-5'], 'done');
   assert.equal((await stMap(p, ['7-7']))['7-7'], 'open', '방어 전 퇴장 엔딩 카드도 열림(7-5)');
   /* E2 — 방어 전: 7-7 카드 = 「링 위의 계절」 */
@@ -359,11 +359,11 @@ test('v9.47b-5 챔피언 루트: 6-1(프로 테스트) → 6-2~6-6 → 7-1(방�
   await toCh5Done(p, { trust: 50, wins: 12, sparCount: 5 });
   await tapEv(p, '6-0', 0); await sync(p);
   await tapEv(p, '6-2', 0); await tapEv(p, '6-3', 2); await tapEv(p, '6-5', 2);
-  await p.evaluate(() => { S.defenses = 1; save(); }); await sync(p);
-  await p.evaluate(() => { S.defenses = 2; save(); }); await sync(p);
+  await p.evaluate(() => { S.v926.defenses.world = 1; save(); }); await sync(p);
+  await p.evaluate(() => { S.v926.defenses.world = 2; save(); }); await sync(p);
   await tapEv(p, '7-2', 0); await tapEv(p, '7-3', 1); await tapEv(p, '7-4', 1);
-  await p.evaluate(() => { S.defenses = 3; save(); }); await sync(p);
-  await p.evaluate(() => { S.defenses = 4; save(); }); await sync(p);
+  await p.evaluate(() => { S.v926.defenses.world = 3; save(); }); await sync(p);
+  await p.evaluate(() => { S.v926.defenses.world = 4; save(); }); await sync(p);
   assert.equal((await stMap(p, ['7-6', '7-7']))['7-6'], 'done');
   const e1 = await p.evaluate(() => {
     V946.tap('7-7'); const sh = document.querySelector('.overlay .sheet');
