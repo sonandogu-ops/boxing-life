@@ -236,13 +236,16 @@
     return c === 3 || (!!st.lied && !st.permission);
   }
   /* 앞 스테이지를 깼거나(done) 건너뛰면(skip) 다음 스테이지가 열린다 */
-  function resolved(stg, st) { return !!(stg && (stageDone(stg, st) || skipped(stg, st))); }
+  function resolved(stg, st) { return !!(stg && (stageDone(stg, st) || skipped(stg, st) || (stg.kind === 'end' && endReady(st, stg)))); }
   function unlocked(stg, st) {
     st = st || sv(); if (!st || !stg) return false;
     if (stg.id === '1-1') return true;
     /* v9.47a — 2-1 에서 '몰래 준비하기'를 고른 경우에만 '엄마의 걱정'(2-2)이 열린다 */
     if (stg.id === '2-2') return stageDone(stageById('2-1'), st) && permitChosenLied(st);
     if (stg.id === '5-6') return stageDone(stageById('5-5'), st) || num(st.age) >= 27;
+    /* v9.47b — 루트·조건 전용 스테이지(when) · 루트 엔딩 카드(endWhen) */
+    if (stg.when && !stg.when(st)) return false;
+    if (stg.endWhen) return !!stg.endWhen(st);
     if (stg.need) { if (!resolved(stageById(stg.need), st)) return false; }
     else { var p = prevStage(stg); if (p && !resolved(p, st)) return false; }
     if (stg.id === '5-1' && num(st.age) < 19) return false;
@@ -251,6 +254,7 @@
   /* v9.46a '몰래 준비하기 → 대회 신청서 건너뜀' 규칙을 새 번호로: 허락을 받은 인생은 2-2 엄마의 걱정 · 2-5 대회 신청서를 건너뛴다 */
   function skipped(stg, st) {
     st = st || sv(); if (!st || !stg || stageDone(stg, st)) return false;
+    if (stg.when && !stg.when(st)) return true;
     if (stg.id === '2-2') return stageDone(stageById('2-1'), st) && !permitChosenLied(st);
     if (stg.id === '2-5') return resolved(stageById('2-4'), st) && !permitChosenLied(st);
     return false;
@@ -266,22 +270,31 @@
   /* v9.54 — 엔딩 카드(5-6)는 조건(5-5 세계 타이틀 클리어 또는 27세)이 차면 '열림'으로 보고,
      카드를 눌러 보기 전에도 CH.5 완료(칭호 「링 위의 계절」 · 진행 44/44)로 인정한다.
      엔딩 카드 자체는 지금처럼 '보기'로 남아 있어 언제든 다시 열어 볼 수 있다 */
-  function endReady(st) { return !!unlocked(stageById('5-6'), st); }
+  function endReady(st, stg) { return !!unlocked(stg || stageById('5-6'), st); }
   V.endReady = endReady;
   function stageResolved(stg, st) {
     var k = stageState(stg, st);
-    return k === 'done' || k === 'skip' || (stg && stg.kind === 'end' && endReady(st));
+    return k === 'done' || k === 'skip' || (stg && stg.kind === 'end' && endReady(st, stg));
   }
   function chDone(n, st) {
+    var any = false;
     for (var i = 0; i < ST.length; i++) {
       var s = ST[i]; if (s.ch !== n) continue;
       if (!stageResolved(s, st)) return false;
+      if (!(s.skipHide && stageState(s, st) === 'skip')) any = true;
     }
-    return true;
+    return any;
   }
+  /* v9.47b — 다른 루트 전용(skipHide)으로 지나간 칸은 진행률 분모·분자에서 뺀다 */
+  function hiddenSkip(stg, st) { return !!(stg.skipHide && stageState(stg, st) === 'skip'); }
   function doneCount(st) {
     var n = 0;
-    for (var i = 0; i < ST.length; i++) { if (stageResolved(ST[i], st)) n++; }
+    for (var i = 0; i < ST.length; i++) { if (!hiddenSkip(ST[i], st) && stageResolved(ST[i], st)) n++; }
+    return n;
+  }
+  function totalCount(st) {
+    var n = 0;
+    for (var i = 0; i < ST.length; i++) { if (!hiddenSkip(ST[i], st)) n++; }
     return n;
   }
   function availCount() {
@@ -428,6 +441,13 @@
 
   function afterStageEvent(id, node, i) {
     var stg = stageById(id); var v = ensure(sv()); if (!stg || !v) return;
+    /* v9.47b — 선택이 조건에 막힌 경우(거절·위험 관리)는 클리어를 되돌리고 메모만 남긴다 */
+    if (W.V947B && typeof V947B.hold === 'function' && V947B.hold(stg, i)) {
+      addNote(V947B.holdNote(stg, i) || '아직 때가 아니에요');
+      saveNow();
+      V._onClose = function () { V.open(); };
+      return;
+    }
     if (stg.src === 'consent' && !S.permission) {
       /* 관장님 신뢰 < 20 — 실제로 거절당했다. 완료로 세지 않고 다시 도전할 수 있게 되돌린다 */
       try { if (S.story) delete S.story.consent; if (S.ev) S.ev.consent = false; } catch (e) { }
@@ -630,7 +650,7 @@
     return '프로 데뷔 후 랭킹전 타이틀전(1 AP · 월 1회)이나 시즌 대회에서 이 무대가 열려요.';
   }
   /* ---- v9.46b 스토리 보드: 다크 우드×브라스 · 배지 탭 · 장 배너 · 노드 타임라인 · 다음 보스전 ---- */
-  var CBG = ['assets/gym-interior.jpg', 'assets/p2/bg-dining.webp', 'assets/stage.jpg', 'assets/v940/arena-bg-v940.webp', 'assets/arena-world.webp'];
+  var CBG = ['assets/gym-interior.jpg', 'assets/p2/bg-dining.webp', 'assets/stage.jpg', 'assets/v940/arena-bg-v940.webp', 'assets/arena-world.webp', 'assets/arena-pro.webp', 'assets/arena-world.webp'];
   var ICO = {
     chk: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 8.6l3.1 3 6.5-7"/></svg>',
     lock: '<svg viewBox="0 0 16 16" fill="currentColor"><rect x="3.2" y="7" width="9.6" height="7.2" rx="1.8"/><path d="M5.4 7V5.2a2.6 2.6 0 0 1 5.2 0V7" fill="none" stroke="currentColor" stroke-width="1.9"/></svg>',
@@ -686,7 +706,7 @@
     var sub = '';
     if (st === 'lock') sub = '<span class="v946-sub">' + esc(lockHint(stg)) + '</span>';
     else if (st === 'skip') sub = '<span class="v946-sub">이번 생은 허락을 받아 지나갔어요</span>';
-    else if (isEnd) sub = '<span class="v946-sub">' + esc(st === 'done' ? '칭호 「' + CH[4].title + '」' : (st === 'open' ? '칭호 「' + CH[4].title + '」 · 엔딩 카드를 열어 볼 수 있어요' : '5-5를 깨면 열려요 · 칭호 「' + CH[4].title + '」')) + '</span>';
+    else if (isEnd) sub = '<span class="v946-sub">' + esc(st === 'done' ? (stg.endNote || ('칭호 「' + CH[stg.ch - 1].title + '」')) : (st === 'open' ? '칭호 「' + CH[stg.ch - 1].title + '」 · 엔딩 카드를 열어 볼 수 있어요' : ((stg.endLock || '5-5를 깨면 열려요') + ' · 칭호 「' + CH[stg.ch - 1].title + '」'))) + '</span>';
     var rw = isEnd ? '' : '<div class="v946-rw">' + chipsHTML(r) + '</div>';
     return '<div class="v946-st ' + st + '" data-v946-st="' + stg.id + '" data-v946-kind="' + stg.kind + '">' + nodeHTML(st) + pfsHTML(stg) +
       '<div class="v946-tx"><div class="v946-meta"><span class="no">' + stg.id + '</span>' + badge + now + '</div>' +
@@ -708,7 +728,7 @@
       '<div class="bodds">' +
       '<span><small>권장 OVR</small><b>' + esc(recTxt) + '</b></span>' +
       '<span><small>내 OVR</small><b>' + esc(String(myR)) + '</b></span>' +
-      (spar ? '<span><small>완료 조건</small><b>스파링 ' + b.n + '회</b></span>' : '<span><small>예상 승률</small><b>' + o.pct + '%</b></span>') +
+      (b.type === 'cond' ? '<span><small>완료 조건</small><b>조건 달성</b></span>' : (spar ? '<span><small>완료 조건</small><b>스파링 ' + b.n + '회</b></span>' : '<span><small>예상 승률</small><b>' + o.pct + '%</b></span>')) +
       '</div>' +
       '<div class="brow"><i>보상</i><span>' + esc(rText(stg)) + '</span></div>' +
       (stg.extra ? '<div class="brow"><i>함께</i><span>' + esc(stg.extra) + '</span></div>' : '') +
@@ -742,7 +762,7 @@
   V.epToggle = function (open) { V.epOpen = !!open; };
 
   function nextBoss() {
-    for (var i = 0; i < ST.length; i++) if (ST[i].kind === 'boss' && !stageDone(ST[i])) return ST[i];
+    for (var i = 0; i < ST.length; i++) if (ST[i].kind === 'boss' && stageState(ST[i]) !== 'skip' && !stageDone(ST[i])) return ST[i];
     return null;
   }
   function bossEta(stg, st) {
@@ -760,10 +780,11 @@
     if (got && got.length) setTimeout(function () { say('스토리 보상 · ' + got[0] + (got.length > 1 ? ' 외 ' + (got.length - 1) + '건' : ''), 'STORY'); }, 160);
     var cur = V.curCh == null ? (V.curCh = curChDefault()) : cl(num(V.curCh), 0, CH.length - 1);
     var c = CH[cur];
-    var dc = doneCount(), pctAll = Math.round(dc / ST.length * 100);
-    var chSt = [], chDoneN = 0;
+    var dc = doneCount(), tot = totalCount(), pctAll = Math.round(dc / Math.max(1, tot) * 100);
+    var chSt = [], chDoneN = 0, hideN = 0;
     for (var i = 0; i < ST.length; i++) {
       if (ST[i].ch !== c.n) continue;
+      if (ST[i].skipHide && stageState(ST[i]) === 'skip') { hideN++; continue; }
       chSt.push(ST[i]);
       if (stageResolved(ST[i])) chDoneN++;
     }
@@ -772,7 +793,7 @@
     var tabs = '';
     for (var t = 0; t < CH.length; t++) {
       var n = CH[t].n, first = null, list = [];
-      for (var q = 0; q < ST.length; q++) if (ST[q].ch === n) { if (!first) first = ST[q]; list.push(ST[q]); }
+      for (var q = 0; q < ST.length; q++) if (ST[q].ch === n) { if (ST[q].skipHide && stageState(ST[q]) === 'skip') continue; if (!first) first = ST[q]; list.push(ST[q]); }
       var dn = chDone(n), opened = first ? unlocked(first) : false, stI;
       if (t === cur) stI = '<span class="mp">' + list.map(function (s) { var x = stageState(s); return '<i' + (x === 'done' || x === 'skip' ? ' class="f"' : '') + '></i>'; }).join('') + '</span>';
       else if (dn) stI = ICO.chk;
@@ -787,6 +808,7 @@
       var stg = chSt[j];
       list += stg.kind === 'boss' ? bossCard(stg) : stageRow(stg);
     }
+    if (hideN) list += '<div class="v946-hide">🔀 다른 인생의 길 ' + hideN + '개</div>';
 
     var earned = v.titles.indexOf(c.title) >= 0;
     var nb = nextBoss(), bnext = '';
@@ -800,7 +822,7 @@
 
     return '<div class="v946" data-v946="1">' +
       '<div class="v946-top"><div class="tk"><small>STORY MODE</small><b>링 위의 계절</b></div>' +
-      '<div class="tp"><span>전체 진행</span><b>' + dc + ' <em>/ ' + ST.length + '</em></b></div></div>' +
+      '<div class="tp"><span>전체 진행</span><b>' + dc + ' <em>/ ' + tot + '</em></b></div></div>' +
       '<div class="v946-prog"><i style="width:' + pctAll + '%"></i></div>' +
       '<div class="v946-chaps" role="tablist" aria-label="장">' + tabs + '</div>' +
       '<section class="v946-ban" data-v946-ban="' + c.n + '">' +

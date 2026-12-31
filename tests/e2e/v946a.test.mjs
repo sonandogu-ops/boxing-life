@@ -84,7 +84,7 @@ const stOf = (p, id) => p.evaluate(id => V946.state(V946.stages.find(s => s.id =
 
 /* ---------------------------------------------------------------------- */
 test('v9.46a-1 블록: V945 → V947 → V946 순서 한 번 · embed 멱등 · 외부 주소/저장소/캔버스/data URI 없음 · V947 분리(44스테이지·48에피소드)', () => {
-  assert.match(HTML, /<!-- V945E -->\s*<!-- V947S -->[\s\S]*<!-- V947E -->\s*<!-- V946S -->[\s\S]*<!-- V946E -->\s*(?:<!-- V948S -->[\s\S]*<!-- V948E -->\s*)?(?:<!-- V949S -->[\s\S]*<!-- V949E -->\s*)?(?:<!-- V950S -->[\s\S]*<!-- V950E -->\s*)?(?:<!-- V951S -->[\s\S]*<!-- V951E -->\s*)?(?:<!-- V952S -->[\s\S]*<!-- V952E -->\s*)?(?:<!-- V953S -->[\s\S]*<!-- V953E -->\s*)?(?:<!-- V954S -->[\s\S]*<!-- V954E -->\s*)?(?:<!-- V955S -->[\s\S]*<!-- V955E -->\s*)?(?:<!-- V956S -->[\s\S]*<!-- V956E -->\s*)?<\/body>/);
+  assert.match(HTML, /<!-- V945E -->\s*<!-- V947S -->[\s\S]*<!-- V947E -->\s*<!-- V946S -->[\s\S]*<!-- V946E -->\s*(?:<!-- V948S -->[\s\S]*<!-- V948E -->\s*)?(?:<!-- V949S -->[\s\S]*<!-- V949E -->\s*)?(?:<!-- V950S -->[\s\S]*<!-- V950E -->\s*)?(?:<!-- V951S -->[\s\S]*<!-- V951E -->\s*)?(?:<!-- V952S -->[\s\S]*<!-- V952E -->\s*)?(?:<!-- V953S -->[\s\S]*<!-- V953E -->\s*)?(?:<!-- V954S -->[\s\S]*<!-- V954E -->\s*)?(?:<!-- V955S -->[\s\S]*<!-- V955E -->\s*)?(?:<!-- V956S -->[\s\S]*<!-- V956E -->\s*)?(?:<!-- V957S -->[\s\S]*<!-- V957E -->\s*)?<\/body>/);
   for (const m of ['V947S', 'V947E', 'V946S', 'V946E']) assert.equal(HTML.split(`<!-- ${m} -->`).length, 2, m);
   execFileSync('python3', ['tools/v947-embed.py', '--check']);
   execFileSync('python3', ['tools/v946-embed.py', '--check']);
@@ -145,18 +145,18 @@ test('v9.46a-2 로비 [스토리] 버튼 · 메뉴 진입 · 스토리 모드 5�
     page: document.documentElement.scrollWidth - window.innerWidth,
     sx: (() => { const b = document.querySelector('.v7-scene-body'); return b ? b.scrollWidth - b.clientWidth : 0; })(),
   }));
-  assert.equal(sc.kind, 'v946story'); assert.match(sc.title, /스토리 모드/); assert.match(sc.title, /5장 · 44스테이지/);
-  assert.equal(sc.tabs, 5); assert.equal(sc.page, 0); assert.equal(sc.sx, 0, '가로 넘침 없음');
+  assert.equal(sc.kind, 'v946story'); assert.match(sc.title, /스토리 모드/); assert.match(sc.title, /7장 · 75스테이지/);
+  assert.equal(sc.tabs, 7); assert.equal(sc.page, 0); assert.equal(sc.sx, 0, '가로 넘침 없음');
 
-  /* 5장을 돌며 스테이지 44 · 보스 14 · 에피소드 48 */
+  /* 7장을 돌며 — v9.47b: CH.6·7 은 루트 전용 칸이 숨고, 게이트 6-0 만 보인다 */
   let st = 0, boss = 0, eps = 0; const per = [];
-  for (let c = 0; c < 5; c++) {
+  for (let c = 0; c < 7; c++) {
     await p.click(`[data-v946-ch="${c}"]`); await p.waitForTimeout(120);
     const n = await p.evaluate(() => ({ s: document.querySelectorAll('.v946-st, .v946-boss').length, b: document.querySelectorAll('.v946-boss').length, e: document.querySelectorAll('.v946-ep').length, on: document.querySelector('.v946-chp.on').getAttribute('data-v946-ch') }));
     assert.equal(n.on, String(c));
     per.push(n.s); st += n.s; boss += n.b; eps += n.e;
   }
-  assert.deepEqual(per, [10, 10, 6, 12, 6]); assert.equal(st, 44); assert.equal(boss, 14); assert.equal(eps, 48);
+  assert.deepEqual(per, [10, 10, 6, 12, 6, 1, 0]); assert.equal(st, 45); assert.equal(boss, 14); assert.equal(eps, 58);
 
   /* 메뉴에도 있다 */
   await p.evaluate(() => UI.v7Menu()); await p.waitForTimeout(250);
