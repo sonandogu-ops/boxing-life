@@ -49666,12 +49666,11 @@ try { var g = stageOf(id); if (g && W.V946 && V946.state(g) === 'done') return t
 return clearOf(s, id);
 }
 function defsW(s) {
-var d = 0;
-try { d = num(s.v926 && s.v926.defenses && s.v926.defenses.world); } catch (e) { d = 0; }
-return Math.max(num(s.defenses), d);
+try { return num(s && s.v926 && s.v926.defenses && s.v926.defenses.world); } catch (e) { return 0; }
 }
 V.routeOf = routeOf;
 V.clearOf = clearOf;
+V.defsW = defsW;
 function isChamp(s) { return strictRoute(s) === 'champ'; }
 function isCoach(s) { return strictRoute(s) === 'coach'; }
 function isNight(s) { return strictRoute(s) === 'night'; }
