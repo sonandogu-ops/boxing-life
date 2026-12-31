@@ -915,7 +915,18 @@
           if (e && e.kind) k2 = e.kind;
         }
       } catch (e1) { }
-      return _arch.call(this, k2);
+      var rec = _arch.call(this, k2);
+      try {
+        if (rec && rec.married && !rec.love && W.S && W.S.v933 && W.S.v933.partner && !W.S.love) {
+          var pn = loveName(W.S);
+          if (pn) {
+            rec.love = pn;
+            var ha = readHall();
+            if (ha.length && ha[ha.length - 1].run === rec.run) { ha[ha.length - 1].love = pn; writeHall(ha); }
+          }
+        }
+      } catch (e2) { }
+      return rec;
     };
     arch.__v957 = true;
     W.archiveLife = arch;
@@ -963,4 +974,214 @@
     W.ensureState = ens;
   }
   try { if (W.S) r9(W.S); } catch (e) { }
+
+  /* ------------------------------------------------------------------ 14. v9.59 — 「링 밖의 가족」 결혼 경로 (S.v933.partner ↔ UI.marry 일원화) */
+  var V959 = W.V959 = W.V959 || { ver: '9.59' };
+  function v933Item(id) {
+    try {
+      var its = (W.V933DATA && V933DATA.lovers && V933DATA.lovers.items) || [];
+      for (var i = 0; i < its.length; i++) if (its[i].id === id) return its[i];
+    } catch (e) { }
+    return null;
+  }
+  function v933Img(it) {
+    var base = 'assets/v933/';
+    try { if (W.V933DATA && V933DATA.basePath) base = V933DATA.basePath; } catch (e) { }
+    return base + (it && it.file ? it.file : '');
+  }
+  /* 지금 곁에 있는 사람 — S.love(고정 인연 · v9.7 50인) 우선, 없으면 v9.33 자연 연애 파트너(S.v933.partner) */
+  function partnerOf(s) {
+    s = s || st(); if (!s || s.love) return null;
+    var d = s.v933; if (!d || !d.partner) return null;
+    var it = v933Item(d.partner); if (!it || it.fixed) return null;
+    var o = d.owned && d.owned[d.partner];
+    return { id: it.id, name: it.name, img: v933Img(it), job: it.job || '', where: it.job || '', aff: cl(Math.round(num(o && o.aff)), 0, 100), tier: it.tier || 'F', from: 'partner', item: it };
+  }
+  function loverOf(s) {
+    s = s || st(); if (!s) return null;
+    if (s.love && s.love.id) {
+      var aff = cl(Math.round(num(s.love.aff)), 0, 100);
+      var L = null; try { L = W.LOVES && LOVES[s.love.id] ? LOVES[s.love.id] : null; } catch (e) { L = null; }
+      if (L) return { id: s.love.id, name: L.name, img: L.img || '', where: L.where || '', aff: aff, from: 'love' };
+      var it = v933Item(s.love.id);
+      if (it) return { id: it.id, name: it.name, img: v933Img(it), job: it.job || '', where: it.job || '', aff: aff, tier: it.tier || 'F', from: 'love', item: it };
+      return { id: s.love.id, name: '연인', img: '', where: '', aff: aff, from: 'love' };
+    }
+    return partnerOf(s);
+  }
+  function canMarry(s) {
+    s = s || st(); if (!s || s.married) return false;
+    var lv = loverOf(s); if (!lv) return false;
+    return lv.aff >= 70 && num(s.house) >= 2 && num(s.age) >= 20;
+  }
+  V959.loverOf = loverOf; V959.partnerOf = partnerOf; V959.canMarry = canMarry;
+  function tierNm(aff) { return aff >= 90 ? '한 사람' : aff >= 75 ? '깊어짐' : aff >= 50 ? '다정함' : aff >= 25 ? '가까워짐' : '첫 만남'; }
+  function partnerInner(p) {
+    var s = st(), m = !!(s && s.married), tier = p.tier || 'F';
+    var html = '<div class="v97-h"><b>' + (m ? '배우자' : '연인') + '</b><span>BOND · ' + tierNm(p.aff) + '</span><i>' + escH(tier) + '급</i></div>' +
+      '<div class="v97lv"><div class="v97lv-ph"><img src="' + escH(p.img) + '" alt="" style="object-position:50% 20%"></div>' +
+      '<div class="v97lv-b"><div class="nm">' + escH(p.name) + ' <span class="v97-g ' + escH(tier) + '">' + escH(tier) + '</span></div>' +
+      '<div class="sp">' + escH(p.job || '인연') + '</div>' +
+      '<div class="af"><span style="font-size:9px;color:#93a3b8">호감</span><span class="b"><i style="width:' + p.aff + '%"></i></span><span class="n">' + p.aff + '</span></div></div></div>';
+    if (m) html += '<div class="v97-note" data-v959-spouse="1">부부 · ' + escH(p.name) + '은 이제 링 밖의 가족이에요.</div>';
+    else if (canMarry(s)) html += '<button class="v97-goldbtn" data-v959-propose="1" style="width:100%;margin-top:7px;height:34px;font-size:11.5px" onclick="UI.marry()">청혼하기</button>';
+    else html += '<div class="v97-note" data-v959-need="1">청혼 조건 — 호감도 70(지금 ' + p.aff + ') · 독립한 집 · 스무 살 이상</div>';
+    html += '<div class="v97-act"><button data-v959-visit="1" onclick="V933.visit(\'' + p.id + '\')">안부 전하기<small style="opacity:.7"> · +12</small></button>' +
+      '<button data-v959-date="1" onclick="UI.v97Date()">🌇 데이트<small style="opacity:.7"> · 3만</small></button></div>';
+    return html;
+  }
+  function partnerPanel(p) { return '<div class="v97p" data-v959-partner="1">' + partnerInner(p) + '</div>'; }
+  /* 청혼 — S.love 가 없어도 v9.33 파트너면 UI.marry 한 곳에서 결혼한다 (새 저장 키 0) */
+  function marry959() {
+    var s = st(); if (!s) return false;
+    var lv = loverOf(s);
+    if (!lv) { say('아직은 때가 아니에요', '결혼'); return false; }
+    if (s.married) { say('이미 결혼했어요', '결혼'); return false; }
+    if (!canMarry(s)) { say('아직은 때가 아니에요', '결혼'); return false; }
+    s.married = true; s.money = num(s.money) - 300000;
+    var nc = null; try { nc = grantCard('marriage'); } catch (e) { }
+    if (lv.from === 'partner') {
+      try {
+        ensureState(s);
+        var v = s.v97;
+        if (v) {
+          if (v.snap && typeof v.snap === 'object') v.snap.married = true;
+          if (Object.prototype.toString.call(v.tl) === '[object Array]') v.tl.push({ n: num(s.months), a: num(s.age), k: 'love', t: '결혼', s: lv.name + '와 서약했다' });
+        }
+      } catch (e) { }
+    }
+    saveNow(); sfx('win');
+    var body = lv.name + '와 작은 예식장에서 서약했다.\n\n링 위가 아닌 곳에서 울린 벨이었다. 관장님이 맨 뒷줄에 앉아 계셨다.\n\n그날 밤, 두 사람은 신혼집 창문을 열고 오래 이야기했다.';
+    try {
+      showSheet('<div class="kicker-sm">결혼</div><h3>' + escH(lv.name) + '와</h3>' +
+        '<img src="' + escH(lv.img) + '" alt="" style="width:100%;max-height:240px;object-fit:cover;object-position:50% 20%;border-radius:16px;margin:6px 0 10px">' +
+        '<div class="body" style="color:var(--ink)">' + escH(body) + '</div>' +
+        (nc ? '<div class="pill gold" style="margin-bottom:10px">새 카드 · 결혼</div>' : '') +
+        '<button class="cta" onclick="UI.closeSheet(); UI.renderAdult()">계속' + icon('arrow') + '</button>');
+    } catch (e) { }
+    return true;
+  }
+  V959.marry = marry959;
+  try {
+    W.marry = marry959;
+    if (W.UI) UI.marry = marry959;
+  } catch (e) { }
+  /* 파트너 데이트 — S.love 가 없을 때 UI.v97Date 가 v9.33 파트너를 본다 (기존 S.v97.dateAt 재사용) */
+  function partnerDate() {
+    var s = st(), p = partnerOf(s); if (!p) return false;
+    var v = null; try { ensureState(s); v = s.v97; } catch (e) { v = null; }
+    if (!v) return false;
+    if (num(v.dateAt) === num(s.months)) { say('이번 달은 이미 만났어요', '데이트'); return false; }
+    if (num(s.money) < 30000) { say('데이트 비용이 모자라요 · ' + wonE(30000), '데이트'); return false; }
+    var o = s.v933 && s.v933.owned && s.v933.owned[p.id]; if (!o) return false;
+    s.money = num(s.money) - 30000;
+    o.aff = cl(num(o.aff) + 14, 0, 100);
+    s.motiv = cl(num(s.motiv) + 5, 0, 100);
+    v.dateAt = num(s.months);
+    saveNow(); sfx('card');
+    var aff = cl(Math.round(num(o.aff)), 0, 100);
+    var txts = [p.name + '와 강변을 걸었다. 라운드 이야기를 하다가, 어느새 웃고 있었다.', p.name + '가 내 손을 잡았다. "다음 경기도 볼 거야."', '영화를 봤다. 내용은 기억나지 않고, 옆자리 온도만 기억났다.'];
+    var txt = txts[Math.floor(Math.random() * txts.length) % txts.length];
+    try {
+      showSheetDark('<div class="kicker-sm">DATE · ' + escH(p.name) + '</div><h3>' + escH(p.name) + '와 시간을 보냈다</h3>' +
+        '<div class="v97p" data-v959-date-res="1">' +
+        '<div class="v97lv"><div class="v97lv-ph"><img src="' + escH(p.img) + '" alt="" style="object-position:50% 20%"></div>' +
+        '<div class="v97lv-b"><div class="nm">' + escH(p.name) + ' <span class="v97-g ' + escH(p.tier || 'F') + '">' + escH(p.tier || 'F') + '</span></div>' +
+        '<div class="sp">' + escH(p.job || '인연') + '</div>' +
+        '<div class="af"><span style="font-size:9px;color:#93a3b8">호감</span><span class="b"><i style="width:' + aff + '%"></i></span><span class="n">' + aff + '</span></div></div></div>' +
+        '<div class="v97-note" style="color:#dbe7f3">' + escH(txt) + '</div>' +
+        '<div class="v97-note">호감 +14 · 마음 ' + aff + ' / 100</div></div>' +
+        '<button class="cta" style="margin-top:8px" onclick="UI.closeSheet()">계속</button>');
+    } catch (e) { }
+    return true;
+  }
+  V959.date = partnerDate;
+  try {
+    var _v97Date = UI.v97Date;
+    UI.v97Date = function () {
+      var s = st();
+      if (s && !s.love && partnerOf(s)) return partnerDate();
+      return _v97Date.apply(this, arguments);
+    };
+  } catch (e) { }
+  function swapV97Box(h, marker, html) {
+    var i = h.indexOf(marker); if (i < 0) return h;
+    var start = h.lastIndexOf('<div class="v97p"', i); if (start < 0) return h;
+    var re = /<div\b|<\/div>/g, depth = 0, m, end = 0; re.lastIndex = start;
+    while ((m = re.exec(h))) { if (m[0] === '</div>') depth--; else depth++; if (depth === 0) { end = re.lastIndex; break; } }
+    if (!end) return h;
+    return h.slice(0, start) + html + h.slice(end);
+  }
+  /* 선수 화면의 인연 패널 — 파트너가 있는데 '곁에 사람이 없어요'로 보이지 않게 */
+  try {
+    var _pb959 = W.v9PlayerBody;
+    if (typeof _pb959 === 'function' && !_pb959.__v959) {
+      var pb959 = function () {
+        var h = _pb959.apply(this, arguments);
+        try {
+          var s = st();
+          if (h && s && !s.love) {
+            var p = partnerOf(s);
+            if (p) {
+              if (h.indexOf('아직 곁에 사람이 없어요') >= 0) h = swapV97Box(h, '아직 곁에 사람이 없어요', partnerPanel(p));
+              else if (h.indexOf('혼자 지내기로 했어요') >= 0) h = swapV97Box(h, '혼자 지내기로 했어요', partnerPanel(p));
+            }
+          }
+        } catch (e) { }
+        return h;
+      };
+      pb959.__v959 = true;
+      W.v9PlayerBody = pb959;
+    }
+  } catch (e) { }
+  /* 인연 화면(UI.v97Love) — S.love 가 없고 파트너가 있으면 '지금은 혼자예요' 자리에 파트너 카드 */
+  try {
+    var _love959 = UI.v97Love;
+    if (typeof _love959 === 'function' && !_love959.__v959) {
+      var love959 = function () {
+        var r = _love959.apply(this, arguments);
+        try {
+          var s = st();
+          if (s && !s.love) {
+            var p = partnerOf(s);
+            var sheet = document.querySelector('.overlay .sheet');
+            if (p && sheet) {
+              var ps = sheet.querySelectorAll('.v97p');
+              for (var i = 0; i < ps.length; i++) if (ps[i].textContent.indexOf('지금은 혼자예요') >= 0) { ps[i].setAttribute('data-v959-partner', '1'); ps[i].innerHTML = partnerInner(p); break; }
+            }
+          }
+        } catch (e) { }
+        return r;
+      };
+      love959.__v959 = true;
+      UI.v97Love = love959;
+    }
+  } catch (e) { }
+  /* 인연 도감 상세(V933.showLover) — 지금 곁에 둔 파트너면 청혼/부부 안내 */
+  function loverMarryBlock(id) {
+    var s = st(), d = s && s.v933; if (!d) return;
+    var p = partnerOf(s); if (!p || p.id !== id) return;
+    var sheet = document.querySelector('.v933-sheet'); if (!sheet || sheet.querySelector('[data-v959-marry]')) return;
+    var box = document.createElement('div'); box.setAttribute('data-v959-marry', '1');
+    box.style.cssText = 'display:flex;flex-direction:column;gap:7px';
+    if (s.married) box.innerHTML = '<p class="v933-note" data-v959-spouse="1">부부 · ' + escH(p.name) + '과 링 밖의 가족이 되었어요. 호감도 ' + p.aff + '</p>';
+    else if (canMarry(s)) box.innerHTML = '<button type="button" class="v933-btn hot wide" data-v959-propose="1" onclick="UI.marry()">청혼하기<small>결혼 · 링 밖의 가족</small></button>';
+    else box.innerHTML = '<p class="v933-note" data-v959-need="1">청혼 조건 — 호감도 70(지금 ' + p.aff + ') · 독립한 집 · 스무 살 이상</p>';
+    var btns = sheet.querySelectorAll('button'), close = null;
+    for (var i = btns.length - 1; i >= 0; i--) if (String(btns[i].getAttribute('onclick') || '').indexOf('closeSheet') >= 0) { close = btns[i]; break; }
+    if (close && close.parentNode === sheet) sheet.insertBefore(box, close); else sheet.appendChild(box);
+    if (s.married) { var pb = sheet.querySelector('[data-v933-partner]'); if (pb) pb.innerHTML = '배우자<small>결혼 · 링 밖의 가족</small>'; }
+  }
+  try {
+    var _show959 = W.V933 && V933.showLover;
+    if (typeof _show959 === 'function' && !_show959.__v959) {
+      var show959 = function (id) {
+        var r = _show959.apply(this, arguments);
+        try { if (r) loverMarryBlock(id); } catch (e) { }
+        return r;
+      };
+      show959.__v959 = true;
+      V933.showLover = show959;
+    }
+  } catch (e) { }
 })();
