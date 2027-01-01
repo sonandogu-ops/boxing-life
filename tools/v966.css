@@ -1,0 +1,28 @@
+/* v9.66 — 설계 개선 4번: 「한 자원 두 용도 (One Resource, Two Uses)」
+   시합 중 필살 게이지(hyper) 하나를 ★ 필살(공격) 대신 ⚡ 세컨드 윈드(생존)에 쓰는 알약 버튼 + 발동 배지 + 리포트 한 줄.
+   새 이미지 · 외부 주소 0 */
+.arena.v940 #v96panel .v966-swbtn{position:absolute; left:84px; right:155px; top:12px; z-index:3; box-sizing:border-box; display:flex; align-items:center; justify-content:center; gap:4px; height:44px; margin:0; padding:0 6px; border-radius:99px; border:1px solid rgba(120,230,190,.5); background:linear-gradient(90deg, rgba(44,166,126,.92) 0 var(--v966g,0%), rgba(13,34,29,.94) var(--v966g,0%) 100%); color:#d9fff0; font-family:var(--body,sans-serif); font-weight:900; font-size:clamp(10px,3.1vw,12.5px); line-height:1; letter-spacing:-.02em; white-space:nowrap; overflow:hidden; box-shadow:inset 0 1px 0 rgba(255,255,255,.12), 0 4px 10px -6px #000; cursor:pointer; touch-action:manipulation; -webkit-appearance:none; appearance:none; -webkit-tap-highlight-color:transparent; -webkit-user-select:none; user-select:none}
+.arena.v940 #v96panel .v966-swbtn .ic{flex:none; font-style:normal; font-size:1.08em; line-height:1; color:#ffe28a; text-shadow:0 0 6px rgba(255,210,100,.7)}
+.arena.v940 #v96panel .v966-swbtn .lb{min-width:0; overflow:hidden; text-overflow:ellipsis}
+.arena.v940 #v96panel .v966-swbtn[data-v966-state=ok]{border:1.5px solid #bdffe4; color:#06301f; text-shadow:0 1px 0 rgba(255,255,255,.5); background:linear-gradient(180deg,#dcffec 0%,#6fe0ac 46%,#1f9c6d 100%); box-shadow:0 0 0 3px rgba(90,230,170,.28), 0 0 20px 3px rgba(60,220,160,.62); animation:v966glow 1s ease-in-out infinite alternate}
+.arena.v940 #v96panel .v966-swbtn[data-v966-state=ok] .ic{color:#0b5a3c; text-shadow:none}
+.arena.v940 #v96panel .v966-swbtn[data-v966-state=gauge], .arena.v940 #v96panel .v966-swbtn[data-v966-state=full], .arena.v940 #v96panel .v966-swbtn[data-v966-state=used]{opacity:.62; filter:saturate(.55)}
+.arena.v940 #v96panel .v966-swbtn.deny{animation:v966deny .24s linear 1}
+@keyframes v966glow{from{box-shadow:0 0 0 2px rgba(90,230,170,.22), 0 0 12px 1px rgba(60,220,160,.45)} to{box-shadow:0 0 0 4px rgba(90,230,170,.36), 0 0 26px 5px rgba(60,220,160,.85)}}
+@keyframes v966deny{25%{transform:translateX(-3px)} 75%{transform:translateX(3px)}}
+.v966-sw{position:absolute; left:50%; top:15%; z-index:14; transform:translateX(-50%); display:grid; justify-items:center; gap:3px; pointer-events:none; white-space:nowrap; opacity:0; animation:v966pop .86s cubic-bezier(.2,1.25,.35,1) both}
+.v966-sw b{font:italic 900 34px/1 var(--body,sans-serif); letter-spacing:.01em; color:#f2fff8; -webkit-text-stroke:6px #0a4a36; paint-order:stroke fill; filter:drop-shadow(0 0 10px rgba(96,236,180,.92)) drop-shadow(0 0 20px rgba(255,206,96,.55))}
+.v966-sw span{padding:2px 10px; border-radius:9px; background:linear-gradient(180deg,#fff0b8 0%,#ffc94a 100%); color:#0b2a1e; font:900 11.5px/18px var(--body,sans-serif); letter-spacing:.01em; box-shadow:0 3px 9px rgba(0,0,0,.45)}
+@keyframes v966pop{0%{opacity:0; transform:translateX(-50%) scale(.55)} 13%{opacity:1; transform:translateX(-50%) scale(1.14)} 24%{transform:translateX(-50%) scale(1)} 74%{opacity:1; transform:translateX(-50%) scale(1)} 100%{opacity:0; transform:translateX(-50%) translateY(-12px) scale(1)}}
+.v966-aura{position:absolute; z-index:6; width:190px; height:190px; margin:-95px 0 0 -95px; border-radius:50%; pointer-events:none; background:radial-gradient(circle, rgba(120,255,200,.55) 0%, rgba(255,224,130,.28) 44%, rgba(120,255,200,0) 70%); animation:v966aura .62s ease-out both}
+@keyframes v966aura{0%{opacity:0; transform:scale(.45)} 22%{opacity:1; transform:scale(1)} 100%{opacity:0; transform:scale(1.22)}}
+.v966-report{flex:none; display:flex; align-items:center; gap:8px; margin:0 0 10px; padding:9px 12px; border-radius:12px; border:1px solid rgba(110,240,190,.42); background:linear-gradient(165deg,rgba(18,72,58,.88) 0%,rgba(8,20,18,.94) 100%); box-shadow:0 10px 22px -18px rgba(0,0,0,.9); white-space:nowrap; overflow:hidden; min-width:0}
+.v966-report b{flex:none; font:italic 800 11px/1 var(--latin,sans-serif); letter-spacing:.12em; color:#8effd0}
+.v966-report span{min-width:0; overflow:hidden; text-overflow:ellipsis; font-family:var(--voice,inherit); font-size:13px; line-height:18px; color:#e2fff4}
+.v966-report em{font-style:normal; font-family:var(--num); font-weight:800; font-size:14px; line-height:1; color:#ffe08a; letter-spacing:-.01em}
+@media (prefers-reduced-motion:reduce){
+.v966-sw{animation:none; opacity:1}
+.v966-aura{animation:none; opacity:.85}
+.arena.v940 #v96panel .v966-swbtn[data-v966-state=ok]{animation:none}
+.arena.v940 #v96panel .v966-swbtn.deny{animation:none}
+}
