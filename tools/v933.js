@@ -96,7 +96,8 @@
         LOVERS.forEach(function (l) { if (l.name === pool[i].name) own(l.id); });
       }
     });
-    if ((st.love || st.married) && d.partner) d.partner = '';
+    /* v9.59 — 결혼으로 승격된 배우자(S.v933.partner)는 유지한다. 다른 S.love 기록이 있을 때만 정리 */
+    if (st.love && d.partner) d.partner = '';
   }
   function ck() { if (!window.S) return null; if (!S.v933) boot(S); return S.v933; }
   V.boot = boot; V.data = ck;
@@ -917,7 +918,8 @@
       if (window.S && num(S.months) > m) {
         var d = ck(), ch = false;
         if (Object.keys(d.staff).length) { var g = grow(MONTH_H); d.staffLast = { h: MONTH_H, txt: gotTxt(g) }; ch = true; }
-        if (S.love || S.married) { if (d.partner) { d.partner = ''; ch = true; } }
+        /* v9.59 — S.love 가 따로 있을 때만 파트너를 비운다. 배우자를 곁에 둔 결혼(S.married)은 유지 */
+        if (S.love) { if (d.partner) { d.partner = ''; ch = true; } }
         else if (d.partner && d.owned[d.partner]) { var pb = (window.V935 && typeof V935.monthly === 'function') ? V935.monthly(d.partner) : null; d.owned[d.partner].aff = cl(num(d.owned[d.partner].aff) + 5, 0, 100); addMotiv(pb ? pb.motiv : 3); ch = true; }
         if (ch) saveNow();
       }
