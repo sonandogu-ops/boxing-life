@@ -1,0 +1,13 @@
+/* v9.67 — 설계 개선 5번: 「도감 빈 칸 힌트 (Compendium Hints)」
+   잠긴 도감 칸(엔딩 6종 · 귀인 4인 · 인연 65명)에 획득 방향 1줄 힌트 + 진행률 바.
+   읽기 전용 UI 힌트만 — 새 저장 키 0 · 새 이미지 0 · 외부 주소 0 */
+.v947-dex .v967-prog{display:flex; align-items:center; gap:7px; min-width:0; padding:5px 8px; margin:0; border-radius:8px; background:rgba(12,6,2,.38); border:1px solid rgba(242,200,121,.22)}
+.v947-dex .v967-prog b{flex:none; font-family:var(--num); font-weight:700; font-size:9px; line-height:1; letter-spacing:.02em; color:#ffd98a; white-space:nowrap}
+.v947-dex .v967-prog i{flex:1; min-width:0; height:6px; border-radius:4px; background:rgba(242,200,121,.16); overflow:hidden}
+.v947-dex .v967-prog u{display:block; height:100%; border-radius:4px; background:linear-gradient(90deg,#f4cf85,#d2943a)}
+.v947-ende .v967-hint{color:#f0c987; font-size:9.5px; line-height:1.35; word-break:keep-all; overflow-wrap:anywhere}
+.v933-bond .v967-prog{display:flex; align-items:center; gap:8px; min-width:0; padding:7px 10px; border-radius:12px; background:var(--pa); border:1.5px solid var(--line)}
+.v933-bond .v967-prog b{flex:none; font-family:var(--num); font-weight:700; font-size:12px; line-height:1; color:#a3431c; white-space:nowrap}
+.v933-bond .v967-prog i{flex:1; min-width:0; height:7px; border-radius:5px; background:rgba(122,82,48,.18); overflow:hidden}
+.v933-bond .v967-prog u{display:block; height:100%; border-radius:5px; background:linear-gradient(90deg,#f0b25a,#d9683a)}
+.v933-bond .v933-dx .v967-hint{display:block; margin-top:2px; font-style:normal; font-family:var(--num); font-weight:700; font-size:9px; line-height:1.2; letter-spacing:-.01em; color:#a3431c; white-space:nowrap; text-align:center}

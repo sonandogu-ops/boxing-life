@@ -49,7 +49,7 @@ test('v9.52-0 삽입: V951 바로 뒤 · 도구 파일과 같다 · 외부주소
   const s = readFileSync('index.html', 'utf8');
   assert.match(s, /<!-- V951E -->\s*<!-- V952S -->/);
   assert.equal(s.split('<!-- V952S -->').length, 2);
-  assert.match(s, /<!-- V952E -->\s*(?:<!-- V953S -->[\s\S]*<!-- V953E -->\s*)?(?:<!-- V954S -->[\s\S]*<!-- V954E -->\s*)?(?:<!-- V955S -->[\s\S]*<!-- V955E -->\s*)?(?:<!-- V956S -->[\s\S]*<!-- V956E -->\s*)?(?:<!-- V957S -->[\s\S]*<!-- V957E -->\s*)?(?:<!-- V965S -->[\s\S]*<!-- V965E -->\s*)?(?:<!-- V966S -->[\s\S]*<!-- V966E -->\s*)?<\/body>/);
+  assert.match(s, /<!-- V952E -->\s*(?:<!-- V953S -->[\s\S]*<!-- V953E -->\s*)?(?:<!-- V954S -->[\s\S]*<!-- V954E -->\s*)?(?:<!-- V955S -->[\s\S]*<!-- V955E -->\s*)?(?:<!-- V956S -->[\s\S]*<!-- V956E -->\s*)?(?:<!-- V957S -->[\s\S]*<!-- V957E -->\s*)?(?:<!-- V965S -->[\s\S]*<!-- V965E -->\s*)?(?:<!-- V966S -->[\s\S]*<!-- V966E -->\s*)?(?:<!-- V967S -->[\s\S]*<!-- V967E -->\s*)?<\/body>/);
   const b = s.slice(s.indexOf('<!-- V952S -->'), s.indexOf('<!-- V952E -->'));
   const css = readFileSync('tools/v952.css', 'utf8');
   const js = readFileSync('tools/v952.js', 'utf8');

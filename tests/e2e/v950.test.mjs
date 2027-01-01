@@ -38,7 +38,7 @@ test('v9.50-0 삽입: V949 바로 뒤 · 도구 파일과 같다 · 외부주소
   const s = readFileSync('index.html', 'utf8');
   assert.match(s, /<!-- V949E -->\s*<!-- V950S -->/);
   assert.equal(s.split('<!-- V950S -->').length, 2);
-  assert.match(s, /<!-- V950E -->\s*(?:<!-- V951S -->[\s\S]*<!-- V951E -->\s*)?(?:<!-- V952S -->[\s\S]*<!-- V952E -->\s*)?(?:<!-- V953S -->[\s\S]*<!-- V953E -->\s*)?(?:<!-- V954S -->[\s\S]*<!-- V954E -->\s*)?(?:<!-- V955S -->[\s\S]*<!-- V955E -->\s*)?(?:<!-- V956S -->[\s\S]*<!-- V956E -->\s*)?(?:<!-- V957S -->[\s\S]*<!-- V957E -->\s*)?(?:<!-- V965S -->[\s\S]*<!-- V965E -->\s*)?(?:<!-- V966S -->[\s\S]*<!-- V966E -->\s*)?<\/body>/);
+  assert.match(s, /<!-- V950E -->\s*(?:<!-- V951S -->[\s\S]*<!-- V951E -->\s*)?(?:<!-- V952S -->[\s\S]*<!-- V952E -->\s*)?(?:<!-- V953S -->[\s\S]*<!-- V953E -->\s*)?(?:<!-- V954S -->[\s\S]*<!-- V954E -->\s*)?(?:<!-- V955S -->[\s\S]*<!-- V955E -->\s*)?(?:<!-- V956S -->[\s\S]*<!-- V956E -->\s*)?(?:<!-- V957S -->[\s\S]*<!-- V957E -->\s*)?(?:<!-- V965S -->[\s\S]*<!-- V965E -->\s*)?(?:<!-- V966S -->[\s\S]*<!-- V966E -->\s*)?(?:<!-- V967S -->[\s\S]*<!-- V967E -->\s*)?<\/body>/);
   const b = s.slice(s.indexOf('<!-- V950S -->'), s.indexOf('<!-- V950E -->'));
   assert.ok(b.includes(readFileSync('tools/v950.css', 'utf8')) && b.includes(readFileSync('tools/v950.js', 'utf8')), '임베드가 최신');
   assert.doesNotMatch(b, /https?:\/\/|localStorage|sessionStorage|fetch\(|<canvas/);
