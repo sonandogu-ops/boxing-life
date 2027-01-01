@@ -51180,5 +51180,262 @@ try { var b = document.querySelector('.v965-just'); if (b && b.parentNode) b.par
 </script>
 <!-- V965E -->
 
+<!-- V966S -->
+<style id="v966css">
+/* 원본: tools/v966.css */
+.arena.v940 #v96panel .v966-swbtn{position:absolute; left:84px; right:155px; top:12px; z-index:3; box-sizing:border-box; display:flex; align-items:center; justify-content:center; gap:4px; height:44px; margin:0; padding:0 6px; border-radius:99px; border:1px solid rgba(120,230,190,.5); background:linear-gradient(90deg, rgba(44,166,126,.92) 0 var(--v966g,0%), rgba(13,34,29,.94) var(--v966g,0%) 100%); color:#d9fff0; font-family:var(--body,sans-serif); font-weight:900; font-size:clamp(10px,3.1vw,12.5px); line-height:1; letter-spacing:-.02em; white-space:nowrap; overflow:hidden; box-shadow:inset 0 1px 0 rgba(255,255,255,.12), 0 4px 10px -6px #000; cursor:pointer; touch-action:manipulation; -webkit-appearance:none; appearance:none; -webkit-tap-highlight-color:transparent; -webkit-user-select:none; user-select:none}
+.arena.v940 #v96panel .v966-swbtn .ic{flex:none; font-style:normal; font-size:1.08em; line-height:1; color:#ffe28a; text-shadow:0 0 6px rgba(255,210,100,.7)}
+.arena.v940 #v96panel .v966-swbtn .lb{min-width:0; overflow:hidden; text-overflow:ellipsis}
+.arena.v940 #v96panel .v966-swbtn[data-v966-state=ok]{border:1.5px solid #bdffe4; color:#06301f; text-shadow:0 1px 0 rgba(255,255,255,.5); background:linear-gradient(180deg,#dcffec 0%,#6fe0ac 46%,#1f9c6d 100%); box-shadow:0 0 0 3px rgba(90,230,170,.28), 0 0 20px 3px rgba(60,220,160,.62); animation:v966glow 1s ease-in-out infinite alternate}
+.arena.v940 #v96panel .v966-swbtn[data-v966-state=ok] .ic{color:#0b5a3c; text-shadow:none}
+.arena.v940 #v96panel .v966-swbtn[data-v966-state=gauge], .arena.v940 #v96panel .v966-swbtn[data-v966-state=full], .arena.v940 #v96panel .v966-swbtn[data-v966-state=used]{opacity:.62; filter:saturate(.55)}
+.arena.v940 #v96panel .v966-swbtn.deny{animation:v966deny .24s linear 1}
+@keyframes v966glow{from{box-shadow:0 0 0 2px rgba(90,230,170,.22), 0 0 12px 1px rgba(60,220,160,.45)} to{box-shadow:0 0 0 4px rgba(90,230,170,.36), 0 0 26px 5px rgba(60,220,160,.85)}}
+@keyframes v966deny{25%{transform:translateX(-3px)} 75%{transform:translateX(3px)}}
+.v966-sw{position:absolute; left:50%; top:15%; z-index:14; transform:translateX(-50%); display:grid; justify-items:center; gap:3px; pointer-events:none; white-space:nowrap; opacity:0; animation:v966pop .86s cubic-bezier(.2,1.25,.35,1) both}
+.v966-sw b{font:italic 900 34px/1 var(--body,sans-serif); letter-spacing:.01em; color:#f2fff8; -webkit-text-stroke:6px #0a4a36; paint-order:stroke fill; filter:drop-shadow(0 0 10px rgba(96,236,180,.92)) drop-shadow(0 0 20px rgba(255,206,96,.55))}
+.v966-sw span{padding:2px 10px; border-radius:9px; background:linear-gradient(180deg,#fff0b8 0%,#ffc94a 100%); color:#0b2a1e; font:900 11.5px/18px var(--body,sans-serif); letter-spacing:.01em; box-shadow:0 3px 9px rgba(0,0,0,.45)}
+@keyframes v966pop{0%{opacity:0; transform:translateX(-50%) scale(.55)} 13%{opacity:1; transform:translateX(-50%) scale(1.14)} 24%{transform:translateX(-50%) scale(1)} 74%{opacity:1; transform:translateX(-50%) scale(1)} 100%{opacity:0; transform:translateX(-50%) translateY(-12px) scale(1)}}
+.v966-aura{position:absolute; z-index:6; width:190px; height:190px; margin:-95px 0 0 -95px; border-radius:50%; pointer-events:none; background:radial-gradient(circle, rgba(120,255,200,.55) 0%, rgba(255,224,130,.28) 44%, rgba(120,255,200,0) 70%); animation:v966aura .62s ease-out both}
+@keyframes v966aura{0%{opacity:0; transform:scale(.45)} 22%{opacity:1; transform:scale(1)} 100%{opacity:0; transform:scale(1.22)}}
+.v966-report{flex:none; display:flex; align-items:center; gap:8px; margin:0 0 10px; padding:9px 12px; border-radius:12px; border:1px solid rgba(110,240,190,.42); background:linear-gradient(165deg,rgba(18,72,58,.88) 0%,rgba(8,20,18,.94) 100%); box-shadow:0 10px 22px -18px rgba(0,0,0,.9); white-space:nowrap; overflow:hidden; min-width:0}
+.v966-report b{flex:none; font:italic 800 11px/1 var(--latin,sans-serif); letter-spacing:.12em; color:#8effd0}
+.v966-report span{min-width:0; overflow:hidden; text-overflow:ellipsis; font-family:var(--voice,inherit); font-size:13px; line-height:18px; color:#e2fff4}
+.v966-report em{font-style:normal; font-family:var(--num); font-weight:800; font-size:14px; line-height:1; color:#ffe08a; letter-spacing:-.01em}
+@media (prefers-reduced-motion:reduce){
+.v966-sw{animation:none; opacity:1}
+.v966-aura{animation:none; opacity:.85}
+.arena.v940 #v96panel .v966-swbtn[data-v966-state=ok]{animation:none}
+.arena.v940 #v96panel .v966-swbtn.deny{animation:none}
+}
+</style>
+<script id="v966js">
+/* v9.66 원본: tools/v966.js — 고친 뒤 python3 tools/v966-embed.py */
+(function () {
+'use strict';
+var W = window;
+if (W.__v966) return;
+if (!W.V96 || !W.V96.hk) return;
+W.__v966 = true;
+var WIND = { cost: 60, heal: 22, stam: 35, inv: 0.45 };
+var V = W.V966 = { ver: '9.66.0', WIND: WIND, last: null };
+function num(v) { v = +v; return isFinite(v) ? v : 0; }
+function cl(v, a, b) { return Math.max(a, Math.min(b, v)); }
+function calm() { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
+function zone() { return document.getElementById('stage'); }
+function st(R) { if (!R) return null; if (!R.v966) R.v966 = { used: false, invUntil: -9 }; return R.v966; }
+function reason(R) {
+var m = W.M;
+if (!R || !W.V96 || !V96.live || R.over || !m || m.finished) return 'off';
+var x = st(R);
+if (x.used) return 'used';
+if (num(m.hyper) < WIND.cost) return 'gauge';
+if (num(m.myHp) >= 100) return 'full';
+return 'ok';
+}
+function label(why, hyper) {
+if (why === 'ok') return '세컨드윈드';
+if (why === 'used') return '사용 완료';
+if (why === 'full') return '체력 가득';
+if (why === 'gauge') return '세컨드 ' + Math.round(cl(hyper, 0, 100)) + '%';
+return '세컨드윈드';
+}
+function aria(why) {
+if (why === 'ok') return '세컨드 윈드 발동 — HP +' + WIND.heal + ' · 스태미나 +' + WIND.stam + ' · 무적 ' + WIND.inv + '초';
+if (why === 'used') return '세컨드 윈드 — 이번 라운드에 이미 썼어요';
+if (why === 'full') return '세컨드 윈드 — 체력이 가득해요';
+if (why === 'gauge') return '세컨드 윈드 — 필살 게이지 ' + WIND.cost + '%부터';
+return '세컨드 윈드';
+}
+function denyMsg(why, m) {
+if (why === 'used') return '세컨드 윈드 — 이번 라운드에 이미 썼어요';
+if (why === 'full') return '세컨드 윈드 — 체력이 가득해요';
+if (why === 'gauge') return '세컨드 윈드 — 필살 게이지 ' + WIND.cost + '%부터 (지금 ' + Math.round(num(m && m.hyper)) + '%)';
+return '';
+}
+function ensureBtn() {
+var panel = document.getElementById('v96panel');
+if (!panel) return null;
+var b = document.getElementById('v966sw');
+if (b && b.parentNode === panel) return b;
+if (b && b.parentNode) b.parentNode.removeChild(b);
+b = document.createElement('button');
+b.type = 'button';
+b.id = 'v966sw';
+b.className = 'v966-swbtn';
+b.setAttribute('data-nosfx', '1');
+b.setAttribute('data-v966-btn', '1');
+b.innerHTML = '<i class="ic" aria-hidden="true">\u26a1</i><span class="lb"></span>';
+b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); V.use(); });
+panel.appendChild(b);
+b.__st = ''; b.__lb = ''; b.__g = -1;
+return b;
+}
+function paint(R) {
+var m = W.M;
+var why = reason(R);
+var b = document.getElementById('v966sw');
+if (why === 'off') { if (b && b.parentNode) b.parentNode.removeChild(b); return; }
+b = b || ensureBtn();
+if (!b) return;
+var hyper = num(m.hyper);
+var g = Math.round(cl(hyper / WIND.cost * 100, 0, 100));
+if (b.__g !== g) { b.__g = g; b.style.setProperty('--v966g', g + '%'); }
+if (b.__st !== why) {
+b.__st = why;
+b.setAttribute('data-v966-state', why);
+b.setAttribute('data-v966-ready', why === 'ok' ? '1' : '0');
+b.setAttribute('aria-disabled', why === 'ok' ? 'false' : 'true');
+b.setAttribute('aria-label', aria(why));
+}
+var lb = label(why, hyper);
+if (b.__lb !== lb) { b.__lb = lb; var sp = b.querySelector('.lb'); if (sp) sp.textContent = lb; }
+}
+function deny(why) {
+var m = W.M, b = document.getElementById('v966sw');
+if (why !== 'off') { try { toast(denyMsg(why, m)); } catch (e) { } }
+try { SFX.play('whoosh'); } catch (e) { }
+if (b) { b.classList.remove('deny'); void b.offsetWidth; b.classList.add('deny'); }
+}
+var badgeT = 0;
+function aura(stg, x, y) {
+try {
+var d = document.createElement('div');
+d.className = 'v966-aura';
+d.setAttribute('aria-hidden', 'true');
+d.style.left = x.toFixed(1) + 'px';
+d.style.top = y.toFixed(1) + 'px';
+stg.appendChild(d);
+setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 640);
+} catch (e) { }
+}
+function fx(healed, stamGain) {
+var stg = zone();
+if (stg) {
+var b = stg.querySelector('.v966-sw');
+if (!b) {
+b = document.createElement('div');
+b.className = 'v966-sw';
+b.setAttribute('aria-hidden', 'true');
+b.innerHTML = '<b>SECOND WIND!</b><span>세컨드 윈드 · HP +' + healed + ' · 스태미나 +' + stamGain + ' · 무적 ' + WIND.inv + '초</span>';
+stg.appendChild(b);
+}
+b.setAttribute('data-v966-sw', '1');
+clearTimeout(badgeT);
+badgeT = setTimeout(function () { if (b && b.parentNode) b.parentNode.removeChild(b); }, 920);
+}
+try { if (W.V951 && V951.sfx) V951.sfx('unlock', { force: true, combo: 0 }); } catch (e) { }
+try { if (typeof buzz === 'function') buzz(18); } catch (e) { }
+if (calm()) return;
+try {
+var a = W.V98 && V98.api;
+if (!a) return;
+var c = a.contact ? a.contact(false, 'guard') : null;
+if (!c) return;
+if (a.ring) { a.ring(c.x, c.y, 10, 108, 0.45, 'rgba(96,236,180,.95)', 6); a.ring(c.x, c.y, 6, 76, 0.36, 'rgba(255,220,120,.95)', 4); }
+if (a.burst) a.burst(c.x, c.y, { n: 16, pal: 'perfect', dir: 0, spread: 6.28, speed: 250, life: 0.42, grav: 40, size: 4, lines: 8 });
+if (a.kick) a.kick();
+if (a.flash) a.flash('gold', 0.24, 150);
+aura(stg, c.x, c.y);
+} catch (e) { }
+}
+V.use = function () {
+var R = W.V96 && V96.R, m = W.M;
+var why = reason(R);
+if (why !== 'ok') { deny(why); return false; }
+var x = st(R), before = num(m.hyper);
+var hp0 = num(m.myHp), stam0 = num(m.stamina);
+x.used = true;
+x.invUntil = R.w + WIND.inv;
+m.hyper = cl(before - WIND.cost, 0, 100);
+m.myHp = cl(hp0 + WIND.heal, 0, 100);
+m.stamina = cl(stam0 + WIND.stam, 0, 100);
+m.secondWind = num(m.secondWind) + 1;
+var op = R.op;
+if (op) {
+op.windup = null;
+if (num(op.cd) < R.w + WIND.inv) op.cd = R.w + WIND.inv;
+}
+var healed = Math.round((m.myHp - hp0) * 10) / 10;
+var stamGain = Math.round((m.stamina - stam0) * 10) / 10;
+V.last = { at: Math.round(R.w * 1000) / 1000, round: num(m.round) || 1, hyperBefore: before, hyperAfter: m.hyper, heal: healed, stam: stamGain, inv: WIND.inv, n: m.secondWind };
+fx(healed, stamGain);
+paint(R);
+return true;
+};
+function worldTick() {
+var R = W.V96 && V96.R, m = W.M;
+if (!R || !V96.live || !m) { paint(null); return; }
+var x = R.v966;
+if (x && x.invUntil > R.w && R.op && R.op.windup) {
+R.op.windup = null;
+if (num(R.op.cd) < R.w + 0.08) R.op.cd = R.w + 0.08;
+}
+paint(R.over ? null : R);
+}
+(function install() {
+var hk = W.V96.hk;
+if (typeof hk.world === 'function' && !hk.world.__v966) {
+var _world = hk.world;
+var world = function () {
+try { worldTick(); } catch (e) { }
+return _world.apply(this, arguments);
+};
+world.__v966 = true;
+hk.world = world;
+}
+})();
+function windReport(m) {
+var n = num(m && m.secondWind);
+if (n <= 0) return '';
+return '<div class="v966-report" data-v966-report="' + n + '"><b>SECOND WIND</b><span>세컨드 윈드 <em>' + n + '회</em></span></div>';
+}
+V.reportHTML = windReport;
+function injectReport() {
+try {
+var m = W.M; if (!m) return;
+var n = num(m.secondWind); if (n <= 0) return;
+var host = document.querySelector('.arena-inner'); if (!host) return;
+if (host.querySelector('[data-v966-report]')) return;
+var box = document.createElement('div');
+box.className = 'v966-report';
+box.setAttribute('data-v966-report', String(n));
+box.innerHTML = '<b>SECOND WIND</b><span>세컨드 윈드 <em>' + n + '회</em></span>';
+var after = host.querySelector('[data-v965-report]') || host.querySelector('.tg-summary');
+if (after && after.parentNode) after.parentNode.insertBefore(box, after.nextSibling);
+else host.appendChild(box);
+} catch (e) { }
+}
+try {
+var _rr966 = W.renderReportV5;
+if (typeof _rr966 === 'function' && !_rr966.__v966) {
+var rr966 = function () {
+var r = _rr966.apply(this, arguments);
+try { injectReport(); } catch (e) { }
+return r;
+};
+rr966.__v966 = true;
+W.renderReportV5 = rr966;
+try { if (W.UI && UI.renderReportV5) UI.renderReportV5 = rr966; } catch (e) { }
+}
+} catch (e) { }
+V.state = function () {
+var R = W.V96 && V96.R, x = R && R.v966, m = W.M;
+var why = reason(R);
+return {
+why: why, ready: why === 'ok', state: why, hyper: num(m && m.hyper), hp: num(m && m.myHp), stamina: num(m && m.stamina),
+used: !!(x && x.used), inv: R && x ? Math.max(0, num(x.invUntil) - R.w) : 0, count: num(m && m.secondWind), last: V.last
+};
+};
+V.reset = function () {
+V.last = null;
+try { var b = document.querySelector('.v966-sw'); if (b && b.parentNode) b.parentNode.removeChild(b); } catch (e) { }
+try { var a = document.querySelectorAll('.v966-aura'); for (var i = 0; i < a.length; i++) if (a[i].parentNode) a[i].parentNode.removeChild(a[i]); } catch (e) { }
+try { var btn = document.getElementById('v966sw'); if (btn) btn.classList.remove('deny'); } catch (e) { }
+};
+})();
+</script>
+<!-- V966E -->
+
 </body>
 </html>

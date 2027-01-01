@@ -68,7 +68,7 @@ const snap = p => p.evaluate(() => ({
 
 /* ---------------------------------------------------------------------- 0. 블록 · 데이터 */
 test('v9.47b-0 V957 블록(V956 바로 뒤 · </body> 앞 한 번) · embed 멱등 · 금지 패턴 0 · 7장 75스테이지(10·10·6·12·6·16·15) · cond 11키 · 엔딩 6종 · 새 이미지/소리 0KB', async t => {
-  assert.match(HTML, /<!-- V956E -->\s*<!-- V957S -->[\s\S]*<!-- V957E -->\s*(?:<!-- V965S -->[\s\S]*<!-- V965E -->\s*)?<\/body>/);
+  assert.match(HTML, /<!-- V956E -->\s*<!-- V957S -->[\s\S]*<!-- V957E -->\s*(?:<!-- V965S -->[\s\S]*<!-- V965E -->\s*)?(?:<!-- V966S -->[\s\S]*<!-- V966E -->\s*)?<\/body>/);
   assert.equal(HTML.split('<!-- V957S -->').length, 2); assert.equal(HTML.split('<!-- V957E -->').length, 2);
   execFileSync('python3', ['tools/v957-embed.py', '--check']);
   execFileSync('python3', ['tools/v946-embed.py', '--check']);
