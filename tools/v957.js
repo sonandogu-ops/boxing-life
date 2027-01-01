@@ -56,6 +56,49 @@
   function defsW(s) {
     try { return num(s && s.v926 && s.v926.defenses && s.v926.defenses.world); } catch (e) { return 0; }
   }
+  /* v9.60 — 6-0 클리어 시점의 누적값(스파링·승수)을 기준선으로 남기고, cond 는 그 뒤의 '신규 실적'만 센다.
+     상태는 S.v947.base 하나(새 저장 키 0). 옛 세이브에 base 가 없으면 처음 볼 때 현재 값부터 잰다 */
+  function baseOf(s) {
+    s = s || st();
+    var r = r9(s), b = r.base;
+    if (!b || typeof b !== 'object' || Array.isArray(b)) b = r.base = {};
+    if (typeof b.spar !== 'number' || !isFinite(b.spar)) b.spar = num(s && s.sparCount);
+    if (typeof b.wins !== 'number' || !isFinite(b.wins)) b.wins = num(s && s.wins);
+    return b;
+  }
+  function captureBase(s) {
+    s = s || st(); if (!s) return;
+    var r = r9(s);
+    r.base = { spar: num(s.sparCount), wins: num(s.wins), at: num(s.months) };
+  }
+  V.baseOf = baseOf; V.captureBase = captureBase;
+
+  /* v9.60 — CH.6~7 월간 페이스: 한 달에 스토리 한 칸. 마지막으로 6·7장 칸을 확정한 달을 S.v947.pM 하나에만 적는다.
+     pM 이 없으면(첫 칸 · 옛 세이브) 제한 없음 — 새 저장 키 0 */
+  function paceOk(stg, s) {
+    if (!stg || num(stg.ch) < 6 || stg.kind === 'end') return true;
+    s = s || st(); if (!s) return true;
+    if (s.v946 && s.v946.clear && s.v946.clear[stg.id]) return true;
+    var r = s.v947; if (!r || typeof r.pM !== 'number' || !isFinite(r.pM)) return true;
+    return num(s.months) > r.pM;
+  }
+  function paceMark(stg, s) {
+    if (!stg || num(stg.ch) < 6 || stg.kind === 'end') return;
+    s = s || st(); if (!s) return;
+    var r = r9(s);
+    r.pM = num(s.months);
+    if (stg.id === '6-0') captureBase(s);   /* 6-0 클리어 달에 누적값 기준선을 잡는다 */
+  }
+  function paceHint(stg) {
+    if (!stg || num(stg.ch) < 6 || stg.kind === 'end') return '';
+    var s = st(); if (!s || paceOk(stg, s)) return '';
+    var pv = stg.need ? stageOf(stg.need) : null;
+    if (!pv) { try { var a = V946.stages, i = a.indexOf(stg); pv = i > 0 ? a[i - 1] : null; } catch (e) { } }
+    var k = pv ? V946.state(pv) : 'done';
+    if (k === 'done' || k === 'skip') return '이번 달 이야기는 여기까지 · 다음 달에 이어가요';
+    return '';
+  }
+  V.paceOk = paceOk; V.paceMark = paceMark; V.paceHint = paceHint;
   V.routeOf = routeOf;
   V.clearOf = clearOf;
   V.defsW = defsW;
@@ -71,8 +114,8 @@
 
   /* ------------------------------------------------------------------ 3. cond 11키 — v946 legacyDone 이 V947.cond[key](st) 를 부른다 */
   var COND = {
-    protest: function (s) { return isChamp(s) && !!s.pro && num(s.sparCount) >= 3 && num(s.trust) >= 40; },
-    away6: function (s) { return isChamp(s) && num(s.sparCount) >= 5 && num(s.wins) >= 10; },
+    protest: function (s) { return isChamp(s) && !!s.pro && (num(s.sparCount) - baseOf(s).spar) >= 3 && num(s.trust) >= 40; },
+    away6: function (s) { return isChamp(s) && (num(s.sparCount) - baseOf(s).spar) >= 5 && (num(s.wins) - baseOf(s).wins) >= 10; },
     def1: function (s) { return isChamp(s) && !!s.worldTitle && defsW(s) >= 1; },
     worldrank: function (s) { return isChamp(s) && !!s.worldTitle && defsW(s) >= 2; },
     unify: function (s) { return isChamp(s) && !!s.worldTitle && defsW(s) >= 3; },
@@ -178,17 +221,17 @@
     { id: '7-4', ch: 7, kind: 'event', src: 'final-eve', when: WH, skipHide: 1, r: { money: 50000, fans: 10 } },
     { id: '7-5', ch: 7, kind: 'boss', title: '통합 타이틀전 12라운드', when: WH, skipHide: 1, boss: { type: 'cond', key: 'unify', note: '세계 벨트 방어 3회를 채우면 통합 타이틀전이 잡힌다' }, sub: '보스 시합 · 세계 타이틀 통합 12라운드', extra: '통합 12라운드의 마지막 1분', r: { money: 200000, sp: 2, fans: 60, shards: 10 } },
     { id: '7-6', ch: 7, kind: 'boss', title: '통합 챔피언 1차 방어전', when: WH, skipHide: 1, boss: { type: 'cond', key: 'defw', note: '세계 벨트 방어 4회를 채우면 통합 챔피언 1차 방어전이 잡힌다' }, sub: '보스 시합 · 1차 방어전', extra: '이 방어전을 이기면 「불패의 챔피언」', r: { money: 100000, sp: 2, fans: 30, shards: 5 } },
-    { id: '7-7', ch: 7, kind: 'end', title: '엔딩 · 챔피언의 마지막 밤', when: WH, skipHide: 1, endWhen: function (s) { return doneOf(s, '7-5') || doneOf(s, '7-6') || num(s.age) >= 27; }, endLock: '7-5 통합 타이틀전을 깨면 열려요' },
+    { id: '7-7', ch: 7, kind: 'end', title: '엔딩 · 챔피언의 마지막 밤', when: WH, skipHide: 1, endWhen: function (s) { return doneOf(s, '7-5') || doneOf(s, '7-6'); }, endLock: '7-5 통합 타이틀전을 깨면 열려요' },
     /* ===== CH.7 — 🧑‍🏫 코치·지도자 (4) ===== */
     { id: '7C-1', ch: 7, kind: 'event', src: 'corner-debut', when: WC, skipHide: 1, need: '6C-4', r: { money: 30000, fans: 10 } },
     { id: '7C-2', ch: 7, kind: 'event', src: 'rent', when: WCC, skipHide: 1, r: { money: 30000, shards: 5 } },
     { id: '7C-3', ch: 7, kind: 'boss', title: '전국 신인전 세컨드', when: WCC, skipHide: 1, boss: { type: 'cond', key: 'pupil', note: '제자 지도(미트·스파링) 6회를 채우면 민준이가 전국 신인전 결승에 오른다' }, sub: '보스 · 제자의 결승', extra: '내가 아니라, 제자의 3라운드', r: { money: 40000, sp: 1, fans: 15, shards: 5 } },
-    { id: '7C-E', ch: 7, kind: 'end', title: '엔딩 · 체육관을 이은 사람', when: WCC, skipHide: 1, endWhen: function (s) { return doneOf(s, '7C-3') || doneOf(s, '7C-E') || (num(s.age) >= 27 && (doneOf(s, '7C-2') || doneOf(s, '7C-3'))); }, endLock: '7C-3 전국 신인전 세컨드를 깨면 열려요' },
+    { id: '7C-E', ch: 7, kind: 'end', title: '엔딩 · 체육관을 이은 사람', when: WCC, skipHide: 1, endWhen: function (s) { return doneOf(s, '7C-3') || (num(s.age) >= 27 && doneOf(s, '7C-2')); }, endLock: '7C-3 전국 신인전 세컨드를 깨면 열려요' },
     /* ===== CH.7 — 🩹 사고·부상 재기 (4) ===== */
     { id: '7I-1', ch: 7, kind: 'boss', title: '바닥부터, 동네 링', when: WI, skipHide: 1, need: '6I-4', boss: { type: 'cond', key: 'rehab', note: '사고 뒤 부상(S.injury)이 0이 되면 다시 링에 설 수 있다' }, sub: '보스 · 재활 완료', extra: '낡은 링에서 글러브를 다시 낀다', r: { money: 40000, sp: 1 } },
     { id: '7I-2', ch: 7, kind: 'event', src: 'two-doors', when: WI, skipHide: 1, r: { money: 30000, fans: 15 } },
     { id: '7I-3', ch: 7, kind: 'boss', title: '두 번째 기회 — 언더독 증명전', when: WB, skipHide: 1, boss: { type: 'cond', key: 'prove', note: '복귀 후 2승(cwins)을 거두면 언더독 증명전이 잡힌다' }, sub: '보스 · 언더독 컴백전', extra: '한 번 잃고 다시 선 사람의 마지막 기회', r: { money: 60000, sp: 1, fans: 25, shards: 5 } },
-    { id: '7I-E', ch: 7, kind: 'end', title: '엔딩 · 돌아온 자', when: WB, skipHide: 1, endWhen: function (s) { return doneOf(s, '7I-3') || doneOf(s, '7I-E') || (num(s.age) >= 27 && doneOf(s, '7I-2')); }, endLock: '7I-3 언더독 증명전을 깨면 열려요' }
+    { id: '7I-E', ch: 7, kind: 'end', title: '엔딩 · 돌아온 자', when: WB, skipHide: 1, endWhen: function (s) { return doneOf(s, '7I-3'); }, endLock: '7I-3 언더독 증명전을 깨면 열려요' }
   ];
 
   if (DAT) {
@@ -678,7 +721,7 @@
       got: function (s) { return doneOf(s, '7-6') || r9(s).endings.unbeaten === 1; } },
     season: { k: 'season', kind: 'season', title: '링 위의 계절', route: '🏆 정통 챔피언', cond: '정통 챔피언 루트 · 7-5 통합 타이틀 클리어 (방어전 전 은퇴) / 스물일곱', hint: '통합 타이틀을 차지했지만 방어전은 치르지 않았다. 칭호 「링 위의 계절」',
       body: function () { return '통합 타이틀 12라운드의 마지막 1분, 종이 울렸다. 세계는 내 것이었다.\n\n방어전은 치르지 않았다. 몸이 더 버티지 못했고, 더 버티게 두고 싶지도 않았다. 관장님은 "잘 내려왔다"고만 하셨다.\n\n스물일곱, 링 위의 계절이 지나갔다. 글러브를 벽에 걸고도, 새벽이면 발은 먼저 계단을 오른다.'; },
-      got: function (s) { return doneOf(s, '7-5') || doneOf(s, '7-7') || r9(s).endings.season === 1; } },
+      got: function (s) { return doneOf(s, '7-5') || r9(s).endings.season === 1; } },
     coach: { k: 'coach', kind: 'coach', title: '체육관을 이은 사람', route: '🧑‍🏫 코치·지도자', cond: '코치 루트 · 7C-3 전국 신인전 세컨드 클리어 / 스물일곱', hint: '관장님의 미트를 이어받아 체육관의 열쇠를 쥐었다. 칭호 「체육관을 이은 사람」',
       body: function () { return '관장님이 미트를 내려놓고 의자에 앉았다. 간판 아래, 이름 옆에 내 이름이 붙었다.\n\n민준이는 전국 신인전 결승에서 졌다. 이틀 뒤, 다시 체육관 문을 열고 들어왔다. 그게 내가 가르친 전부였다.\n\n스물일곱, 나는 링 위가 아니라 링 옆에 선다. 언젠가 누군가 다시 이 자리에 서면, 그때는 이 열쇠를 넘겨주면 된다.'; },
       got: function (s) { return doneOf(s, '7C-E') || doneOf(s, '7C-3') || r9(s).endings.coach === 1; } },
@@ -699,14 +742,17 @@
     s = s || st(); if (!s) return E.quiet;
     var r = r9(s), rt = r.route || 'champ', r2 = r.route2 || '';
     var c = function (id) { return doneOf(s, id); };
+    /* v9.60 — 엔딩 카드(7-7·7C-E·7I-E)의 클리어 자체를 루트 달성으로 세지 않는다.
+       카드를 열었다는 이유만으로 루트 엔딩(「링 위의 계절」·「돌아온 자」)이 덮이던 자기 충족 판정을 없애고,
+       실제 마지막 칸(7-5·7-6 / 7C-3 / 7I-3)과 스물일곱 낙관(코치는 7C-2)만 본다 → 못 채우면 「아쉬운 은퇴」 */
     if (rt === 'coach' || (rt === 'injury' && r2 === 'coach')) {
-      if (c('7C-3') || c('7C-E')) return E.coach;
-      if (num(s.age) >= 27 && (c('7C-2') || c('7C-3') || c('7C-1'))) return E.coach;
+      if (c('7C-3')) return E.coach;
+      if (num(s.age) >= 27 && c('7C-2')) return E.coach;
     }
-    if (rt === 'injury' && r2 === 'back' && (c('7I-3') || c('7I-E'))) return E.comeback;
+    if (rt === 'injury' && r2 === 'back' && c('7I-3')) return E.comeback;
     if (rt === 'champ') {
       if (c('7-6')) return E.unbeaten;
-      if (c('7-5') || c('7-7')) return E.season;
+      if (c('7-5')) return E.season;
     }
     if (s.married) return E.family;
     return E.quiet;
@@ -1182,6 +1228,15 @@
       };
       show959.__v959 = true;
       V933.showLover = show959;
+    }
+  } catch (e) { }
+  /* v9.60 — 조건 보스를 이번 달 몫으로 먼저 정산한 뒤 칸을 연다(월간 페이스) */
+  try {
+    if (W.V946 && typeof V946.tap === 'function' && !V946.tap.__v960) {
+      var _tap960 = V946.tap;
+      var tap960 = function (id) { try { V946.sync(false); } catch (e) { } return _tap960.apply(this, arguments); };
+      tap960.__v960 = true;
+      V946.tap = tap960;
     }
   } catch (e) { }
 })();

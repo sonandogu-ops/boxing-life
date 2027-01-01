@@ -44126,10 +44126,13 @@ ens946.__v946 = true;
 W.ensureState = ens946;
 }
 try { if (W.S) ensure(S); } catch (e) { }
+function pOk(g,s){try{return V947B.paceOk(g,s)}catch(e){return true}}
+function pMk(g,s){try{if(s.v947)V947B.paceMark(g,s)}catch(e){}}
 function stageDone(stg, st) {
 st = st || sv(); if (!st || !stg) return false;
 var v = st.v946;
 if (v && v.clear && v.clear[stg.id]) return true;
+if(!pOk(stg,st))return false;
 return legacyDone(stg, st);
 }
 function permitChosenLied(st) {
@@ -44145,6 +44148,7 @@ if (stg.id === '2-2') return stageDone(stageById('2-1'), st) && permitChosenLied
 if (stg.id === '5-6') return stageDone(stageById('5-5'), st) || num(st.age) >= 27;
 if (stg.when && !stg.when(st)) return false;
 if (stg.endWhen) return !!stg.endWhen(st);
+if(!pOk(stg,st))return false;
 if (stg.need) { if (!resolved(stageById(stg.need), st)) return false; }
 else { var p = prevStage(stg); if (p && !resolved(p, st)) return false; }
 if (stg.id === '5-1' && num(st.age) < 19) return false;
@@ -44248,7 +44252,7 @@ var v = ensure(st); if (!v) return [];
 var got = [], i;
 for (i = 0; i < ST.length; i++) {
 var s = ST[i]; if (s.kind === 'end') continue;
-if (!v.clear[s.id] && legacyDone(s, st)) v.clear[s.id] = 1;
+if (!v.clear[s.id] && legacyDone(s, st) && (s.ch<6||unlocked(s, st))) {v.clear[s.id]=1;pMk(s,st);}
 if (v.clear[s.id] && !v.paid[s.id] && notify) {
 var g = grant(s); if (g) got.push(titleOf(s) + ' · ' + g.join(' · '));
 }
@@ -44304,7 +44308,7 @@ UI.closeSheet = uics946;
 }
 function afterCutStage(id) {
 var stg = stageById(id); var v = ensure(sv()); if (!stg || !v) return;
-v.clear[id] = 1;
+v.clear[id]=1;pMk(stg,sv());
 var got = grant(stg) || [];
 finishChapter(id, got);
 saveNow();
@@ -44337,7 +44341,7 @@ saveNow();
 V._onClose = function () { V.open(); };
 return;
 }
-v.clear[id] = 1;
+v.clear[id]=1;pMk(stg,sv());
 try { v.pick[id] = { i: i, l: String((node.choices[i] && node.choices[i].label) || '') }; } catch (e) { }
 var got = grant(stg) || [];
 finishChapter(id, got);
@@ -44481,6 +44485,8 @@ if (stg.id === '2-6') return '부모님 동의서에 도장이 필요해요 · 2
 if (stg.id === '2-5') return '2-4까지 깨면 열려요 · 2-1에서 허락을 받았으면 건너뛰어요';
 if (stg.id === '5-1') return '4-12 프로 데뷔전을 깨고, 성인(19세)이 되면 열려요';
 if (stg.id === '5-6') return '5-5 세계 챔피언십 타이틀전을 깨거나 스물일곱 살이 되면 열려요';
+var ph='';try{ph=V947B.paceHint(stg)}catch(e){}
+if(ph)return ph;
 if (stg.need) { var n = stageById(stg.need); var nm = n ? n.id + ' ' + titleOf(n) : '앞 스테이지'; return (typeof josa === 'function' ? josa(nm, '을', '를') : nm + '을') + ' 먼저 깨요'; }
 var p = prevStage(stg); var pm = p ? p.id + ' ' + titleOf(p) : '앞 스테이지';
 return (typeof josa === 'function' ? josa(pm, '을', '를') : pm + '을') + ' 먼저 깨요';
@@ -49670,6 +49676,44 @@ return clearOf(s, id);
 function defsW(s) {
 try { return num(s && s.v926 && s.v926.defenses && s.v926.defenses.world); } catch (e) { return 0; }
 }
+function baseOf(s) {
+s = s || st();
+var r = r9(s), b = r.base;
+if (!b || typeof b !== 'object' || Array.isArray(b)) b = r.base = {};
+if (typeof b.spar !== 'number' || !isFinite(b.spar)) b.spar = num(s && s.sparCount);
+if (typeof b.wins !== 'number' || !isFinite(b.wins)) b.wins = num(s && s.wins);
+return b;
+}
+function captureBase(s) {
+s = s || st(); if (!s) return;
+var r = r9(s);
+r.base = { spar: num(s.sparCount), wins: num(s.wins), at: num(s.months) };
+}
+V.baseOf = baseOf; V.captureBase = captureBase;
+function paceOk(stg, s) {
+if (!stg || num(stg.ch) < 6 || stg.kind === 'end') return true;
+s = s || st(); if (!s) return true;
+if (s.v946 && s.v946.clear && s.v946.clear[stg.id]) return true;
+var r = s.v947; if (!r || typeof r.pM !== 'number' || !isFinite(r.pM)) return true;
+return num(s.months) > r.pM;
+}
+function paceMark(stg, s) {
+if (!stg || num(stg.ch) < 6 || stg.kind === 'end') return;
+s = s || st(); if (!s) return;
+var r = r9(s);
+r.pM = num(s.months);
+if (stg.id === '6-0') captureBase(s);
+}
+function paceHint(stg) {
+if (!stg || num(stg.ch) < 6 || stg.kind === 'end') return '';
+var s = st(); if (!s || paceOk(stg, s)) return '';
+var pv = stg.need ? stageOf(stg.need) : null;
+if (!pv) { try { var a = V946.stages, i = a.indexOf(stg); pv = i > 0 ? a[i - 1] : null; } catch (e) { } }
+var k = pv ? V946.state(pv) : 'done';
+if (k === 'done' || k === 'skip') return '이번 달 이야기는 여기까지 · 다음 달에 이어가요';
+return '';
+}
+V.paceOk = paceOk; V.paceMark = paceMark; V.paceHint = paceHint;
 V.routeOf = routeOf;
 V.clearOf = clearOf;
 V.defsW = defsW;
@@ -49681,8 +49725,8 @@ function isRebranch(s) { return strictRoute(s) === 'injury' && r9(s).route2 === 
 function isBack(s) { return strictRoute(s) === 'injury' && r9(s).route2 === 'back'; }
 function coachOpen(s) { return isCoach(s) || isRebranch(s); }
 var COND = {
-protest: function (s) { return isChamp(s) && !!s.pro && num(s.sparCount) >= 3 && num(s.trust) >= 40; },
-away6: function (s) { return isChamp(s) && num(s.sparCount) >= 5 && num(s.wins) >= 10; },
+protest: function (s) { return isChamp(s) && !!s.pro && (num(s.sparCount) - baseOf(s).spar) >= 3 && num(s.trust) >= 40; },
+away6: function (s) { return isChamp(s) && (num(s.sparCount) - baseOf(s).spar) >= 5 && (num(s.wins) - baseOf(s).wins) >= 10; },
 def1: function (s) { return isChamp(s) && !!s.worldTitle && defsW(s) >= 1; },
 worldrank: function (s) { return isChamp(s) && !!s.worldTitle && defsW(s) >= 2; },
 unify: function (s) { return isChamp(s) && !!s.worldTitle && defsW(s) >= 3; },
@@ -49777,15 +49821,15 @@ var ST7 = [
 { id: '7-4', ch: 7, kind: 'event', src: 'final-eve', when: WH, skipHide: 1, r: { money: 50000, fans: 10 } },
 { id: '7-5', ch: 7, kind: 'boss', title: '통합 타이틀전 12라운드', when: WH, skipHide: 1, boss: { type: 'cond', key: 'unify', note: '세계 벨트 방어 3회를 채우면 통합 타이틀전이 잡힌다' }, sub: '보스 시합 · 세계 타이틀 통합 12라운드', extra: '통합 12라운드의 마지막 1분', r: { money: 200000, sp: 2, fans: 60, shards: 10 } },
 { id: '7-6', ch: 7, kind: 'boss', title: '통합 챔피언 1차 방어전', when: WH, skipHide: 1, boss: { type: 'cond', key: 'defw', note: '세계 벨트 방어 4회를 채우면 통합 챔피언 1차 방어전이 잡힌다' }, sub: '보스 시합 · 1차 방어전', extra: '이 방어전을 이기면 「불패의 챔피언」', r: { money: 100000, sp: 2, fans: 30, shards: 5 } },
-{ id: '7-7', ch: 7, kind: 'end', title: '엔딩 · 챔피언의 마지막 밤', when: WH, skipHide: 1, endWhen: function (s) { return doneOf(s, '7-5') || doneOf(s, '7-6') || num(s.age) >= 27; }, endLock: '7-5 통합 타이틀전을 깨면 열려요' },
+{ id: '7-7', ch: 7, kind: 'end', title: '엔딩 · 챔피언의 마지막 밤', when: WH, skipHide: 1, endWhen: function (s) { return doneOf(s, '7-5') || doneOf(s, '7-6'); }, endLock: '7-5 통합 타이틀전을 깨면 열려요' },
 { id: '7C-1', ch: 7, kind: 'event', src: 'corner-debut', when: WC, skipHide: 1, need: '6C-4', r: { money: 30000, fans: 10 } },
 { id: '7C-2', ch: 7, kind: 'event', src: 'rent', when: WCC, skipHide: 1, r: { money: 30000, shards: 5 } },
 { id: '7C-3', ch: 7, kind: 'boss', title: '전국 신인전 세컨드', when: WCC, skipHide: 1, boss: { type: 'cond', key: 'pupil', note: '제자 지도(미트·스파링) 6회를 채우면 민준이가 전국 신인전 결승에 오른다' }, sub: '보스 · 제자의 결승', extra: '내가 아니라, 제자의 3라운드', r: { money: 40000, sp: 1, fans: 15, shards: 5 } },
-{ id: '7C-E', ch: 7, kind: 'end', title: '엔딩 · 체육관을 이은 사람', when: WCC, skipHide: 1, endWhen: function (s) { return doneOf(s, '7C-3') || doneOf(s, '7C-E') || (num(s.age) >= 27 && (doneOf(s, '7C-2') || doneOf(s, '7C-3'))); }, endLock: '7C-3 전국 신인전 세컨드를 깨면 열려요' },
+{ id: '7C-E', ch: 7, kind: 'end', title: '엔딩 · 체육관을 이은 사람', when: WCC, skipHide: 1, endWhen: function (s) { return doneOf(s, '7C-3') || (num(s.age) >= 27 && doneOf(s, '7C-2')); }, endLock: '7C-3 전국 신인전 세컨드를 깨면 열려요' },
 { id: '7I-1', ch: 7, kind: 'boss', title: '바닥부터, 동네 링', when: WI, skipHide: 1, need: '6I-4', boss: { type: 'cond', key: 'rehab', note: '사고 뒤 부상(S.injury)이 0이 되면 다시 링에 설 수 있다' }, sub: '보스 · 재활 완료', extra: '낡은 링에서 글러브를 다시 낀다', r: { money: 40000, sp: 1 } },
 { id: '7I-2', ch: 7, kind: 'event', src: 'two-doors', when: WI, skipHide: 1, r: { money: 30000, fans: 15 } },
 { id: '7I-3', ch: 7, kind: 'boss', title: '두 번째 기회 — 언더독 증명전', when: WB, skipHide: 1, boss: { type: 'cond', key: 'prove', note: '복귀 후 2승(cwins)을 거두면 언더독 증명전이 잡힌다' }, sub: '보스 · 언더독 컴백전', extra: '한 번 잃고 다시 선 사람의 마지막 기회', r: { money: 60000, sp: 1, fans: 25, shards: 5 } },
-{ id: '7I-E', ch: 7, kind: 'end', title: '엔딩 · 돌아온 자', when: WB, skipHide: 1, endWhen: function (s) { return doneOf(s, '7I-3') || doneOf(s, '7I-E') || (num(s.age) >= 27 && doneOf(s, '7I-2')); }, endLock: '7I-3 언더독 증명전을 깨면 열려요' }
+{ id: '7I-E', ch: 7, kind: 'end', title: '엔딩 · 돌아온 자', when: WB, skipHide: 1, endWhen: function (s) { return doneOf(s, '7I-3'); }, endLock: '7I-3 언더독 증명전을 깨면 열려요' }
 ];
 if (DAT) {
 if (DAT.chapters && DAT.chapters.length === 5) { DAT.chapters.push(CH6, CH7); }
@@ -50231,7 +50275,7 @@ body: function () { return '통합 타이틀을 지키고, 첫 방어전에서�
 got: function (s) { return doneOf(s, '7-6') || r9(s).endings.unbeaten === 1; } },
 season: { k: 'season', kind: 'season', title: '링 위의 계절', route: '🏆 정통 챔피언', cond: '정통 챔피언 루트 · 7-5 통합 타이틀 클리어 (방어전 전 은퇴) / 스물일곱', hint: '통합 타이틀을 차지했지만 방어전은 치르지 않았다. 칭호 「링 위의 계절」',
 body: function () { return '통합 타이틀 12라운드의 마지막 1분, 종이 울렸다. 세계는 내 것이었다.\n\n방어전은 치르지 않았다. 몸이 더 버티지 못했고, 더 버티게 두고 싶지도 않았다. 관장님은 "잘 내려왔다"고만 하셨다.\n\n스물일곱, 링 위의 계절이 지나갔다. 글러브를 벽에 걸고도, 새벽이면 발은 먼저 계단을 오른다.'; },
-got: function (s) { return doneOf(s, '7-5') || doneOf(s, '7-7') || r9(s).endings.season === 1; } },
+got: function (s) { return doneOf(s, '7-5') || r9(s).endings.season === 1; } },
 coach: { k: 'coach', kind: 'coach', title: '체육관을 이은 사람', route: '🧑‍🏫 코치·지도자', cond: '코치 루트 · 7C-3 전국 신인전 세컨드 클리어 / 스물일곱', hint: '관장님의 미트를 이어받아 체육관의 열쇠를 쥐었다. 칭호 「체육관을 이은 사람」',
 body: function () { return '관장님이 미트를 내려놓고 의자에 앉았다. 간판 아래, 이름 옆에 내 이름이 붙었다.\n\n민준이는 전국 신인전 결승에서 졌다. 이틀 뒤, 다시 체육관 문을 열고 들어왔다. 그게 내가 가르친 전부였다.\n\n스물일곱, 나는 링 위가 아니라 링 옆에 선다. 언젠가 누군가 다시 이 자리에 서면, 그때는 이 열쇠를 넘겨주면 된다.'; },
 got: function (s) { return doneOf(s, '7C-E') || doneOf(s, '7C-3') || r9(s).endings.coach === 1; } },
@@ -50252,13 +50296,13 @@ s = s || st(); if (!s) return E.quiet;
 var r = r9(s), rt = r.route || 'champ', r2 = r.route2 || '';
 var c = function (id) { return doneOf(s, id); };
 if (rt === 'coach' || (rt === 'injury' && r2 === 'coach')) {
-if (c('7C-3') || c('7C-E')) return E.coach;
-if (num(s.age) >= 27 && (c('7C-2') || c('7C-3') || c('7C-1'))) return E.coach;
+if (c('7C-3')) return E.coach;
+if (num(s.age) >= 27 && c('7C-2')) return E.coach;
 }
-if (rt === 'injury' && r2 === 'back' && (c('7I-3') || c('7I-E'))) return E.comeback;
+if (rt === 'injury' && r2 === 'back' && c('7I-3')) return E.comeback;
 if (rt === 'champ') {
 if (c('7-6')) return E.unbeaten;
-if (c('7-5') || c('7-7')) return E.season;
+if (c('7-5')) return E.season;
 }
 if (s.married) return E.family;
 return E.quiet;
@@ -50714,6 +50758,14 @@ return r;
 };
 show959.__v959 = true;
 V933.showLover = show959;
+}
+} catch (e) { }
+try {
+if (W.V946 && typeof V946.tap === 'function' && !V946.tap.__v960) {
+var _tap960 = V946.tap;
+var tap960 = function (id) { try { V946.sync(false); } catch (e) { } return _tap960.apply(this, arguments); };
+tap960.__v960 = true;
+V946.tap = tap960;
 }
 } catch (e) { }
 })();

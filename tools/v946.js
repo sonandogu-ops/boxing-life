@@ -224,10 +224,14 @@
   try { if (W.S) ensure(S); } catch (e) { }
 
   /* ------------------------------------------------------------------ 3. 진행도 · 보상 */
+  /* v9.60 — CH.6~7 월간 페이스 훅. 실제 규칙은 V947B(tools/v957.js)에 있고, 여기서는 짧게 부른다 */
+  function pOk(g,s){try{return V947B.paceOk(g,s)}catch(e){return true}}
+  function pMk(g,s){try{if(s.v947)V947B.paceMark(g,s)}catch(e){}}
   function stageDone(stg, st) {
     st = st || sv(); if (!st || !stg) return false;
     var v = st.v946;
     if (v && v.clear && v.clear[stg.id]) return true;
+    if(!pOk(stg,st))return false;
     return legacyDone(stg, st);
   }
   function permitChosenLied(st) {
@@ -246,6 +250,7 @@
     /* v9.47b — 루트·조건 전용 스테이지(when) · 루트 엔딩 카드(endWhen) */
     if (stg.when && !stg.when(st)) return false;
     if (stg.endWhen) return !!stg.endWhen(st);
+    if(!pOk(stg,st))return false;
     if (stg.need) { if (!resolved(stageById(stg.need), st)) return false; }
     else { var p = prevStage(stg); if (p && !resolved(p, st)) return false; }
     if (stg.id === '5-1' && num(st.age) < 19) return false;
@@ -359,7 +364,7 @@
     var got = [], i;
     for (i = 0; i < ST.length; i++) {
       var s = ST[i]; if (s.kind === 'end') continue;
-      if (!v.clear[s.id] && legacyDone(s, st)) v.clear[s.id] = 1;
+      if (!v.clear[s.id] && legacyDone(s, st) && (s.ch<6||unlocked(s, st))) {v.clear[s.id]=1;pMk(s,st);}
       if (v.clear[s.id] && !v.paid[s.id] && notify) {
         var g = grant(s); if (g) got.push(titleOf(s) + ' · ' + g.join(' · '));
       }
@@ -419,7 +424,7 @@
 
   function afterCutStage(id) {
     var stg = stageById(id); var v = ensure(sv()); if (!stg || !v) return;
-    v.clear[id] = 1;
+    v.clear[id]=1;pMk(stg,sv());
     var got = grant(stg) || [];
     finishChapter(id, got);
     saveNow();
@@ -456,7 +461,7 @@
       V._onClose = function () { V.open(); };
       return;
     }
-    v.clear[id] = 1;
+    v.clear[id]=1;pMk(stg,sv());
     try { v.pick[id] = { i: i, l: String((node.choices[i] && node.choices[i].label) || '') }; } catch (e) { }
     var got = grant(stg) || [];
     finishChapter(id, got);
@@ -611,6 +616,8 @@
     if (stg.id === '2-5') return '2-4까지 깨면 열려요 · 2-1에서 허락을 받았으면 건너뛰어요';
     if (stg.id === '5-1') return '4-12 프로 데뷔전을 깨고, 성인(19세)이 되면 열려요';
     if (stg.id === '5-6') return '5-5 세계 챔피언십 타이틀전을 깨거나 스물일곱 살이 되면 열려요';
+    var ph='';try{ph=V947B.paceHint(stg)}catch(e){}
+    if(ph)return ph;
     if (stg.need) { var n = stageById(stg.need); var nm = n ? n.id + ' ' + titleOf(n) : '앞 스테이지'; return (typeof josa === 'function' ? josa(nm, '을', '를') : nm + '을') + ' 먼저 깨요'; }
     var p = prevStage(stg); var pm = p ? p.id + ' ' + titleOf(p) : '앞 스테이지';
     return (typeof josa === 'function' ? josa(pm, '을', '를') : pm + '을') + ' 먼저 깨요';
