@@ -20,3 +20,23 @@
 .v947-ende.on b i{color:#3a2106; background:linear-gradient(180deg,#f9d88f 0%,#d2943a 100%); border-color:#fff0c8}
 .v947-ende.on span{color:#d8b788}
 .v947-ende .k{font-family:var(--num); font-weight:700; font-size:8.5px; letter-spacing:.03em; color:#c59a5f}
+/* v9.63 — 설계 개선 1번: 아슬아슬 패배 표시(So Close) — 결과 리포트 상단 한 줄 카드 */
+.v963-close{margin:0 0 10px; padding:11px 13px 12px; border-radius:14px; border:1px solid rgba(255,255,255,.13); background:linear-gradient(165deg,#16202c 0%,#0b1119 100%); box-shadow:0 12px 24px -20px rgba(0,0,0,.9)}
+.v963-close .v963-head{display:flex; align-items:center; gap:8px; margin-bottom:5px}
+.v963-close .v963-title{font-family:var(--voice); font-weight:400; font-size:12.5px; letter-spacing:.02em; color:#9db0c2; line-height:1.2}
+.v963-close .v963-tag{margin-left:auto; font-family:var(--latin); font-size:9px; letter-spacing:.18em; font-weight:700; color:#7f93a7}
+.v963-close .v963-line{font-family:var(--voice); font-size:16px; line-height:1.36; color:#eef4fa; word-break:keep-all; overflow-wrap:anywhere}
+.v963-close .v963-line em{font-style:normal; font-family:var(--num); font-weight:800; font-size:17px; letter-spacing:-.01em; color:#ffd873}
+.v963-close .v963-bar{height:6px; margin-top:8px; border-radius:999px; background:rgba(255,255,255,.09); overflow:hidden}
+.v963-close .v963-bar>i{display:block; height:100%; min-width:2px; border-radius:999px; background:linear-gradient(90deg,#ffa259 0%,#ffd873 100%)}
+.v963-close .v963-bar-dual{display:flex; gap:2px; background:rgba(220,70,50,.28)}
+.v963-close .v963-bar-dual>i.me{flex:none; background:linear-gradient(90deg,#ffd873 0%,#ffb04a 100%)}
+.v963-close .v963-bar-dual>i.op{flex:1; min-width:2px; border-radius:999px; background:rgba(255,107,80,.85)}
+.v963-close .v963-legend{display:flex; justify-content:space-between; gap:8px; margin-top:5px; font-size:9.5px; font-weight:700; letter-spacing:.02em; color:#8ea2b5}
+.v963-close .v963-legend b{font-family:var(--num); font-weight:800; color:#ffd873}
+.v963-close .v963-legend span:last-child b{color:#ff9b7d}
+.v963-close.near{border-color:rgba(255,201,99,.6); background:linear-gradient(165deg,rgba(255,201,99,.18) 0%,rgba(12,18,26,.94) 78%); box-shadow:inset 0 0 0 1px rgba(255,201,99,.14),0 14px 26px -20px rgba(255,170,70,.55)}
+.v963-close.near .v963-title{color:#ffe08a; font-size:14px}
+.v963-close.near .v963-tag{color:#ffcf6a}
+.v963-close.near .v963-line em{color:#ffe08a}
+.v963-close.near .v963-bar>i{background:linear-gradient(90deg,#ff7a45 0%,#ffd873 100%)}
