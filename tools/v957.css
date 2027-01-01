@@ -40,3 +40,10 @@
 .v963-close.near .v963-tag{color:#ffcf6a}
 .v963-close.near .v963-line em{color:#ffe08a}
 .v963-close.near .v963-bar>i{background:linear-gradient(90deg,#ff7a45 0%,#ffd873 100%)}
+/* v9.64 — 설계 개선 2번: 다음 목표 1줄 예고(One More Turn) */
+.v7-lobby .v7-stage > .v964-next{position:absolute;left:50%;top:2px;transform:translateX(-50%);z-index:13;display:flex;align-items:center;gap:6px;max-width:calc(100% - 24px);height:29px;padding:0 9px 0 7px;border-radius:999px;border:1px solid rgba(150,110,70,.36);background:rgba(255,249,238,.94);color:#5b4330;font-family:var(--body,inherit);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.v7-lobby .v7-stage > .v964-next:active{transform:translateX(-50%) scale(.97)}
+.v964-next .v964-lab{flex:none;padding:2px 5px;border-radius:6px;background:rgba(226,113,72,.14);color:#bf5629;font-family:var(--voice,inherit);font-size:9px;line-height:1.15;white-space:nowrap}
+.v964-next .v964-tx{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--body,inherit);font-size:11.5px;font-weight:700;letter-spacing:-.01em;color:#5b4330;line-height:1.1}
+.v964-next .v964-tx em{font-style:normal;font-family:var(--num,inherit);font-weight:800;color:#c0562a}
+.v964-next .v964-chev{flex:none;font-style:normal;font-size:15px;font-weight:700;line-height:1;color:#a67c52}
