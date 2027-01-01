@@ -614,7 +614,8 @@
   });
   EV.push({
     id: 'mentor-rehab', who: '재활원 원장 · 한정호', title: '몸을 다시 읽는 법', img: 'assets/gym-interior.jpg',
-    cond: function (s) { s = s || st(); return !!s && (clearOf(s, '6I-3') || clearOf(s, '7-3')) && !s.story['mentor-rehab']; },
+    /* v9.62 — 버그 5번: 정통 코치 루트에는 6I-3(재기)·7-3(정통) 이 없어 코치 10판 미노출 → 코치 루트 CH.6 제자 이야기 6C-4(첫 스파링 지도)를 조건에 더한다 */
+    cond: function (s) { s = s || st(); return !!s && (clearOf(s, '6I-3') || clearOf(s, '7-3') || clearOf(s, '6C-4')) && !s.story['mentor-rehab']; },
     text: function () {
       return '재활실 구석, 흰 가운을 걸친 남자가 내 무릎을 오래 들여다봤다. "나도 선수였다. 국가대표까지 갔다가, 네 나이쯤에 두 번 접었지."\n\n' +
         '그는 내가 걷는 걸 보며 말했다. "아픈 데를 참는 건 선수의 미덕이 아니다. 몸이 보내는 신호를 읽는 게 진짜 실력이야."';
