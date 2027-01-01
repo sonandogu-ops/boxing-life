@@ -75,10 +75,18 @@
 
   /* v9.60 — CH.6~7 월간 페이스: 한 달에 스토리 한 칸. 마지막으로 6·7장 칸을 확정한 달을 S.v947.pM 하나에만 적는다.
      pM 이 없으면(첫 칸 · 옛 세이브) 제한 없음 — 새 저장 키 0 */
+  /* v9.61 — 밤일의 한 달(6N-1): 그 달에 이미 결정(hold)했으면 같은 달에는 다시 열지 않는다.
+     flags.holdM 하나만 추가(새 저장 키 0). 같은 달 연타로 +₩120,000 · 피로 +14 · nights +1 을 반복 수령하던 익스플로잇 차단 */
+  function nightHeld(stg, s) {
+    if (!stg || stg.id !== '6N-1') return false;
+    var f = s && s.v947 && s.v947.flags;
+    return !!(f && typeof f.holdM === 'number' && isFinite(f.holdM) && num(s.months) <= f.holdM);
+  }
   function paceOk(stg, s) {
     if (!stg || num(stg.ch) < 6 || stg.kind === 'end') return true;
     s = s || st(); if (!s) return true;
     if (s.v946 && s.v946.clear && s.v946.clear[stg.id]) return true;
+    if (nightHeld(stg, s)) return false;
     var r = s.v947; if (!r || typeof r.pM !== 'number' || !isFinite(r.pM)) return true;
     return num(s.months) > r.pM;
   }
@@ -92,6 +100,7 @@
   function paceHint(stg) {
     if (!stg || num(stg.ch) < 6 || stg.kind === 'end') return '';
     var s = st(); if (!s || paceOk(stg, s)) return '';
+    if (nightHeld(stg, s)) return '이번 달 밤일은 이미 정했다 · 다음 달에 다시 정해요';
     var pv = stg.need ? stageOf(stg.need) : null;
     if (!pv) { try { var a = V946.stages, i = a.indexOf(stg); pv = i > 0 ? a[i - 1] : null; } catch (e) { } }
     var k = pv ? V946.state(pv) : 'done';
@@ -914,6 +923,8 @@
       var r = r9();
       if (!r.flags.hold) return false;
       r.flags.hold = 0;
+      /* v9.61 — 밤일의 한 달(6N-1) 보류는 그 달을 소진한다: 같은 달 재탭 차단용으로 결정한 달을 남긴다 */
+      if (stg && stg.src === 'night-month') r.flags.holdM = num(st() && st().months);
       try { if (S.story && stg && stg.src) delete S.story[stg.src]; } catch (e) { }
       try { if (S.ev && stg && stg.src) delete S.ev[stg.src]; } catch (e2) { }
       return true;

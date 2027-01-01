@@ -44327,8 +44327,8 @@ if (cta && cta.parentNode === sheet) sheet.insertBefore(d, cta); else sheet.appe
 } catch (e) { }
 }
 function afterStageEvent(id, node, i) {
-var stg = stageById(id); var v = ensure(sv()); if (!stg || !v) return;
-if (W.V947B && typeof V947B.hold === 'function' && V947B.hold(stg, i)) {
+var stg=stageById(id),h=stg&&W.V947B&&typeof V947B.hold==='function'&&V947B.hold(stg,i),v=ensure(sv());if(!stg||!v)return;
+if (h) {
 addNote(V947B.holdNote(stg, i) || '아직 때가 아니에요');
 saveNow();
 V._onClose = function () { V.open(); };
@@ -49690,10 +49690,16 @@ var r = r9(s);
 r.base = { spar: num(s.sparCount), wins: num(s.wins), at: num(s.months) };
 }
 V.baseOf = baseOf; V.captureBase = captureBase;
+function nightHeld(stg, s) {
+if (!stg || stg.id !== '6N-1') return false;
+var f = s && s.v947 && s.v947.flags;
+return !!(f && typeof f.holdM === 'number' && isFinite(f.holdM) && num(s.months) <= f.holdM);
+}
 function paceOk(stg, s) {
 if (!stg || num(stg.ch) < 6 || stg.kind === 'end') return true;
 s = s || st(); if (!s) return true;
 if (s.v946 && s.v946.clear && s.v946.clear[stg.id]) return true;
+if (nightHeld(stg, s)) return false;
 var r = s.v947; if (!r || typeof r.pM !== 'number' || !isFinite(r.pM)) return true;
 return num(s.months) > r.pM;
 }
@@ -49707,6 +49713,7 @@ if (stg.id === '6-0') captureBase(s);
 function paceHint(stg) {
 if (!stg || num(stg.ch) < 6 || stg.kind === 'end') return '';
 var s = st(); if (!s || paceOk(stg, s)) return '';
+if (nightHeld(stg, s)) return '이번 달 밤일은 이미 정했다 · 다음 달에 다시 정해요';
 var pv = stg.need ? stageOf(stg.need) : null;
 if (!pv) { try { var a = V946.stages, i = a.indexOf(stg); pv = i > 0 ? a[i - 1] : null; } catch (e) { } }
 var k = pv ? V946.state(pv) : 'done';
@@ -50456,6 +50463,7 @@ try {
 var r = r9();
 if (!r.flags.hold) return false;
 r.flags.hold = 0;
+if (stg && stg.src === 'night-month') r.flags.holdM = num(st() && st().months);
 try { if (S.story && stg && stg.src) delete S.story[stg.src]; } catch (e) { }
 try { if (S.ev && stg && stg.src) delete S.ev[stg.src]; } catch (e2) { }
 return true;
