@@ -1333,4 +1333,120 @@
       try { if (W.UI && UI.renderReportV5) UI.renderReportV5 = rr963; } catch (e) { }
     }
   } catch (e) { }
+
+  /* ------------------------------------------------------------------ v9.64
+     설계 개선 2번 — 「다음 목표 1줄 예고 (One More Turn)」
+     로비 무대 위 1줄 배너(.v964-next) 하나. 기존 상태만 읽는다 — 새 저장 키 0 · 새 이미지 0 · 외부 주소 0.
+     우선순위: ① 월간 페이스로 다음 달에 열리는 CH.6~7 칸 → ② 청혼 호감 70까지 남은 만큼
+              ③ CH.6~7 조건 보스(세계 방어 등)·엔딩 직전 → ④ 다음 스토리 칸 → 다음 레벨 XP */
+  function v9n(v){v=+v;return isFinite(v)?v:0}
+  function v9S(){try{return (W.V946&&V946.stages)||[]}catch(e){return[]}}
+  function v9i(id){var a=v9S();for(var i=0;i<a.length;i++)if(a[i].id===id)return a[i];return null}
+  function v9s(g,s){try{return V946.state(g,s)}catch(e){return''}}
+  function v9rq(g,s){var p=g.need?v9i(g.need):null;if(!p){var a=v9S();for(var i=0;i<a.length;i++)if(a[i].id===g.id){p=i>0?a[i-1]:null;break}}if(!p)return true;var k=v9s(p,s);return k==='done'||k==='skip'}
+  function v9nx(s,min){
+    var a=v9S();
+    for(var i=0;i<a.length;i++){
+      var g=a[i],k;if(min&&v9n(g.ch)<min)continue;
+      try{if(g.when&&!g.when(s))continue}catch(e){continue}
+      k=v9s(g,s);if(k==='done'||k==='skip'||!v9rq(g,s))continue;
+      return{stg:g,state:k};
+    }
+    return null;
+  }
+  function v9pc(s){
+    var a=v9S();
+    for(var i=0;i<a.length;i++){
+      var g=a[i],p;if(v9n(g.ch)<6||g.kind==='end')continue;
+      try{if(g.when&&!g.when(s))continue}catch(e){continue}
+      if(v9s(g,s)!=='lock'||!v9rq(g,s))continue;
+      try{p=V947B.paceOk(g,s)}catch(e){p=true}
+      if(p===false)return g;
+    }
+    return null;
+  }
+  function v9t(ch,s){try{var c=W.V947DATA&&V947DATA.chapters&&V947DATA.chapters[ch-1];return (c&&c.title)||''}catch(e){return''}}
+  function v9end(g,s){var ct=v9t(g.ch,s)||'엔딩';return{kind:'ending',go:'story',stage:g.id,ch:g.ch,text:'엔딩 「'+escH(ct)+'」 <em>열림!</em>'}}
+  function v9cd(g,s){
+    var b=g&&g.boss;if(!b||b.type!=='cond')return null;
+    var r=(s.v947&&typeof s.v947==='object')?s.v947:{},d=0;try{d=v9n(s.v926.defenses.world)}catch(e){}
+    var l=v9n(r.lead),w=v9n(r.cwins),M={
+      def1:['세계 방어',d,1,'회'],worldrank:['세계 방어',d,2,'회'],unify:['세계 방어',d,3,'회'],defw:['세계 방어',d,4,'회'],
+      guide:['제자 지도',l,2,'회'],pupil:['제자 지도',l,6,'회'],prove:['복귀 승리',w,2,'승']
+    }[b.key];
+    if(!M)return null;
+    var rem=M[2]-M[1];if(!(rem>=1))return null;
+    return{kind:'defense',go:'match',stage:g.id,ch:g.ch,cond:b.key,rem:rem,text:M[0]+' <em>'+rem+M[3]+'</em> 더 → '+escH(v9t(g.ch,s)||'칭호')+'!'};
+  }
+  function v964Goal(s){
+    s=s||st();if(!s||s.ended)return null;
+    /* ① 월간 페이스 — 이번 달엔 막혔지만 다음 달에 열리는 CH.6~7 스토리 칸 */
+    var pg=v9pc(s);
+    if(pg)return{kind:'story_pace',go:'story',stage:pg.id,ch:pg.ch,text:'다음 달 「'+escH(pg.id)+'」 <em>열림!</em>'};
+    /* ② 청혼 — 미혼 연인이 있고 호감 70까지 가까울 때(집·나이 조건도 채운 경우) */
+    var lv=null;try{lv=(W.V959&&V959.loverOf)?V959.loverOf(s):null}catch(e){}
+    if(lv&&!s.married){
+      var can=false;try{can=(W.V959&&V959.canMarry)?V959.canMarry(s):false}catch(e){}
+      if(can)return{kind:'marry',go:'love',lover:lv.id||'',need:0,text:'「'+escH(lv.name)+'」에게 <em>청혼</em>할 수 있어!'};
+      var na=70-v9n(lv.aff);
+      if(na>=1&&na<=30&&v9n(s.age)>=20&&v9n(s.house)>=2)return{kind:'marry',go:'love',lover:lv.id||'',need:na,text:'청혼까지 호감 <em>'+na+'</em> 남음!'};
+    }
+    /* ③ CH.6~7 조건 보스·엔딩 직전 → ④ 다음 스토리 칸 → 다음 레벨 XP */
+    var n7=v9nx(s,6),g=n7&&n7.stg;
+    if(g&&g.kind==='end'&&n7.state==='open')return v9end(g,s);
+    if(g){var cg=v9cd(g,s);if(cg)return cg}
+    var nx=v9nx(s,0);
+    if(nx){
+      var x=nx.stg;
+      if(x.kind==='end'&&nx.state==='open')return v9end(x,s);
+      if(nx.state==='open')return{kind:'story',go:'story',stage:x.id,ch:x.ch,text:'다음 스토리 「'+escH(x.id)+'」 <em>도전 가능</em>'};
+    }
+    try{
+      var d=s.v940;
+      if(d&&V940&&V940.xpForLevel){
+        var xp=v9n(d.xp),L=V940.levelForXp(xp),mx=(V940.XP&&V940.XP.curve)?V940.XP.curve.max:99;
+        if(L<mx){var rx=Math.round(V940.xpForLevel(L+1)-xp);if(rx>0)return{kind:'xp',go:'player',xp:rx,text:'다음 레벨까지 XP <em>'+rx+'</em> 남음'}}
+      }
+    }catch(e){}
+    return null;
+  }
+  function v9hm(g){
+    if(!g)return'';
+    return '<button type="button" class="v964-next" data-v964-next="'+g.kind+'" data-v964-go="'+g.go+'"'+
+      (g.stage?' data-v964-stage="'+escH(g.stage)+'"':'')+(g.lover?' data-v964-lover="'+escH(g.lover)+'"':'')+
+      ' onclick="V964.tap(event)"><span class="v964-lab">다음 목표</span><span class="v964-tx">'+g.text+'</span><i class="v964-chev" aria-hidden="true">›</i></button>';
+  }
+  function v9dr(lob){var e=(lob||document).querySelectorAll('.v964-next');for(var i=0;i<e.length;i++)if(e[i].parentNode)e[i].parentNode.removeChild(e[i])}
+  function v9dc(){
+    try{
+      var lob=document.querySelector('.v7-lobby'),sg=lob&&lob.querySelector('.v7-stage');if(!sg)return;
+      var g=(W.S&&!S.ended)?v964Goal(S):null;
+      if(!g){v9dr(lob);return}
+      var cur=sg.querySelector('.v964-next'),sig=g.kind+'|'+(g.stage||'')+'|'+(g.lover||'')+'|'+g.text;
+      if(cur&&cur.getAttribute('data-v964-sig')===sig&&lob.querySelectorAll('.v964-next').length===1)return;
+      v9dr(lob);sg.insertAdjacentHTML('beforeend',v9hm(g));
+      var el=sg.querySelector('.v964-next');if(el)el.setAttribute('data-v964-sig',sig);
+    }catch(e){}
+  }
+  function v9tp(ev){
+    try{if(ev&&ev.stopPropagation)ev.stopPropagation()}catch(e){}
+    var g=null;try{g=v964Goal(W.S)}catch(e){}
+    if(!g)return false;
+    sfx('tap');
+    try{
+      if(g.go==='story'){var t=v9i(g.stage);try{if(t&&W.V946&&V946.tab)V946.tab(v9n(t.ch)-1)}catch(e){}try{V946.open()}catch(e){}}
+      else if(g.go==='love'){try{if(W.UI&&UI.v97Love)UI.v97Love()}catch(e){}}
+      else if(g.go==='match'){try{if(W.V930U&&V930U.nav)V930U.nav('fight');else if(W.UI&&UI.openMatchDetail)UI.openMatchDetail()}catch(e){}}
+      else if(g.go==='player'){try{if(W.UI&&UI.go)UI.go('player')}catch(e){}}
+    }catch(e){}
+    return true;
+  }
+  W.V964={goal:v964Goal,html:v9hm,decorate:v9dc,tap:v9tp};
+  try{
+    var _l9=W.v7Lobby;
+    if(typeof _l9==='function'&&!_l9.__v964){
+      var l9=function(){var r=_l9.apply(this,arguments);try{v9dc()}catch(e){}setTimeout(function(){try{v9dc()}catch(e){}},60);return r};
+      l9.__v964=true;W.v7Lobby=l9;if(W.UI&&UI.v7Lobby)UI.v7Lobby=l9;
+    }
+  }catch(e){}
 })();
