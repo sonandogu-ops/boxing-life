@@ -49628,6 +49628,25 @@ body.hub .v948-prog i.on{background:linear-gradient(90deg,#c9f24d,#9ed61f)}
 .v947-ende.on b i{color:#3a2106; background:linear-gradient(180deg,#f9d88f 0%,#d2943a 100%); border-color:#fff0c8}
 .v947-ende.on span{color:#d8b788}
 .v947-ende .k{font-family:var(--num); font-weight:700; font-size:8.5px; letter-spacing:.03em; color:#c59a5f}
+.v963-close{margin:0 0 10px; padding:11px 13px 12px; border-radius:14px; border:1px solid rgba(255,255,255,.13); background:linear-gradient(165deg,#16202c 0%,#0b1119 100%); box-shadow:0 12px 24px -20px rgba(0,0,0,.9)}
+.v963-close .v963-head{display:flex; align-items:center; gap:8px; margin-bottom:5px}
+.v963-close .v963-title{font-family:var(--voice); font-weight:400; font-size:12.5px; letter-spacing:.02em; color:#9db0c2; line-height:1.2}
+.v963-close .v963-tag{margin-left:auto; font-family:var(--latin); font-size:9px; letter-spacing:.18em; font-weight:700; color:#7f93a7}
+.v963-close .v963-line{font-family:var(--voice); font-size:16px; line-height:1.36; color:#eef4fa; word-break:keep-all; overflow-wrap:anywhere}
+.v963-close .v963-line em{font-style:normal; font-family:var(--num); font-weight:800; font-size:17px; letter-spacing:-.01em; color:#ffd873}
+.v963-close .v963-bar{height:6px; margin-top:8px; border-radius:999px; background:rgba(255,255,255,.09); overflow:hidden}
+.v963-close .v963-bar>i{display:block; height:100%; min-width:2px; border-radius:999px; background:linear-gradient(90deg,#ffa259 0%,#ffd873 100%)}
+.v963-close .v963-bar-dual{display:flex; gap:2px; background:rgba(220,70,50,.28)}
+.v963-close .v963-bar-dual>i.me{flex:none; background:linear-gradient(90deg,#ffd873 0%,#ffb04a 100%)}
+.v963-close .v963-bar-dual>i.op{flex:1; min-width:2px; border-radius:999px; background:rgba(255,107,80,.85)}
+.v963-close .v963-legend{display:flex; justify-content:space-between; gap:8px; margin-top:5px; font-size:9.5px; font-weight:700; letter-spacing:.02em; color:#8ea2b5}
+.v963-close .v963-legend b{font-family:var(--num); font-weight:800; color:#ffd873}
+.v963-close .v963-legend span:last-child b{color:#ff9b7d}
+.v963-close.near{border-color:rgba(255,201,99,.6); background:linear-gradient(165deg,rgba(255,201,99,.18) 0%,rgba(12,18,26,.94) 78%); box-shadow:inset 0 0 0 1px rgba(255,201,99,.14),0 14px 26px -20px rgba(255,170,70,.55)}
+.v963-close.near .v963-title{color:#ffe08a; font-size:14px}
+.v963-close.near .v963-tag{color:#ffcf6a}
+.v963-close.near .v963-line em{color:#ffe08a}
+.v963-close.near .v963-bar>i{background:linear-gradient(90deg,#ff7a45 0%,#ffd873 100%)}
 </style>
 <script id="v957js">
 /* v9.47b 원본: tools/v957.js — 고친 뒤 python3 tools/v957-embed.py */
@@ -50774,6 +50793,82 @@ var _tap960 = V946.tap;
 var tap960 = function (id) { try { V946.sync(false); } catch (e) { } return _tap960.apply(this, arguments); };
 tap960.__v960 = true;
 V946.tap = tap960;
+}
+} catch (e) { }
+function soCloseData(m, victory) {
+if (!m) return null;
+if (victory === true || m.result === 'win') return null;
+if (!(m.result === 'loss' || victory === false)) return null;
+var method = String(m.method || '');
+if (method === 'KO' || method === 'TKO') {
+var pct = Math.round(cl(num(m.oppHp), 0, 100));
+return { kind: 'ko', pct: pct, near: pct <= 25 };
+}
+if (method.indexOf('판정') >= 0) {
+var js = m.judgeSum || [], me = 0, opp = 0, n = 0;
+for (var i = 0; i < js.length; i++) {
+var a = num(js[i] && js[i][0]), b = num(js[i] && js[i][1]);
+if (a || b) { me += a; opp += b; n++; }
+}
+if (!n) return null;
+var d = opp - me;
+return { kind: 'decision', me: me, opp: opp, judges: n, diff: d > 0 ? d : 0, near: d >= 1 && d <= 3 };
+}
+return null;
+}
+function soCloseInner(d) {
+var near = !!d.near, line, bar = '', legend = '';
+if (d.kind === 'ko') {
+line = (near ? '조금만 더! ' : '') + '상대 체력 <em>' + d.pct + '%</em> 남았어!';
+bar = '<div class="v963-bar" data-v963-bar="ko" aria-hidden="true"><i style="width:' + d.pct + '%"></i></div>';
+} else {
+line = d.diff ? ('판정 <em>' + d.diff + '점</em> 차로 ' + (near ? '아쉽게 졌어!' : '졌어!')) : '판정으로 아쉽게 졌어!';
+if (d.diff) {
+var total = d.me + d.opp, share = total ? Math.round(d.me / total * 1000) / 10 : 50;
+bar = '<div class="v963-bar v963-bar-dual" data-v963-bar="decision" aria-hidden="true"><i class="me" style="width:' + share + '%"></i><i class="op"></i></div>' +
+'<div class="v963-legend"><span>3심 합계 · 나 <b>' + d.me + '</b></span><span>상대 <b>' + d.opp + '</b></span></div>';
+}
+}
+return '<div class="v963-head"><b class="v963-title">' + (near ? '아슬아슬했다!' : '다음엔 잡자') + '</b><span class="v963-tag">SO CLOSE</span></div>' +
+'<div class="v963-line">' + line + '</div>' + bar + legend;
+}
+function soCloseHTML(m, victory) {
+var d = soCloseData(m, victory);
+if (!d) return '';
+return '<div class="v963-close' + (d.near ? ' near' : '') + '" data-v963-close="' + d.kind + '" data-v963-near="' + (d.near ? '1' : '0') + '">' + soCloseInner(d) + '</div>';
+}
+function injectSoClose(victory) {
+try {
+var m = W.M;
+if (!m) return;
+var host = document.querySelector('.arena-inner') || document.querySelector('.arena');
+if (!host || host.querySelector('[data-v963-close]')) return;
+var d = soCloseData(m, victory);
+if (!d) return;
+var box = document.createElement('div');
+box.className = 'v963-close' + (d.near ? ' near' : '');
+box.setAttribute('data-v963-close', d.kind);
+box.setAttribute('data-v963-near', d.near ? '1' : '0');
+if (d.kind === 'ko') box.setAttribute('data-v963-pct', String(d.pct));
+else { box.setAttribute('data-v963-diff', String(d.diff)); box.setAttribute('data-v963-me', String(d.me)); box.setAttribute('data-v963-opp', String(d.opp)); box.setAttribute('data-v963-judges', String(d.judges)); }
+box.innerHTML = soCloseInner(d);
+var anchor = host.querySelector('.verdict') || host.querySelector('.arena-top');
+if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(box, anchor.nextSibling);
+else host.insertBefore(box, host.firstChild);
+} catch (e) { }
+}
+W.V963 = { data: soCloseData, html: soCloseHTML, inject: injectSoClose };
+try {
+var _rr963 = W.renderReportV5;
+if (typeof _rr963 === 'function' && !_rr963.__v963) {
+var rr963 = function (victory) {
+var r = _rr963.apply(this, arguments);
+try { injectSoClose(victory); } catch (e) { }
+return r;
+};
+rr963.__v963 = true;
+W.renderReportV5 = rr963;
+try { if (W.UI && UI.renderReportV5) UI.renderReportV5 = rr963; } catch (e) { }
 }
 } catch (e) { }
 })();
