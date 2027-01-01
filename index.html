@@ -51437,5 +51437,155 @@ try { var btn = document.getElementById('v966sw'); if (btn) btn.classList.remove
 </script>
 <!-- V966E -->
 
+<!-- V967S -->
+<style id="v967css">
+/* 원본: tools/v967.css */
+.v947-dex .v967-prog{display:flex; align-items:center; gap:7px; min-width:0; padding:5px 8px; margin:0; border-radius:8px; background:rgba(12,6,2,.38); border:1px solid rgba(242,200,121,.22)}
+.v947-dex .v967-prog b{flex:none; font-family:var(--num); font-weight:700; font-size:9px; line-height:1; letter-spacing:.02em; color:#ffd98a; white-space:nowrap}
+.v947-dex .v967-prog i{flex:1; min-width:0; height:6px; border-radius:4px; background:rgba(242,200,121,.16); overflow:hidden}
+.v947-dex .v967-prog u{display:block; height:100%; border-radius:4px; background:linear-gradient(90deg,#f4cf85,#d2943a)}
+.v947-ende .v967-hint{color:#f0c987; font-size:9.5px; line-height:1.35; word-break:keep-all; overflow-wrap:anywhere}
+.v933-bond .v967-prog{display:flex; align-items:center; gap:8px; min-width:0; padding:7px 10px; border-radius:12px; background:var(--pa); border:1.5px solid var(--line)}
+.v933-bond .v967-prog b{flex:none; font-family:var(--num); font-weight:700; font-size:12px; line-height:1; color:#a3431c; white-space:nowrap}
+.v933-bond .v967-prog i{flex:1; min-width:0; height:7px; border-radius:5px; background:rgba(122,82,48,.18); overflow:hidden}
+.v933-bond .v967-prog u{display:block; height:100%; border-radius:5px; background:linear-gradient(90deg,#f0b25a,#d9683a)}
+.v933-bond .v933-dx .v967-hint{display:block; margin-top:2px; font-style:normal; font-family:var(--num); font-weight:700; font-size:9px; line-height:1.2; letter-spacing:-.01em; color:#a3431c; white-space:nowrap; text-align:center}
+</style>
+<script id="v967js">
+/* v9.67 원본: tools/v967.js — 고친 뒤 python3 tools/v967-embed.py */
+(function () {
+'use strict';
+var W = window;
+if (W.__v967) return;
+W.__v967 = true;
+var V = W.V967 = { ver: '9.67.0' };
+function esc(s) {
+return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+});
+}
+var END_HINTS = V.END_HINTS = {
+unbeaten: '세계 방어 4회↑ · 정통 루트 완주',
+season: '세계 방어 3회 · 통합 타이틀전 승리',
+coach: '코치 루트 · 제자 지도 6회↑',
+comeback: '재기 루트 · 복귀 2승 → 증명전 승리',
+family: '연인과 청혼·결혼 후 스물일곱 은퇴',
+quiet: '미혼 · 루트 엔딩 없이 스물일곱 은퇴'
+};
+var MENTOR_HINTS = V.MENTOR_HINTS = {
+foot: '6-0 클리어 뒤 에피소드',
+counter: '6-2·6C-3·6I-3 중 하나 클리어 뒤',
+rehab: '6I-3·7-3·6C-4 중 하나 클리어 뒤',
+pace: '7-1·7C-1·7I-1 중 하나 클리어 뒤'
+};
+function prog(kind, label, got, total, aria) {
+var pct = total > 0 ? Math.max(0, Math.min(100, Math.round(got / total * 100))) : 0;
+return '<div class="v967-prog" data-v967-prog="' + kind + '" data-v967-got="' + got + '" data-v967-total="' + total +
+'" role="progressbar" aria-label="' + esc(aria) + ' ' + got + ' / ' + total + '" aria-valuemin="0" aria-valuemax="' + total + '" aria-valuenow="' + got + '">' +
+'<b>' + label + ' ' + got + ' / ' + total + '</b><i><u style="width:' + pct + '%"></u></i></div>';
+}
+function countPair(inner) {
+var head = inner.slice(0, inner.indexOf('<div class="list">'));
+var m = head.match(/<em>\s*(\d+)\s*\/\s*(\d+)\s*<\/em>/);
+return { got: m ? +m[1] : 0, total: m ? +m[2] : 0 };
+}
+function patchList(inner, kind) {
+var c = countPair(inner), body = inner.slice(inner.indexOf('<div class="list">'));
+if (kind === 'ending') {
+body = body.replace(/<div class="v947-ende" data-v947-end="([a-z]+)">([\s\S]*?)<span>([\s\S]*?)<\/span><\/div>/g, function (all, k, mid, cond) {
+var hint = END_HINTS[k]; if (!hint) return all;
+return '<div class="v947-ende" data-v947-end="' + k + '" data-v967-hint="' + k + '">' + mid +
+'<span class="v967-hint" data-v967-cond="' + esc(cond) + '">힌트 · ' + esc(hint) + '</span></div>';
+});
+body = body.replace('<div class="list">', '<div class="list">' + prog('ending', '달성', c.got, c.total, '엔딩 도감 달성'));
+} else {
+body = body.replace(/<div class="v947-ende" data-v947-mentor="([a-z]+)">([\s\S]*?)<span>([\s\S]*?)<\/span><\/div>/g, function (all, id, mid, txt) {
+var hint = MENTOR_HINTS[id]; if (!hint) return all;
+var keep = String(txt).split('·')[0].replace(/\s+$/, '');
+return '<div class="v947-ende" data-v947-mentor="' + id + '" data-v967-hint="' + id + '">' + mid +
+'<span class="v967-hint" data-v967-cond="' + esc(txt) + '">' + esc(keep) + ' · 힌트 ' + esc(hint) + '</span></div>';
+});
+body = body.replace('<div class="list">', '<div class="list">' + prog('mentor', '전수', c.got, c.total, '귀인 도감 전수'));
+}
+return inner.slice(0, inner.indexOf('<div class="list">')) + body;
+}
+function patchEndDex(html) {
+if (!html || typeof html !== 'string' || html.indexOf('data-v947-dex="1"') < 0) return html;
+if (html.indexOf('data-v967-prog="ending"') >= 0) return html;
+html = html.replace(/(<details class="v947-dex" data-v947-dex="1">)([\s\S]*?)(<\/details>)/, function (all, a, inner, c) {
+try { return a + patchList(inner, 'ending') + c; } catch (e) { return all; }
+});
+html = html.replace(/(<details class="v947-dex" data-v947-mentor-box="1">)([\s\S]*?)(<\/details>)/, function (all, a, inner, c) {
+try { return a + patchList(inner, 'mentor') + c; } catch (e) { return all; }
+});
+return html;
+}
+V.patchEndDex = patchEndDex;
+function bondItem(id) {
+try {
+var its = (W.V933DATA && W.V933DATA.lovers && W.V933DATA.lovers.items) || [];
+for (var i = 0; i < its.length; i++) if (its[i].id === id) return its[i];
+} catch (e) { }
+return null;
+}
+function pctOf(p) { return String(Math.round((+p || 0) * 1000) / 10); }
+function bondHint(id) {
+var l = bondItem(id); if (!l) return '';
+return '룰렛 ' + l.tier + '급 ' + pctOf(l.probability) + '%';
+}
+V.bondHint = bondHint;
+function patchBondDex(html) {
+if (!html || typeof html !== 'string' || html.indexOf('v933-dex') < 0) return html;
+if (html.indexOf('data-v967-prog="bond"') >= 0) return html;
+html = html.replace(/<div class="v933-dx" data-tier="([A-Z]+)" data-v933-dex="([^"]+)" aria-label="아직 만나지 못한 인연">([\s\S]*?)<b>\?\?\?<\/b><\/div>/g, function (all, tier, id, mid) {
+var l = bondItem(id); if (!l) return all;
+var p = pctOf(l.probability);
+return '<div class="v933-dx" data-tier="' + tier + '" data-v933-dex="' + id + '" aria-label="아직 만나지 못한 인연 — 인연 룰렛 ' + tier + '급 ' + p + '%">' +
+mid + '<b>???</b><i class="v967-hint" data-v967-hint="' + id + '">룰렛 ' + tier + '급 ' + p + '%</i></div>';
+});
+var own = 0, all = 0;
+try { var c = W.V933 && typeof V933.counts === 'function' ? V933.counts('') : null; if (c) { own = c.own; all = c.all; } } catch (e) { }
+if (!all) {
+own = (html.match(/class="v933-dx own"/g) || []).length;
+all = (html.match(/data-v933-dex="/g) || []).length;
+}
+html = html.replace(/(<div class="v933-filter"[\s\S]*?<\/div>)/, function (allm) {
+return allm + prog('bond', '수집', own, all, '인연 도감 수집');
+});
+return html;
+}
+V.patchBondDex = patchBondDex;
+function wrap(obj, key, fn) {
+if (!obj || typeof obj[key] !== 'function' || obj[key].__v967) return false;
+var o = obj[key];
+var w = function () {
+var r = o.apply(this, arguments);
+try { return fn(r); } catch (e) { return r; }
+};
+w.__v967 = true;
+obj[key] = w;
+return true;
+}
+V.wrapped = {
+dexHTML: wrap(W.V947B, 'dexHTML', patchEndDex),
+board: wrap(W.V946, 'html', patchEndDex),
+bond: wrap(W.V7SCENES && W.V7SCENES.v933bond, 'html', patchBondDex)
+};
+V.state = function () {
+var out = { end: {}, mentor: {}, bond: {}, prog: {} };
+var d = '';
+try { d = (W.V947B && V947B.dexHTML && V947B.dexHTML()) || ''; } catch (e) { }
+var re = /data-v947-end="([a-z]+)" data-v967-hint=/g, m;
+while ((m = re.exec(d))) out.end[m[1]] = true;
+re = /data-v947-mentor="([a-z]+)" data-v967-hint=/g;
+while ((m = re.exec(d))) out.mentor[m[1]] = true;
+re = /data-v967-prog="([^"]+)"[^>]*data-v967-got="(\d+)" data-v967-total="(\d+)"/g;
+while ((m = re.exec(d))) out.prog[m[1]] = { got: +m[2], total: +m[3] };
+return out;
+};
+})();
+</script>
+<!-- V967E -->
+
 </body>
 </html>
