@@ -40,6 +40,8 @@ async function toCh5Done(p, extra) {
   }, extra || null);
 }
 const tapEv = (p, id, idx) => p.evaluate(({ id, idx }) => {
+  /* v9.60 월간 페이스 — 한 달에 6·7장 한 칸 */
+  S.months = (+S.months || 0) + 1; save();
   const st0 = V946.state(V946.stages.find(s => s.id === id));
   const ok = V946.tap(id); if (!ok) return { ok: false, st0 };
   const n = G2.storyNode; if (!n) return { ok: false, why: 'nonode', st0 };
@@ -50,13 +52,16 @@ const tapEv = (p, id, idx) => p.evaluate(({ id, idx }) => {
   return out;
 }, { id, idx });
 const stMap = (p, ids) => p.evaluate(ids => { const o = {}; ids.forEach(id => { const g = V946.stages.find(s => s.id === id); o[id] = g ? V946.state(g) : 'none'; }); return o; }, ids);
-const sync = p => p.evaluate(() => { V946.sync(false); save(); });
+const sync = p => p.evaluate(() => { S.months = (+S.months || 0) + 1; V946.sync(false); S.months = (+S.months || 0) + 1; save(); });
 
 /* 6-0(프로 루트) → 6-2·6-3·6-5 이벤트까지 → 6-6 입구 */
 async function toChamp6_6(p) {
   let r = await tapEv(p, '6-0', 0); assert.equal(r.clear, true, '6-0 프로 루트');
+  await p.evaluate(() => { S.sparCount += 5; S.wins += 10; save(); });   /* v9.60 — 6-0 이후 신규 실적(protest·away6) */
+  await sync(p);                       /* 6-1 프로 테스트 */
   r = await tapEv(p, '6-2', 1); assert.equal(r.id, 'purse');
   r = await tapEv(p, '6-3', 0); assert.equal(r.id, 'cut');
+  await sync(p);                       /* 6-4 동양 원정 */
   r = await tapEv(p, '6-5', 0); assert.equal(r.id, 'presser');
   await sync(p);
 }

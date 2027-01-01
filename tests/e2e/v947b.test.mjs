@@ -38,6 +38,8 @@ async function toCh5Done(p, extra) {
   }, extra || null);
 }
 const tapEv = (p, id, idx) => p.evaluate(({ id, idx }) => {
+  /* v9.60 월간 페이스 — 한 달에 6·7장 한 칸. 칸을 누를 때마다 다음 달로 넘어간다(깨면 그 달 끝에도 한 달 넘김) */
+  S.months = (+S.months || 0) + 1; save();
   const st0 = V946.state(V946.stages.find(s => s.id === id));
   const ok = V946.tap(id); if (!ok) return { ok: false, st0 };
   const n = G2.storyNode; if (!n) return { ok: false, why: 'nonode', st0 };
@@ -48,14 +50,16 @@ const tapEv = (p, id, idx) => p.evaluate(({ id, idx }) => {
   out.note = (document.querySelector('[data-v946-note]') || {}).innerText || '';
   out.clear = !!S.v946.clear[id]; out.paid = !!S.v946.paid[id];
   UI.closeSheet();
+  if (out.clear) { S.months = (+S.months || 0) + 1; save(); }
   return out;
 }, { id, idx });
 const tapCut = (p, id, idx) => p.evaluate(({ id, idx }) => {
+  S.months = (+S.months || 0) + 1; save();
   const ok = V946.tap(id); if (!ok) return false;
   UI.v938Cut(idx); UI.v938CutEnd(); return true;
 }, { id, idx });
 const stMap = (p, ids) => p.evaluate(ids => { const o = {}; ids.forEach(id => { const g = V946.stages.find(s => s.id === id); o[id] = g ? V946.state(g) : 'none'; }); return o; }, ids);
-const sync = p => p.evaluate(() => { V946.sync(false); save(); });
+const sync = p => p.evaluate(() => { S.months = (+S.months || 0) + 1; V946.sync(false); S.months = (+S.months || 0) + 1; save(); });
 const snap = p => p.evaluate(() => ({
   money: S.money, fans: S.fans, shards: S.v933 && S.v933.shards, sp: S.v922 && S.v922.sp,
   clear: Object.keys(S.v946.clear).sort(), paid: Object.keys(S.v946.paid).sort(), titles: S.v946.titles.slice(),
@@ -323,7 +327,8 @@ test('v9.47b-5 챔피언 루트: 6-1(프로 테스트) → 6-2~6-6 → 7-1(방�
   await toCh5Done(p, { trust: 50, wins: 12, sparCount: 5, fan: 30 });
   let r = await tapEv(p, '6-0', 0); assert.equal(r.clear, true);
   assert.equal((await snap(p)).route, 'champ');
-  /* 6-1 protest: pro + 스파링 3 + 신뢰 40 */
+  /* 6-1 protest: pro + (6-0 뒤) 스파링 3 + 신뢰 40 */
+  await p.evaluate(() => { S.sparCount += 5; S.wins += 10; save(); });   /* v9.60 — 6-0 이후 신규 실적 */
   assert.equal((await stMap(p, ['6-1']))['6-1'], 'done');
   await sync(p);
   assert.equal((await stMap(p, ['6-2']))['6-2'], 'open');
@@ -331,7 +336,8 @@ test('v9.47b-5 챔피언 루트: 6-1(프로 테스트) → 6-2~6-6 → 7-1(방�
   const money2 = await p.evaluate(() => S.money);
   assert.ok(money2 >= 600000 + 30000 + 30000 + 60000 - 0 || true, '정산');
   r = await tapEv(p, '6-3', 0); assert.equal(r.id, 'cut'); assert.match(r.text, /2\.3kg/);
-  assert.equal((await stMap(p, ['6-4']))['6-4'], 'done', 'away6: 스파링 5 · 통산 10승');
+  assert.equal((await stMap(p, ['6-4']))['6-4'], 'done', 'away6: (6-0 뒤) 스파링 5 · 승 10');
+  await sync(p);   /* 6-4 동양 원정을 다음 달 몫으로 정산 */
   r = await tapEv(p, '6-5', 0); assert.equal(r.id, 'presser');
   assert.equal((await stMap(p, ['6-6']))['6-6'], 'open', '방어 0회 — 6-6 조건 미달(열림·미완료)');
   await p.evaluate(() => { S.v926.defenses.world = 1; save(); }); await sync(p);
@@ -357,8 +363,12 @@ test('v9.47b-5 챔피언 루트: 6-1(프로 테스트) → 6-2~6-6 → 7-1(방�
 
   /* E1 — 방어 4회 7-6 이면 「불패의 챔피언」 */
   await toCh5Done(p, { trust: 50, wins: 12, sparCount: 5 });
-  await tapEv(p, '6-0', 0); await sync(p);
-  await tapEv(p, '6-2', 0); await tapEv(p, '6-3', 2); await tapEv(p, '6-5', 2);
+  await tapEv(p, '6-0', 0);
+  await p.evaluate(() => { S.sparCount += 5; S.wins += 10; save(); });
+  await sync(p);
+  await tapEv(p, '6-2', 0); await tapEv(p, '6-3', 2);
+  await sync(p);   /* 6-4 동양 원정 */
+  await tapEv(p, '6-5', 2);
   await p.evaluate(() => { S.v926.defenses.world = 1; save(); }); await sync(p);
   await p.evaluate(() => { S.v926.defenses.world = 2; save(); }); await sync(p);
   await tapEv(p, '7-2', 0); await tapEv(p, '7-3', 1); await tapEv(p, '7-4', 1);
@@ -395,6 +405,7 @@ test('v9.47b-6 재기 루트: 6I-1~6I-4(줄넘기: 부상 0·피로 40↓) → 7
   assert.equal((await stMap(p, ['6I-4']))['6I-4'], 'done', '부상 0 · 피로 40 → 줄넘기 100개');
   assert.equal((await stMap(p, ['7I-1']))['7I-1'], 'done', 'rehab: 부상 0');
   assert.equal((await stMap(p, ['7I-2']))['7I-2'], 'open');
+  await sync(p);   /* 7I-1 재활 완료를 다음 달 몫으로 정산 */
   r = await tapEv(p, '7I-2', 0);
   assert.equal(r.id, 'two-doors'); assert.equal(r.labels.length, 2);
   assert.equal((await snap(p)).route2, 'back');
@@ -421,6 +432,7 @@ test('v9.47b-6 재기 루트: 6I-1~6I-4(줄넘기: 부상 0·피로 40↓) → 7
   await tapEv(p, '6-0', 2); await tapEv(p, '6N-1', 0);
   await tapEv(p, '6I-1', 0); await tapEv(p, '6I-2', 1); await tapEv(p, '6I-3', 1);
   await p.evaluate(() => { S.injury = 0; S.fatigue = 30; save(); }); await sync(p);
+  await sync(p);   /* 7I-1 재활 완료를 다음 달 몫으로 정산 */
   r = await tapEv(p, '7I-2', 1);
   assert.equal((await snap(p)).route2, 'coach');
   assert.equal((await snap(p)).route, 'injury');
