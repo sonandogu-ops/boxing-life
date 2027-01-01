@@ -28,7 +28,7 @@ test('v9.55-0 삽입: V954 바로 뒤 · 도구 파일과 같다 · 외부주소
   const s = readFileSync('index.html', 'utf8');
   assert.match(s, /<!-- V954E -->\s*<!-- V955S -->/);
   assert.equal(s.split('<!-- V955S -->').length, 2);
-  assert.match(s, /<!-- V955E -->\s*(?:<!-- V956S -->[\s\S]*<!-- V956E -->\s*)?(?:<!-- V957S -->[\s\S]*<!-- V957E -->\s*)?<\/body>/);
+  assert.match(s, /<!-- V955E -->\s*(?:<!-- V956S -->[\s\S]*<!-- V956E -->\s*)?(?:<!-- V957S -->[\s\S]*<!-- V957E -->\s*)?(?:<!-- V965S -->[\s\S]*<!-- V965E -->\s*)?<\/body>/);
   const b = s.slice(s.indexOf('<!-- V955S -->'), s.indexOf('<!-- V955E -->'));
   assert.ok(b.includes(readFileSync('tools/v955.js', 'utf8')), 'JS 임베드가 최신 (python3 tools/v955-embed.py)');
   assert.ok(b.includes(readFileSync('tools/v955.css', 'utf8')), 'CSS 임베드가 최신');
