@@ -241,7 +241,9 @@ test('v9.47b-3 6N-1 「밤일의 한 달」: 위험 3종 2개↑ + 강행 → �
   let o = await p.evaluate(() => ({ nights: S.v947.nights, fat: S.fatigue, money: S.money, route: S.v947.route, inj: S.injury, story: !!S.story['night-month'] }));
   assert.equal(o.nights, 1); assert.equal(o.fat, 74, '피로 +14'); assert.equal(o.money, 220000, '자금 +₩120,000');
   assert.equal(o.route, 'night'); assert.equal(o.inj, 0); assert.equal(o.story, false, '보류한 달은 본 것으로 남지 않는다');
-  assert.equal((await stMap(p, ['6N-1', '6I-1']))['6N-1'], 'open', '다음 달 다시 도전 가능');
+  assert.equal((await stMap(p, ['6N-1', '6I-1']))['6N-1'], 'lock', 'v9.61 — 보류한 달은 같은 달 재탭 잠금');
+  await p.evaluate(() => { S.months = (+S.months || 0) + 1; save(); });
+  assert.equal((await stMap(p, ['6N-1']))['6N-1'], 'open', '다음 달 다시 도전 가능');
 
   /* 이제 위험 3종(피로 80↑ · 자금<40만 · nights 2) → 그날 밤 사고 */
   await p.evaluate(() => { S.fatigue = 70; S.money = 100000; save(); });

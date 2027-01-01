@@ -445,9 +445,11 @@
   }
 
   function afterStageEvent(id, node, i) {
-    var stg = stageById(id); var v = ensure(sv()); if (!stg || !v) return;
+    /* v9.61 — hold 판정을 ensure() 앞으로 옮긴다(용량 예산 때문에 한 줄에). ensure 가 방금 세운 S.story[src]를
+       '완료'로 읽어 CH.6 칭호 「프로의 문」을 조기·중복 지급하던 문제 수정 */
+    var stg=stageById(id),h=stg&&W.V947B&&typeof V947B.hold==='function'&&V947B.hold(stg,i),v=ensure(sv());if(!stg||!v)return;
     /* v9.47b — 선택이 조건에 막힌 경우(거절·위험 관리)는 클리어를 되돌리고 메모만 남긴다 */
-    if (W.V947B && typeof V947B.hold === 'function' && V947B.hold(stg, i)) {
+    if (h) {
       addNote(V947B.holdNote(stg, i) || '아직 때가 아니에요');
       saveNow();
       V._onClose = function () { V.open(); };
