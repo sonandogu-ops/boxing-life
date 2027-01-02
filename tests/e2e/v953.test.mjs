@@ -73,8 +73,10 @@ test('v9.53-2 성인 월 생활비 180,000원 · 청소년 프로모터 스폰�
       const a1 = S.allowance || 0;
       const adult = roll();                       /* 용돈 + 55,000 + 스폰서 90,000 − 16,000 − 180,000 */
       const a2 = S.allowance || 0;
-      S.promoter = null; S.months = 104;
+      S.promoter = null; S.months = 103;
       const adultNoSp = roll();                   /* 용돈 + 55,000 − 16,000 − 180,000 */
+      /* v9.68 — 104→105 는 시즌 경계(3의 배수)라 seasonEndFlow 의 관장님 과제 보상(+8,000, 랜덤)이
+         같이 들어와 기대값이 흔들렸다. 생활비 식만 보도록 경계를 건너지 않는 달(103→104)로 고정. */
       const L = v93Ledger();
       return { youth, adult, adultNoSp, a0, a1, a2, liv: V953.living(), ledgerNet: Math.round(L.net), ledgerExp: L.expense };
     });

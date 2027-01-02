@@ -19473,6 +19473,14 @@ UI.help = function () {
   display:flex; align-items:center; justify-content:center; gap:3px}
 .v97-act button.gold{background:linear-gradient(180deg,#fff2d2,#e2b263); color:#2a1a06; border-color:rgba(246,224,175,.9)}
 .v97-act button:disabled{opacity:.4}
+/* v9.68 — 인연 패널 「청혼하기」(.v97-goldbtn) 정의 누락 수정: 다크 우드+브라스 골드 CTA · 터치 44px · 고대비 어두운 각인 글자 */
+.v97-goldbtn{display:flex; align-items:center; justify-content:center; gap:5px; width:100%; min-height:44px; padding:0 14px; box-sizing:border-box;
+  border:1px solid rgba(246,224,175,.95); border-radius:12px; color:#2a1a06; font-size:13px !important; font-weight:900; letter-spacing:.01em; line-height:1.2;
+  background:linear-gradient(180deg,#fff2d2 0%,#f0cb83 54%,#d9a85a 100%);
+  box-shadow:0 12px 22px -14px rgba(232,190,110,.9), inset 0 1px 0 rgba(255,255,255,.72), inset 0 -2px 0 rgba(120,82,28,.28);
+  text-shadow:0 1px 0 rgba(255,255,255,.32); cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:rgba(246,224,175,.25)}
+.v97-goldbtn:active{transform:scale(.985); background:linear-gradient(180deg,#f7e2b8 0%,#e6bd71 54%,#c9994e 100%)}
+.v97-goldbtn:focus-visible{outline:2px solid #ffe6ae; outline-offset:2px}
 
 /* ---------- 인연 카드 (시트) ---------- */
 .v97lk-hero{position:relative; border-radius:16px; overflow:hidden; border:1px solid rgba(232,196,119,.28);
@@ -26922,6 +26930,14 @@ body.v7[data-gym="steel"]{background-image:url(assets/gym-steel.jpg)}
 .v919-rp button b{display:block;font-size:10.5px;font-weight:900;color:#fff}
 .v919-rp button i{display:block;font-style:normal;font-size:8.5px;font-weight:800;color:#c8a462;margin-top:2px}
 .v919-rp button:active{background:rgba(232,196,119,.16)}
+/* v9.68 — 인연 장면 「마음을 전한다」(.v919-goldbtn) 정의 누락 수정: .v97-goldbtn 과 같은 다크 우드+브라스 골드 CTA · 터치 44px */
+.v919-goldbtn{display:flex; align-items:center; justify-content:center; gap:5px; width:100%; min-height:44px; padding:0 14px; box-sizing:border-box;
+  border:1px solid rgba(246,224,175,.95); border-radius:12px; color:#2a1a06; font-size:13px !important; font-weight:900; letter-spacing:.01em; line-height:1.2;
+  background:linear-gradient(180deg,#fff2d2 0%,#f0cb83 54%,#d9a85a 100%);
+  box-shadow:0 12px 22px -14px rgba(232,190,110,.9), inset 0 1px 0 rgba(255,255,255,.72), inset 0 -2px 0 rgba(120,82,28,.28);
+  text-shadow:0 1px 0 rgba(255,255,255,.32); cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:rgba(246,224,175,.25)}
+.v919-goldbtn:active{transform:scale(.985); background:linear-gradient(180deg,#f7e2b8 0%,#e6bd71 54%,#c9994e 100%)}
+.v919-goldbtn:focus-visible{outline:2px solid #ffe6ae; outline-offset:2px}
 .v919-res{margin:2px 0 9px;padding:9px 10px;border-radius:11px;
   background:linear-gradient(160deg,rgba(232,196,119,.14),rgba(255,255,255,.03));
   border:1px solid rgba(232,196,119,.3)}
