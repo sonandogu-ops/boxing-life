@@ -82,7 +82,7 @@ async function hit(p, cmd) {
 /* ---------------------------------------------------------------------- 0. 정적 */
 test('v9.65-0 정적: V965 는 V957 바로 뒤 ·</body> 앞 한 번 · embed 일치 · v957/v942 embed 도 통과 · 새 저장키/이미지/외부주소 0', () => {
   const s = readFileSync('index.html', 'utf8');
-  assert.match(s, /<!-- V957E -->\s*<!-- V965S -->[\s\S]*<!-- V965E -->\s*(?:<!-- V966S -->[\s\S]*<!-- V966E -->\s*)?(?:<!-- V967S -->[\s\S]*<!-- V967E -->\s*)?<\/body>/);
+  assert.match(s, /<!-- V957E -->\s*<!-- V965S -->[\s\S]*<!-- V965E -->\s*(?:<!-- V966S -->[\s\S]*<!-- V966E -->\s*)?(?:<!-- V967S -->[\s\S]*<!-- V967E -->\s*)?(?:<!-- V969S -->[\s\S]*<!-- V969E -->\s*)?<\/body>/);
   assert.equal(s.split('<!-- V965S -->').length, 2); assert.equal(s.split('<!-- V965E -->').length, 2);
   execFileSync('python3', ['tools/v965-embed.py', '--check']);
   execFileSync('python3', ['tools/v957-embed.py', '--check']);

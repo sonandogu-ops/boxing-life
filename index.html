@@ -51603,5 +51603,525 @@ return out;
 </script>
 <!-- V967E -->
 
+<!-- V969S -->
+<style id="v969css">
+/* 원본: tools/v969.css */
+
+.v969-fx{position:absolute; inset:0; z-index:15; pointer-events:none; overflow:hidden; contain:layout paint}
+.v969-fx > i,.v969-fx .v969-arcw,.v969-fx .v969-risew{position:absolute; display:block; pointer-events:none}
+.v969-fx .v969-dot{width:14px; height:14px; border-radius:50%; background:radial-gradient(circle,#fff 0%,#ffe9b8 45%,rgba(255,200,110,0) 75%); animation:v969dot .12s ease-out both}
+.v969-fx .v969-snap{width:62px; height:3px; border-radius:3px; background:linear-gradient(90deg,rgba(255,255,255,0) 0%,#fff 55%,#ffe7b0 100%); box-shadow:0 0 8px rgba(255,236,190,.8); animation:v969snap .13s cubic-bezier(.2,.85,.3,1) both}
+@keyframes v969dot{0%{opacity:0; transform:translate(-50%,-50%) scale(.4)} 30%{opacity:1; transform:translate(-50%,-50%) scale(1.25)} 100%{opacity:0; transform:translate(-50%,-50%) scale(.8)}}
+@keyframes v969snap{0%{opacity:0; transform:translate(-50%,-50%) scaleX(.2)} 28%{opacity:1; transform:translate(-50%,-50%) scaleX(1)} 100%{opacity:0; transform:translate(calc(-50% + var(--dx,0px)),-50%) scaleX(.5)}}
+.v969-fx .v969-beam{width:190px; height:4px; border-radius:4px; background:linear-gradient(90deg,rgba(255,244,214,0) 0%,#fff 30%,#fff 62%,#ffd27a 88%,rgba(255,210,122,0) 100%);
+box-shadow:0 0 10px rgba(255,220,150,.9),0 -7px 0 -1px rgba(255,238,196,.55),0 7px 0 -1px rgba(255,238,196,.55); animation:v969beam .16s cubic-bezier(.15,.9,.25,1) both}
+@keyframes v969beam{0%{opacity:0; transform:translate(-50%,-50%) scaleX(.08)} 22%{opacity:1; transform:translate(-50%,-50%) scaleX(1)} 100%{opacity:0; transform:translate(-50%,-50%) scaleX(1.08)}}
+.v969-fx .v969-spark{width:34px; height:34px; animation:v969spark .16s ease-out both}
+.v969-fx .v969-spark:before,.v969-fx .v969-spark:after{content:""; position:absolute; border-radius:3px; background:linear-gradient(90deg,rgba(255,255,255,0),#fff 40%,#ffd889 60%,rgba(255,216,137,0))}
+.v969-fx .v969-spark:before{left:0; top:50%; width:100%; height:2.5px; margin-top:-1.25px}
+.v969-fx .v969-spark:after{left:50%; top:0; width:2.5px; height:100%; margin-left:-1.25px; background:linear-gradient(180deg,rgba(255,255,255,0),#fff 40%,#ffd889 60%,rgba(255,216,137,0))}
+@keyframes v969spark{0%{opacity:0; transform:translate(-50%,-50%) scale(.3) rotate(0deg)} 30%{opacity:1; transform:translate(-50%,-50%) scale(1.15) rotate(8deg)} 100%{opacity:0; transform:translate(-50%,-50%) scale(.8) rotate(18deg)}}
+.v969-fx .v969-arcw{width:0; height:0; transform:scaleX(var(--d,1))}
+.v969-fx .v969-arc{position:absolute; left:0; top:0; display:block; border-radius:50%; border:9px solid transparent; border-top-color:#fff2cf; border-right-color:#ff9a3c;
+filter:drop-shadow(0 0 8px rgba(255,170,80,.85)); animation:v969arc .24s cubic-bezier(.15,.8,.3,1) both}
+.v969-fx .v969-arc.a1{width:132px; height:132px; margin:-66px 0 0 -66px}
+.v969-fx .v969-arc.a2{width:96px; height:96px; margin:-48px 0 0 -48px; border-width:6px; border-top-color:#fff; border-right-color:#ffd27a; animation-delay:.03s}
+@keyframes v969arc{0%{opacity:0; transform:rotate(-44deg) scale(.62)} 25%{opacity:.95} 100%{opacity:0; transform:rotate(52deg) scale(1.16)}}
+.v969-fx .v969-risew{width:0; height:0}
+.v969-fx .v969-rise{position:absolute; bottom:0; display:block; width:5px; border-radius:4px;
+background:linear-gradient(180deg,rgba(255,255,255,0) 0%,#fff 35%,#ffd07a 70%,#ff8a2e 100%); transform-origin:50% 100%; animation:v969rise .27s cubic-bezier(.2,.8,.3,1) both}
+.v969-fx .v969-rise.r1{left:-20px; height:86px}
+.v969-fx .v969-rise.r2{left:-7px; height:112px; width:6px; animation-delay:.022s}
+.v969-fx .v969-rise.r3{left:7px; height:100px; animation-delay:.012s}
+.v969-fx .v969-rise.r4{left:20px; height:80px; animation-delay:.032s}
+@keyframes v969rise{0%{opacity:0; transform:translateY(26px) scaleY(.3)} 30%{opacity:1; transform:translateY(6px) scaleY(1.05)} 100%{opacity:0; transform:translateY(-40px) scaleY(.9)}}
+.v969-fx .v969-bigflash{width:210px; height:210px; border-radius:50%;
+background:radial-gradient(circle,rgba(255,255,252,.98) 0%,rgba(255,240,200,.95) 18%,rgba(255,170,74,.75) 38%,rgba(255,110,40,.22) 58%,rgba(0,0,0,0) 72%); animation:v969big .22s ease-out both}
+@keyframes v969big{0%{opacity:0; transform:translate(-50%,-50%) scale(.36)} 22%{opacity:1; transform:translate(-50%,-50%) scale(1.06)} 100%{opacity:0; transform:translate(-50%,-50%) scale(1.3)}}
+.stage.v969-sh-jab{animation:v969shjab .12s linear both}
+.stage.v969-sh-cross{animation:v969shcross .16s linear both}
+.stage.v969-sh-hook{animation:v969shhook .24s linear both}
+.stage.v969-sh-upper{animation:v969shupper .22s linear both}
+.arena.v96-fight .stage.v969-sh-jab{animation:v969shjab .12s linear both}
+.arena.v96-fight .stage.v969-sh-cross{animation:v969shcross .16s linear both}
+.arena.v96-fight .stage.v969-sh-hook{animation:v969shhook .24s linear both}
+.arena.v96-fight .stage.v969-sh-upper{animation:v969shupper .22s linear both}
+@keyframes v969shjab{0%,100%{translate:0 0} 30%{translate:1.2px -.6px} 62%{translate:-.8px .4px}}
+@keyframes v969shcross{0%,100%{translate:0 0; rotate:0deg} 25%{translate:2.4px 0; rotate:.35deg} 58%{translate:-1.6px 0; rotate:-.2deg}}
+@keyframes v969shhook{0%,100%{translate:0 0; rotate:0deg} 20%{translate:2px -1px; rotate:-1.5deg} 45%{translate:-2.4px 1.2px; rotate:1.3deg} 72%{translate:1.4px -.6px; rotate:-.7deg}}
+@keyframes v969shupper{0%,100%{translate:0 0} 22%{translate:0 -3.6px} 48%{translate:0 2px} 72%{translate:0 -1.2px}}
+.v969-charge,.v969-floor{position:absolute; display:block; pointer-events:none; opacity:0}
+.v969-charge{--c:255,74,46; --p:0; z-index:11; left:calc(var(--v940ox,68%) - var(--v940w,170px) * .72); top:calc(var(--v940wy,22%) + var(--v940h,290px) * .30);
+width:108px; height:108px; margin:-54px 0 0 -54px; border-radius:50%;
+background:radial-gradient(circle,rgba(var(--c),.95) 0%,rgba(var(--c),.55) 26%,rgba(var(--c),.2) 52%,rgba(var(--c),0) 72%);
+box-shadow:0 0 22px rgba(var(--c),.6); transform:scale(calc(.62 + .5 * var(--p))); animation:v969cpulse .22s ease-in-out infinite alternate}
+.v969-charge:after{content:""; position:absolute; inset:12%; border-radius:50%; border:2px dashed rgba(var(--c),.9); animation:v969spin 1.1s linear infinite}
+.v969-charge[data-k=jab]{--c:120,206,255}
+.v969-charge[data-k=cross]{--c:255,132,34}
+.v969-charge[data-k=hook]{--c:255,74,46}
+.v969-charge[data-k=upper]{--c:255,190,48}
+.v969-charge[data-k]{opacity:calc(.28 + .72 * var(--p))}
+.v969-charge.hot{box-shadow:0 0 30px rgba(255,255,255,.85); animation-duration:.12s; border:2px solid rgba(255,255,255,.85)}
+@keyframes v969cpulse{from{filter:brightness(.95)} to{filter:brightness(1.35)}}
+@keyframes v969spin{to{rotate:360deg}}
+.v969-floor{--c:255,74,46; --p:0; z-index:3; left:var(--v940ox,68%); bottom:calc(var(--v940b,16%) - 10px); width:calc(var(--v940w,170px) * 1.46); height:38px;
+margin-left:calc(var(--v940w,170px) * -.73); border-radius:50%; border:2.5px solid rgba(var(--c),.9);
+box-shadow:0 0 16px rgba(var(--c),.7),inset 0 0 14px rgba(var(--c),.4); background:radial-gradient(ellipse at 50% 50%,rgba(var(--c),.22) 0%,rgba(var(--c),0) 70%);
+transform:scale(calc(1.55 - .5 * var(--p)))}
+.v969-floor[data-k=jab]{--c:120,206,255}
+.v969-floor[data-k=cross]{--c:255,132,34}
+.v969-floor[data-k=hook]{--c:255,74,46}
+.v969-floor[data-k=upper]{--c:255,190,48}
+.v969-floor[data-k]{opacity:calc(.32 + .6 * var(--p))}
+.v969-floor.hot{border-color:#fff; box-shadow:0 0 22px rgba(255,255,255,.9),inset 0 0 16px rgba(255,255,255,.5)}
+.v969-floor:before,.v969-floor:after{content:""; position:absolute; top:50%; width:10px; height:10px; margin-top:-5px; border-left:3px solid #fff; border-bottom:3px solid #fff; transform:rotate(45deg); opacity:0}
+.v969-floor:before{left:24%}
+.v969-floor:after{left:42%; animation-delay:.14s}
+.v969-telling .v969-floor:before,.v969-telling .v969-floor:after{animation:v969chev .5s linear infinite}
+@keyframes v969chev{0%{opacity:0; translate:8px 0} 30%{opacity:.95} 100%{opacity:0; translate:-14px 0}}
+.v969-round{position:absolute; inset:0; z-index:45; display:grid; place-items:center; overflow:hidden; pointer-events:none}
+.v969-rc{position:relative; display:grid; justify-items:center; gap:3px; min-width:210px; padding:12px 34px 11px; border-radius:16px; border:2px solid #f2d08c;
+background:linear-gradient(180deg,#4a2d12 0%,#24130a 52%,#331d0c 100%);
+box-shadow:0 0 0 1px #120904,0 0 0 5px rgba(201,150,74,.28),0 20px 44px -14px #000,inset 0 1px 0 rgba(255,236,190,.55),inset 0 -3px 8px rgba(0,0,0,.6);
+animation:v969rc 1s cubic-bezier(.2,1.05,.3,1) both}
+.v969-rc b{font-family:var(--display,Georgia,serif); font-weight:400; font-size:36px; line-height:1; letter-spacing:.05em; color:#ffe6ad; text-shadow:0 2px 0 #6d4417,0 6px 12px rgba(0,0,0,.55); white-space:nowrap}
+.v969-rc b em{font-style:normal; font-size:46px; color:#fff3cf; margin-left:8px}
+.v969-rc i{font-style:normal; font-family:var(--latin,sans-serif); font-size:12px; font-weight:800; letter-spacing:.42em; text-indent:.42em; color:#e0b46a; white-space:nowrap}
+.v969-rc:before{content:""; position:absolute; inset:0; border-radius:14px; pointer-events:none;
+background:linear-gradient(105deg,rgba(255,240,200,0) 34%,rgba(255,240,200,.42) 50%,rgba(255,240,200,0) 66%) no-repeat; background-size:240% 100%; animation:v969sheen 1s ease-out both}
+.v969-round[data-v969-round=end] .v969-rc{border-color:#d9b06a; filter:saturate(.88)}
+.v969-rflash{position:absolute; inset:0; z-index:44; pointer-events:none;
+background:radial-gradient(ellipse at 50% 42%,rgba(255,222,150,.5) 0%,rgba(255,190,96,.16) 48%,rgba(0,0,0,0) 74%); animation:v969rflash .34s ease-out both}
+.v969-rflash.end{background:radial-gradient(ellipse at 50% 42%,rgba(255,236,200,.34) 0%,rgba(150,170,200,.1) 50%,rgba(0,0,0,0) 74%)}
+@keyframes v969rc{0%{opacity:0; transform:scale(.68) translateY(14px)} 14%{opacity:1; transform:scale(1.07) translateY(0)} 24%{transform:scale(1)} 78%{opacity:1; transform:scale(1)} 100%{opacity:0; transform:scale(1.03) translateY(-10px)}}
+@keyframes v969sheen{0%{background-position:180% 0} 60%{background-position:-80% 0} 100%{background-position:-80% 0}}
+@keyframes v969rflash{0%{opacity:0} 22%{opacity:1} 100%{opacity:0}}
+.stage.v969-ko{animation:v969ko .3s cubic-bezier(.16,.85,.28,1) both}
+@keyframes v969ko{0%{scale:1.015} 16%{scale:1.068} 42%{scale:1.032} 100%{scale:1}}
+.v969-ko-flash,.v969-ko-vig{position:absolute; inset:0; display:block; pointer-events:none; contain:strict}
+.v969-ko-flash{z-index:17; background:radial-gradient(ellipse at 50% 46%,rgba(255,250,232,.86) 0%,rgba(255,214,140,.52) 40%,rgba(255,160,70,0) 78%); animation:v969kof .2s ease-out both}
+.v969-ko-flash.loss{background:radial-gradient(ellipse at 50% 46%,rgba(255,236,232,.9) 0%,rgba(255,110,90,.55) 42%,rgba(200,40,30,0) 78%)}
+.v969-ko-vig{z-index:16; background:radial-gradient(ellipse at 50% 46%,rgba(0,0,0,0) 30%,rgba(70,24,6,.55) 68%,rgba(10,4,2,.92) 100%); animation:v969kov .52s ease-out both}
+.v969-ko-vig.loss{background:radial-gradient(ellipse at 50% 46%,rgba(0,0,0,0) 26%,rgba(80,10,8,.6) 66%,rgba(12,2,2,.94) 100%)}
+@keyframes v969kof{0%{opacity:0} 18%{opacity:.74} 100%{opacity:0}}
+@keyframes v969kov{0%{opacity:0} 16%{opacity:1} 62%{opacity:.75} 100%{opacity:0}}
+@media (prefers-reduced-motion: reduce){
+.v969-fx > i,.v969-fx .v969-arc,.v969-fx .v969-rise,.stage.v969-sh-jab,.stage.v969-sh-cross,.stage.v969-sh-hook,.stage.v969-sh-upper,
+.stage.v969-ko,.v969-rc,.v969-rc:before,.v969-rflash,.v969-ko-flash,.v969-ko-vig,.v969-charge,.v969-charge:after,
+.v969-telling .v969-floor:before,.v969-telling .v969-floor:after{animation:none !important}
+.v969-fx{display:none !important}
+.v969-charge[data-k]{opacity:.85 !important; transform:none !important; filter:none !important}
+.v969-charge:after{display:none}
+.v969-floor[data-k]{opacity:.8 !important; transform:none !important}
+.v969-floor:before,.v969-floor:after{opacity:.85; translate:-8px 0}
+.stage.v969-ko{scale:none !important}
+.v969-ko-flash,.v969-ko-vig{display:none !important}
+.v969-rc{opacity:1 !important; transform:none !important}
+.v969-rflash{display:none !important}
+}
+</style>
+<script id="v969js">
+/* v9.69 원본: tools/v969.js — 고친 뒤 python3 tools/v969-embed.py */
+(function () {
+'use strict';
+var W = window;
+if (W.__v969) return;
+if (!W.V96 || !W.V98) return;
+W.__v969 = true;
+var T = {
+jab: { hs: 0, shk: 1, name: '잽' },
+cross: { hs: 38, shk: 2, name: '크로스' },
+hook: { hs: 34, shk: 3, name: '훅' },
+upper: { hs: 42, shk: 3, name: '어퍼컷' }
+};
+var KO = { slow: 0.30, ms: 300, zoom: 1.06, flash: 200, vig: 520 };
+var RD = { card: 1000, flash: 340, chime: 30 };
+var V = W.V969 = {
+ver: '9.69.0', T: T, KO: KO, RD: RD,
+last: null, lastStop: 0, lastKo: null, lastRound: null, tell: null,
+log: { hits: 0, jab: 0, cross: 0, hook: 0, upper: 0, ko: 0, down: 0, rounds: 0, chimes: 0, bells: 0 },
+errors: 0
+};
+function num(v) { v = +v; return isFinite(v) ? v : 0; }
+function cl(v, a, b) { return Math.max(a, Math.min(b, v)); }
+function now() { try { return (W.performance && W.performance.now) ? W.performance.now() : Date.now(); } catch (e) { return Date.now(); } }
+function calm() { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
+function stageEl() { return document.getElementById('stage'); }
+function fail(e) { V.errors++; try { if (W.console) console.warn('[v969]', e); } catch (e2) { } }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function kill(n, ms) { if (!n) return; setTimeout(function () { try { if (n.parentNode) n.parentNode.removeChild(n); } catch (e) { } }, ms); }
+var windw = null;
+function straightCtx() {
+var R = W.V96 && V96.R;
+if (windw && windw.kind === 'straight' && (!R || Math.abs(num(windw.at) - num(R.w)) <= 0.22)) return true;
+try {
+var fo = document.getElementById('fopp');
+if (fo && fo.getAttribute('data-v942-k') === 'straight') return true;
+} catch (e) { }
+return false;
+}
+function classify(kind, grade, onOpp) {
+if (kind === 'guard' || !kind) return '';
+if (kind === 'straight' || kind === 'cross') return 'cross';
+if (kind === 'hook' || kind === 'upper') return kind;
+if (kind === 'jab') return (!onOpp && straightCtx()) ? 'cross' : 'jab';
+return '';
+}
+V.classify = classify;
+function layer(stg) {
+var L = stg.querySelector('.v969-fx');
+if (L && L.parentNode === stg) return L;
+L = document.createElement('div');
+L.className = 'v969-fx';
+L.setAttribute('aria-hidden', 'true');
+stg.appendChild(L);
+return L;
+}
+function contactPoint(stg, onOpp, type, xPct, yPct) {
+try {
+if (W.V98 && V98.api && typeof V98.api.contact === 'function') {
+var c = V98.api.contact(!!onOpp, type === 'cross' ? 'straight' : type);
+if (c && c.x != null && isFinite(c.x) && isFinite(c.y)) return { x: num(c.x), y: num(c.y) };
+}
+} catch (e) { }
+var w = stg.clientWidth || 360, h = stg.clientHeight || 420;
+return { x: w * (num(xPct) || 50) / 100, y: h * (num(yPct) || 50) / 100 };
+}
+function add(L, cls, x, y, css, life) {
+var d = document.createElement('i');
+d.className = cls;
+d.style.left = x.toFixed(1) + 'px';
+d.style.top = y.toFixed(1) + 'px';
+if (css) for (var k in css) if (css.hasOwnProperty(k)) d.style.setProperty(k, css[k]);
+L.appendChild(d);
+kill(d, life);
+return d;
+}
+function canvasBits(type, c, onOpp) {
+try {
+if (!W.V98 || !V98.api || V98.quality === 'off') return;
+var a = V98.api, dir = onOpp ? 1 : -1;
+if (type === 'jab') a.burst(c.x, c.y, { n: 3, pal: 'guard', dir: dir, spread: 0.5, speed: 260, life: 0.16, grav: 0, size: 3, lines: 3 });
+else if (type === 'cross') a.burst(c.x, c.y, { n: 6, pal: 'perfect', dir: dir, spread: 0.3, speed: 460, life: 0.2, grav: 60, size: 4, lines: 6 });
+else if (type === 'hook') a.burst(c.x, c.y, { n: 7, pal: 'hit', dir: dir, spread: 2.3, speed: 300, life: 0.24, grav: 140, size: 4, lines: 4 });
+else if (type === 'upper') a.burst(c.x, c.y, { n: 8, pal: 'perfect', dir: 0, up: true, spread: 1.1, speed: 300, life: 0.3, grav: 240, size: 4, lines: 5, lift: 120 });
+if (a.kick) a.kick();
+} catch (e) { fail(e); }
+}
+var fxN = 0;
+function spawn(type, stg, c, onOpp) {
+var L = layer(stg), dir = onOpp ? 1 : -1, made = 0, n0 = L.childNodes.length;
+if (type === 'jab') {
+add(L, 'v969-i v969-dot', c.x, c.y, { '--dx': (dir * 10).toFixed(0) + 'px' }, 220);
+add(L, 'v969-i v969-snap', c.x - dir * 26, c.y, { '--dx': (dir * 12).toFixed(0) + 'px' }, 220);
+made = 2;
+} else if (type === 'cross') {
+add(L, 'v969-i v969-beam', c.x, c.y, null, 260);
+add(L, 'v969-i v969-spark', c.x, c.y, null, 260);
+made = 2;
+} else if (type === 'hook') {
+var w = document.createElement('div');
+w.className = 'v969-arcw';
+w.style.left = c.x.toFixed(1) + 'px'; w.style.top = c.y.toFixed(1) + 'px';
+w.style.setProperty('--d', String(dir));
+w.innerHTML = '<i class="v969-arc a1"></i><i class="v969-arc a2"></i>';
+L.appendChild(w);
+kill(w, 400); made = 2;
+} else if (type === 'upper') {
+add(L, 'v969-i v969-bigflash', c.x, c.y, null, 340);
+var rw = document.createElement('div');
+rw.className = 'v969-risew';
+rw.style.left = c.x.toFixed(1) + 'px'; rw.style.top = (c.y + 20).toFixed(1) + 'px';
+rw.innerHTML = '<i class="v969-rise r1"></i><i class="v969-rise r2"></i><i class="v969-rise r3"></i><i class="v969-rise r4"></i>';
+L.appendChild(rw);
+kill(rw, 480); made = 4;
+}
+fxN += made;
+return Math.max(made, L.childNodes.length - n0);
+}
+var shT = 0, shEl = null, shCls = '';
+function shakeStage(stg, type) {
+if (calm() || !stg.classList) return;
+var cls = 'v969-sh-' + type;
+try { if (shEl && shEl !== stg && shCls) shEl.classList.remove(shCls); } catch (e) { }
+stg.classList.remove('v969-sh-jab', 'v969-sh-cross', 'v969-sh-hook', 'v969-sh-upper');
+void stg.offsetWidth;
+stg.classList.add(cls);
+shEl = stg; shCls = cls;
+clearTimeout(shT);
+shT = setTimeout(function () { try { stg.classList.remove(cls); if (shEl === stg) { shEl = null; shCls = ''; } } catch (e) { } }, type === 'hook' ? 330 : 260);
+}
+function stopCls(stg, ms) {
+try {
+stg.classList.add('hitstop');
+setTimeout(function () { try { stg.classList.remove('hitstop'); } catch (e) { } }, ms);
+} catch (e) { }
+}
+var _hit = W.v8Hit;
+if (typeof _hit === 'function' && !_hit.__v969) {
+var hit969 = function (st, xPct, yPct, kind, grade) {
+var r = _hit.apply(this, arguments);
+try { onHit(st, xPct, yPct, kind, grade); } catch (e) { fail(e); }
+return r;
+};
+hit969.__v969 = true;
+W.v8Hit = hit969;
+}
+function onHit(st, xPct, yPct, kind, grade) {
+if (!st || st.id !== 'stage') return;
+var onOpp = num(xPct) >= 50;
+var type = classify(kind, grade, onOpp);
+if (!type || !T[type]) { V.pending = null; return; }
+var perfect = grade === 'perfect';
+var rec = { type: type, cmd: kind, grade: grade || 'hit', onOpp: onOpp, perfect: perfect, at: now(), stop: 0, shk: T[type].shk, fx: 0, reduced: false };
+V.last = rec; V.log.hits++; V.log[type]++;
+if (calm()) { rec.reduced = true; V.pending = rec; return; }
+var c = contactPoint(st, onOpp, type, xPct, yPct);
+rec.x = Math.round(c.x * 10) / 10; rec.y = Math.round(c.y * 10) / 10;
+rec.fx = spawn(type, st, c, onOpp);
+shakeStage(st, type);
+canvasBits(type, c, onOpp);
+V.pending = rec;
+}
+var _stop = W.v8Hitstop;
+if (typeof _stop === 'function' && !_stop.__v969) {
+var stop969 = function (st, ms) {
+var out = _stop.apply(this, arguments);
+try {
+var rec = V.pending && (now() - V.pending.at) < 90 ? V.pending : null;
+if (rec && st && st.id === 'stage' && !rec.reduced) {
+var v952 = W.V952 && V952.last && (now() - V952.last.at) < 90 ? num(V952.last.hs) : 0;
+if (!rec.perfect && rec.type === 'cross' && !(v952 > 0)) {
+var hs = T.cross.hs;
+try { if (W.V96 && V96.R) V96.slow = Math.max(num(V96.slow), hs / 1000); } catch (e) { }
+stopCls(st, hs);
+rec.stop = hs; V.lastStop = hs;
+try { if (W.V99FX) V99FX.lastStop = hs; } catch (e) { }
+} else {
+rec.stop = rec.perfect ? (v952 || 58) : v952;
+V.lastStop = rec.stop;
+}
+}
+if (rec) V.pending = null;
+} catch (e) { fail(e); }
+return out;
+};
+stop969.__v969 = true;
+W.v8Hitstop = stop969;
+}
+function tellEls(stg) {
+var u = stg.__v969t;
+if (u && u.ch && u.ch.parentNode === stg && u.fl && u.fl.parentNode === stg) return u;
+u = stg.__v969t = { ch: document.createElement('i'), fl: document.createElement('i'), on: false };
+u.ch.className = 'v969-charge'; u.fl.className = 'v969-floor';
+u.ch.setAttribute('aria-hidden', 'true'); u.fl.setAttribute('aria-hidden', 'true');
+stg.appendChild(u.fl); stg.appendChild(u.ch);
+return u;
+}
+function clearTell(stg, u) {
+u = u || (stg && stg.__v969t); if (!u) return;
+u.on = false;
+u.ch.removeAttribute('data-k'); u.fl.removeAttribute('data-k');
+u.ch.classList.remove('hot'); u.fl.classList.remove('hot');
+try { stg.classList.remove('v969-telling'); } catch (e) { }
+V.tell = null;
+}
+var KIND2TYPE = { straight: 'cross', cross: 'cross', hook: 'hook', upper: 'upper', jab: 'jab' };
+function paintTell() {
+var stg = stageEl(); if (!stg) return;
+var R = W.V96 && V96.live && V96.R && !V96.R.over ? V96.R : null;
+var w = R ? R.op.windup : null;
+var on = !!(w && w.tell);
+var u = stg.__v969t;
+if (!on) { if (u && u.on) clearTell(stg, u); return; }
+u = u || tellEls(stg);
+var kind = w.kind || w.cmd || 'jab';
+var tk = KIND2TYPE[kind] || 'jab';
+var dur = num(w.dur) > 0 ? num(w.dur) : Math.max(0.12, num(w.at) - num(w.at0 == null ? R.w : w.at0));
+var left = Math.max(0, num(w.at) - num(R.w));
+var p = cl(1 - left / dur, 0, 1);
+var win = W.V942 && V942.PARRY ? num(V942.PARRY.win) : 0.25;
+var hot = left <= win;
+u.on = true;
+if (u.ch.getAttribute('data-k') !== tk) { u.ch.setAttribute('data-k', tk); u.fl.setAttribute('data-k', tk); }
+if (u.ch.getAttribute('data-v969-kind') !== kind) { u.ch.setAttribute('data-v969-kind', kind); u.ch.setAttribute('data-v969-tell', kind); }
+u.ch.style.setProperty('--p', p.toFixed(3)); u.fl.style.setProperty('--p', p.toFixed(3));
+if (u.ch.classList.contains('hot') !== hot) { u.ch.classList.toggle('hot', hot); u.fl.classList.toggle('hot', hot); }
+if (!stg.classList.contains('v969-telling')) stg.classList.add('v969-telling');
+V.tell = { k: tk, cmd: w.cmd, kind: kind, left: Math.round(left * 1000) / 1000, dur: Math.round(dur * 1000) / 1000, p: Math.round(p * 1000) / 1000, hot: hot, fin: !!w.fin };
+}
+function roundFx(r, sub, mode) {
+var host = document.querySelector('.arena') || document.body;
+if (mode === 'start' && V.lastRound && V.lastRound.mode === 'start' && V.lastRound.r === num(r) && (Date.now() - V.lastRound.at) < 1700 && host.querySelector('.v969-round')) return;
+try {
+var old = host.querySelectorAll('.v969-round, .v969-rflash');
+for (var i = 0; i < old.length; i++) if (old[i].parentNode) old[i].parentNode.removeChild(old[i]);
+} catch (e) { }
+var wrap = document.createElement('div');
+wrap.className = 'v969-round';
+wrap.setAttribute('data-v969-round', mode);
+wrap.setAttribute('data-r', String(r));
+wrap.setAttribute('aria-hidden', 'true');
+wrap.innerHTML = '<div class="v969-rc"><b>ROUND <em>' + esc(r) + '</em></b><i>' + esc(sub) + '</i></div>';
+host.appendChild(wrap);
+var fl = document.createElement('div');
+fl.className = 'v969-rflash' + (mode === 'end' ? ' end' : '');
+fl.setAttribute('aria-hidden', 'true');
+host.appendChild(fl);
+kill(wrap, RD.card + 140); kill(fl, RD.flash + 80);
+V.lastRound = { r: num(r), mode: mode, sub: String(sub), at: Date.now(), chime: 'pending', slow: null };
+V.log.rounds++;
+var lr = V.lastRound;
+setTimeout(function () {
+try {
+var bell = !!(W.SFX && SFX.recent && SFX.recent('bell', 180));
+if (bell) { lr.chime = 'bell'; V.log.bells++; }
+else if (W.V951 && V951.sfx) { V951.sfx('timingDing', { force: true, combo: 0 }); lr.chime = 'ding'; V.log.chimes++; }
+else lr.chime = 'none';
+} catch (e) { lr.chime = 'none'; fail(e); }
+}, RD.chime);
+}
+function subText(main, sub) {
+var s = String(sub == null ? '' : sub).trim();
+return s || (num(main) === 3 ? 'FINAL' : 'FIGHT');
+}
+var _banner = W.showBanner;
+if (typeof _banner === 'function' && !_banner.__v969) {
+var banner969 = function (main, sub) {
+try {
+var t = String(main == null ? '' : main).trim();
+var m = /^ROUND\s*(\d)$/i.exec(t);
+if (m) roundFx(m[1], subText(m[1], sub), 'start');
+else if (/^DOWN$/i.test(t)) downImpact();
+} catch (e) { fail(e); }
+return _banner.apply(this, arguments);
+};
+banner969.__v969 = true;
+W.showBanner = banner969;
+}
+var _combo = W.fxCombo;
+if (typeof _combo === 'function' && !_combo.__v969) {
+var combo969 = function (st, text, big) {
+var r = _combo.apply(this, arguments);
+try {
+var m = /^ROUND\s*(\d)\s*종료$/.exec(String(text == null ? '' : text).trim());
+if (m) roundFx(m[1], '종료', 'end');
+} catch (e) { fail(e); }
+return r;
+};
+combo969.__v969 = true;
+W.fxCombo = combo969;
+}
+function koImpact(st, win, down) {
+if (!st || !st.classList) return;
+var t0 = Date.now();
+V.log[down ? 'down' : 'ko']++;
+V.lastKo = { win: !!win, down: !!down, at: t0, ms: KO.ms, slow: down ? 0 : KO.slow, zoom: KO.zoom, slowAt: null };
+if (calm()) return;
+st.classList.remove('v969-ko');
+void st.offsetWidth;
+st.classList.add('v969-ko');
+setTimeout(function () { try { st.classList.remove('v969-ko'); } catch (e) { } }, 380);
+try {
+var old = st.querySelectorAll('.v969-ko-flash, .v969-ko-vig');
+for (var i = 0; i < old.length; i++) if (old[i].parentNode) old[i].parentNode.removeChild(old[i]);
+} catch (e) { }
+var vg = document.createElement('i');
+vg.className = 'v969-ko-vig' + (win ? ' win' : ' loss'); vg.setAttribute('aria-hidden', 'true');
+var fl = document.createElement('i');
+fl.className = 'v969-ko-flash' + (win ? ' win' : ' loss'); fl.setAttribute('aria-hidden', 'true');
+st.appendChild(vg); st.appendChild(fl);
+kill(vg, KO.vig + 80); kill(fl, KO.flash + 80);
+try {
+if (W.V98 && V98.api && V98.quality !== 'off') {
+var c = V98.api.contact(!!win, 'hook'), a = V98.api;
+if (c) {
+a.ring(c.x, c.y, 12, win ? 150 : 110, 0.34, win ? 'rgba(255,226,150,.95)' : 'rgba(255,150,120,.95)', 7);
+a.ring(c.x, c.y, 6, 84, 0.26, 'rgba(255,255,255,.92)', 4);
+}
+if (a.kick) a.kick();
+}
+} catch (e) { fail(e); }
+}
+function downImpact() { var st = stageEl(); if (st) koImpact(st, false, true); }
+var _ko = W.fxKO;
+if (typeof _ko === 'function' && !_ko.__v969) {
+var ko969 = function (st) {
+var r = _ko.apply(this, arguments);
+try {
+if (st && st.id === 'stage') {
+var win = false;
+try { win = !!(W.M && M.result === 'win'); } catch (e) { }
+koImpact(st, win, false);
+if (!calm() && W.V96 && V96.R && V96.R.over) {
+V96.slow = Math.max(num(V96.slow), KO.slow);
+setTimeout(function () {
+try {
+if (V96.R && V96.R.over && num(V96.slow) > KO.slow) V96.slow = KO.slow;
+if (V.lastKo && V.lastKo.slow) V.lastKo.slowAt = Math.round(num(V96.slow) * 1000) / 1000;
+} catch (e) { }
+}, 0);
+}
+}
+} catch (e) { fail(e); }
+return r;
+};
+ko969.__v969 = true;
+W.fxKO = ko969;
+}
+(function install() {
+var hk = W.V96 && V96.hk; if (!hk) return;
+if (typeof hk.tell === 'function' && !hk.tell.__v969) {
+var _tell = hk.tell;
+var tell = function (w, far) {
+var r = _tell.apply(this, arguments);
+try { if (r && w) windw = w; } catch (e) { }
+return r;
+};
+tell.__v969 = true;
+hk.tell = tell;
+}
+if (typeof hk.world === 'function' && !hk.world.__v969) {
+var _world = hk.world;
+var world = function () {
+var r = _world.apply(this, arguments);
+try { paintTell(); } catch (e) { fail(e); }
+return r;
+};
+world.__v969 = true;
+hk.world = world;
+}
+})();
+try {
+setInterval(function () {
+try {
+var stg = stageEl(); if (!stg) return;
+var u = stg.__v969t;
+if (!(W.V96 && V96.live && V96.R && !V96.R.over) && ((u && u.on) || V.tell)) clearTell(stg, u);
+} catch (e) { }
+}, 150);
+} catch (e) { }
+V.state = function () {
+return { ver: V.ver, last: V.last, lastStop: V.lastStop, lastKo: V.lastKo, lastRound: V.lastRound, tell: V.tell,
+log: { hits: V.log.hits, jab: V.log.jab, cross: V.log.cross, hook: V.log.hook, upper: V.log.upper, ko: V.log.ko, down: V.log.down, rounds: V.log.rounds, chimes: V.log.chimes, bells: V.log.bells },
+errors: V.errors };
+};
+V.reset = function () {
+V.last = V.lastKo = V.lastRound = V.tell = null; V.lastStop = 0; V.pending = null; windw = null;
+V.log = { hits: 0, jab: 0, cross: 0, hook: 0, upper: 0, ko: 0, down: 0, rounds: 0, chimes: 0, bells: 0 };
+try {
+var ss = document.querySelectorAll('.v969-fx, .v969-round, .v969-rflash, .v969-ko-flash, .v969-ko-vig');
+for (var i = 0; i < ss.length; i++) if (ss[i].parentNode) ss[i].parentNode.removeChild(ss[i]);
+var st = stageEl();
+if (st) {
+st.classList.remove('v969-ko', 'v969-sh-jab', 'v969-sh-cross', 'v969-sh-hook', 'v969-sh-upper');
+clearTell(st, st.__v969t);
+}
+} catch (e) { }
+};
+})();
+</script>
+<!-- V969E -->
+
 </body>
 </html>
